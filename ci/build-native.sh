@@ -41,7 +41,7 @@ python3 - <<'PY'
 from pathlib import Path
 import hashlib,json,shutil,subprocess
 work=Path('/work');kit=Path('/kit');out=Path('/output')
-name='atlasfish-0.5.4-2.aarch64.rpm'
+name='atlasfish-0.5.4-3.aarch64.rpm'
 packages=[p for p in work.glob('packaging-0.5.4-*') if (p/name).is_file()]
 if len(packages)!=1:raise SystemExit('Expected exactly one successful native build')
 package=packages[0]

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.4-3
+
+- Use the revised AtlasFish icon on the diagonal Sailfish template background.
+- Update launcher exports at 86, 108, 128 and 172 px and the application wordmark.
+- Include editable artwork, export instructions and Jolla template attribution.
+- Retain the verified voice installation fix from 0.5.4-2.
+
 ## 0.5.4-2
 
 - Fix downloaded voice installation rejecting the upstream eSpeak `Mr serious` filename.

@@ -32,7 +32,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
-      TAG: v0.5.4-2
+      TAG: v0.5.4-3
     steps:
       - name: Verify the successful build
         id: build
@@ -59,12 +59,12 @@ jobs:
       - name: Download and verify exact package evidence
         run: |
           set -euo pipefail
-          gh run download "$RUN_ID" --name atlasfish-0.5.4-2-aarch64 --dir output
+          gh run download "$RUN_ID" --name atlasfish-0.5.4-3-aarch64 --dir output
           python3 - <<'PY'
           import hashlib, json
           from pathlib import Path
           root = Path('output')
-          rpm = root/'atlasfish-0.5.4-2.aarch64.rpm'
+          rpm = root/'atlasfish-0.5.4-3.aarch64.rpm'
           digest = hashlib.sha256(rpm.read_bytes()).hexdigest()
           assert (root/(rpm.name+'.sha256')).read_text().strip() == digest+'  '+rpm.name
           for name in ('final-rpm-headers.json', 'final-rpm-privacy.json', 'dependency-security.json', 'updated-advisories.json'):
@@ -85,28 +85,22 @@ jobs:
         run: |
           set -euo pipefail
           mkdir public-downloads
-          cp output/atlasfish-0.5.4-2.aarch64.rpm output/atlasfish-0.5.4-2.aarch64.rpm.sha256 public-downloads/
+          cp output/atlasfish-0.5.4-3.aarch64.rpm output/atlasfish-0.5.4-3.aarch64.rpm.sha256 public-downloads/
           cp output/voice-install-smoke.json public-downloads/
-          git archive --format=zip --prefix=atlasfish-0.5.4-2/ HEAD > public-downloads/atlasfish-0.5.4-2-source.zip
+          git archive --format=zip --prefix=atlasfish-0.5.4-3/ HEAD > public-downloads/atlasfish-0.5.4-3-source.zip
           python3 - <<'PY'
           import hashlib, zipfile
           from pathlib import Path
           root = Path('public-downloads')
-          with zipfile.ZipFile(root/'atlasfish-0.5.4-2-aarch64.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
-              archive.write(root/'atlasfish-0.5.4-2.aarch64.rpm', 'atlasfish-0.5.4-2.aarch64.rpm')
-              archive.write(root/'atlasfish-0.5.4-2.aarch64.rpm.sha256', 'atlasfish-0.5.4-2.aarch64.rpm.sha256')
+          with zipfile.ZipFile(root/'atlasfish-0.5.4-3-aarch64.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+              archive.write(root/'atlasfish-0.5.4-3.aarch64.rpm', 'atlasfish-0.5.4-3.aarch64.rpm')
+              archive.write(root/'atlasfish-0.5.4-3.aarch64.rpm.sha256', 'atlasfish-0.5.4-3.aarch64.rpm.sha256')
           lines = [hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name
                    for p in sorted(root.iterdir()) if p.is_file()]
           (root/'SHA256SUMS').write_text('\n'.join(lines)+'\n')
           PY
-          cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
-          Fix additional voices downloading successfully but failing installation.
-
-          - Accept the legitimate upstream eSpeak `Mr serious` data filename while preserving archive safety and checksum checks.
-          - Validate Portuguese, Spanish, Japanese and Korean downloads with real speech synthesis in the Sailfish ARM64 SDK.
-          - Correct release-review validation for RPM revision 2.
-
-          Update AtlasFish, then open Settings → Voice and audio and download the failed voice again. No manual cleanup is needed.
+          cp RELEASE_NOTES.md "$RUNNER_TEMP/release-notes.md"
+          cat >> "$RUNNER_TEMP/release-notes.md" <<'NOTES'
 
           The ARM64 RPM is available directly and inside the package ZIP. The source ZIP contains this release's managed source and build instructions. Unchanged speech-runtime sources and notices remain available in [the 0.5.4 speech source archive](https://github.com/newuser124531/atlasfish/releases/download/v0.5.4/atlasfish-0.5.4-speech-sources.zip). See BUILDING.md for pinned upstream source and bootstrap inputs.
           NOTES
@@ -130,7 +124,7 @@ jobs:
           tags = json.loads((Path(os.environ['RUNNER_TEMP'])/'tags.json').read_text())
           assert not any(r['ref'] == 'refs/tags/'+os.environ['TAG'] for r in tags), 'Tag already exists'
           PY
-          gh release create "$TAG" --target "$BUILD_SHA" --draft --title 'AtlasFish 0.5.4-2' \
+          gh release create "$TAG" --target "$BUILD_SHA" --draft --title 'AtlasFish 0.5.4-3' \
             --notes-file "$RUNNER_TEMP/release-notes.md" public-downloads/*
           mkdir verified-downloads
           gh release download "$TAG" --dir verified-downloads

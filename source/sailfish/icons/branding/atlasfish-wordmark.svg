@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 320 80"><title>AtlasFish wordmark</title><rect width="80" height="80" rx="21" fill="#164E63"/><g transform="translate(40 40) rotate(38) scale(.45)" fill="#ECFEFF"><path d="M0,-65 Q2,-65 31,-3 Q35,4 29,11 L10,28 L26,53 Q27,56 23,54 L0,39 L-23,54 Q-27,56 -26,53 L-10,28 L-29,11 Q-35,4 -31,-3 Q-2,-65 0,-65 Z"/></g><text x="98" y="54" font-family="DejaVu Sans,sans-serif" font-size="39" font-weight="700" fill="#164E63">AtlasFish</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 344 86">
+  <title>AtlasFish wordmark</title>
+  <!-- Background geometry: Jolla, CC BY 3.0; see docs/branding/README.md. -->
+<path xmlns="http://www.w3.org/2000/svg" id="background" fill="#164E63" d="M84.277,.3H43C19.417,.3,.3,19.418,.3,43v41.277c0,.786,.637,1.423,1.423,1.423H43c23.583,0,42.7-19.118,42.7-42.7V1.723C85.7,.937,85.063,.3,84.277,.3Z" />
+<g xmlns="http://www.w3.org/2000/svg" id="symbol" transform="translate(43 43) rotate(38) scale(.48)" fill="#ECFEFF">
+    <path d="M0,-65Q2,-65 31,-3Q35,4 29,11L10,28L26,53Q27,56 23,54L0,39L-23,54Q-27,56 -26,53L-10,28L-29,11Q-35,4 -31,-3Q-2,-65 0,-65Z" />
+  </g>
+  <text x="105" y="58" font-family="DejaVu Sans,sans-serif" font-size="42" font-weight="700" fill="#164E63">AtlasFish</text>
+</svg>

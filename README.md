@@ -57,7 +57,8 @@ CoMaps revision and pinned dependencies. See [building](BUILDING.md) for the SDK
 workflow and [third-party notices](THIRD_PARTY_NOTICES.md) for upstream attribution.
 
 [Building](BUILDING.md) · [Testing](TESTING.md) · [Architecture](docs/architecture.md) ·
-[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) ·
+[App icon](docs/branding/README.md)
 
 ## Credits
 

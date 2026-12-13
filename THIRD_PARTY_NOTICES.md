@@ -12,6 +12,15 @@ application's About/licences page. OpenStreetMap data is credited separately in
 the application. Expat, FreeType and HarfBuzz notice files are installed with the
 package; their exact revisions are recorded in [dependency maintenance](docs/dependencies.md).
 
+## Launcher artwork
+
+The revised launcher background uses Jolla's Sailfish Apps icon template under
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The teal colour and
+navigation/fish foreground are AtlasFish adaptations. The template geometry
+retains its own terms; the foreground remains Apache-2.0. See
+[artwork sources and attribution](docs/branding/README.md). This revision is a
+source change; previously published RPMs retain their original artwork.
+
 ## Bundled speech
 
 Speech synthesis runs in a separate executable. Its components include Sherpa-ONNX
