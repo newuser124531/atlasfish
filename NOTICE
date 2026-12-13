@@ -30,6 +30,9 @@ Third-party libraries, data and speech assets retain their own licence terms.
 Bundled speech has separate component terms, including GPL-3.0-or-later.
 See THIRD_PARTY_NOTICES.md and the accompanying speech source materials.
 
+File-level source origins and modification notices are documented in
+docs/provenance.md and docs/provenance.tsv.
+
 Launcher background geometry: Jolla, Sailfish Apps icon template, CC BY 3.0
 (https://creativecommons.org/licenses/by/3.0/), from
 https://sailfishos.org/design/icons/ . Adapted with a teal palette and the

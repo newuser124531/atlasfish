@@ -22,9 +22,11 @@ python3 verify_source.py source
 The script also refreshes the affected asset checksums in the integration and
 source manifests. The wordmark embeds the master artwork. No renderer is needed
 on the phone or during the RPM build; the exported PNGs are committed.
+After changing assets, refresh the [provenance inventory](../provenance.md#recheck)
+against the pinned native port before publication.
 
-This revision is a source change. Previously published RPMs retain their
-original icons; a new RPM build is required to deliver the revised assets.
+The revised artwork is included in RPM 0.5.4-3. Earlier packages retain their
+original icons.
 
 ## Attribution and terms
 

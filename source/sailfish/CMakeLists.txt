@@ -1,3 +1,6 @@
+# Modified by AtlasFish contributors (2026).
+# Based on CoMaps and its native Sailfish port; see docs/provenance.md.
+
 project(atlasfish_sailfish)
 
 option(SAILFISH_HARBOUR "Build the Jolla Harbour package: harbour- name, no Sailjail profile and no voice" OFF)

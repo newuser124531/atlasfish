@@ -84,6 +84,7 @@ jobs:
       - name: Prepare public downloads
         run: |
           set -euo pipefail
+          python3 audit_provenance.py
           mkdir public-downloads
           cp output/atlasfish-0.5.4-3.aarch64.rpm output/atlasfish-0.5.4-3.aarch64.rpm.sha256 public-downloads/
           cp output/voice-install-smoke.json public-downloads/

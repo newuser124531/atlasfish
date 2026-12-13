@@ -1,5 +1,11 @@
 # Changelog
 
+## Source notice correction — 13 December 2026
+
+- Add explicit modification notices to 82 changed CoMaps/native-port files.
+- Publish a file-level source provenance report and reproducible inventory check.
+- Refresh source checksums and clarify which package includes the revised icon.
+
 ## 0.5.4-3
 
 - Use the revised AtlasFish icon on the diagonal Sailfish template background.

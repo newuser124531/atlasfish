@@ -12,6 +12,8 @@ evidence used for publication.
    metadata, unexpected paths, permissions and package scripts.
 4. Review dependency advisories, bundled speech assets, source availability and
    third-party licence notices. Resolve findings or document their applicability.
+   Run `python3 audit_provenance.py`; refresh the file inventory against the
+   pinned native port when managed sources change.
 5. Record the device, OS, exact package and tested features. Update the user guides,
    changelog, known issues and validation record.
 
@@ -25,7 +27,8 @@ branch head and reviewed source manifest before creating a version tag.
 
 Prepare a draft release with the RPM, its SHA-256 file and a source kit exported
 from the tagged tree. Include the required third-party source and notices for all
-bundled components. Verify the downloaded bytes, names and sizes of every asset
+bundled components, including `docs/provenance.md` and `docs/provenance.tsv`.
+Verify the downloaded bytes, names and sizes of every asset
 before publishing the draft and selecting it as the latest release.
 
 Use a new version for a corrected package. Do not replace existing release assets

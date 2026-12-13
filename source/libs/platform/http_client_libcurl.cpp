@@ -1,3 +1,6 @@
+// Modified by AtlasFish contributors (2026).
+// Based on CoMaps and its native Sailfish port; see docs/provenance.md.
+
 // HttpClient on libcurl, for Sailfish OS: its app sandbox doesn't let apps run the curl binary that
 // http_client_curl.cpp uses, and Harbour allows libcurl. It follows that implementation's behaviour.
 

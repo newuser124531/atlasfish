@@ -1,3 +1,6 @@
+// Modified by AtlasFish contributors (2026).
+// Based on CoMaps and its native Sailfish port; see docs/provenance.md.
+
 #include "platform/localization.hpp"
 #include "platform/atlasfish_language.hpp"
 

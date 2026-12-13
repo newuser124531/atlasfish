@@ -1,3 +1,6 @@
+# Modified by AtlasFish contributors (2026).
+# Based on CoMaps and its native Sailfish port; see docs/provenance.md.
+
 # The strings of the Sailfish OS app, kept by hand; generate_strings.py appends them to strings.txt.
 
 [[Sailfish OS]]

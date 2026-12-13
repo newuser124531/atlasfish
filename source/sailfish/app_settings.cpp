@@ -1,3 +1,6 @@
+// Modified by AtlasFish contributors (2026).
+// Based on CoMaps and its native Sailfish port; see docs/provenance.md.
+
 #include <QStringList>
 #include "platform/atlasfish_language.hpp"
 #include "sailfish/app_settings.hpp"

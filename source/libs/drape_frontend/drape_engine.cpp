@@ -1,3 +1,6 @@
+// Modified by AtlasFish contributors (2026).
+// Based on CoMaps and its native Sailfish port; see docs/provenance.md.
+
 #include "drape_frontend/drape_engine.hpp"
 
 #include "drape_frontend/backend_renderer.hpp"

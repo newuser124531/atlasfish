@@ -1,3 +1,6 @@
+// Modified by AtlasFish contributors (2026).
+// Based on CoMaps and its native Sailfish port; see docs/provenance.md.
+
 #include "sailfish/helpers.hpp"
 
 #include "map/bookmark_manager.hpp"

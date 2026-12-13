@@ -1,3 +1,6 @@
+// Modified by AtlasFish contributors (2026).
+// Based on CoMaps and its native Sailfish port; see docs/provenance.md.
+
 .import app.atlasfish 1.0 as CoMaps
 
 // Titles for picking a route point of a Routing.PointType, which may replace a point. Not a library: it reads

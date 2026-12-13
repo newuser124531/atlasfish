@@ -1,3 +1,6 @@
+# Modified by AtlasFish contributors (2026).
+# Based on CoMaps and its native Sailfish port; see docs/provenance.md.
+
 # -*- mode: sh -*-
 # Sailjail profile of CoMaps, applied with the permissions of comaps.desktop. Not in the Harbour
 # package, which may have no profile of its own.

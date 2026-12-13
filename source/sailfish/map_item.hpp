@@ -1,3 +1,6 @@
+// Modified by AtlasFish contributors (2026).
+// Based on CoMaps and its native Sailfish port; see docs/provenance.md.
+
 #pragma once
 
 // Qt 5.6's moc can't parse the C++17 in the core headers, and doesn't need them.

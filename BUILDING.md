@@ -12,6 +12,7 @@ From the repository root:
 ```bash
 python3 prepare_source.py ../atlasfish-work/source --voice-runtime /path/to/voice-inputs
 python3 verify_source.py ../atlasfish-work/source
+python3 audit_provenance.py
 ```
 
 The destination must be new. Preparation fetches native-port revision

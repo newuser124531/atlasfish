@@ -54,7 +54,8 @@ moving from the earlier application.
 The repository contains the AtlasFish application sources, managed core
 overrides, documentation and build tools. Source preparation uses an exact native
 CoMaps revision and pinned dependencies. See [building](BUILDING.md) for the SDK
-workflow and [third-party notices](THIRD_PARTY_NOTICES.md) for upstream attribution.
+workflow, [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and the
+[file-level provenance report](docs/provenance.md) for source origins.
 
 [Building](BUILDING.md) · [Testing](TESTING.md) · [Architecture](docs/architecture.md) ·
 [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) ·
