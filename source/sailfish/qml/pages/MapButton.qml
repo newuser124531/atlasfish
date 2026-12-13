@@ -1,0 +1,68 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+import "SailNavStyle.js" as Style
+
+// A button over the map, sized like other Silica touch targets.
+Rectangle {
+    id: button
+
+    // One Android dp, for the navigation and downloader layouts that keep the Android sizes: 2.625 px at
+    // 420 dpi, where the Silica pixel ratio is 1.5.
+    readonly property real androidDp: Theme.pixelRatio * 2.625 / 1.5
+    property real size: Theme.itemSizeSmall * 1.04
+    property string source
+    // The accessible name.
+    property string description
+    property bool highlighted
+    // False for full color icons, which the theme color would turn into a light gray blob.
+    property bool monochrome: true
+    // A rounded square instead of a circle, for the buttons along the bottom edge.
+    property bool square
+    property alias busy: busyIndicator.running
+    signal clicked()
+
+    width: size
+    height: size
+    radius: square ? Theme.paddingMedium : width / 2
+    color: Style.surface(Theme.colorScheme === Theme.LightOnDark)
+    border.width: 1
+    border.color: Style.outline(Theme.colorScheme === Theme.LightOnDark)
+    opacity: enabled ? 1.0 : Theme.opacityLow
+
+    readonly property var iconMatch: /cmf-icons\/([a-z0-9-]+)\.svg$/.exec(source)
+    signal held()
+    Rectangle {
+        anchors.fill:parent; radius:parent.radius
+        visible:tap.pressed; color:Style.selected(Theme.colorScheme===Theme.LightOnDark)
+    }
+    CmfIcon {
+        id: fallbackIcon
+        anchors.centerIn:parent
+        visible:!!button.iconMatch && status === Image.Ready
+        name:button.iconMatch?button.iconMatch[1]:""
+        selected:button.highlighted || tap.pressed
+        width:Theme.iconSizeMedium; height:width
+    }
+    Icon {
+        anchors.centerIn:parent
+        visible:!button.iconMatch || fallbackIcon.status === Image.Error
+        width:Theme.iconSizeMedium; height:width
+        source:visible?button.source:""
+        sourceSize:Qt.size(width,height)
+        color:button.monochrome?(button.highlighted?Style.accent(Theme.colorScheme===Theme.LightOnDark):Style.ink(Theme.colorScheme===Theme.LightOnDark)):undefined
+        highlighted:false
+    }
+    MouseArea {
+        id:tap; anchors.fill:parent
+        Accessible.name:button.description
+        Accessible.role:Accessible.Button
+        onClicked:button.clicked()
+        onPressAndHold:button.held()
+    }
+    BusyIndicator {
+        id:busyIndicator
+        anchors.right:parent.right; anchors.top:parent.top
+        size:BusyIndicatorSize.ExtraSmall
+        running:false
+    }
+}

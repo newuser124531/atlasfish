@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+WORK=/work
+KIT="$WORK/kit"
+mkdir "$KIT"
+git -c safe.directory=/kit -C /kit archive HEAD | tar -xf - -C "$KIT"
+export PATH="$WORK/build-tools/bin:$PATH"
+test "$(uname -m)" = aarch64
+zypper --gpg-auto-import-keys --non-interactive refresh
+zypper --non-interactive install --no-recommends \
+  gcc-c++ make git python3-pip rpm-build binutils icu \
+  'pkgconfig(sailfishapp)' 'pkgconfig(sailfishsecrets)' 'pkgconfig(mlite5)' \
+  'pkgconfig(Qt5Core)' 'pkgconfig(Qt5DBus)' 'pkgconfig(Qt5Network)' \
+  'pkgconfig(Qt5Gui)' 'pkgconfig(Qt5Qml)' 'pkgconfig(Qt5Quick)' \
+  'pkgconfig(Qt5Sensors)' 'pkgconfig(Qt5Positioning)' \
+  'pkgconfig(libpulse-simple)' 'pkgconfig(libarchive)' 'pkgconfig(libcurl)' \
+  'pkgconfig(openssl)' 'pkgconfig(zlib)' 'pkgconfig(libpng)' 'pkgconfig(glesv2)'
+python3 -m pip install --disable-pip-version-check --no-cache-dir \
+  --prefix "$WORK/build-tools" cmake==3.31.10 ninja==1.13.2
+export PYTHONPATH="$(find "$WORK/build-tools" -type d -name site-packages -print | paste -sd: -)${PYTHONPATH:+:$PYTHONPATH}"
+c++ --version
+cmake --version
+ninja --version
+python3 - <<'PY'
+import subprocess
+version = subprocess.check_output(['c++', '-dumpversion'], text=True).strip()
+if int(version.split('.')[0]) < 13:
+    raise SystemExit('The native source requires GCC 13 or newer.')
+PY
+python3 "$KIT/verify_source.py" "$WORK/source"
+cd "$WORK/source"
+bash configure.sh --skip-map-download --skip-generate-symbols --skip-generate-drules
+cd "$KIT"
+for test in test_http_identity.py test_privacy_audit.py test_release_evidence.py \
+  test_review_collection.py test_rpm_headers.py test_verify_source.py \
+  test_voice_runtime_help.py test_dependency_upgrade.py test_package_permissions.py; do
+  python3 "tests/$test"
+done
+bash "$KIT/build.sh" "$WORK"
+python3 - <<'PY'
+from pathlib import Path
+import hashlib,json,shutil,subprocess
+work=Path('/work');kit=Path('/kit');out=Path('/output')
+name='atlasfish-0.5.4-1.aarch64.rpm'
+packages=[p for p in work.glob('packaging-0.5.4-*') if (p/name).is_file()]
+if len(packages)!=1:raise SystemExit('Expected exactly one successful native build')
+package=packages[0]
+subprocess.run(['python3',str(kit/'review-updated.py'),'--online','--rpm',str(package/name)],check=True)
+subprocess.run(['python3',str(kit/'collect_review.py'),'--rpm',str(package/name),
+                '--output',str(package/'atlasfish-0.5.4-release-review.zip')],check=True)
+out.mkdir(exist_ok=True)
+for report in (name,'atlasfish-0.5.4-release-review.zip','final-rpm-headers.json',
+               'final-rpm-privacy.json','dependency-security.json','updated-advisories.json'):
+    shutil.copyfile(package/report,out/report)
+checksum=hashlib.sha256((out/name).read_bytes()).hexdigest()
+for report in ('final-rpm-headers.json','final-rpm-privacy.json','dependency-security.json','updated-advisories.json'):
+    data=json.loads((out/report).read_text())
+    if data.get('rpm_sha256')!=checksum:raise SystemExit('Release report checksum mismatch')
+    if report.startswith('final-rpm') and data['findings']:raise SystemExit('Unresolved final RPM finding')
+(out/(name+'.sha256')).write_text(checksum+'  '+name+'\n')
+shutil.copyfile(work/'bootstrap-inputs.json',out/'bootstrap-inputs.json')
+print('NATIVE RPM BUILD AND FINAL CHECKS: PASS',flush=True)
+PY

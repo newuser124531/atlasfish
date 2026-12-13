@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Assemble the pinned native core and verified AtlasFish sources in a new directory."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import dependency_upgrade as dependency
+from source_utils import checked
+
+UPSTREAM = 'https://tangled.org/snatch.dk/comaps-sailfish.git'
+PIN = 'cf7624006685c2c9bd6c94937939e7267a477c10'
+
+
+def payload(kit):
+    manifest = json.loads((kit/'source-manifest.json').read_text())
+    if manifest['schema'] != 1 or manifest['upstream_commit'] != PIN or manifest['application_version'] != '0.5.4':
+        raise ValueError('Unexpected source manifest')
+    paths = manifest['sha256']
+    if not 380 <= len(paths) <= 1000:
+        raise ValueError('Unexpected source file count')
+    for name, wanted in paths.items():
+        path = checked(kit/'source',name)
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != wanted:
+            raise ValueError('Source payload checksum mismatch: ' + name)
+    actual = {p.relative_to(kit/'source').as_posix() for p in (kit/'source').rglob('*') if p.is_file()}
+    if actual != set(paths):
+        raise ValueError('Unlisted source files in payload')
+    return paths
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('destination',type=Path)
+    parser.add_argument('--voice-runtime',type=Path,
+                        help='Reviewed voice runtime directory containing comapsfish-neural-tts, model and notices')
+    args = parser.parse_args()
+    kit = Path(__file__).resolve().parent
+    paths = payload(kit)
+    destination = args.destination.absolute()
+    if destination.exists() or destination.is_symlink():
+        raise ValueError('Choose a new, empty destination name')
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='atlasfish-source-',dir=destination.parent) as temporary:
+        root = Path(temporary)/'source'
+        def git(*arguments):
+            return subprocess.check_output(['git',*dependency.OPTIONS,'-C',str(root),*arguments],
+                                           stderr=subprocess.PIPE,timeout=1800)
+        root.mkdir()
+        git('init','--quiet')
+        git('remote','add','origin',UPSTREAM)
+        git('fetch','--depth=1','--no-tags','origin',PIN)
+        git('checkout','--detach',PIN)
+        if git('rev-parse','HEAD').decode().strip() != PIN:
+            raise ValueError('Upstream revision did not verify')
+        raw = git('config','--file','.gitmodules','--get-regexp',r'^submodule\..*\.path$').decode()
+        modules = [line.split(None,1)[1] for line in raw.splitlines()]
+        modules = [name for name in modules if name != 'tools/osmctools']
+        for name in modules:
+            checked(root,name)
+        git('submodule','init','--',*modules)
+        git('config','submodule.3party/freetype/freetype.url','https://github.com/freetype/freetype.git')
+        git('submodule','update','--init','--recursive','--depth=1','--jobs=4','--',*modules)
+        for name in sorted(paths):
+            target = checked(root,name)
+            target.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(checked(kit/'source',name),target)
+        plan = dependency.load_plan(root)
+        dependency.prepare(root,plan)
+        if args.voice_runtime:
+            inputs = args.voice_runtime.resolve(strict=True)
+            target = root/'sailfish/voice_runtime'
+            if target.exists():
+                raise ValueError('Unexpected existing voice runtime directory')
+            target.mkdir()
+            runtime = checked(inputs,'comapsfish-neural-tts')
+            if not runtime.is_file():
+                raise ValueError('Voice runtime executable missing')
+            shutil.copyfile(runtime,target/runtime.name)
+            (target/runtime.name).chmod(0o755)
+            for directory in ('model','notices'):
+                source = checked(inputs,directory)
+                if not source.is_dir() or not any(p.is_file() for p in source.rglob('*')):
+                    raise ValueError('Voice model or notices missing')
+                if any(p.is_symlink() for p in source.rglob('*')):
+                    raise ValueError('Linked voice input')
+                shutil.copytree(source,target/directory)
+        if destination.exists():
+            raise ValueError('Destination appeared during source preparation')
+        os.rename(root,destination)
+    print('Prepared source: ' + str(destination))
+    print('Native SDK configuration/build and exact speech-input review are separate steps.')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError,ValueError,KeyError,subprocess.SubprocessError) as error:
+        raise SystemExit('Source preparation stopped: ' + str(error))

@@ -1,0 +1,511 @@
+#include <Secrets/storesecretrequest.h>
+#include <Secrets/storedsecretrequest.h>
+#include <Secrets/deletesecretrequest.h>
+#include <QDesktopServices>
+#include <QUrl>
+#include <QStringList>
+#include <QCryptographicHash>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QNetworkRequest>
+#include <QRegularExpression>
+#include <QTimer>
+#include <QUrlQuery>
+#include "sailfish/osm_account.hpp"
+
+#include "sailfish/helpers.hpp"
+
+#include "editor/osm_auth.hpp"
+#include "editor/osm_editor.hpp"
+#include "editor/server_api.hpp"
+
+#include "platform/platform.hpp"
+
+#include "std/target_os.hpp"
+#include "platform/settings.hpp"
+
+#include "base/logging.hpp"
+#include "base/timer.hpp"
+
+#include <QDesktopServices>
+#include <QGuiApplication>
+#include <QPointer>
+#include <QUrl>
+
+namespace sailfish
+{
+namespace
+{
+std::string_view constexpr kToken = "AtlasFishOsmToken";
+std::string_view constexpr kStored = "AtlasFishOsmSecureSession";
+std::string_view constexpr kUserName = "AtlasFishOsmUserName";
+std::string_view constexpr kChangesets = "AtlasFishOsmChangesets";
+std::string_view constexpr kImageUrl = "AtlasFishOsmImageUrl";
+
+using namespace Sailfish::Secrets;
+Secret::Identifier OsmSecretId()
+{
+  return Secret::Identifier(QStringLiteral("app.atlasfish.atlasfish.osm-token"), QString(),
+                            SecretManager::DefaultStoragePluginName);
+}
+bool ValidToken(QString const & token)
+{
+  static const QRegularExpression pattern(QStringLiteral("\\A[A-Za-z0-9._~+/=-]{1,8192}\\z"));
+  return pattern.match(token).hasMatch();
+}
+}  // namespace
+
+OsmAccount::OsmAccount(QObject * parent) : QObject(parent)
+{
+  updateEdits();
+  // No background job: upload on start and when the app is put aside.
+  connect(qApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state)
+  {
+    if (state != Qt::ApplicationActive)
+      uploadChanges();
+  });
+  // Never retain an access token in ordinary settings. Migrate once, without an
+  // unexpected device-lock prompt at startup; if secure storage is locked, sign in again.
+  QString const legacy = QString::fromStdString(LoadSetting(kToken, std::string()));
+  settings::Delete(kToken);
+  settings::Delete(kImageUrl);
+  m_loggingIn = true;
+  QTimer::singleShot(0, this, [this, legacy] {
+    if (ValidToken(legacy)) StoreToken(legacy, false);
+    else LoadToken(false);
+  });
+}
+
+bool OsmAccount::loggedIn() const
+{
+  return !m_token.empty();
+}
+
+bool OsmAccount::storedSession() const
+{
+  return LoadSetting(kStored, false);
+}
+
+void OsmAccount::LoadToken(bool interactive)
+{
+  using namespace Sailfish::Secrets;
+  if (!m_secretManager) m_secretManager = new SecretManager(this);
+  auto * req = new StoredSecretRequest(this);
+  req->setManager(m_secretManager);
+  req->setIdentifier(OsmSecretId());
+  req->setUserInteractionMode(interactive ? SecretManager::SystemInteraction : SecretManager::PreventInteraction);
+  connect(req, &Request::statusChanged, this, [this, req, interactive] {
+    if (req->status() != Request::Finished) return;
+    m_loggingIn = false;
+    if (req->result().code() == Result::Succeeded) {
+      auto const token = QString::fromUtf8(req->secret().data());
+      if (ValidToken(token)) { m_token = token.toStdString(); settings::Set(kStored, true); }
+    } else if (req->result().errorCode() == Result::InvalidSecretError) {
+      settings::Delete(kStored);
+      settings::Delete(kUserName);
+      settings::Delete(kChangesets);
+    }
+    req->deleteLater();
+    emit busyChanged(); emit changed();
+    if (loggedIn()) { LoadProfile(); uploadChanges(); }
+    else if (interactive) emit loginFailed(QStringLiteral("Could not unlock the saved OpenStreetMap session. Sign in again."));
+  });
+  req->startRequest();
+}
+
+void OsmAccount::StoreToken(QString const & token, bool interactive)
+{
+  using namespace Sailfish::Secrets;
+  if (!m_secretManager) m_secretManager = new SecretManager(this);
+  auto * req = new StoreSecretRequest(this);
+  Secret secret{OsmSecretId()};
+  secret.setType(Secret::TypeBlob);
+  secret.setData(token.toUtf8());
+  req->setManager(m_secretManager);
+  req->setSecretStorageType(StoreSecretRequest::StandaloneDeviceLockSecret);
+  req->setDeviceLockUnlockSemantic(SecretManager::DeviceLockKeepUnlocked);
+  req->setAccessControlMode(SecretManager::OwnerOnlyMode);
+  req->setEncryptionPluginName(SecretManager::DefaultEncryptionPluginName);
+  req->setUserInteractionMode(interactive ? SecretManager::SystemInteraction : SecretManager::PreventInteraction);
+  req->setSecret(secret);
+  m_loggingIn = true;
+  emit busyChanged();
+  connect(req, &Request::statusChanged, this, [this, req, token] {
+    if (req->status() != Request::Finished) return;
+    bool const stored = req->result().code() == Result::Succeeded;
+    req->deleteLater();
+    m_loggingIn = false;
+    if (stored) { m_token = token.toStdString(); settings::Set(kStored, true); }
+    emit busyChanged(); emit changed();
+    if (stored) { LoadProfile(); uploadChanges(); }
+    else emit loginFailed(QStringLiteral("OpenStreetMap sign-in could not be saved securely. Sign in again after unlocking your device."));
+  });
+  req->startRequest();
+}
+
+QString OsmAccount::userName() const
+{
+  return QString::fromStdString(LoadSetting(kUserName, std::string()));
+}
+
+int OsmAccount::changesets() const
+{
+  return LoadSetting(kChangesets, -1);
+}
+
+QString OsmAccount::historyUrl() const
+{
+  return QString::fromStdString(osm::OsmOAuth::ServerAuth().GetHistoryURL(userName().toStdString()));
+}
+
+QString OsmAccount::notesUrl() const
+{
+  return QString::fromStdString(osm::OsmOAuth::ServerAuth().GetNotesURL(userName().toStdString()));
+}
+
+QString OsmAccount::imageUrl() const
+{
+  return QString::fromStdString(LoadSetting(kImageUrl, std::string()));
+}
+
+QString OsmAccount::registrationUrl() const
+{
+  return QString::fromStdString(osm::OsmOAuth::ServerAuth().GetRegistrationURL());
+}
+
+// SailNav native OAuth 2 authorisation. The existing OSM editor still owns the token,
+// profile, and pending edits. No client secret or password is needed.
+namespace
+{
+constexpr char kSailNavOsmClient[] = "AtlasFishOsmPublicClientId";
+constexpr char kSailNavDefaultOsmClient[] = "WW3sS67nRLyZvCpmep1AtoyLJV_e35eEUJM09S-FO6k";
+constexpr char kSailNavRedirect[] = "atlasfish://oauth2/osm/callback";
+constexpr char kSailNavScopes[] = "read_prefs write_api write_notes";
+
+QByteArray SailNavRandom()
+{
+  QFile random(QStringLiteral("/dev/urandom"));
+  if (!random.open(QIODevice::ReadOnly))
+    return {};
+  QByteArray bytes = random.read(32);
+  if (bytes.size() != 32)
+    return {};
+  return bytes.toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+}
+
+QByteArray SailNavForm(QList<QPair<QString, QString>> const & fields)
+{
+  QByteArray data;
+  for (auto const & field : fields)
+  {
+    if (!data.isEmpty())
+      data += '&';
+    data += QUrl::toPercentEncoding(field.first);
+    data += '=';
+    data += QUrl::toPercentEncoding(field.second);
+  }
+  return data;
+}
+}  // namespace
+
+QString OsmAccount::sailNavClientId() const
+{
+  auto const configured = LoadSetting(kSailNavOsmClient, std::string(kSailNavDefaultOsmClient));
+  return QString::fromStdString(configured.empty() ? std::string(kSailNavDefaultOsmClient) : configured);
+}
+
+bool OsmAccount::setSailNavClientId(QString const & client)
+{
+  QString const value = client.trimmed();
+  static const QRegularExpression valid(QStringLiteral("\\A[A-Za-z0-9_-]{16,200}\\z"));
+  if (loggedIn() || storedSession() || busy() || !valid.match(value).hasMatch())
+    return false;
+  CancelSailNavLogin();
+  settings::Set(kSailNavOsmClient, value.toStdString());
+  emit changed();
+  return true;
+}
+
+void OsmAccount::CancelSailNavLogin()
+{
+  m_atlasfishState.clear();
+  m_atlasfishVerifier.clear();
+  m_atlasfishLoginAge.invalidate();
+  if (m_atlasfishReply)
+  {
+    auto * reply = m_atlasfishReply.data();
+    m_atlasfishReply.clear();
+    reply->abort();
+    reply->deleteLater();
+    m_loggingIn = false;
+    emit busyChanged();
+  }
+}
+
+void OsmAccount::loginInBrowser()
+{
+  if (busy() || loggedIn())
+    return;
+  if (storedSession()) {
+    m_loggingIn = true; emit busyChanged(); LoadToken(true); return;
+  }
+  CancelSailNavLogin();
+  QString const client = sailNavClientId();
+  if (client.isEmpty())
+  {
+    emit loginFailed(QStringLiteral("Register AtlasFish and save its public Client ID under Saved & OSM."));
+    return;
+  }
+  m_atlasfishState = SailNavRandom();
+  m_atlasfishVerifier = SailNavRandom();
+  if (m_atlasfishState.isEmpty() || m_atlasfishVerifier.isEmpty())
+  {
+    CancelSailNavLogin();
+    emit loginFailed(QStringLiteral("Secure random data is unavailable. Sign-in was not started."));
+    return;
+  }
+  QByteArray const challenge = QCryptographicHash::hash(m_atlasfishVerifier, QCryptographicHash::Sha256)
+                                 .toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+  QByteArray const query = SailNavForm({{"response_type", "code"}, {"client_id", client},
+      {"redirect_uri", QString::fromLatin1(kSailNavRedirect)}, {"scope", QString::fromLatin1(kSailNavScopes)},
+      {"state", QString::fromLatin1(m_atlasfishState)}, {"code_challenge", QString::fromLatin1(challenge)},
+      {"code_challenge_method", "S256"}});
+  m_atlasfishLoginAge.start();
+  if (!QDesktopServices::openUrl(QUrl::fromEncoded(QByteArray("https://www.openstreetmap.org/oauth2/authorize?") + query)))
+  {
+    CancelSailNavLogin();
+    emit loginFailed(QStringLiteral("Could not open the browser for OpenStreetMap sign-in."));
+  }
+}
+
+void OsmAccount::LoginWithCode(QString const & callback)
+{
+  // This slot accepts the entire dedicated callback, never an unverified code.
+  QUrl const url(callback, QUrl::StrictMode);
+  if (!url.isValid() || url.scheme() != QStringLiteral("atlasfish") ||
+      url.authority() != QStringLiteral("oauth2") || url.path() != QStringLiteral("/osm/callback") ||
+      url.hasFragment() || callback.size() > 8192 || busy() || loggedIn() ||
+      m_atlasfishState.isEmpty() || !m_atlasfishLoginAge.isValid())
+    return;
+  if (m_atlasfishLoginAge.elapsed() > 10 * 60 * 1000)
+  {
+    CancelSailNavLogin();
+    emit loginFailed(QStringLiteral("Sign-in expired. Start a new browser sign-in."));
+    return;
+  }
+  QUrlQuery const query(url);
+  auto const states = query.allQueryItemValues(QStringLiteral("state"), QUrl::FullyDecoded);
+  auto const codes = query.allQueryItemValues(QStringLiteral("code"), QUrl::FullyDecoded);
+  if (states.size() != 1 || states.front().toLatin1() != m_atlasfishState)
+    return;
+  QByteArray const verifier = m_atlasfishVerifier;
+  CancelSailNavLogin();  // Consume the matching state before exchanging a code.
+  if (query.hasQueryItem(QStringLiteral("error")) || codes.size() != 1 || codes.front().isEmpty() || codes.front().size() > 2048)
+  {
+    emit loginFailed(QStringLiteral("OpenStreetMap sign-in was cancelled or returned an invalid response."));
+    return;
+  }
+  QByteArray const form = SailNavForm({{"grant_type", "authorization_code"}, {"code", codes.front()},
+      {"client_id", sailNavClientId()}, {"redirect_uri", QString::fromLatin1(kSailNavRedirect)},
+      {"code_verifier", QString::fromLatin1(verifier)}});
+  QNetworkRequest request(QUrl(QStringLiteral("https://www.openstreetmap.org/oauth2/token")));
+  request.setRawHeader("User-Agent", "AtlasFish/0.5.4");
+  request.setRawHeader("Accept", "application/json");
+#if QT_VERSION >= QT_VERSION_CHECK(5, 9, 0)
+  request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+#elif QT_VERSION >= QT_VERSION_CHECK(5, 6, 0)
+  request.setAttribute(QNetworkRequest::FollowRedirectsAttribute, false);
+#endif
+  request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/x-www-form-urlencoded"));
+  request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
+  request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
+  request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
+  request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
+  m_loggingIn = true;
+  emit busyChanged();
+  auto * reply = m_atlasfishNetwork.post(request, form);
+  m_atlasfishReply = reply;
+  QPointer<QNetworkReply> guard(reply);
+  connect(reply, &QNetworkReply::readyRead, this, [guard]() {
+    if (guard && guard->bytesAvailable() > 65536)
+    {
+      guard->setProperty("atlasfishOversize", true);
+      guard->abort();
+    }
+  });
+  QTimer::singleShot(20000, this, [this, guard]() {
+    if (guard && m_atlasfishReply.data() == guard.data() && !guard->isFinished())
+    {
+      guard->setProperty("atlasfishTimeout", true);
+      guard->abort();
+    }
+  });
+  connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+    if (m_atlasfishReply.data() != reply)
+      return;
+    m_atlasfishReply.clear();
+    m_loggingIn = false;
+    int const status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    auto const networkError = reply->error();
+    bool const redirected = reply->attribute(QNetworkRequest::RedirectionTargetAttribute).isValid() ||
+                            (status >= 300 && status < 400);
+    bool const oversized = reply->property("atlasfishOversize").toBool() || reply->bytesAvailable() > 65536;
+    bool const timedOut = reply->property("atlasfishTimeout").toBool() || networkError == QNetworkReply::TimeoutError;
+    bool const validReply = networkError == QNetworkReply::NoError && status == 200 && !redirected && !oversized && !timedOut;
+    // Parse bounded error responses too. Never display or log the response body,
+    // error_description, tokens, the callback URL, authorisation code or verifier.
+    QJsonObject const result = !oversized && !redirected && !timedOut
+        ? QJsonDocument::fromJson(reply->readAll()).object() : QJsonObject();
+    reply->deleteLater();
+    QString const token = result.value(QStringLiteral("access_token")).toString();
+    QString const type = result.value(QStringLiteral("token_type")).toString();
+    QStringList const granted = result.value(QStringLiteral("scope")).toString().split(' ', QString::SkipEmptyParts);
+    bool const scopeOK = !result.contains(QStringLiteral("scope")) ||
+      (granted.contains(QStringLiteral("read_prefs")) && granted.contains(QStringLiteral("write_api")) && granted.contains(QStringLiteral("write_notes")));
+    static const QRegularExpression tokenPattern(QStringLiteral("\\A[A-Za-z0-9._~+/=-]{1,8192}\\z"));
+    if (!validReply || !scopeOK || type.compare(QStringLiteral("Bearer"), Qt::CaseInsensitive) != 0 ||
+        !tokenPattern.match(token).hasMatch() || loggedIn())
+    {
+      emit busyChanged();
+      QString reason;
+      QString const error = result.value(QStringLiteral("error")).toString();
+      if (oversized || redirected)
+        reason = QStringLiteral("Unexpected sign-in response. Try again.");
+      else if (timedOut)
+        reason = QStringLiteral("OpenStreetMap did not respond in time. Try again.");
+      else if (networkError == QNetworkReply::SslHandshakeFailedError)
+        reason = QStringLiteral("Could not establish a secure connection to OpenStreetMap.");
+      else if (error == QStringLiteral("invalid_client") || error == QStringLiteral("unauthorized_client"))
+        reason = QStringLiteral("OpenStreetMap rejected the application. Check the public OAuth registration.");
+      else if (error == QStringLiteral("invalid_grant"))
+        reason = QStringLiteral("OpenStreetMap rejected or expired the sign-in code. Start a new sign-in.");
+      else if (error == QStringLiteral("invalid_scope") || (validReply && !scopeOK))
+        reason = QStringLiteral("OpenStreetMap did not grant the required map and note permissions.");
+      else if (error == QStringLiteral("access_denied"))
+        reason = QStringLiteral("OpenStreetMap access was denied.");
+      else if (status == 429)
+        reason = QStringLiteral("Too many requests to OpenStreetMap. Try again later.");
+      else if (status >= 500)
+        reason = QStringLiteral("OpenStreetMap is temporarily unavailable. Try again later.");
+      else if (status == 0)
+        reason = QStringLiteral("Could not connect to OpenStreetMap. Check your connection and try again.");
+      else if (validReply)
+        reason = QStringLiteral("OpenStreetMap returned an invalid sign-in response.");
+      else
+        reason = QStringLiteral("OpenStreetMap rejected the sign-in request.");
+      if (status >= 100 && status <= 599)
+        reason += QStringLiteral(" (HTTP %1)").arg(status);
+      emit loginFailed(reason);
+      return;
+    }
+    // Only an owner-only encrypted secret is accepted; never fall back to plaintext.
+    StoreToken(token, true);
+  });
+}
+
+
+
+void OsmAccount::logout()
+{
+  if (busy()) return;
+  CancelSailNavLogin();
+  using namespace Sailfish::Secrets;
+  if (!m_secretManager) m_secretManager = new SecretManager(this);
+  auto * req = new DeleteSecretRequest(this);
+  req->setManager(m_secretManager);
+  req->setIdentifier(OsmSecretId());
+  req->setUserInteractionMode(SecretManager::SystemInteraction);
+  m_loggingIn = true;
+  emit busyChanged();
+  connect(req, &Request::statusChanged, this, [this, req] {
+    if (req->status() != Request::Finished) return;
+    bool const removed = req->result().code() == Result::Succeeded ||
+                         req->result().errorCode() == Result::InvalidSecretError;
+    req->deleteLater(); m_loggingIn = false;
+    if (removed) {
+      m_token.clear();
+      settings::Delete(kStored);
+      settings::Delete(kToken);
+      settings::Delete(kUserName);
+      settings::Delete(kChangesets);
+      settings::Delete(kImageUrl);
+    } else emit loginFailed(QStringLiteral("Could not remove the saved OpenStreetMap session. Try again."));
+    emit busyChanged(); emit changed();
+  });
+  req->startRequest();
+}
+
+void OsmAccount::LoadProfile()
+{
+  QPointer<OsmAccount> self(this);
+  GetPlatform().RunTask(Platform::Thread::Network, [self, token = m_token]
+  {
+    osm::UserPreferences prefs;
+    try
+    {
+      prefs = osm::ServerApi06(osm::OsmOAuth::ServerAuth(token)).GetUserPreferences();
+    }
+    catch (std::exception const &)
+    {
+      LOG(LWARNING, ("Could not load OSM user preferences"));
+      return;
+    }
+
+    GetPlatform().RunTask(Platform::Thread::Gui, [self, prefs, token]
+    {
+      // Logged out meanwhile.
+      if (!self || self->m_token != token)
+        return;
+      settings::Set(kUserName, prefs.m_displayName);
+      settings::Set(kChangesets, static_cast<int>(prefs.m_changesets));
+      settings::Delete(kImageUrl);
+      emit self->changed();
+    });
+  });
+}
+
+void OsmAccount::uploadChanges()
+{
+  // A new edit or note counts even when it can't go up yet.
+  updateEdits();
+  auto const token = m_token;
+  if (token.empty() || busy())
+    return;
+
+  m_uploading = true;
+  emit busyChanged();
+  // CoMaps uploads synchronously, and calls back only if there were edits to upload.
+  QPointer<OsmAccount> self(this);
+  GetPlatform().RunTask(Platform::Thread::Network, [self, token]
+  {
+    bool uploaded = false;
+    auto const onFinish = [&uploaded](osm::Editor::UploadResult result)
+    { uploaded = result == osm::Editor::UploadResult::Success; };
+    // Identify this independent application in OSM edits.
+    osm::Editor::Instance().UploadChanges(
+        token, {{"created_by", "AtlasFish " OMIM_OS_NAME " 0.5.4"}}, onFinish);
+
+    GetPlatform().RunTask(Platform::Thread::Gui, [self, uploaded]
+    {
+      if (!self)
+        return;
+      self->m_uploading = false;
+      emit self->busyChanged();
+      self->updateEdits();
+      if (uploaded)
+        self->LoadProfile();
+    });
+  });
+}
+
+void OsmAccount::updateEdits()
+{
+  auto const stats = osm::Editor::Instance().GetStats();
+  m_pendingEdits = static_cast<int>(stats.m_edits.size() - stats.m_uploadedCount);
+  m_lastUpload = stats.m_lastUploadTimestamp == base::INVALID_TIME_STAMP
+                   ? QDateTime()
+                   : QDateTime::fromTime_t(static_cast<uint>(stats.m_lastUploadTimestamp));
+  emit editsChanged();
+}
+}  // namespace sailfish

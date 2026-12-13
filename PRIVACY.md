@@ -1,0 +1,65 @@
+# Privacy
+
+AtlasFish stores maps, bookmarks, tracks, saved places, preferences, downloaded
+voices and offline transport data on the device. Online features communicate
+with the services listed below.
+
+## Local storage and accounts
+
+HERE keys and OpenStreetMap tokens use Sailfish Secrets. Sign-in credentials are
+entered in the service's browser flow; the application uses its resulting token.
+The OAuth client identifier and callback scheme are public application metadata.
+
+A locked or unavailable Secrets service can require another sign-in. Old backups
+may contain tokens from earlier storage formats. Removing a local token does
+not revoke the corresponding service authorisation.
+
+Automatic bookmark backups default to application storage. Explicitly selected
+external folders and existing backups are retained. Private file permissions do
+not encrypt every application file, and filesystem support can affect backup
+availability.
+
+## Online services
+
+| Feature | Service and request data |
+|---|---|
+| Map discovery and downloads | CoMaps metadata service and selected mirrors: map/version requests, application headers and network metadata |
+| Public transport and live updates | Transitous: endpoints, journey time, preferences and itinerary identifiers; position can be used for replacement journeys |
+| Optional HERE integration | HERE: routing inputs, location and the configured service key |
+| Offline transport data downloads | Selected dataset source: requested region and data |
+| Online postcode lookup | Postcodes.io: the complete postcode when local lookup does not resolve it |
+| OpenStreetMap sign-in and contributions | OpenStreetMap: authorisation, profile and submitted edits or notes |
+| Voice downloads | Official release delivery services: requested model asset and network metadata |
+| Sharing and external applications | The information selected for the receiving application |
+
+Services can receive the device's IP address and ordinary connection metadata.
+Transitous requests identify AtlasFish and its public project contact,
+`newuser124531@proton.me`, in the User-Agent header. This address belongs to the
+project; the header does not contain the device user's email address.
+
+Provider retention policies apply independently of AtlasFish. Browser cookies
+are managed by the browser used for sign-in.
+
+## User controls
+
+- Use downloaded maps and compatible offline transport data when online requests
+  are unnecessary.
+- Disable online postcode lookup in Settings to keep that fallback off.
+- Control live journey updates through the transport settings.
+- Choose what to share through the system share sheet.
+- Sign out and revoke obsolete service authorisations when retiring an account or app.
+
+Installed voice models synthesise speech locally. Downloading a model does not
+send navigation text to the model host. OpenStreetMap contributions are public;
+queued edits can upload when the account is signed in.
+
+## Diagnostics
+
+Application diagnostics are opt-in and record event metadata instead of raw
+message text. Helper processes and inherited components can produce additional
+output. Review logs and screenshots before sharing them.
+
+Build reports, source-review exports, private marker lists and device samples
+remain local to the development workflow. Repository history and historic release
+assets are reviewed separately before a change in distribution. See
+[release evidence](docs/audit-workflow.md).

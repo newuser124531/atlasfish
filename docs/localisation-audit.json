@@ -1,0 +1,117 @@
+{
+  "CoverPage.qml": [
+    "AtlasFish"
+  ],
+  "ExploreToolsPage.qml": [
+    "Contribute to OpenStreetMap",
+    "Delete saved journey"
+  ],
+  "JourneyTimelinePage.qml": [
+    "Check station departures or replan."
+  ],
+  "MapPage.qml": [
+    "layers_option_buildings-3d",
+    "layers_option_contour-lines",
+    "layers_option_outdoor"
+  ],
+  "OfflineBoardsPage.qml": [
+    "Departures now",
+    "Later (+30 min)",
+    "Refresh installed packs",
+    "Timetable pack"
+  ],
+  "OnlineTransitPanel.qml": [
+    "Confirm next stop passed",
+    "Follow saved route offline",
+    "Offline progress saved after each leg. Resume requires confirmation.",
+    "Offline timetable · walking times estimated.",
+    "Options",
+    "Planned departure has passed. Refresh or replan; do not assume the service is waiting.",
+    "Repeat voice",
+    "Start or resume at leg",
+    "Times may have expired. Confirm you are at the selected leg and check actual departures, boarding and alighting. No new timetable is calculated. Walking guidance needs a location update."
+  ],
+  "OpeningFilterPage.qml": [
+    "Uses local time and recorded opening hours."
+  ],
+  "OpeningHoursPage.qml": [
+    "Mo-Fr 09:00-18:00"
+  ],
+  "PersonalPlacesPage.qml": [
+    "Clear saved place"
+  ],
+  "ProviderSettingsPage.qml": [
+    "Enable HERE",
+    "Forget key",
+    "HERE",
+    "HERE API key",
+    "HERE credentials",
+    "Requires a compatible HERE plan. Charges may apply.",
+    "Save key",
+    "Transitous"
+  ],
+  "RegionalBoardsPage.qml": [
+    "Application ID",
+    "Application key",
+    "Barcelona - TMB buses",
+    "Bus line",
+    "Bus stop code",
+    "Find TfL stops",
+    "Find nearby stops",
+    "Get bus predictions",
+    "London - TfL",
+    "NaPTAN code",
+    "Optional API key",
+    "Optional service settings",
+    "Provider",
+    "Refresh predictions",
+    "Requests send the entered stop or station name and API credentials to the selected provider over HTTPS. Keys remain in application memory for this session only. No background requests.",
+    "Station or stop name",
+    "Stop code on sign",
+    "TMB application ID",
+    "TMB application key",
+    "TfL app key (optional)",
+    "TfL stop identifier",
+    "Tube and rail service status",
+    "e.g. Oxford Circus"
+  ],
+  "RoutingOptionsPage.qml": [
+    "Optimise intermediate stops",
+    "Waypoint ordering",
+    "avoid_ferry",
+    "avoid_motorways",
+    "avoid_paved",
+    "avoid_steps",
+    "avoid_tolls",
+    "avoid_unpaved"
+  ],
+  "SailNavAboutPage.qml": [
+    "AtlasFish",
+    "Transitous",
+    "© OpenStreetMap contributors · ODbL"
+  ],
+  "SailNavAccountSetupPage.qml": [
+    "Edits are public; saved places remain separate.",
+    "OpenStreetMap",
+    "Sign in securely using OpenStreetMap. Your password is entered on the OpenStreetMap website, not in AtlasFish."
+  ],
+  "SailNavSharePage.qml": [
+    "Compose email",
+    "Copy to clipboard",
+    "Review before sharing. The following text includes location or journey information."
+  ],
+  "StationBoardPage.qml": [
+    "Favourite stops",
+    "Hold a departure to save its stop. Times are snapshots; check service signs.",
+    "Later +30 min",
+    "No upcoming departures found at this location."
+  ],
+  "TransitPlannerPage.qml": [
+    "Depart at",
+    "Service options",
+    "Service settings"
+  ],
+  "VoicePage.qml": [
+    "Speech Note"
+  ]
+}

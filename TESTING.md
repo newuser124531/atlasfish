@@ -1,0 +1,74 @@
+# Testing
+
+Record the application version, package checksum, device, Sailfish OS version,
+map/data versions and tested scenarios. Use synthetic journeys and account data
+where possible, and run navigation tests while stationary, as a passenger or with
+an appropriate replay setup.
+
+## Local checks
+
+Run checks from the repository root:
+
+```bash
+for test in tests/test_*.py; do
+  case "$test" in *test_expat_security_pin.py) continue;; esac
+  python3 "$test"
+done
+node tests/test_endpoint_picker.js
+python3 tests/test_expat_security_pin.py /path/to/upstream-expat-checkout
+```
+
+The fixtures require Python 3, a C/C++ compiler, CMake, Ninja, Git and pkg-config.
+Saved-search checks require Qt 5 Core/Gui development files. QML parsing uses
+PyQt5 and reports unavailable Sailfish imports separately from syntax failures.
+Run native imports and device behaviour in the Sailfish SDK and on the phone.
+
+Coverage includes routing defaults, endpoint editing and swapping, saved-label
+ranking, HTTP identity, dependency pins and rollback, Expat build compatibility,
+voice-runtime CLI handling, privacy scanning and release evidence.
+`test_package_permissions.py` stages files under `umask 077`, detects unreadable
+installed directories and notices, and verifies permission repair without changes
+to file bytes, executable modes or external link targets.
+
+Local fixtures complement the native build. QML parsing outside the SDK does not
+validate Sailfish imports or the live user interface.
+
+## Device regression checklist
+
+| Area | Check |
+|---|---|
+| Installation | Update over an existing package; verify data, launch, permissions and rollback package |
+| Maps and search | Render downloaded maps; search addresses and places; test download, pause, resume and low storage |
+| Direction requests | To X defaults to current position or asks for an origin; From X immediately asks for a destination |
+| Endpoint editing | Edit both endpoints during planning, native guidance and transport guidance; cancel and confirm search/map choices |
+| Endpoint swapping | Swap during planning and both kinds of guidance; verify stops, current-position destinations, incomplete routes and fresh online results |
+| Saved-label search | Exact Work North first; case/accents/partial words; toggle off/on and restart; rename/delete/import; hidden lists; endpoint selection and hours filters |
+| Location | Test absent, late, stale and inaccurate fixes; preserve manual point choices |
+| Routes | Check each mode, genuine alternatives, selection, stops, reverse and restore |
+| Public transport | Test provider selection, refresh, offline data, boarding/alighting, missed connections and accepted/declined replacements |
+| Voice | Preview and play guidance; check mute, volume, Bluetooth, screen lock and same-language fallback |
+| Language and layout | Check representative scripts, right-to-left text, plural forms, text fit, rotation and screen cutouts |
+| Accounts | Exercise sign-in, locked/unavailable Secrets, sign-out, restart and key persistence |
+| Data and sharing | Import/export synthetic bookmarks and tracks; verify backups and system sharing |
+| Interruptions | Lock/unlock, background/resume, network loss and process restart |
+
+## Voice installation
+
+Test one compatible pack through download, cancellation, preparation, selection,
+restart and offline playback. Exercise a missing checksum, damaged archive, wrong
+hash, insufficient storage and unsupported model family. Failed preparation must
+leave an existing working pack intact. Verify models that share files are removed
+consistently.
+
+Inspect `voice-runtime-help.txt` for actual program output and exit status. This
+checks the CLI; speech synthesis and playback require a real preview or journey.
+
+## Release evidence
+
+The build checks exact source content, native dependency linkage/API behaviour,
+locale consistency, staged files and the final RPM. Review the generated reports
+and unresolved findings before publication. See [release evidence](docs/audit-workflow.md)
+and [release validation](docs/production-validation.md).
+
+Measure performance using the [battery testing procedure](docs/battery-testing.md)
+with comparable baseline conditions. Record failures as well as successful cases.

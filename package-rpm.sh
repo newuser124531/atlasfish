@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Finalize a staged AtlasFish package without compiling the application.
+set -euo pipefail
+umask 077
+unset PYTHONOPTIMIZE
+[ "$#" -eq 4 ] || { echo 'Usage: bash package-rpm.sh WORK PACKAGE INPUT_STAMP MARKERS' >&2; exit 1; }
+WORK=$(cd "$1" && pwd)
+PKG=$(cd "$2" && pwd)
+STAMP=$3
+MARKERS=$4
+KIT=$(cd "$(dirname "$0")" && pwd)
+export PATH="$WORK/build-tools/bin:$PATH"
+cd "$PKG"
+python3 "$KIT/package_permissions.py" "$PWD/stage"
+python3 "$KIT/privacy_audit.py" "$PWD/stage" --mode stage --markers-file "$MARKERS" --fail-hard > payload-privacy.json
+mkdir -p rpmbuild/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
+rpmbuild -bb --define "_topdir $PWD/rpmbuild" --define "atlasfish_stage $PWD/stage" --define "_buildhost atlasfish-build" "$WORK/source/atlasfish-dev/atlasfish.spec"
+p="$PWD/rpmbuild/RPMS/aarch64/atlasfish-0.5.4-1.aarch64.rpm"
+test "$(rpm -qp --qf '%{NAME} %{VERSION} %{RELEASE} %{ARCH}' "$p")" = 'atlasfish 0.5.4 1 aarch64'
+if python3 "$KIT/audit_rpm_headers.py" "$p" --markers-file "$MARKERS" --fail-hard > final-rpm-headers.json; then
+  :
+else
+  status=$?
+  echo 'Final RPM header check failed. Report: final-rpm-headers.json' >&2
+  cat final-rpm-headers.json >&2
+  exit "$status"
+fi
+rpm -qpl "$p" > rpm-files.txt
+rpm -qp --qf '[%{FILENAMES}\t%{FILEMODES:perms}\t%{FILEUSERNAME}\t%{FILEGROUPNAME}\n]' "$p" > rpm-permissions.txt
+# Fail the build before publishing if the RPM would reinstall the original bug.
+if ! grep -Fxq $'/usr/share/atlasfish/voice/catalogue.json\t-rw-r--r--\troot\troot' rpm-permissions.txt; then
+  echo 'RPM voice catalogue permissions are incorrect; refusing to publish.' >&2; exit 1
+fi
+# Scan the actual final RPM, not just the pre-strip staging directory.
+if python3 "$KIT/audit_payload.py" "$p" --markers-file "$MARKERS" --fail-hard > final-rpm-privacy.json; then
+  :
+else
+  status=$?
+  echo 'Final RPM payload check failed. Report: final-rpm-privacy.json' >&2
+  cat final-rpm-privacy.json >&2
+  exit "$status"
+fi
+python3 "$KIT/dependency_evidence.py" "$PWD/stage" "$p" > dependency-evidence.json
+python3 "$KIT/dependency_upgrade.py" bind "$WORK/source" --output "$PWD/dependency-security.json" --rpm "$p"
+rpm -qp --scripts "$p" > rpm-scriptlets.txt
+if [ -s rpm-scriptlets.txt ]; then echo 'Unexpected package scriptlets; review required.' >&2; exit 1; fi
+# Inherited-source audit and managed source snapshot are local evidence, not public release assets.
+python3 "$KIT/source_evidence.py" "$WORK/source" "$PWD" --identity "$WORK/http-identity-054-$STAMP.json" --voice-lock "$KIT/voice-assets.lock.json" --markers-file "$MARKERS"
+python3 "$KIT/collect_build_inputs.py" "$WORK/source" "$WORK/build" "$PWD" --markers-file "$MARKERS"
+cp "$WORK/source/comapsfish-dev/integration.json" integration.json
+cp "$WORK/source-privacy-054-$STAMP.json" source-privacy.json
+cp "$WORK/http-identity-054-$STAMP.json" http-identity.json
+cp "$WORK/sdk-packages-054-$STAMP.txt" sdk-packages.txt
+cp "$WORK/cdn-audit-054-$STAMP.txt" cdn-audit.txt
+find stage -type f | sort > staged-files.txt
+cp "$p" atlasfish-0.5.4-1.aarch64.rpm
+
+printf 'Build output: %s\n' "$PKG"

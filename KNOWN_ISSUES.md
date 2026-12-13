@@ -1,0 +1,53 @@
+# Known issues
+
+This page records current limitations and the validation still needed for release
+maintenance. Version history belongs in the [changelog](CHANGELOG.md).
+
+## Routing and public transport
+
+- Native alternatives use a bounded set of avoidance profiles. A journey may have
+  one calculated route; this is not a general k-shortest-path search.
+- Offline network results estimate movement through the network. Timetables and
+  live departures require the corresponding data or online service.
+- Live updates, recovery from a missed connection and replacement journeys depend
+  on provider coverage, connectivity and location quality. HERE and Transitous
+  offer different refresh behaviour.
+- Some native map transit steps lack a verified individual duration. Those times
+  are left unspecified.
+
+## Location
+
+Location availability and accuracy depend on Sailfish OS and the device. Without
+a usable position, choose a route origin manually. Existing manual endpoints
+remain editable when a position becomes available.
+
+## Languages and voices
+
+Translation coverage varies across inherited and application-specific text.
+Some status and error messages still fall back to the reference language. Font
+shaping, right-to-left layout and text fit need testing across supported devices.
+
+Optional voice availability depends on publisher checksums, the bundled runtime
+and installed phrase catalogues. A language can support public transport speech
+without native road turn prompts. [Voice guidance](docs/voices.md) explains these
+differences.
+
+## Storage and accounts
+
+A locked or unavailable Secrets service can require another sign-in. Older device
+backups may retain credentials from earlier storage formats. External filesystems
+may not support the permissions required for private bookmark backups.
+
+## Validation record
+
+AtlasFish 0.5.4 passed native ARM64 compilation, linked dependency API checks and
+final RPM checks. Installation, launch, maps, routing and voice were reported
+working on Jolla Phone (2026), Sailfish OS 5.2.0.22. See the
+[package and device record](docs/production-validation.md) for the exact checksum
+and scope.
+
+Battery measurements, broad language/layout coverage and the complete
+interruption matrix remain maintenance work. System libraries and the prebuilt
+speech runtime require their own security and licensing maintenance. The
+[dependency review](docs/dependencies.md) records the selected native revisions
+and advisory-query limits.

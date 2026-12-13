@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.5.4
+
+Initial public release, bringing together offline maps and navigation,
+public transport planning, local speech, saved places and editable route endpoints.
+
+- Include five upstream Expat fixes after the 2.11.0 release.
+- Preserve current-position defaults and endpoint editing during guidance.
+- Swap origin and destination in planning and guidance, including fresh online transit options.
+- Search saved-place labels before map results, with a remembered include/exclude switch.
+- Add package-header privacy checks and neutral package metadata.
+- Provide application source, pinned build inputs, notices and release tools.
+- Consolidate the native build and remove superseded update and recovery tools.
+- Record Jolla Phone (2026), Sailfish OS 5.2.0.22 functional validation.
+
+Current constraints and release validation are recorded in [known issues](KNOWN_ISSUES.md).

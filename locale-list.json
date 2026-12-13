@@ -1,0 +1,237 @@
+[
+  {
+    "code": "en",
+    "name": "English",
+    "qtLocale": "en_GB"
+  },
+  {
+    "code": "ar",
+    "name": "العربية",
+    "qtLocale": "ar"
+  },
+  {
+    "code": "eu",
+    "name": "Euskara",
+    "qtLocale": "eu_ES"
+  },
+  {
+    "code": "bn",
+    "name": "বাংলা",
+    "qtLocale": "bn_BD"
+  },
+  {
+    "code": "bg",
+    "name": "Български",
+    "qtLocale": "bg_BG"
+  },
+  {
+    "code": "ca",
+    "name": "Català",
+    "qtLocale": "ca_ES"
+  },
+  {
+    "code": "zh-Hans",
+    "name": "普通话（简体）",
+    "qtLocale": "zh_CN"
+  },
+  {
+    "code": "zh-Hant",
+    "name": "國語（繁體・台灣）",
+    "qtLocale": "zh_TW"
+  },
+  {
+    "code": "zh-HK",
+    "name": "中文（繁體・香港）",
+    "qtLocale": "zh_HK"
+  },
+  {
+    "code": "yue",
+    "name": "粵語",
+    "qtLocale": "zh_HK"
+  },
+  {
+    "code": "hr",
+    "name": "Hrvatski",
+    "qtLocale": "hr_HR"
+  },
+  {
+    "code": "cs",
+    "name": "Čeština",
+    "qtLocale": "cs_CZ"
+  },
+  {
+    "code": "da",
+    "name": "Dansk",
+    "qtLocale": "da_DK"
+  },
+  {
+    "code": "nl",
+    "name": "Nederlands",
+    "qtLocale": "nl_NL"
+  },
+  {
+    "code": "et",
+    "name": "Eesti",
+    "qtLocale": "et_EE"
+  },
+  {
+    "code": "fi",
+    "name": "Suomi",
+    "qtLocale": "fi_FI"
+  },
+  {
+    "code": "fr",
+    "name": "Français",
+    "qtLocale": "fr_FR"
+  },
+  {
+    "code": "gl",
+    "name": "Galego",
+    "qtLocale": "gl_ES"
+  },
+  {
+    "code": "de",
+    "name": "Deutsch",
+    "qtLocale": "de_DE"
+  },
+  {
+    "code": "el",
+    "name": "Ελληνικά",
+    "qtLocale": "el_GR"
+  },
+  {
+    "code": "he",
+    "name": "עברית",
+    "qtLocale": "he_IL"
+  },
+  {
+    "code": "hi",
+    "name": "हिन्दी",
+    "qtLocale": "hi_IN"
+  },
+  {
+    "code": "hu",
+    "name": "Magyar",
+    "qtLocale": "hu_HU"
+  },
+  {
+    "code": "id",
+    "name": "Bahasa Indonesia",
+    "qtLocale": "id_ID"
+  },
+  {
+    "code": "it",
+    "name": "Italiano",
+    "qtLocale": "it_IT"
+  },
+  {
+    "code": "ja",
+    "name": "日本語",
+    "qtLocale": "ja_JP"
+  },
+  {
+    "code": "ko",
+    "name": "한국어",
+    "qtLocale": "ko_KR"
+  },
+  {
+    "code": "lv",
+    "name": "Latviešu",
+    "qtLocale": "lv_LV"
+  },
+  {
+    "code": "lt",
+    "name": "Lietuvių",
+    "qtLocale": "lt_LT"
+  },
+  {
+    "code": "ms",
+    "name": "Bahasa Melayu",
+    "qtLocale": "ms_MY"
+  },
+  {
+    "code": "nb",
+    "name": "Norsk bokmål",
+    "qtLocale": "nb_NO"
+  },
+  {
+    "code": "fa",
+    "name": "فارسی",
+    "qtLocale": "fa_IR"
+  },
+  {
+    "code": "pl",
+    "name": "Polski",
+    "qtLocale": "pl_PL"
+  },
+  {
+    "code": "pt",
+    "name": "Português",
+    "qtLocale": "pt_PT"
+  },
+  {
+    "code": "ro",
+    "name": "Română",
+    "qtLocale": "ro_RO"
+  },
+  {
+    "code": "ru",
+    "name": "Русский",
+    "qtLocale": "ru_RU"
+  },
+  {
+    "code": "sr",
+    "name": "Српски",
+    "qtLocale": "sr_RS"
+  },
+  {
+    "code": "sk",
+    "name": "Slovenčina",
+    "qtLocale": "sk_SK"
+  },
+  {
+    "code": "sl",
+    "name": "Slovenščina",
+    "qtLocale": "sl_SI"
+  },
+  {
+    "code": "es",
+    "name": "Español",
+    "qtLocale": "es_ES"
+  },
+  {
+    "code": "sw",
+    "name": "Kiswahili",
+    "qtLocale": "sw_TZ"
+  },
+  {
+    "code": "sv",
+    "name": "Svenska",
+    "qtLocale": "sv_SE"
+  },
+  {
+    "code": "th",
+    "name": "ไทย",
+    "qtLocale": "th_TH"
+  },
+  {
+    "code": "tr",
+    "name": "Türkçe",
+    "qtLocale": "tr_TR"
+  },
+  {
+    "code": "uk",
+    "name": "Українська",
+    "qtLocale": "uk_UA"
+  },
+  {
+    "code": "ur",
+    "name": "اردو",
+    "qtLocale": "ur_PK"
+  },
+  {
+    "code": "vi",
+    "name": "Tiếng Việt",
+    "qtLocale": "vi_VN"
+  }
+]

@@ -1,0 +1,115 @@
+#pragma once
+
+#include <QFileInfo>
+#include <QObject>
+#include <QProcess>
+#include <QStringList>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <functional>
+#include <memory>
+
+namespace sailfish
+{
+// A separate process confines the neural runtime and prevents inference from blocking the UI.
+// No network calls. A new utterance supersedes pending speech; a stop cancels both processes.
+class NeuralVoice : public QObject
+{
+public:
+  explicit NeuralVoice(QObject * parent) : QObject(parent) {}
+  ~NeuralVoice() override { Stop(); }
+
+  bool Available(QString const & code) const
+  {
+    return !code.isEmpty() && m_failedCode != code && QFileInfo(Engine()).isExecutable() && QFileInfo(Player()).isExecutable();
+  }
+  void Reset() { m_failedCode.clear(); }
+  void Stop()
+  {
+    ++m_generation;
+    if (m_process)
+    {
+      auto * process = m_process;
+      m_process = nullptr;
+      // Cleanup is connected independently; do not block the map thread waiting for a child.
+      process->kill();
+      if (process->state() == QProcess::NotRunning) process->deleteLater();
+    }
+  }
+
+  bool Speak(QStringList const & texts, int volume, QString const & code, QStringList const & modelArgs, std::function<void()> failed)
+  {
+    if (!Available(code) || texts.isEmpty() || modelArgs.isEmpty()) return false;
+    QString text = texts.join(QStringLiteral(". ")).simplified().left(480);
+    if (text.isEmpty()) return true;
+    // Treat text as one argument, never as options or a shell command.
+    if (text.startsWith('-')) text.prepend(QStringLiteral(". "));
+    Stop();
+    auto const generation = m_generation;
+    auto dir = std::make_shared<QTemporaryDir>();
+    if (!dir->isValid()) { m_failedCode = code; return false; }
+    QString const wav = dir->path() + QStringLiteral("/prompt.wav");
+    auto * synth = NewProcess(dir);
+    m_process = synth;
+    auto const fail = [this, generation, failed, code]
+    {
+      if (generation != m_generation) return;
+      m_failedCode = code;
+      Stop();
+      failed();
+    };
+    connect(synth, static_cast<void (QProcess::*)(QProcess::ProcessError)>(&QProcess::error), this,
+            [fail](QProcess::ProcessError) { fail(); });
+    connect(synth, static_cast<void (QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished), this,
+            [this, generation, dir, wav, volume, fail](int code, QProcess::ExitStatus status)
+    {
+      if (generation != m_generation) return;
+      m_process = nullptr;
+      if (status != QProcess::NormalExit || code != 0 || QFileInfo(wav).size() < 44 || QFileInfo(wav).size() > 4000000)
+      { fail(); return; }
+      auto * audio = NewProcess(dir);
+      m_process = audio;
+      connect(audio, static_cast<void (QProcess::*)(QProcess::ProcessError)>(&QProcess::error), this,
+              [fail](QProcess::ProcessError) { fail(); });
+      connect(audio, static_cast<void (QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished), this,
+              [this, generation, fail](int code, QProcess::ExitStatus status)
+      {
+        if (generation != m_generation) return;
+        m_process = nullptr;
+        if (code || status != QProcess::NormalExit) fail();
+      });
+      audio->start(Player(), QStringList{wav, QString::number(volume)});
+      QTimer::singleShot(30000, this, [this, generation, audio, fail]
+      { if (generation == m_generation && m_process == audio) fail(); });
+    });
+    QStringList args{QStringLiteral("--num-threads=2")};
+    args += modelArgs;
+    args << QStringLiteral("--output-filename=") + wav << text;
+    synth->start(Engine(), args);
+    // Neural models differ in initialisation time on ARM64. Keep cancellation immediate.
+    QTimer::singleShot(15000, this, [this, generation, synth, fail]
+    { if (generation == m_generation && m_process == synth) fail(); });
+    return true;
+  }
+
+private:
+  static QString Engine() { return QStringLiteral("/usr/bin/atlasfish-neural-tts"); }
+  static QString Player() { return QStringLiteral("/usr/bin/atlasfish-voice-player"); }
+  QProcess * NewProcess(std::shared_ptr<QTemporaryDir> const & dir)
+  {
+    auto * process = new QProcess(this);
+    process->setStandardOutputFile(QStringLiteral("/dev/null"));
+    process->setStandardErrorFile(QStringLiteral("/dev/null"));
+    // Keep the private WAV directory alive until both synthesis and playback have ended.
+    connect(process, &QObject::destroyed, this, [dir] {});
+    connect(process, static_cast<void (QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
+            process, &QObject::deleteLater);
+    connect(process, static_cast<void (QProcess::*)(QProcess::ProcessError)>(&QProcess::error), process,
+            [process](QProcess::ProcessError e) { if (e == QProcess::FailedToStart) process->deleteLater(); });
+    return process;
+  }
+  QProcess * m_process = nullptr;
+  unsigned long long m_generation = 0;
+  QString m_failedCode;
+};
+}  // namespace sailfish

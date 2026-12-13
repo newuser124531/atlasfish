@@ -1,0 +1,75 @@
+name: Build AtlasFish RPM
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atlasfish-rpm-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Restore pinned native source
+        id: source-cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: work/source
+          key: native-source-cf762-054-2c41c1fa-${{ hashFiles('source-manifest.json', 'docs/dependency-pins.json', 'voice-assets.lock.json') }}
+      - name: Prepare native build inputs
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rpm2cpio cpio
+          mkdir -p work/bootstrap work/build-tools/bin output
+          curl --fail --location --retry 3 \
+            https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-arm64 \
+            -o work/build-tools/bin/jq
+          echo '8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309  work/build-tools/bin/jq' | sha256sum -c -
+          chmod 755 work/build-tools/bin/jq
+          curl --fail --location --retry 3 \
+            https://github.com/newuser124531/atlasfish/releases/download/v0.5.4/atlasfish-0.5.4-1.aarch64.rpm \
+            -o work/atlasfish-0.5.4.rpm
+          echo '2c41c1fad6b2b5665389605cda9088997cf3ef90ae42086c98a155aa81e532df  work/atlasfish-0.5.4.rpm' | sha256sum -c -
+          (cd work/bootstrap && rpm2cpio ../atlasfish-0.5.4.rpm | cpio -idm --quiet --no-absolute-filenames)
+          python3 ci/prepare-inputs.py work/bootstrap work
+          if [ -d work/source ]; then
+            python3 verify_source.py work/source
+          else
+            python3 prepare_source.py work/source --voice-runtime work/voice-inputs
+          fi
+          python3 ci/prepare-inputs.py work/bootstrap work --resources
+          node tests/test_endpoint_picker.js
+      - name: Cache prepared native source
+        if: steps.source-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: work/source
+          key: native-source-cf762-054-2c41c1fa-${{ hashFiles('source-manifest.json', 'docs/dependency-pins.json', 'voice-assets.lock.json') }}
+      - name: Build and audit Sailfish ARM64 RPM
+        run: |
+          set -euo pipefail
+          docker pull ghcr.io/sailfishos-open/docker-sailfishos-builder-aarch64:5.2.0.15
+          docker image inspect ghcr.io/sailfishos-open/docker-sailfishos-builder-aarch64:5.2.0.15 \
+            --format '{{json .RepoDigests}}' > output/builder-image.json
+          docker run --rm --platform linux/arm64 \
+            -e ATLASFISH_JOBS=2 \
+            -v "$PWD:/kit:ro" -v "$PWD/work:/work" -v "$PWD/output:/output" \
+            ghcr.io/sailfishos-open/docker-sailfishos-builder-aarch64:5.2.0.15 \
+            bash /kit/ci/build-native.sh
+      - name: Retain native package and reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: atlasfish-0.5.4-aarch64
+          path: output/
+          if-no-files-found: ignore
+          retention-days: 7

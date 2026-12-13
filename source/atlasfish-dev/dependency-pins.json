@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "application_version": "0.5.4",
+  "upstream_root": "cf7624006685c2c9bd6c94937939e7267a477c10",
+  "components": [
+    {
+      "path": "3party/expat",
+      "name": "Expat",
+      "version": "2.11.0",
+      "old": "a0dc7d5efacbe2b744211289c276e2b9168bd4ae",
+      "commit": "c878885fe8fbee8b63ab2d7068be70c83cd7f1b4",
+      "urls": [
+        "https://github.com/libexpat/libexpat.git"
+      ],
+      "release": "https://github.com/libexpat/libexpat/commit/c878885fe8fbee8b63ab2d7068be70c83cd7f1b4",
+      "library": "libexpat.a",
+      "notices": [
+        "expat/COPYING"
+      ],
+      "previous_commit": "bbdb35e85b68284cb20ad8876c56e9b80175babb",
+      "base_tag": "R_2_11_0",
+      "source_kind": "upstream-security-commit",
+      "security_fixes": {
+        "CVE-2026-137951": "e263ba0223b802e24d2541f6140f667cef505e86",
+        "CVE-2026-137992": "ae1ada35c87169f48202ac37b007c27c92cc5a61",
+        "CVE-2026-139881": "506dc1424afcfea4837f3b402aa9de0ce44e08b4",
+        "CVE-2026-141595": "d6febd894fd9e1df62af203d16bd478f7e7e50b4",
+        "CVE-2026-141596": "c878885fe8fbee8b63ab2d7068be70c83cd7f1b4"
+      }
+    },
+    {
+      "path": "3party/freetype/freetype",
+      "name": "FreeType",
+      "version": "2.15.0",
+      "old": "97069edd163b66ce11e8152bee3055b2fa627e15",
+      "commit": "37515cf56ba3349656049edbed89ffc6f6466f2d",
+      "tag": "VER-2-15-0",
+      "urls": [
+        "https://gitlab.freedesktop.org/freetype/freetype.git",
+        "https://github.com/freetype/freetype.git"
+      ],
+      "release": "https://skia.googlesource.com/third_party/freetype2/+/refs/tags/VER-2-15-0",
+      "library": "libfreetype.a",
+      "notices": [
+        "LICENSE.TXT",
+        "docs/FTL.TXT",
+        "docs/GPLv2.TXT"
+      ]
+    },
+    {
+      "path": "3party/harfbuzz/harfbuzz",
+      "name": "HarfBuzz",
+      "version": "15.2.0",
+      "old": "788b469ad5e5f78611f665b6eb17afd0eb040f21",
+      "commit": "ed51d202cfd0c29372d3ee056eb0dc715688a410",
+      "tag": "15.2.0",
+      "urls": [
+        "https://github.com/harfbuzz/harfbuzz.git"
+      ],
+      "release": "https://github.com/harfbuzz/harfbuzz/releases/tag/15.2.0",
+      "library": "libharfbuzz.a",
+      "notices": [
+        "COPYING"
+      ]
+    }
+  ],
+  "intentional_exclusions": {
+    "tools/osmctools": "map-generation tool not needed by Sailfish client"
+  }
+}

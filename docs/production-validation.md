@@ -1,0 +1,59 @@
+# AtlasFish 0.5.4 validation
+
+The public release retains the device-tested ARM64 package. Documentation and
+build maintenance do not change its application code or package bytes.
+
+## Package and native build
+
+| Item | Recorded result |
+|---|---|
+| Package | `atlasfish-0.5.4-1.aarch64.rpm` |
+| SHA-256 | `2c41c1fad6b2b5665389605cda9088997cf3ef90ae42086c98a155aa81e532df` |
+| Native build | Passed; GCC 13.4.0, Release configuration |
+| Native API checks | Expat, FreeType and HarfBuzz passed against the linked static archives |
+| RPM headers | Expected application identity; no unresolved privacy findings |
+| RPM payload | 1,320 entries; 189,457,704 file bytes scanned; no unresolved findings or nested archives |
+| Package scripts | None |
+| Source | Managed source export and dependency revisions bound to the package review |
+
+The exact RPM was rescanned during public release preparation. Place-name and
+third-party attribution matches were reviewed; the maintainer explicitly retained
+the public Transitous project contact. No private account data or credentials
+were identified by these checks.
+
+The original build reports were collected with the exact package. The public
+source preserves the managed application files used by that build. Historical
+integration metadata records how that source was assembled; current validation
+status is recorded here.
+
+## Device validation
+
+| Item | Result |
+|---|---|
+| Device | Jolla Phone (2026) |
+| Sailfish OS | 5.2.0.22 |
+| Application | AtlasFish 0.5.4 ARM64 |
+| Installation and launch | Reported working |
+| Maps, routing and voice | Reported working |
+| Confirmation | User confirmed all listed features working on 13 December 2026 |
+
+This is a user-reported functional check. It does not record separate results for
+every provider, voice model, language, interruption scenario or import format.
+Battery consumption and long-session performance have not been measured for
+this record. Use the [regression checklist](../TESTING.md) for subsequent releases.
+
+## Dependency review
+
+The package contains Expat 2.11.0 with the five upstream fixes listed in
+[dependency maintenance](dependencies.md), FreeType 2.15.0 and HarfBuzz 15.2.0.
+The package-bound advisory query on 13 December 2026 returned no advisories for
+the selected revisions and FreeType's dlg revision. Build evidence verifies
+linked archive hashes and fix ancestry.
+
+The speech source-and-notice companion accompanies this RPM; see
+[third-party notices](../THIRD_PARTY_NOTICES.md). Future builds also install those
+notices in the package and About page. The retained 0.5.4 package bytes are unchanged.
+
+System libraries and the prebuilt speech runtime have a separate maintenance
+scope. Empty advisory results do not establish that every dependency or runtime
+path is free of vulnerabilities. See [known limitations](../KNOWN_ISSUES.md).

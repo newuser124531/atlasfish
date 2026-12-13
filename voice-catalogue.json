@@ -1,0 +1,352 @@
+[
+  {
+    "code": "en",
+    "name": "English",
+    "voice": "Cori",
+    "pack": "bundled-cori",
+    "kind": "piper",
+    "files": [
+      "en_GB-cori-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "In two hundred metres, turn left.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/medium/MODEL_CARD"
+  },
+  {
+    "code": "pt",
+    "name": "Português",
+    "voice": "Tugão",
+    "pack": "vits-piper-pt_PT-tugao-medium",
+    "kind": "piper",
+    "files": [
+      "pt_PT-tugao-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "Daqui a duzentos metros, vire à esquerda.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/pt/pt_PT/tug%C3%A3o/medium/MODEL_CARD"
+  },
+  {
+    "code": "es",
+    "name": "Español",
+    "voice": "Davefx",
+    "pack": "vits-piper-es_ES-davefx-medium",
+    "kind": "piper",
+    "files": [
+      "es_ES-davefx-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "En doscientos metros, gire a la izquierda.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/es/es_ES/davefx/medium/MODEL_CARD"
+  },
+  {
+    "code": "ca",
+    "name": "Català",
+    "voice": "Ona",
+    "pack": "vits-piper-ca_ES-upc_ona-medium",
+    "kind": "piper",
+    "files": [
+      "ca_ES-upc_ona-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "D’aquí a dos-cents metres, gireu a l’esquerra.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/ca/ca_ES/upc_ona/medium/MODEL_CARD"
+  },
+  {
+    "code": "fr",
+    "name": "Français",
+    "voice": "Siwis",
+    "pack": "vits-piper-fr_FR-siwis-medium",
+    "kind": "piper",
+    "files": [
+      "fr_FR-siwis-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "Dans deux cents mètres, tournez à gauche.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/siwis/medium/MODEL_CARD"
+  },
+  {
+    "code": "de",
+    "name": "Deutsch",
+    "voice": "Thorsten",
+    "pack": "vits-piper-de_DE-thorsten-medium",
+    "kind": "piper",
+    "files": [
+      "de_DE-thorsten-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "Biegen Sie in zweihundert Metern links ab.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD"
+  },
+  {
+    "code": "it",
+    "name": "Italiano",
+    "voice": "Paola",
+    "pack": "vits-piper-it_IT-paola-medium",
+    "kind": "piper",
+    "files": [
+      "it_IT-paola-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "Tra duecento metri, gira a sinistra.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/it/it_IT/paola/medium/MODEL_CARD"
+  },
+  {
+    "code": "nl",
+    "name": "Nederlands",
+    "voice": "Alex",
+    "pack": "vits-piper-nl_NL-alex-medium",
+    "kind": "piper",
+    "files": [
+      "nl_NL-alex-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "Sla over tweehonderd meter linksaf.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/nl/nl_NL/alex/medium/MODEL_CARD"
+  },
+  {
+    "code": "fi",
+    "name": "Suomi",
+    "voice": "Harri",
+    "pack": "vits-piper-fi_FI-harri-medium",
+    "kind": "piper",
+    "files": [
+      "fi_FI-harri-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "Käänny kahdensadan metrin päästä vasemmalle.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/fi/fi_FI/harri/medium/MODEL_CARD"
+  },
+  {
+    "code": "sv",
+    "name": "Svenska",
+    "voice": "Alma",
+    "pack": "vits-piper-sv_SE-alma-medium",
+    "kind": "piper",
+    "files": [
+      "sv_SE-alma-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "Sväng vänster om tvåhundra meter.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/sv/sv_SE/alma/medium/MODEL_CARD"
+  },
+  {
+    "code": "ru",
+    "name": "Русский",
+    "voice": "Dmitri",
+    "pack": "vits-piper-ru_RU-dmitri-medium",
+    "kind": "piper",
+    "files": [
+      "ru_RU-dmitri-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "Через двести метров поверните налево.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/ru/ru_RU/dmitri/medium/MODEL_CARD"
+  },
+  {
+    "code": "pl",
+    "name": "Polski",
+    "voice": "Gosia",
+    "pack": "vits-piper-pl_PL-gosia-medium",
+    "kind": "piper",
+    "files": [
+      "pl_PL-gosia-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "Za dwieście metrów skręć w lewo.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/pl/pl_PL/gosia/medium/MODEL_CARD"
+  },
+  {
+    "code": "uk",
+    "name": "Українська",
+    "voice": "Ukrainian TTS",
+    "pack": "vits-piper-uk_UA-ukrainian_tts-medium",
+    "kind": "piper",
+    "files": [
+      "uk_UA-ukrainian_tts-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "Через двісті метрів поверніть ліворуч.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/uk/uk_UA/ukrainian_tts/medium/MODEL_CARD"
+  },
+  {
+    "code": "zh-Hans",
+    "name": "普通话",
+    "voice": "Huayan",
+    "pack": "vits-piper-zh_CN-huayan-medium",
+    "kind": "piper",
+    "files": [
+      "zh_CN-huayan-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "两百米后向左转。",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/zh/zh_CN/huayan/medium/MODEL_CARD"
+  },
+  {
+    "code": "yue",
+    "name": "粵語",
+    "voice": "Xiaomaiiwn",
+    "pack": "vits-cantonese-hf-xiaomaiiwn",
+    "kind": "lexicon",
+    "files": [
+      "vits-cantonese-hf-xiaomaiiwn.onnx",
+      "tokens.txt",
+      "lexicon.txt",
+      "rule.fst"
+    ],
+    "sample": "行多兩百米之後轉左。",
+    "source": "https://k2-fsa.github.io/sherpa/onnx/tts/all/"
+  },
+  {
+    "code": "ja",
+    "name": "日本語",
+    "voice": "Supertonic",
+    "pack": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11",
+    "kind": "supertonic",
+    "files": [
+      "duration_predictor.int8.onnx",
+      "text_encoder.int8.onnx",
+      "vector_estimator.int8.onnx",
+      "vocoder.int8.onnx",
+      "tts.json",
+      "unicode_indexer.bin",
+      "voice.bin"
+    ],
+    "sample": "二百メートル先を左に曲がってください。",
+    "source": "https://github.com/supertone-inc/supertonic"
+  },
+  {
+    "code": "ko",
+    "name": "한국어",
+    "voice": "Supertonic",
+    "pack": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11",
+    "kind": "supertonic",
+    "files": [
+      "duration_predictor.int8.onnx",
+      "text_encoder.int8.onnx",
+      "vector_estimator.int8.onnx",
+      "vocoder.int8.onnx",
+      "tts.json",
+      "unicode_indexer.bin",
+      "voice.bin"
+    ],
+    "sample": "이백 미터 앞에서 좌회전하세요.",
+    "source": "https://github.com/supertone-inc/supertonic"
+  },
+  {
+    "code": "hi",
+    "name": "हिन्दी",
+    "voice": "Priyamvada",
+    "pack": "vits-piper-hi_IN-priyamvada-medium",
+    "kind": "piper",
+    "files": [
+      "hi_IN-priyamvada-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "दो सौ मीटर आगे बाएँ मुड़ें।",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/hi/hi_IN/priyamvada/medium/MODEL_CARD"
+  },
+  {
+    "code": "bn",
+    "name": "বাংলা",
+    "voice": "Mimic 3",
+    "pack": "vits-mimic3-bn-multi_low",
+    "kind": "piper",
+    "files": [
+      "bn-multi_low.onnx",
+      "tokens.txt"
+    ],
+    "sample": "দুইশো মিটার পরে বাঁ দিকে ঘুরুন।",
+    "source": "https://github.com/MycroftAI/mimic3-voices"
+  },
+  {
+    "code": "id",
+    "name": "Bahasa Indonesia",
+    "voice": "News",
+    "pack": "vits-piper-id_ID-news_tts-medium",
+    "kind": "piper",
+    "files": [
+      "id_ID-news_tts-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "Dua ratus meter lagi, belok kiri.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/id/id_ID/news_tts/medium/MODEL_CARD"
+  },
+  {
+    "code": "vi",
+    "name": "Tiếng Việt",
+    "voice": "Vais1000",
+    "pack": "vits-piper-vi_VN-vais1000-medium",
+    "kind": "piper",
+    "files": [
+      "vi_VN-vais1000-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "Sau hai trăm mét, rẽ trái.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/vi/vi_VN/vais1000/medium/MODEL_CARD"
+  },
+  {
+    "code": "ur",
+    "name": "اردو",
+    "voice": "Fasih",
+    "pack": "vits-piper-ur_PK-fasih-medium",
+    "kind": "piper",
+    "files": [
+      "ur_PK-fasih-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "دو سو میٹر آگے بائیں مڑیں۔",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/ur/ur_PK/fasih/medium/MODEL_CARD"
+  },
+  {
+    "code": "ar",
+    "name": "العربية",
+    "voice": "Kareem",
+    "pack": "vits-piper-ar_JO-kareem-medium",
+    "kind": "piper",
+    "files": [
+      "ar_JO-kareem-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "بعد مئتي متر انعطف يسارًا.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/ar/ar_JO/kareem/medium/MODEL_CARD"
+  },
+  {
+    "code": "fa",
+    "name": "فارسی",
+    "voice": "Amir",
+    "pack": "vits-piper-fa_IR-amir-medium",
+    "kind": "piper",
+    "files": [
+      "fa_IR-amir-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "دویست متر جلوتر به چپ بپیچید.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/fa/fa_IR/amir/medium/MODEL_CARD"
+  },
+  {
+    "code": "tr",
+    "name": "Türkçe",
+    "voice": "Fettah",
+    "pack": "vits-piper-tr_TR-fettah-medium",
+    "kind": "piper",
+    "files": [
+      "tr_TR-fettah-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "İki yüz metre sonra sola dönün.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/tr/tr_TR/fettah/medium/MODEL_CARD"
+  },
+  {
+    "code": "sw",
+    "name": "Kiswahili",
+    "voice": "Lanfrica",
+    "pack": "vits-piper-sw_CD-lanfrica-medium",
+    "kind": "piper",
+    "files": [
+      "sw_CD-lanfrica-medium.onnx",
+      "tokens.txt"
+    ],
+    "sample": "Baada ya mita mia mbili, geuka kushoto.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/sw/sw_CD/lanfrica/medium/MODEL_CARD"
+  }
+]

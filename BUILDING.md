@@ -1,0 +1,80 @@
+# Building AtlasFish
+
+AtlasFish uses Qt 5, Silica and the native CoMaps rendering and routing core.
+Build the ARM64 application inside a Sailfish SDK target with GCC 13 or newer,
+CMake 3.22.1 or newer, Ninja and the platform development packages listed in
+[ci/build-native.sh](ci/build-native.sh). The core requires C++23.
+
+## Prepare the source
+
+From the repository root:
+
+```bash
+python3 prepare_source.py ../atlasfish-work/source --voice-runtime /path/to/voice-inputs
+python3 verify_source.py ../atlasfish-work/source
+```
+
+The destination must be new. Preparation fetches native-port revision
+`cf7624006685c2c9bd6c94937939e7267a477c10`, initialises its pinned submodules,
+installs the manifest-verified application files and applies the dependency plan.
+The map-generation-only osmctools submodule is excluded from client builds.
+
+`source/` contains the application and managed core changes. It is combined with
+the pinned upstream checkout; it is not a standalone copy of the whole CoMaps
+repository. `source-manifest.json` checks every distributed managed file.
+`verify_source.py` also checks those files in a prepared build tree and refuses
+local modifications. Use a separate development tree for changes in progress.
+
+## Speech and generated resources
+
+The reviewed voice-input directory contains `comapsfish-neural-tts`, `model/`
+and `notices/`. The build installs the runtime as `atlasfish-neural-tts`.
+Preserve the original model cards and engine and dependency licences.
+[Voice guidance](docs/voices.md) describes supported model families.
+
+The manual GitHub Actions workflow obtains these binary speech inputs and generated
+map resources from the public 0.5.4 RPM, verifies its SHA-256 before extraction
+and records the copied files in `bootstrap-inputs.json`. Application code is
+compiled from source. This bootstrap is an explicit binary build input, not a
+claim of a fully reproducible speech-runtime build. The same inputs can be
+prepared locally with `ci/prepare-inputs.py` after extracting the verified RPM.
+
+For a local build, generate styles, symbols and translations with the pinned
+native port's prerequisites installed:
+
+```bash
+cd ../atlasfish-work/source
+bash configure.sh --skip-map-download
+```
+
+## Compile and package
+
+Inside the configured Sailfish ARM64 SDK target:
+
+```bash
+bash /path/to/atlasfish/build.sh /path/to/atlasfish-work
+```
+
+`build.sh` verifies the current source and dependencies, compiles the application,
+stages resources and notices, runs native library API checks and creates the RPM.
+It then scans the final package headers and decompressed payload. A failed final
+check stops the build and retains its report in the packaging directory.
+
+The workspace receives `build/` and a timestamped `packaging-0.5.4-*` directory.
+The package directory contains the RPM, source and dependency records, licence
+inventory and final audit reports. Installed directories use mode 0755 and
+notices use mode 0644; private review reports retain the build's restrictive umask.
+
+## Automated build
+
+Run **Build AtlasFish RPM** from GitHub Actions on the reviewed commit. The workflow
+has read access to repository contents and retains the package and reports as an
+artifact for seven days. Publication is a separate, reviewed operation. Existing
+release assets are never replaced by a build.
+
+The workflow requires an ARM64 runner with Docker. It records the resolved SDK
+container digest. The source cache key includes the application manifest,
+dependency pins and voice lock; a restored cache is verified before use.
+
+See [testing](TESTING.md), [architecture](docs/architecture.md) and the
+[release process](docs/release-readiness.md).

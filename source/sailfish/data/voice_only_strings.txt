@@ -1,0 +1,21 @@
+[cmf_ui_walk_to]
+ sw = Tembea hadi %@
+ ur = %@ تک پیدل جائیں
+[cmf_ui_alight_at]
+ sw = Shuka kwenye %@
+ ur = %@ پر اتریں
+[cmf_ui_board_at]
+ sw = Panda %1$@ kwenye %2$@
+ ur = %2$@ سے %1$@ میں سوار ہوں
+[cmf_ui_towards]
+ sw = Kuelekea %@
+ ur = %@ کی طرف
+[cmf_ui_platform]
+ sw = Jukwaa %@
+ ur = پلیٹ فارم %@
+[cmf_ui_journey_ended]
+ sw = Safari imekamilika
+ ur = سفر مکمل ہو گیا
+[cmf_connection_changed]
+ sw = Muunganisho umebadilika. Angalia safari yako.
+ ur = کنکشن بدل گیا ہے۔ اپنا سفر دیکھیں۔

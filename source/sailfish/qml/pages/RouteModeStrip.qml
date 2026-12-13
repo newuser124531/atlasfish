@@ -1,0 +1,30 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+import "SailNavStyle.js" as Style
+Item {
+    id:strip
+    property var modes: []
+    property int selected: -1
+    property bool dark: Theme.colorScheme===Theme.LightOnDark
+    signal picked(int mode)
+    height: Theme.itemSizeMedium
+    Row {
+        anchors.fill:parent; spacing:Theme.paddingSmall/2
+        Repeater {
+            model:strip.modes
+            Rectangle {
+                width:Math.max(0,(strip.width-(strip.modes.length-1)*Theme.paddingSmall/2)/Math.max(1,strip.modes.length))
+                height:strip.height; radius:Theme.paddingMedium
+                color:strip.selected===modelData.mode||tap.pressed?Style.selected(strip.dark):Style.card(strip.dark)
+                border.width:strip.selected===modelData.mode?1:0
+                border.color:Style.accent(strip.dark)
+                Column {
+                    anchors.centerIn:parent; spacing:1
+                    CmfIcon { anchors.horizontalCenter:parent.horizontalCenter; name:modelData.icon; selected:strip.selected===modelData.mode; width:Theme.iconSizeMedium; height:width }
+                    Text { width:parent.parent.width-Theme.paddingSmall; horizontalAlignment:Text.AlignHCenter; elide:Text.ElideRight; anchors.horizontalCenter:parent.horizontalCenter; text:modelData.title; font.family:Theme.fontFamily; font.pixelSize:Theme.fontSizeSmall; font.weight:strip.selected===modelData.mode?Font.DemiBold:Font.Normal; color:strip.selected===modelData.mode?Style.accent(strip.dark):Style.ink(strip.dark) }
+                }
+                MouseArea { id:tap; anchors.fill:parent; Accessible.name:modelData.title; Accessible.role:Accessible.Button; onClicked:strip.picked(modelData.mode) }
+            }
+        }
+    }
+}

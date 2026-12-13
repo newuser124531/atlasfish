@@ -1,0 +1,674 @@
+{
+  "upstream": {
+    "engine": "CoMaps",
+    "official_upstream": "https://codeberg.org/comaps/comaps",
+    "native_port": "https://tangled.org/snatch.dk/comaps-sailfish",
+    "native_port_tag": "v2026.11.29-2",
+    "native_port_commit": "cf7624006685c2c9bd6c94937939e7267a477c10",
+    "target": "SailfishOS-5.1.0.11-aarch64",
+    "application_version": "0.5.4",
+    "source_status": "0.5.4 candidate with endpoint swapping, saved-label search and pinned upstream Expat fixes; native validation pending"
+  },
+  "files": [
+    {
+      "file": "gtfs_archive.hpp",
+      "method": "application module"
+    },
+    {
+      "file": "icons/108x108/sailnav.png",
+      "method": "application asset"
+    },
+    {
+      "file": "icons/128x128/sailnav.png",
+      "method": "application asset"
+    },
+    {
+      "file": "icons/172x172/sailnav.png",
+      "method": "application asset"
+    },
+    {
+      "file": "icons/86x86/sailnav.png",
+      "method": "application asset"
+    },
+    {
+      "file": "icons/branding/sailnav.png",
+      "method": "application asset"
+    },
+    {
+      "file": "map_item.cpp",
+      "method": "reviewed Mac build 1 conflict resolution"
+    },
+    {
+      "file": "map_item.hpp",
+      "method": "reviewed Mac build 1 conflict resolution"
+    },
+    {
+      "file": "neural_voice.hpp",
+      "method": "application module"
+    },
+    {
+      "file": "osm_account.cpp",
+      "method": "reviewed Mac build 1 conflict resolution"
+    },
+    {
+      "file": "osm_account.hpp",
+      "method": "reviewed Mac build 1 conflict resolution"
+    },
+    {
+      "file": "qml/pages/CityModules.js",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/DepartureLogic.js",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/ExploreToolsPage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/HelpPage.qml",
+      "method": "reviewed Mac build 1 conflict resolution"
+    },
+    {
+      "file": "qml/pages/JourneyProgress.js",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/JourneySummary.js",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/JourneyTimelinePage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/MapPage.qml",
+      "method": "reviewed Mac build 1 conflict resolution"
+    },
+    {
+      "file": "qml/pages/MapPanel.qml",
+      "method": "three-way merge"
+    },
+    {
+      "file": "qml/pages/NavigationBottomPanel.qml",
+      "method": "reviewed Mac build 1 conflict resolution"
+    },
+    {
+      "file": "qml/pages/NavigationTopPanel.qml",
+      "method": "reviewed Mac build 1 conflict resolution"
+    },
+    {
+      "file": "qml/pages/NetworkFallback.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/NetworkRouting.js",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/OfflineBoardsPage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/OfflinePacksPage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/OfflineTimetable.js",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/OnlineTransitPanel.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/PackWorker.js",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/PersonalPlacesPage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/ProviderSettingsPage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/RegionalBoardsPage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/RegionalTransitData.js",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/RemainingRoute.js",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/RoutePanel.qml",
+      "method": "reviewed Mac build 1 conflict resolution"
+    },
+    {
+      "file": "qml/pages/RoutingOptionsPage.qml",
+      "method": "reviewed Mac build 1 conflict resolution"
+    },
+    {
+      "file": "qml/pages/SailNavAboutPage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/SailNavAccountSetupPage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/SailNavAction.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/SailNavHeader.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/SailNavHome.svg",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/SailNavSectionHeader.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/SailNavSettingItem.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/SailNavSettingsPage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/SailNavSharePage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/SailNavStyle.js",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/SailNavVoicePage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/SearchPage.qml",
+      "method": "three-way merge"
+    },
+    {
+      "file": "qml/pages/SettingsPage.qml",
+      "method": "three-way merge"
+    },
+    {
+      "file": "qml/pages/StationBoardPage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/TransitMapOverlay.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/TransitPlannerPage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/TransitPreferencesPage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "qml/pages/VoiceHelpPage.qml",
+      "method": "application module"
+    },
+    {
+      "file": "regional_transit.cpp",
+      "method": "application module"
+    },
+    {
+      "file": "regional_transit.hpp",
+      "method": "application module"
+    },
+    {
+      "file": "routing.cpp",
+      "method": "reviewed Mac build 1 conflict resolution"
+    },
+    {
+      "file": "routing.hpp",
+      "method": "three-way merge"
+    },
+    {
+      "file": "transit_planner.cpp",
+      "method": "application module"
+    },
+    {
+      "file": "transit_planner.hpp",
+      "method": "application module"
+    },
+    {
+      "file": "voice_player.cpp",
+      "method": "application module"
+    }
+  ],
+  "conflicts": [],
+  "proposed_files": 387,
+  "sha256": {
+    "sailfish/gtfs_archive.hpp": "9f9264f042b345da50fdb906cd8c8c22abe5c6bd588f4bd4676bdb3759cc5e26",
+    "sailfish/icons/108x108/comapsfish.png": "3dcd3ae380a7329a94498b69f4b4b0d476aad4e35a41d53c1c0a21ec96a7b1d4",
+    "sailfish/icons/128x128/comapsfish.png": "3304d323ce029e707b4bc3aab9f5296f565410785a8e1e6ccf3718f3c8577176",
+    "sailfish/icons/172x172/comapsfish.png": "642294bf5db5fc446c33519a3e33a1a46f12d539ff0d3e1ae19c67943de7d888",
+    "sailfish/icons/86x86/comapsfish.png": "69529e592c55931e859133c1322188b67b46f02a3da808f1f12dae6cfc645a68",
+    "sailfish/icons/branding/comapsfish.png": "7af28c3049ebb0cbe7ee6847a2a34dc8f17c256288da5b0eb6d7249d0d8cd618",
+    "sailfish/map_item.cpp": "c6da203a81e0389109d272677006d78b70cec718b648a0a2b240452e1d96cc95",
+    "sailfish/map_item.hpp": "cbc838f704da565477a445b22caeee8e387c8a0d199a24041d97762f8be12518",
+    "sailfish/neural_voice.hpp": "046ee81b40c8bd8cb737dee43ff43c99fda12a890c6c317edffcb266ef598aa8",
+    "sailfish/osm_account.cpp": "465a93f55e08ea512ab3f1d4aa44d00a8a8388404f79881cf6f8bd6f6bc41322",
+    "sailfish/osm_account.hpp": "206477d9cbf0f26152fc17ac773e833ecea8a9f102d46d11b72f4d125af9e919",
+    "sailfish/qml/pages/CityModules.js": "ea8dd19f381736b1f5ab9307f400dc7b3d73ef384cf1be6c99a55ddc0facf90e",
+    "sailfish/qml/pages/DepartureLogic.js": "8bfe99aa0214725df52ce41636a49a77a739ca2d430d82ffdff75b5ea9209da2",
+    "sailfish/qml/pages/ExploreToolsPage.qml": "20784338e61bef0bcba47e736cb60d1f36370fedccde50a8143d02885f9a07c4",
+    "sailfish/qml/pages/HelpPage.qml": "37ad0ea8f79f96606946ac98f2fffcd72554c6d4322e349c76285dc318152c80",
+    "sailfish/qml/pages/JourneyProgress.js": "06da5936ea9ed95c1f9d59bc5f61f5910dc72be45c4426c1a61d6b814fd5663d",
+    "sailfish/qml/pages/JourneySummary.js": "a332774b6f31c67f75d31477e30eb5311298c038b98d2c0df6f53356a1c3eee7",
+    "sailfish/qml/pages/JourneyTimelinePage.qml": "f3b677f54632915c64b101f37aa80cfda488321a1e011c03a28820889b8a4fd6",
+    "sailfish/qml/pages/MapPage.qml": "f2645de9671dbe6f10e1dff66e1df2a0353b653eb1bd37bb6f83b01e669c91d9",
+    "sailfish/qml/pages/MapPanel.qml": "3710aa2f75eba657dfb3e3f716b8cb12d60e57c3a9bd739096072d7625b423cb",
+    "sailfish/qml/pages/NavigationBottomPanel.qml": "ca86579af73e94f421b2d3d3cbbad6133f3ea9225276b6758dc4da0cdfefefe2",
+    "sailfish/qml/pages/NavigationTopPanel.qml": "1378c6410fd6dc9ef58972f312f2fc8472e37d15935583dfc1d517dd089c6672",
+    "sailfish/qml/pages/NetworkFallback.qml": "fc6f9d7ebb56f8100a802fa458ab418c702423af1e95d599e48594dd91ba69a2",
+    "sailfish/qml/pages/NetworkRouting.js": "bb0a73bf9b9fe4de2ada679e8336aac3ecc73f1abcf6a3d4edc66c31d96da6ed",
+    "sailfish/qml/pages/OfflineBoardsPage.qml": "b3d72c66622f2aad73bc6599ef439c6a88730160588ac477c7abd58e644af3fa",
+    "sailfish/qml/pages/OfflinePacksPage.qml": "93a03ec5e225f3fc6fd18dca2a2997ce24c6656428d6b32d6d6817e553cec461",
+    "sailfish/qml/pages/OfflineTimetable.js": "4d52497d82fff893220114af47ceaee3e8a89c7c7fc300acf3f34617f47931a6",
+    "sailfish/qml/pages/OnlineTransitPanel.qml": "6a859b55bfc4546742dfb8a328aca6c0a776d999a08a513d9b1cf10652b90e21",
+    "sailfish/qml/pages/PackWorker.js": "d7b9ed7c16550c09f95365968b7053828de1e7ef77fd99b4f120a057e97ebd68",
+    "sailfish/qml/pages/PersonalPlacesPage.qml": "11a5fb99795214fa85b1a725f3b8b9bf9d4c8d2567b4fac535a5f09451bc54f3",
+    "sailfish/qml/pages/ProviderSettingsPage.qml": "7c6c37833679fcf66dbfff7282f1eee4eef845f55cbf431f35662c69f793e9b5",
+    "sailfish/qml/pages/RegionalBoardsPage.qml": "1e80fd45885a231ac1fb3fbbe3b933f8a7503e8ab06938096d77ebae661a97c1",
+    "sailfish/qml/pages/RegionalTransitData.js": "90f0d40d26ce69b905c3eccee9679bf33cec8510c3ea39f0e338c7f845c56294",
+    "sailfish/qml/pages/RemainingRoute.js": "b6b5c9cbf15cad7c6c1a6af25e6018ea3345fb60253eb70981eac0330925db07",
+    "sailfish/qml/pages/RoutePanel.qml": "a0ffe838d7fdf035c3474b2a4ac7b04ce98cc67e08a436b84bd431a2b6743717",
+    "sailfish/qml/pages/RoutingOptionsPage.qml": "6e4df4b31e330779e3abaf032f335a1a5b3222bde2f8811fb2314091d944d1de",
+    "sailfish/qml/pages/SailNavAboutPage.qml": "ec67bae47283b25b9a5d68e955373171bb4d4d795ffc23dd5176baf84a41c6fb",
+    "sailfish/qml/pages/SailNavAccountSetupPage.qml": "410f7004025be5c3cc2ecd82e02a3d917e30b2d455a61508bf634b6d7833245c",
+    "sailfish/qml/pages/SailNavAction.qml": "793e540ca469d970f07963b949eed7ef1500f25d23d22f0d1a7c402921f7d4eb",
+    "sailfish/qml/pages/SailNavHeader.qml": "5b93f310127223cb08b30f3db70c1fb442337e5898e8b57df8f37df5a4309897",
+    "sailfish/qml/pages/SailNavHome.svg": "a0e4c38f20cfa64aeed612c121b2b947332fb338f249ce987403ca4343131999",
+    "sailfish/qml/pages/SailNavSectionHeader.qml": "7469a6b1c722c5f12ad964e0905f8e81b92d0cc7b7d528a4d31be2e0c9d78640",
+    "sailfish/qml/pages/SailNavSettingItem.qml": "9034b7577bb7656983083b09a51c0a9799b839b9c2c54a9193ed8825f91a98bc",
+    "sailfish/qml/pages/SailNavSettingsPage.qml": "d2534b5e4a0d2a89c0f7fe0afb112de875fdd69a945917b80265fb3b362ab5d3",
+    "sailfish/qml/pages/SailNavSharePage.qml": "1bb8fdb611ffe8e2127bbb35edb98caf2b1b10e2691fc76f88a5ebf89ddbc3e8",
+    "sailfish/qml/pages/SailNavStyle.js": "f8285e5046c0d2296fe48e573f6f19521068789b0dc923f68cfd9fa5361e8f59",
+    "sailfish/qml/pages/SailNavVoicePage.qml": "5f1ff39c3dd460d7b7feb8167223f03e78b01be77625adcca4f6b68b432101e7",
+    "sailfish/qml/pages/SearchPage.qml": "bf94bc802934349526662c249801b954afd825bb75eac2d1b5ff417a3eba0883",
+    "sailfish/qml/pages/SettingsPage.qml": "dab46931f82a823e6ba580b175084b97d76f952ab6748e57efa1a4e3b31b859f",
+    "sailfish/qml/pages/StationBoardPage.qml": "7ff825283a7589d7710eb77623f72e4aad56e5094f27e0c508cff9ffc4e99cd0",
+    "sailfish/qml/pages/TransitMapOverlay.qml": "9f43dc4bc93068e6caaf0dbf306e3242f4c4362d0cdd244f4e12a667a2f80a43",
+    "sailfish/qml/pages/TransitPlannerPage.qml": "24530443a755ccb2221074ae6b29e310409626cd074d5869886373fbb9124ddb",
+    "sailfish/qml/pages/TransitPreferencesPage.qml": "115c803d3f3f581fc57aff149501aada0f2472570dd883c686055355f929d956",
+    "sailfish/qml/pages/VoiceHelpPage.qml": "12c355deed705df8214d541ab06758835305d72e98381bfc68b460e6aebe855d",
+    "sailfish/regional_transit.cpp": "407734adba7dc0f122bf3711d4850062116c25b81fcd4ef34876b555d129c749",
+    "sailfish/regional_transit.hpp": "63263cb1ce864b29f895f574d13212564fcd3bdec5099a2a2957170bffa75b00",
+    "sailfish/routing.cpp": "95e9af835c4cfdeaa400babc14d7ff32947085510c98ccc3ad03cc01abe66fdc",
+    "sailfish/routing.hpp": "bdead4396d24d8373ab585782bec93aaa07ba99e779325f91f98cf82df482eab",
+    "sailfish/transit_planner.cpp": "4de08f6bf3632e77678fa5575970fc0a2ec31157de3da71ff006ad2e2b606444",
+    "sailfish/transit_planner.hpp": "dc14c45a85b8cfbdf5d542f511a3de6dbcd271e8d76877536278d07323bff401",
+    "sailfish/voice_player.cpp": "16f4cb9c5e3c6811c7809f90a20e6d0139beb5c895b6da43fa8c38a1ca5a9038",
+    "sailfish/route_order.hpp": "a179d8da537ea59745492df7d81e96f0a242ec0e36f9f5d9f02a3befaa355cf8",
+    "sailfish/CMakeLists.txt": "36e4cfb9c0f4fb16bafb770d4f23fc28e73cac3c03c18c0417153f0574140d8d",
+    "sailfish/app.cpp": "315fe0a22959dde05d35c5a61e0b3b1f952d8ab725cd59bc1f76575520147d5b",
+    "sailfish/comaps.desktop.in": "066d46f163dbdb82e03a3e6b31f478513a6aa36a241c8b4bb6354b867252e7e2",
+    "sailfish/url_handler.cpp": "7d1aa6eb7861ab1fb23d439270d1b177f90a0a874822ec4889be452c1a6414d3",
+    "sailfish/comaps.profile": "49301c4781cd065261e34d745aa2d39cd6dfcf0a1e0f630895a730d47f0e8d1d",
+    "libs/drape_frontend/drape_engine.hpp": "3d79943e9ef33cc5714c5543a659554d0233b05b6729f04bb1fa6b22f134e643",
+    "libs/drape_frontend/drape_engine.cpp": "8b52544ab71eb774ed92b59ed746c02af2fcf38f4765b3cef4801e0299a98730",
+    "sailfish/qml/comaps.qml": "a9afc6cdb7cf70d9fce57779fa72e57518e02afeec8467ce840f636df4b7e8c3",
+    "sailfish/qml/pages/BookmarkListPage.qml": "2704a0058a132c176911f4c5912472fbcfcb462f690b027cda757ce187bce060",
+    "sailfish/qml/pages/downloads.js": "7fe67db87994224fc6618c4380cac62457edcbfb1ca24a0dc767211bf2d2c460",
+    "sailfish/qml/pages/WorldMapPage.qml": "43ad8001282e7a9549e1c3c06c208b4326bed06d6206be04211a757b15520998",
+    "sailfish/qml/pages/PlacePagePanel.qml": "36a12e4c2e9af97b3d25e83a2c327710f7483d88c36a0882e02ac1c7c17a78d9",
+    "sailfish/qml/pages/EditPlacePage.qml": "82b9c255245d446bc5718713b410ba60773d3e870385fbbf49afd70db0c8be46",
+    "sailfish/qml/pages/bookmarks.js": "7e81cbb13bffdc7bb5566c120db5ca3980d0a5e4c1a234f1362586fd6238432b",
+    "sailfish/qml/pages/MapsPage.qml": "524aca009614c0355dd2b627bd78d0451c123729ba7934595db09b1f8a05944c",
+    "sailfish/qml/pages/OpeningHoursPage.qml": "646849ed72c592c08c4c7f59607d8ff0305ac2380051d702aae2fbdabe0ad61f",
+    "sailfish/qml/pages/routepoints.js": "6273eff5d37db40b19829c037f94a9466e214b0d525b55426b7bab55e8fa4f1e",
+    "sailfish/qml/pages/EditBookmarkPage.qml": "5b05ea337968e19d87b3b720fb6a10b188603b3f16d3cf9debc601117e227f5e",
+    "sailfish/qml/pages/CategoryPage.qml": "55342a58134c1aceab561ee7d79a7d87cc447913f02c3203cbd1b580bcaee353",
+    "sailfish/qml/pages/BookmarksPage.qml": "51ff7fb006549d1b4f83b937396361ef561aa08e4ccdb579a16a0bafcad643fb",
+    "sailfish/qml/pages/RouteTopBar.qml": "a0de7b4332a96d0b4d17e20e3e4bbe21d7e93f3be9f76547b84fafbc963661c3",
+    "sailfish/qml/pages/EditListDialog.qml": "053514c51f0f12c248112fb89fc28761402f0bb6b6fdb108a05e9c0ea35c5985",
+    "sailfish/qml/cover/CoverPage.qml": "9fd82c99239e42979ce91e741ba4677a012ede18aa3ce9f0a34e90ae8557aac6",
+    ".gitmodules": "39fd045c9d2ce621b0561795d77956d1d0ea43aa9b1ae09b57c7721520c9cae7",
+    "configure.sh": "32c57f56bdd78c05ca5877ee6cba5aa0c7b15ab21f66b31831fc2b5bb57cbd38",
+    "comapsfish-dev/comapsfish.spec": "9b6cca6fda164150bc2d8493dab43fc2c72330c25c2e4b80efdc25ba94492e90",
+    "sailfish/qml/pages/MapButton.qml": "295c5d0b3ef08b9addfe990fe505941c2ecef5a8370fe96e7e76e7d17a764902",
+    "sailfish/qml/pages/cmf-icons/bike.svg": "1e0b5455ee44fd1db8d62bba757365fd1ec9f48d1196809c56427dc2ca8dd670",
+    "sailfish/qml/pages/cmf-icons/car.svg": "1b9a41c0fddad94f1178b8c15797943319cfa1654a205f454a004fe75205828d",
+    "sailfish/qml/pages/cmf-icons/close.svg": "ca3c9e4ead808b2df34f934f656f3bf2c66037abea3f989aebb8e8c529733d89",
+    "sailfish/qml/pages/cmf-icons/layers.svg": "d6a226adb00bcd1fcb381596d85df91d33d24ada23052f734ae287073128ff81",
+    "sailfish/qml/pages/cmf-icons/location.svg": "98bfe7f6fcfa4a240614ec22eb7e9afe87404c7bb61d8e00d16b84cbe3779e8c",
+    "sailfish/qml/pages/cmf-icons/ruler.svg": "1ba7ed97dcc4b7deab7851df454616ebf3fa0053fa49a19085a4282f6876951a",
+    "sailfish/qml/pages/cmf-icons/search.svg": "8dfc3a960a1cdc3fa085ed1ead99e482327c5ef8eb70cc26dc0023ede9f67057",
+    "sailfish/qml/pages/cmf-icons/train.svg": "84ff04d376997f09d1c229ddb3684fd976a98bbba03f7d59b1314701232f489f",
+    "sailfish/qml/pages/cmf-icons/walk.svg": "f4d92fd908172ebf708ce737de72cc91ee3170408cfb7df511437d2f59df6190",
+    "sailfish/world_download.cpp": "fe1a0fdeff8c5db37e280d684a1fcd7c7970a5a2562c2d5b9863c64e33f62a65",
+    "sailfish/icons/branding/comapsfish.svg": "16ebcf3eb929132d113adc4c8b0f99523d11b751ee190802cfbdc1537d139a7e",
+    "sailfish/qml/pages/CmfIcon.qml": "90bb5f9c45b6328e8651514434282de07f3f447aab0bbe15485f27a07ea25001",
+    "sailfish/qml/pages/MenuPage.qml": "4983b0f48ed328937d73f28009fee3704f6945bfeea07e8efea9d36da09c2e30",
+    "sailfish/qml/pages/OpeningFilterPage.qml": "7c4f577de09a967afd37915fa78f8279ac8fe865f6a3a8d123d03e2347f5f0cc",
+    "sailfish/qml/pages/PostcodeLookup.js": "5b49a905461d9cd770bcc6208ef3ab5504f8103835c0bc8619da2a14be210ba8",
+    "sailfish/qml/pages/RouteModeStrip.qml": "ede339a444876eb64068aa4b24590b54e55e53bac5624a261d15a1e2e14df1cd",
+    "sailfish/qml/pages/RoutePointSlot.qml": "682408639f4342a362fdfb1467d2b4d76fc61517fbc58e4d001b6ea2a994b300",
+    "sailfish/qml/pages/cmf-icons/bike-dark.svg": "d08ba49532ed288c328954a4cedec2609b02a88b20abb69080214dddcb4d86ff",
+    "sailfish/qml/pages/cmf-icons/bike-light.svg": "4a2ea95331255a35137abc669979668d5e5ab3d4fa747547ecbbd9a58e48bb36",
+    "sailfish/qml/pages/cmf-icons/bike-selected-dark.svg": "063b578b8b7435377a5e2c93d42a947657b8eec7d6dd065263dde4d0d0c90288",
+    "sailfish/qml/pages/cmf-icons/bike-selected-light.svg": "1ec3062fb3748b4f4b390986ebd601be21c91ccf0713ed13bd65db37563b47b0",
+    "sailfish/qml/pages/cmf-icons/car-dark.svg": "b01a9ff1d18cb8266b446dbddaa5372ff4dc52817a3cebe12c90d077d16aa4ed",
+    "sailfish/qml/pages/cmf-icons/car-light.svg": "2c1111af1157fc7b9511a2cbcb4c01039a803220aa1aa575ee87d2a64ba07090",
+    "sailfish/qml/pages/cmf-icons/car-selected-dark.svg": "dfd49a72a2910b8d31becd3a07a929c0b65d6c9b2a2def652aaf0290919f6d64",
+    "sailfish/qml/pages/cmf-icons/car-selected-light.svg": "6d1365f5ecb7016e1b8f2f59a327bdd9f6dfa248ecad6319d8ee26b55e015f0d",
+    "sailfish/qml/pages/cmf-icons/clock-dark.svg": "3de6d22fed96bf072f95691058259d8443f2a8e93602a880b4585ab4ca587be3",
+    "sailfish/qml/pages/cmf-icons/clock-light.svg": "7636989db74e07ce002c1881e94f360aeb0181d513f43f626680a225832ccb2a",
+    "sailfish/qml/pages/cmf-icons/clock-selected-dark.svg": "114db17af5df233174238f31c664fd4f1feaa6d362a58df4c459281ea3139a33",
+    "sailfish/qml/pages/cmf-icons/clock-selected-light.svg": "67777042c00fc89c56b63b0e42136c1948a0b6b9a441bc59ce36731d74cb53cd",
+    "sailfish/qml/pages/cmf-icons/clock.svg": "d324fa6112e13ebd0e4c763198940e4102fc63e65fa7720ebe06b23d07cce9fe",
+    "sailfish/qml/pages/cmf-icons/close-dark.svg": "e6ca4b7cf7c6917d14d37d0230228e1cad5c2f6ba852305b7acea1ca4b8f15b8",
+    "sailfish/qml/pages/cmf-icons/close-light.svg": "9c6038591131fd1fb559953039da15bde4920e83eeed66218da37da862407a75",
+    "sailfish/qml/pages/cmf-icons/close-selected-dark.svg": "aacc532ca18802fe07500f79d6acf1ec894b17ebba2c696e0290420eae62c110",
+    "sailfish/qml/pages/cmf-icons/close-selected-light.svg": "e6ede266586cef41e19382aea38f85e4260561ed25d7f336045faac7a4384546",
+    "sailfish/qml/pages/cmf-icons/copy-dark.svg": "bcb6c3dc6e8c662826d9b0688ddba8e33354cfc109dc17c688e9bf24231d9360",
+    "sailfish/qml/pages/cmf-icons/copy-light.svg": "10449b9207f64d86333cc6bfa6f80f45561bc186232fd549b92e13f097bef229",
+    "sailfish/qml/pages/cmf-icons/copy-selected-dark.svg": "9685dd8ee9abd9eef4a654d5dbb359cfb840d6207f3617fbbc71366f00d3bfbb",
+    "sailfish/qml/pages/cmf-icons/copy-selected-light.svg": "371eab8b45eb8492c96c7ede45a7481cb3bb3e34c4265ac997beffc1648e9f34",
+    "sailfish/qml/pages/cmf-icons/copy.svg": "77f94cb6c35f2390c391c9db34a6835f6c5188e912bf710c3af942abea97a63e",
+    "sailfish/qml/pages/cmf-icons/external-dark.svg": "f58afc7923867755f704f4db001cdf21d674059b005ec683d9b9850002bad7f9",
+    "sailfish/qml/pages/cmf-icons/external-light.svg": "bf858ea23bc2e4b086e981c2333ff29674b15d766e69645047c3f1849c801050",
+    "sailfish/qml/pages/cmf-icons/external-selected-dark.svg": "56b42ddfb7e00e9879ef5970970269a3804d18c11c8fc9db2055430c445682be",
+    "sailfish/qml/pages/cmf-icons/external-selected-light.svg": "a712afd250a37ddcb1063c6fd1569ab7464cc48f6ffdb07765483438df3ba73c",
+    "sailfish/qml/pages/cmf-icons/external.svg": "b4e86ada42ce9ab26ad31daf5f55ee74c4163a6400d3c99ebeadeca7ad98e694",
+    "sailfish/qml/pages/cmf-icons/home-dark.svg": "1c8afc7fa1e8535ff96aca1b8c665032bffb4200c5b3780b36e976fa59094f98",
+    "sailfish/qml/pages/cmf-icons/home-light.svg": "a508d33b033ec5f2757a92ca34fbc4b16866af27f3b6cb8c0dacc506f5d87326",
+    "sailfish/qml/pages/cmf-icons/home-selected-dark.svg": "8a67ac169a60f16c6cc08e42519f47e53040b0a6f6a0045ad3e97af5b026c6ee",
+    "sailfish/qml/pages/cmf-icons/home-selected-light.svg": "342914fcc32475b260f45130534afee45bbf797a39caa394c22862af02de35d2",
+    "sailfish/qml/pages/cmf-icons/home.svg": "2bf3d4e24788e6e6c32db867f4f9c0427e21e4f5963bf5b52a74397272e50c35",
+    "sailfish/qml/pages/cmf-icons/layers-dark.svg": "ccc80d1fe01f84a5b48fea7e4b1a2197bdda41277e839e84489f15e981b8ba1d",
+    "sailfish/qml/pages/cmf-icons/layers-light.svg": "b406e488db64c6020be55a97b000042f9bb25cc2b2ced94b6921399fb0820027",
+    "sailfish/qml/pages/cmf-icons/layers-selected-dark.svg": "e0f37852e5a2f60576e35f496f050fd0d94cc9038231769f226a9012bae7a15d",
+    "sailfish/qml/pages/cmf-icons/layers-selected-light.svg": "384522956d600824b8da109d89165dd0ab805bac0fa02c1c1d5f418c2d7f27ec",
+    "sailfish/qml/pages/cmf-icons/location-dark.svg": "58526ad65d276f05ddc8a1e546e7f3b6f54ac6170aecc25916b64fc021fe0a55",
+    "sailfish/qml/pages/cmf-icons/location-follow-dark.svg": "fa51298127474475e9d72b8adf85467d82b669beb6a6f7b39dd7470b3e270a6e",
+    "sailfish/qml/pages/cmf-icons/location-follow-light.svg": "f69d1ca4ef9fc18aa48a753e455fe31ad07031de6d4a49d10574e788a419d2a1",
+    "sailfish/qml/pages/cmf-icons/location-follow-selected-dark.svg": "81e77de7c2e3cd78ea37521651571034de7847a4536bdd4647633cfae43a8213",
+    "sailfish/qml/pages/cmf-icons/location-follow-selected-light.svg": "66191a2b0c18de266b1428aa62036fabb71bb09bd6267014b9bd67648d07c5ba",
+    "sailfish/qml/pages/cmf-icons/location-follow.svg": "7cf11375cc0e8d70534dfe32ba5e2a479fd517238c79fba82801972bae6cf26a",
+    "sailfish/qml/pages/cmf-icons/location-light.svg": "4b6f5ddadfc6bde6564d9ec13b70f4dc023ded7a80189c7342968d11888589a0",
+    "sailfish/qml/pages/cmf-icons/location-off-dark.svg": "8fe818949a170f192faf6091f024053f232ab51930a5686639e09644337c935e",
+    "sailfish/qml/pages/cmf-icons/location-off-light.svg": "cb6fa4eab6429c39511633d84f1c00be4bc712616afc370f0104c092e1b57063",
+    "sailfish/qml/pages/cmf-icons/location-off-selected-dark.svg": "4fe53f55f43d8659c1169035c2c746a4e17b1aff50f70626979d0ce068b145b8",
+    "sailfish/qml/pages/cmf-icons/location-off-selected-light.svg": "9f27f397492f2c8d436ac4535ac0488072f9ccfa868f73252db701496d528da2",
+    "sailfish/qml/pages/cmf-icons/location-off.svg": "8aed5de3a353dec63e041124d9ef61d354eebbd478835096d964952d661866f7",
+    "sailfish/qml/pages/cmf-icons/location-rotate-dark.svg": "5687215f482c877fe93330c9e59d7fc2207793d6e50a4e076ab02cc167767f38",
+    "sailfish/qml/pages/cmf-icons/location-rotate-light.svg": "28ad8dae2ccd2f53dfe1eba82125f8371efea42519a10478cb408d83912f3baf",
+    "sailfish/qml/pages/cmf-icons/location-rotate-selected-dark.svg": "76abc125f240e7af8fd423431a75f48d6719cd6d969ea1468038637b8ffece55",
+    "sailfish/qml/pages/cmf-icons/location-rotate-selected-light.svg": "712bf2df8499a470bb3b09ebaf9d5fa0f60cc2214f48cc02cd014dd83f3b6d3e",
+    "sailfish/qml/pages/cmf-icons/location-rotate.svg": "de4348a94a8ac5ad7a76a488dcd9bd0f9e5aa7a65f4306e850048363b5f8cbc9",
+    "sailfish/qml/pages/cmf-icons/location-selected-dark.svg": "1eff0bddd2e1caa46e69288a3d1b52be8affb7ae1014a72d56015300694add1a",
+    "sailfish/qml/pages/cmf-icons/location-selected-light.svg": "20fc84f8c07c24737b59dd854c30b130ba7894f7c25eb8ebb8e10698f5273391",
+    "sailfish/qml/pages/cmf-icons/menu-dark.svg": "f3e86182da3770a24207cf51516be112996afe2db957a6a8e5418ab3d8198b2f",
+    "sailfish/qml/pages/cmf-icons/menu-light.svg": "8410c931b698b4516531182aff87a18c4cef4d962ef6c91b98096cd2b4309fd1",
+    "sailfish/qml/pages/cmf-icons/menu-selected-dark.svg": "8bd096c5c914cd976b170acd1abb01895cbd2c65ed12104b9bcdad094cf58273",
+    "sailfish/qml/pages/cmf-icons/menu-selected-light.svg": "a0d6edc38772aa97e93f2fe4ec2db06823e3103e9638bb199fa503d8c43f3ab6",
+    "sailfish/qml/pages/cmf-icons/menu.svg": "b1adcaee5c91503e6c6440e3cad26fded2572dd147da1377c55282c00069e36e",
+    "sailfish/qml/pages/cmf-icons/minus-dark.svg": "0c0cd29d34724d13c183337e3e75aeab8d4d700b77a2374bee37e1f3a2695265",
+    "sailfish/qml/pages/cmf-icons/minus-light.svg": "beb5efa4318480f8feeab18a97af21687983bd95e5eb937c08f683c646d45fa5",
+    "sailfish/qml/pages/cmf-icons/minus-selected-dark.svg": "480d1e25612db82050c8bdea2b671c1e307930661a4c73fe0fefc9705637c7a5",
+    "sailfish/qml/pages/cmf-icons/minus-selected-light.svg": "f9a24ff050eb5b7c8a9779bb098daa1155471cd14607df95ecfd5830a8d393c0",
+    "sailfish/qml/pages/cmf-icons/minus.svg": "b6a3ee067724b87791b2c24444dd4a55ffbdfb7e8b7f0e479826d08090557b73",
+    "sailfish/qml/pages/cmf-icons/more-dark.svg": "181a42c07e2d9c7ab6e270fe8fe14fd44ab0817939ddb52b6b1eb5098b1c4cc9",
+    "sailfish/qml/pages/cmf-icons/more-light.svg": "6802101565db4b96456c0b70a938a2dde9daf21d324f622a9fcf3099f01fcae9",
+    "sailfish/qml/pages/cmf-icons/more-selected-dark.svg": "54f627ec9651d49e252e08701059a59ac9f8819c649d1dc789e6b20b960e0fe9",
+    "sailfish/qml/pages/cmf-icons/more-selected-light.svg": "bd8eaac6e787bd96ccd5174cebaa9874a993a0219632d5d27876214e57963b92",
+    "sailfish/qml/pages/cmf-icons/more.svg": "488e9eaf9519fb4153e0d44f0cd1469cf1c0fc8a21a39e172ba2b77ed6107a91",
+    "sailfish/qml/pages/cmf-icons/options-dark.svg": "ab9867cf82877704c3fa1cd72720be821c7c527eaf668ccb0b7c4928ba9c02c8",
+    "sailfish/qml/pages/cmf-icons/options-light.svg": "fe2f3b42e042ebab6e3ea10a0d806c15940fee371b0869ca232c5ab6d11f22bc",
+    "sailfish/qml/pages/cmf-icons/options-selected-dark.svg": "f8f655c900dcc235c9ffae79ff14bd108bfdb58428d6c238e5867a4a981876c1",
+    "sailfish/qml/pages/cmf-icons/options-selected-light.svg": "08d8f76e714e7a33ec1266d5c7c8aa4fb8e2c97f7fd2fcd27a42c9299bc1c266",
+    "sailfish/qml/pages/cmf-icons/options.svg": "f473b9b7c77487865bd4c9d966e3fc92f9b071975a3e7019f952f24ee1f5c127",
+    "sailfish/qml/pages/cmf-icons/plus-dark.svg": "35fdd979ee9c3740aff2249abac0f6f6c799179bb7fea7bdde8d9bb6b3256a9a",
+    "sailfish/qml/pages/cmf-icons/plus-light.svg": "74667ebf9120af20691e2c7d1d3927789493c460ce471bd275eaf9844eb27884",
+    "sailfish/qml/pages/cmf-icons/plus-selected-dark.svg": "53dc408b9893cdaa526692d309d73897364039b4e19a6b9bd5f768c558ddb4b0",
+    "sailfish/qml/pages/cmf-icons/plus-selected-light.svg": "9145769f58bd82012712eac6b66e13d7f41ae826a35e711b06841f6b6ef261e6",
+    "sailfish/qml/pages/cmf-icons/plus.svg": "084759cea2dd45960928baff132f14a6392707333e883d8ee1d79d9b4204f855",
+    "sailfish/qml/pages/cmf-icons/ruler-dark.svg": "1e17b9ec724b1623a6374dea8a25f5441b7562d0155f1e12356e39a5fe965a74",
+    "sailfish/qml/pages/cmf-icons/ruler-light.svg": "612dc1fa4571b647a73f7b409134e730150ace98d87dc4ea7b1778568218fe48",
+    "sailfish/qml/pages/cmf-icons/ruler-selected-dark.svg": "de90a21cb79d0c0c86cbe1c93fe20d179459de3139e644717bd8e86b87bed8ef",
+    "sailfish/qml/pages/cmf-icons/ruler-selected-light.svg": "9c9a416465102c1db4f3b590f7f592594da4862379e105c237c1db4ebe49b9dd",
+    "sailfish/qml/pages/cmf-icons/search-dark.svg": "3ff6d2295d28baa719cbdafa043c8d8169c4f27b69c3da991bb2b348b04e0a25",
+    "sailfish/qml/pages/cmf-icons/search-light.svg": "09323ad66711f147aa6553708dc86ce94d63b7f1b92283d81dd2011c8cc4b0b8",
+    "sailfish/qml/pages/cmf-icons/search-selected-dark.svg": "bcf789ef5d8a84fd15bf56bc7c9cb2b5d8b8c8953df28f478c51be6fb014b69a",
+    "sailfish/qml/pages/cmf-icons/search-selected-light.svg": "24fb8558b24903d98330c02fa91b8adfc8bfcc6ef36eba68148ce3391d8ebcdf",
+    "sailfish/qml/pages/cmf-icons/share-dark.svg": "2f4604072371668786e9a24d0cfc9f5d9f325379fb0884b2ad6ff591ecb372d9",
+    "sailfish/qml/pages/cmf-icons/share-light.svg": "8346131935c9de61c2aad57ad036422f9fe9fa07c2874df0f2a5f39c9c6fcefb",
+    "sailfish/qml/pages/cmf-icons/share-selected-dark.svg": "c0ccbb7927c09809bc8672bd02fbf78e99fd0eec11135d46826e9432a4b5d6b0",
+    "sailfish/qml/pages/cmf-icons/share-selected-light.svg": "c709900305d51757cef69d0d6c4be8ea1dcadba809db6ed0d1509fac2832237a",
+    "sailfish/qml/pages/cmf-icons/share.svg": "9e22220e0a9f22f099763eb5055b0c23d9d6ca73a04ddcc1ff7c07b9e7ce2578",
+    "sailfish/qml/pages/cmf-icons/star-dark.svg": "4912db39151a8ee488190e279027b834624ead225565607dc0343fd1c9634703",
+    "sailfish/qml/pages/cmf-icons/star-light.svg": "d3d7527d097a691f846b90cc9b41eefdaf90b1ec92318d911fcca900f2102f58",
+    "sailfish/qml/pages/cmf-icons/star-selected-dark.svg": "66feeb2399725fe6ddcb9fdfff8ba3df1c76322f278ccbc0ca21bf48d0c2e1e5",
+    "sailfish/qml/pages/cmf-icons/star-selected-light.svg": "fd95d367d53b0a81cf275acc798f536b9de11d4e2c3344b6084e244f9e64d115",
+    "sailfish/qml/pages/cmf-icons/star.svg": "ab3022ab03759751b9c3ba24e1efb3671f9316caa64cd71ba2857b6d7bed854b",
+    "sailfish/qml/pages/cmf-icons/train-dark.svg": "43ec7c6faaaf1f189ce90319c4eff55b0521baa65df3a68bf09812f567e8c366",
+    "sailfish/qml/pages/cmf-icons/train-light.svg": "4758e4e601dd7e5ab9c55f3c1506e1cd337f7cf0467b6bce0c275f45d30d6633",
+    "sailfish/qml/pages/cmf-icons/train-selected-dark.svg": "3a18c5b7667b895da210ed0276fde49022b66fe4249d9dd3b22d7d13989b270d",
+    "sailfish/qml/pages/cmf-icons/train-selected-light.svg": "5675e68bc2d8e0dd2f0b93463d5a6b4f529200f731c0183b78fd4ea5402fce18",
+    "sailfish/qml/pages/cmf-icons/walk-dark.svg": "57317992b8ef903e047f94dc63536ed88d0dc1f9cdff7cf1428938d017b6e1f6",
+    "sailfish/qml/pages/cmf-icons/walk-light.svg": "d9fb9b1785c4f8f05bcaf0800fc7b773a64f3b27c5e605f856a0f5f5460e004a",
+    "sailfish/qml/pages/cmf-icons/walk-selected-dark.svg": "0ea16e93508980fcd29423f84d72b3863176bf6f569ab2147efc3a3a8e522aa2",
+    "sailfish/qml/pages/cmf-icons/walk-selected-light.svg": "3d3a792920dd3aa12b9ac7ce013e626c3c9367949123185f27dfd4f3b5db012b",
+    "sailfish/search_model.cpp": "e591e23c65825623b45f921a0c52e110bdf108303e89098fd3b807af87030f46",
+    "sailfish/search_model.hpp": "f0c6740a1ae89dc061298b50252485eb86e414e362e64caa533fe8bbb32c4226",
+    "libs/platform/localization_sailfish.cpp": "dc226b4845acd479487961cddd0ffe68316caa161d6cfe41c6b70133ff2307f8",
+    "libs/routing/routing_options.cpp": "f9f79ddd6882e206cb8dec43c5a6e683c35891038c4f7551710ad3a4c9af65bf",
+    "libs/routing/routing_options.hpp": "97f1bac98cc22b57a27be73a72cca170e26f5d8a85efd83e79dac0f2455c2512",
+    "sailfish/app_settings.cpp": "ad685c7de7fe3184cf98645e15094319605342da34fce74343fb6a95013ec123",
+    "sailfish/app_settings.hpp": "3a6cea7ca717b48812a6337b8a61fc706c3fcff767da5162d12577ebd65d1cc9",
+    "sailfish/data/comapsfish_strings.txt": "af25b0d0fca980680d2638e8301a390b9f7fdef4dc45caa7d5b8fd3e61b11043",
+    "sailfish/qml/pages/BackupPage.qml": "9f719485018fcbbff7f134da12392fefda3923f96f05ec800d829fbffd9d5c69",
+    "sailfish/qml/pages/ColorPickerPage.qml": "c7ca0284c6922d821032aa7e99ec78de0c8fc2b9a9ec7e9c2d5edf436117113a",
+    "sailfish/qml/pages/CuisinePage.qml": "0093c3725b4a565f80178bbbd9f91ab3310a8f8850077a24e3fca8cddf79fb74",
+    "sailfish/qml/pages/HtmlPage.qml": "3d197254d2d4b56fc641ec038903bbd682e033100ab329cbc2d3272f122bab52",
+    "sailfish/qml/pages/InterfaceLanguagePage.qml": "01b5f666cdf95b98024e483909a614847faf1c97e465342fd412263669f546bf",
+    "sailfish/qml/pages/ListPickerPage.qml": "86aa48cc46229b78e410daaac1f40d6276ecd3d2a99aca1fee0d636c59d1137c",
+    "sailfish/qml/pages/MenuRow.qml": "81bbdbd013f6b35e5b13873fb6a8ca847f431dea5c340ab437dbbe5ce1573974",
+    "sailfish/qml/pages/MessageDialog.qml": "fa894589d3768a861ae123e77e7c1705e1b1c15ad3b87587eaeab7cb34300d72",
+    "sailfish/qml/pages/NewListDialog.qml": "5dd3589f61c33d53873f210f76de7d2e850d4850312ddd7b6a2423dbc5e2bbd1",
+    "sailfish/qml/pages/OsmAccountPage.qml": "f5b87e83a6c133793116df63ed0c2c22590ba1a5bfa291ba3a3366af49fff025",
+    "sailfish/qml/pages/PlaceAction.qml": "da05b13fc80c1dee4ad2518a6fb0cbc1490ea90eeced6df8f4b089beddceedac",
+    "sailfish/qml/pages/PlaceDoesntExistDialog.qml": "eec0fd8946379cd1a60af804284afc42bc9ed72699db98c63230aa37258942ec",
+    "sailfish/qml/pages/RecentlyDeletedPage.qml": "cd453dbd396702338c139222aa29f73297a12b51d01ac068cffdf9122d1566c2",
+    "sailfish/qml/pages/ReviewsPage.qml": "dd250f12252b5fc1917eacc30f53cc180f5869d76d499cb62b9414d3d542337f",
+    "sailfish/qml/pages/RouteChoiceCard.qml": "b74e54533c1645f2be7a135b84f1061df52a8806b150cdd48c3c4d014d7c0ab1",
+    "sailfish/qml/pages/SheetHandle.qml": "21122a724191d3ec8469b8e441d8f41d16944e5f6a7739554d6b6dcddfaae8c5",
+    "sailfish/qml/pages/StoragePage.qml": "4dc4d5c91ca4d202ffea0b6235c5776f2b73283baa1be3d66e1170d9c1efc939",
+    "sailfish/qml/pages/StreetPage.qml": "fe82760638e6d38c79967471987ff8b9603a9c39b6162f91e30cc1c893b340f6",
+    "sailfish/qml/pages/VoicePage.qml": "e5bd1e14f1ca357e0d2e50ed45e915337d912ce5d25b377315f868d2f383f8e5",
+    "sailfish/qml/pages/cmf-icons/bike-dark.png": "66ace5c62a30ca3ff078314840c2f73ee65a52187a0fae451bf6625e5e867900",
+    "sailfish/qml/pages/cmf-icons/bike-light.png": "8427150cf0f075f6eef8152cb88182b20d5ae84da299d6b1556287747062d12f",
+    "sailfish/qml/pages/cmf-icons/bike-selected-dark.png": "ef9ec29572ad7bdb12c1033ec62dfc0a056ae8bc92bd33403e8f4c1bd3d8ea7e",
+    "sailfish/qml/pages/cmf-icons/bike-selected-light.png": "1918bacc498cf3a2a43b0953f6d7dc16f89e7d407265ba82e928d0c5a9177bea",
+    "sailfish/qml/pages/cmf-icons/bike.png": "7ca528a3b1a3425fd65caf964fb552624cb5c389dc2a0a94b12f4b5b0c20b63d",
+    "sailfish/qml/pages/cmf-icons/car-dark.png": "dd028140802ca59e14703ce888b538cc8e1e30c165a4ac5f2ad5b6ba42f79620",
+    "sailfish/qml/pages/cmf-icons/car-light.png": "44f82edb5d48e6991e5d087a9716125d35c283d468cfccbd9169d711fd2af04d",
+    "sailfish/qml/pages/cmf-icons/car-selected-dark.png": "37de03d2838784808d896c5e6561dd0038ce7d70fbec19081045cb2fa1a63cb7",
+    "sailfish/qml/pages/cmf-icons/car-selected-light.png": "b528a06cc839c35bafe58726a7353768ee76f36c4336664bbf41a0a051965701",
+    "sailfish/qml/pages/cmf-icons/car.png": "5ff4cf07f67192b7ccb4a1af43efca1c5aaab9853342d1565a30e060aab9a24a",
+    "sailfish/qml/pages/cmf-icons/clock-dark.png": "811af6de5089d41ec55fd9883992251f4d37c4189c1ebef83b71727c665bf819",
+    "sailfish/qml/pages/cmf-icons/clock-light.png": "a1889a225ac22d1f4e8ce422e1c4bebe07c163cee3035fa58d3c20474676085c",
+    "sailfish/qml/pages/cmf-icons/clock-selected-dark.png": "694d22aab1c3a7cc53a25e9aee0d8d31320299d94043791cf6c0e829d7c1b9a6",
+    "sailfish/qml/pages/cmf-icons/clock-selected-light.png": "abedbfff5536e95b41b837c3a980cd61f2e80f4c7bffc95669daebdb9464000f",
+    "sailfish/qml/pages/cmf-icons/clock.png": "966caf381065a69e3e79b690e99448511b7739e7ed3eb5032f83bf16f7892b33",
+    "sailfish/qml/pages/cmf-icons/close-dark.png": "aa5bb935ac5b9172916579a2d4e139ac5738229a0a2d6ee598eca226f174b81a",
+    "sailfish/qml/pages/cmf-icons/close-light.png": "765afe91a1d198d7d11ed3d4159778158e5d093371d0318a2bacfb4cf1c79e02",
+    "sailfish/qml/pages/cmf-icons/close-selected-dark.png": "a8077930dc34eb4bd1a970e1ba5ef2a4b5886709491a79d00effbe119fc54f52",
+    "sailfish/qml/pages/cmf-icons/close-selected-light.png": "ccfd90c9f20f967190a1a8ab4fe68bbbef2809aff16c4ec2a288b1412ca24bfd",
+    "sailfish/qml/pages/cmf-icons/close.png": "c01d299607d8dca18f602717fe52588ca8cddcab191d999ae910296524a105a2",
+    "sailfish/qml/pages/cmf-icons/copy-dark.png": "1d89a3fce6da62b9d77bb9bac0c93cbbc7dc38d91dd9c7b3a4612b8de5b6196a",
+    "sailfish/qml/pages/cmf-icons/copy-light.png": "ca86cbd9d76ec8074b89849d9d05e1e3f07645a3bb48093174574069e5cd4dad",
+    "sailfish/qml/pages/cmf-icons/copy-selected-dark.png": "e92a62c92012887638ba5e7d1567185d5a7946c5d2505a43d9848e86d792bfa8",
+    "sailfish/qml/pages/cmf-icons/copy-selected-light.png": "a59b2ba5c435363c32704e1f860ebc5e8a0df777f1320230b331d7432a7b13cf",
+    "sailfish/qml/pages/cmf-icons/copy.png": "5bbab7aacb94e65d265fb1b4cb640e63bbbb16601d928dee8e698d7ef253010e",
+    "sailfish/qml/pages/cmf-icons/external-dark.png": "d1d424f0a7120ae71422cf32c0b0fea6acc29fff3eed499c66e0f44aa7be7058",
+    "sailfish/qml/pages/cmf-icons/external-light.png": "6f2576f58b987fe89c41a01a7701f485e9a8079ee9a1bc7eb11c3c1fe81c1b30",
+    "sailfish/qml/pages/cmf-icons/external-selected-dark.png": "22778260f2968cb029b62f3f2288d0d2a85b5fec504457e4b466f573800d8be2",
+    "sailfish/qml/pages/cmf-icons/external-selected-light.png": "92eed00317b6dae0e97016c8356bb44a19e26ded546c7dc01f3f4a055d772e0c",
+    "sailfish/qml/pages/cmf-icons/external.png": "09153bac12765f27accaab0358109a1a83007270d748d02eb7cf6400d8548689",
+    "sailfish/qml/pages/cmf-icons/home-dark.png": "8988ffbc9b50e14a74820a00c0b22a6b4343766e80a1fbf9de9e35d6705cb4de",
+    "sailfish/qml/pages/cmf-icons/home-light.png": "c37bf406263b0075502e9d6a911e13a23ccbaf0fcd10b4ab90081d4b425f51a4",
+    "sailfish/qml/pages/cmf-icons/home-selected-dark.png": "f100891372b7585705c25d99c909b5387c54adb567dbf5393e654e49b89f8064",
+    "sailfish/qml/pages/cmf-icons/home-selected-light.png": "eb22737da5df66030e170e785da6493adb62a676628e98cc94ef31f4597163d1",
+    "sailfish/qml/pages/cmf-icons/home.png": "2edaa103bd8e9d2c7c9781646a5d54c5ed71f3d71104cc19f9e360ec97762dd3",
+    "sailfish/qml/pages/cmf-icons/layers-dark.png": "8a1cb9f9431d05f648b4ba5ce1c5e1b017efea73494ce344bf50852acf91c59c",
+    "sailfish/qml/pages/cmf-icons/layers-light.png": "4bc2f8b3e3425b6422f86399edca54706fab1934624b6ef26b2f1f22b0415e9d",
+    "sailfish/qml/pages/cmf-icons/layers-selected-dark.png": "c8c135344244542d74e059654277371dfcdb502c92a53ba183c135b8345d790c",
+    "sailfish/qml/pages/cmf-icons/layers-selected-light.png": "dbc0f8ef1b091de2822a439b434f0890aa715ba151a36a785fed2939e3712beb",
+    "sailfish/qml/pages/cmf-icons/layers.png": "fd662f65a0aefdd72493f98a58e9ee9b06a355b5f0e5c9b0ae9a5ae72abf8a66",
+    "sailfish/qml/pages/cmf-icons/location-dark.png": "e42d52f27152441bb8c260fbe222613da138da04760a0d891289ffd205150a46",
+    "sailfish/qml/pages/cmf-icons/location-follow-dark.png": "47305f6c9f747553be3df923ea0faee1ea83838aec7c7ae132cf3920c4be18c8",
+    "sailfish/qml/pages/cmf-icons/location-follow-light.png": "573daa6721f98be1776ac34f521c35fec79728ed864e50a59f35cfac319a0b0a",
+    "sailfish/qml/pages/cmf-icons/location-follow-selected-dark.png": "8041892e81f01e17ab51c21cf17a8aa967169c634ecc7c4aa6f853f867bdaca1",
+    "sailfish/qml/pages/cmf-icons/location-follow-selected-light.png": "cc92d5038c4fade83838cc6d5efe317144b35f219662576c3f5bb8d605f9a395",
+    "sailfish/qml/pages/cmf-icons/location-follow.png": "8a09bc06636adb4867af8773944e56a95c38d991f9824b1e21bdea44654f8215",
+    "sailfish/qml/pages/cmf-icons/location-light.png": "0cc281ef2dcbf28f6825f9bc7bef12d005aeeebdedf9c0c30571bcd7d6c77e70",
+    "sailfish/qml/pages/cmf-icons/location-off-dark.png": "de5ffd92e168f9ec252d9030e46abc7fdc8e19df426e4b106cef2b7984aa7126",
+    "sailfish/qml/pages/cmf-icons/location-off-light.png": "5b8b072a7914a3290eaa8bed847157d52480a43899baadda46096ef485a04a7f",
+    "sailfish/qml/pages/cmf-icons/location-off-selected-dark.png": "77851a4c5dc2cac587359ec28ccf90d22b97473cbf8e737c00e6d14d466f93c6",
+    "sailfish/qml/pages/cmf-icons/location-off-selected-light.png": "a9e93857ae3eab41c2353773f0283f7d3548f83a2998b816890ed48faf7c1baa",
+    "sailfish/qml/pages/cmf-icons/location-off.png": "e12ad192b809c37daa4db42b34c10f0d0f108e322229b8c9f7fb2076e0ca274d",
+    "sailfish/qml/pages/cmf-icons/location-rotate-dark.png": "b1300e0074ca21f6dbe6d346ea04071ca4d9fa940a146d1bb67f940e69edc0fc",
+    "sailfish/qml/pages/cmf-icons/location-rotate-light.png": "472bb16a8f026b8af5a647acf5339bcf167ff15ec7445fda04d59321e868c096",
+    "sailfish/qml/pages/cmf-icons/location-rotate-selected-dark.png": "c6ad1d33e354ae1e0c954c551d5f17eca2e60725e11cf4e96c3e41a02ab35fa7",
+    "sailfish/qml/pages/cmf-icons/location-rotate-selected-light.png": "b96f8bc1df398c8a3007b39c01af3b951abcb4007ad99ca9cf6c02ba501c3def",
+    "sailfish/qml/pages/cmf-icons/location-rotate.png": "167770a336a6cf227b8167f5eae9e6b382aa484c38f53db5077694d3732d805b",
+    "sailfish/qml/pages/cmf-icons/location-selected-dark.png": "d5ab33efc9572bce5cd32ce95e8e15b7b5de48f523c1ca3ca786e7506a010de6",
+    "sailfish/qml/pages/cmf-icons/location-selected-light.png": "04b8849833b959c5d073d84fb96bfc0c36b3fc3c2c7ec7ec1c8232056d7b089f",
+    "sailfish/qml/pages/cmf-icons/location.png": "10fdf4e81f4319666a06fda3bbd43079d825ca0013b16fbbcf2772ea050ff303",
+    "sailfish/qml/pages/cmf-icons/menu-dark.png": "78b8e6b52a18f2b9be985f0ca1410c8fd3baa5b89938b48789058ecbe8848987",
+    "sailfish/qml/pages/cmf-icons/menu-light.png": "03bd41b07edc061258004805559ad197cc48ed3473a5500d31d19ad78d250f24",
+    "sailfish/qml/pages/cmf-icons/menu-selected-dark.png": "241a749533d979e2244f3b06713b8a85f207e82e47dd66a53a0e051657d55967",
+    "sailfish/qml/pages/cmf-icons/menu-selected-light.png": "0544f555cbcd972de32327e31eb5f2c4c13338c626dec88d361af711651efcab",
+    "sailfish/qml/pages/cmf-icons/menu.png": "b19702fea43f882da67df5eb0bb835389216d523ff4941f22a85c7f0de47f20d",
+    "sailfish/qml/pages/cmf-icons/minus-dark.png": "67b8fc72b55555af0bd70b8f5e02e9681f46dce354f17cbacbacf168da86d56f",
+    "sailfish/qml/pages/cmf-icons/minus-light.png": "e48d8f4224b3634ebab119ab007dc89021c8c1772336bfd27f215d5694be7aad",
+    "sailfish/qml/pages/cmf-icons/minus-selected-dark.png": "95de331be4be45b158a7ec5dfc4488d56a40d330c84b3290fbd020a8951eea01",
+    "sailfish/qml/pages/cmf-icons/minus-selected-light.png": "23f792e283512154ffd0ce4e5e47966e43e6a7d5e86430fef8523e37bd072beb",
+    "sailfish/qml/pages/cmf-icons/minus.png": "0a4cf21fde3dcdab1841f06dac31a4310e5b2f6bb7f1e1cff6064e7116ee6e96",
+    "sailfish/qml/pages/cmf-icons/more-dark.png": "1ffd82965bca99f6d6b8d8a7171eaa891f2290e5d594e6a94876f3661044233a",
+    "sailfish/qml/pages/cmf-icons/more-light.png": "c532d1a4b6eca3d8904729b57ce181304c951beca9ea60575519846886123e95",
+    "sailfish/qml/pages/cmf-icons/more-selected-dark.png": "f66f2395a1fa53b4bb56f0373a6daecfe8b5d52420b9b62a567c250bacf40b10",
+    "sailfish/qml/pages/cmf-icons/more-selected-light.png": "25faf34a798458656f3d5892e72a0ffc131055a7f8a6729f5828a5f857b5beca",
+    "sailfish/qml/pages/cmf-icons/more.png": "2884ef267bf95d3d2b4b6d0137fd23f45989c23deff21a69edcc820a6c687066",
+    "sailfish/qml/pages/cmf-icons/options-dark.png": "550e38500f36899b8cf68fd3cb2b68a46ce6b562dc261a580ecd7c4c868349a8",
+    "sailfish/qml/pages/cmf-icons/options-light.png": "9e2618e64e3ab85eb48a01c633659b4169132badddce74e9bbb8b2f3b1015f9a",
+    "sailfish/qml/pages/cmf-icons/options-selected-dark.png": "dd56bb36009346cd37e422469ff95f9773a2460649a440eafe999acaa9517c11",
+    "sailfish/qml/pages/cmf-icons/options-selected-light.png": "f83c266f798d4f4de29e906ab256afe19ae4c0dbc7760253c8abca0eed5bf914",
+    "sailfish/qml/pages/cmf-icons/options.png": "14501028ecb370d87cdf7d99f8f4e119b0b82830ab049d8991da28c2a58a2084",
+    "sailfish/qml/pages/cmf-icons/plus-dark.png": "4909ca17d9a090b6c2093b874cf3f7f2fbcef7331f4e2909ac3b2f0adc78bc92",
+    "sailfish/qml/pages/cmf-icons/plus-light.png": "4aeda5b207020ca90f703bcecb9e251ba113fc790240a5c7c496ad2982e00847",
+    "sailfish/qml/pages/cmf-icons/plus-selected-dark.png": "48c9e77e8cdbb937583a99cb7b42ea1122293e0c956c3682938046c6f532a59b",
+    "sailfish/qml/pages/cmf-icons/plus-selected-light.png": "4626a8c8080165880b6e82de94191aadaa424bcabc18e964a70318aea163e47b",
+    "sailfish/qml/pages/cmf-icons/plus.png": "dcec7ecd34976fc8608ef1d332ed82afe7b6983c97755ff1b81053287793b989",
+    "sailfish/qml/pages/cmf-icons/ruler-dark.png": "f61e0e7499ca79ced63ce4aab465ae578865ad34404fc952062b0c46549d7009",
+    "sailfish/qml/pages/cmf-icons/ruler-light.png": "355f6a2705e83a3658329a85bb40dabd80c221c55de47af1c404e1a40a55a42f",
+    "sailfish/qml/pages/cmf-icons/ruler-selected-dark.png": "6e8d1562fcfb70c8b449f0956cd63135427732c833daedb0ee2ed63ecbf5a755",
+    "sailfish/qml/pages/cmf-icons/ruler-selected-light.png": "a54d7e4aa116a234ffd6e9f4a450461fe4cc3e3de94f883aeaa41403019c3681",
+    "sailfish/qml/pages/cmf-icons/ruler.png": "e1b689d106008446b1dee9de8a33ee28a49a89b70594dd4528872971782a57e4",
+    "sailfish/qml/pages/cmf-icons/search-dark.png": "d0adf2d12f7430f85e520d1796837b63a7cce33aee37a40e112652be75b2a32e",
+    "sailfish/qml/pages/cmf-icons/search-light.png": "da0187843671d377a63a25cafe076b57dd73861e8af68d2f545b17477a81ee90",
+    "sailfish/qml/pages/cmf-icons/search-selected-dark.png": "972e9da4b9e38fc61168aaea0bd429040e79381494b7e16e74caef9d8a19bca6",
+    "sailfish/qml/pages/cmf-icons/search-selected-light.png": "98668fb1f4547b99ed86083231327aeb500b0aeec2915b119ce0ca6525d32d23",
+    "sailfish/qml/pages/cmf-icons/search.png": "685405eeb6dd9e15edaeae9982b42bb502b02752c32538e7385f5258903fa8ee",
+    "sailfish/qml/pages/cmf-icons/share-dark.png": "28610aa9379c5a91523fbe5856976032318c4e90f02570373b1d91c30648ba95",
+    "sailfish/qml/pages/cmf-icons/share-light.png": "88397e050201034dc298107d25d9efdfd74a6078e085205a18cd1ccbdb7d54c9",
+    "sailfish/qml/pages/cmf-icons/share-selected-dark.png": "1ae23d8683737e0f4badd2edb26690b7e01d1f308f2a56d7601ad02b2c352b99",
+    "sailfish/qml/pages/cmf-icons/share-selected-light.png": "da7fc3661bf8f8d33534fc898999bd3a5edadcfc7e28cabf45ec8fc5084de627",
+    "sailfish/qml/pages/cmf-icons/share.png": "fc08988c61f9f661dd85d66922462bb0cff083e4729a4ad4f381ce0471d785be",
+    "sailfish/qml/pages/cmf-icons/star-dark.png": "5341dad9745993bbeecb5aa080285281fd5a8baa88f184f0250575ec2296b39b",
+    "sailfish/qml/pages/cmf-icons/star-light.png": "00260add94704984418335640a278bebd95ff8d24c432dd5b15716aebdb2a98d",
+    "sailfish/qml/pages/cmf-icons/star-selected-dark.png": "846e2f15ee742abd57bdf584852b389f8f23a144203eed1b38ab4da46d5bf2ae",
+    "sailfish/qml/pages/cmf-icons/star-selected-light.png": "01da6bc22da2ce5fc7526dcbb8c2a8314702b99bfe6d090273c8fd8762573109",
+    "sailfish/qml/pages/cmf-icons/star.png": "80001f4b04b3072cb05f0c6bfc289d619776084a5125341407035ff7ad279bd7",
+    "sailfish/qml/pages/cmf-icons/train-dark.png": "5d804b3e8a1deb90194f0cb146b0bae7be2117dd1ed2f2b5fd6cb0d6d9f19827",
+    "sailfish/qml/pages/cmf-icons/train-light.png": "2b9098cb1b1dda2eebf6a465f7c439024c06d70ffaff4a24fa519eeb3b7df1ad",
+    "sailfish/qml/pages/cmf-icons/train-selected-dark.png": "f586c7bf403e6f8a822a2b615e0f02a623e3548c202cc9db68e07b5db330a503",
+    "sailfish/qml/pages/cmf-icons/train-selected-light.png": "a776ff59701a82a8fbd09762df26b9ef79a4d94982fd7ced25f18383d034f5d0",
+    "sailfish/qml/pages/cmf-icons/train.png": "bf3019d58f24fbfba0811e379d3264678d5c4bcf870a24708f1bd040bee151b8",
+    "sailfish/qml/pages/cmf-icons/walk-dark.png": "032b07d80dccbcb465fcbb97820dd29a564060eb470cb29c766109db45eefb4f",
+    "sailfish/qml/pages/cmf-icons/walk-light.png": "f8084c76d29d7bc49db07ae4d7fb2c6ab67aee37080d93bb9967460daf191366",
+    "sailfish/qml/pages/cmf-icons/walk-selected-dark.png": "f97e55d76607e6400b6ad38a2299ad599465dc11c2ff3cc52c612e1540bd6dfa",
+    "sailfish/qml/pages/cmf-icons/walk-selected-light.png": "392d0eec15dbec1711309d84f1feab0776bb37f952cc02deb8fb3cc2903d6e8a",
+    "sailfish/qml/pages/cmf-icons/walk.png": "832a1fd11bef9285c48a9c4627d2603e5e53c9ff015be325f6d9943345df5e95",
+    "libs/platform/comapsfish_language.hpp": "2f3ce9601b00adb11d76a6ad2e41ac044438c11df139de93a3f71047aebe9382",
+    "sailfish/helpers.cpp": "d2c9267bd1521622baa80c59dd73a1598b7b1f75df67b629a8a203702aea238a",
+    "sailfish/app_info.cpp": "7099bf13aa09cccaf0e59c908bf2adb4b6e2d0acec95805069881a1c4f562adf",
+    "sailfish/bundled_html.cpp": "854374370eca19476cde26c30740d5d543aba47c268bc7f1a73884ff8f35d1a0",
+    "sailfish/qml/pages/Reoptimisation.js": "8d8a3a8a6484d03f3c86b594164768d7cd108ed596c5506a8439dc58e76d6973",
+    "sailfish/voice_guide.cpp": "b949c0288b67464eac10addecdfc8100167f8fbf1ea039c7ef7eec63518e35cd",
+    "sailfish/world_download.hpp": "13f7c68cac384270b08806890a73984dbcc3a51b01c173211477f7533460da3b",
+    "sailfish/data/voice_catalogue.json": "7df40366173d361558408debc77c89c3ed395cda5635377bd62960db0043c5a9",
+    "sailfish/data/voice_only_strings.txt": "2c737a247296d59af1cb5db0d25cc555922777f147d2a34839923d772285dfee",
+    "sailfish/qml/pages/VoicePackDetailPage.qml": "7c06e9e4e7a41a073bd3b77e39e1d0bf202e1b1bc12870225428a0b118bd5253",
+    "sailfish/voice_pack_extract.hpp": "3c9ce6c0792e8d742d029755e57456eb03196d2d88221e03210a98d645e340e2",
+    "sailfish/voice_pack_install.cpp": "88612beacd0b4ee49880908034ee59c8535268e701f7b0bf6533f8deacb7c96e",
+    "sailfish/voice_packs.cpp": "bbc457834caf4eb5a175ce5fce79c90022e7d4d5c3866b25d895ac70fc5397c4",
+    "sailfish/voice_packs.hpp": "f17c130d6f61db3e29e19ba215320b11cbf226749b74ddac5c7cb051932fe799",
+    "sailfish/main.cpp": "31fed299de87473e7b055d06af5587ab07a7e33138be12cc0a95565845b66927",
+    "sailfish/maps_storage.cpp": "05b456822b459b9cff7432a5c39ca0f055a4fa34c2368d93290d62d17619af7d",
+    "sailfish/bookmarks_io.cpp": "87078c8c4f69907320aa2b4ff30cf3834d0e921ee45ad805eaab3918e457a2ca",
+    "sailfish/file_log.cpp": "4d71a1385969f6bd4442c97cfd1536d68b2719b737822b8d7a80ad0261fc2bc6",
+    "sailfish/prompt_player.cpp": "f826840a23c268f1583df877b89fb4c5c8702f8f127c3bafee26587df9e2fd39",
+    "libs/platform/atlasfish_language.hpp": "c1274a27ea5083705db6409a4a446d85ebb72e4077fb412d5344bb0c4bf574e1",
+    "sailfish/data/atlasfish_strings.txt": "d7eb556e424770ead7585ae04a7458c62c099a6271c6e03df44fd342972158c7",
+    "sailfish/data/strings.txt": "ae4a1483c729b3d647384f47967f6a370e719f1963102fc22fdf15e31ed0577f",
+    "sailfish/data/sailfish_strings.txt": "725a576607801ec917da2761a949f9824bd42a3ccf50bcf9a1778d050c820af8",
+    "sailfish/icons/branding/atlasfish.svg": "beb21720e089a3e8036c9fb437f7cbbc02adde7c358ed299b53db62e1a743925",
+    "sailfish/icons/branding/atlasfish-wordmark.svg": "b847b10f4f7d3c394dd0f3597fafe7f5b4b11a89b836f17e8d21ed2ba41dc6e8",
+    "sailfish/icons/branding/atlasfish.png": "670271d24b51c37ba61b94e076b5c5abf2a7eae70a969f0745d6dd6f03df5202",
+    "sailfish/icons/branding/atlasfish-wordmark.png": "9ef22a9c8cf311ba4a93d0084da5702cb1bf28c3cfde131f33059980848893be",
+    "sailfish/icons/86x86/atlasfish.png": "e6e40e7a138a916d243c16917ad8e521739b58cd5cb412405da2860a9f374dab",
+    "sailfish/icons/108x108/atlasfish.png": "0ace82f21b318c0c03576eb80d4266bf5bb05e157070a437b7a7e4bacedabe0e",
+    "sailfish/icons/128x128/atlasfish.png": "e15eb475f1b0359c11f730b1b7ed51226c4c2b664a7de2eed47661d9a685a00b",
+    "sailfish/icons/172x172/atlasfish.png": "37ea06dff769016546ae76b75bd1c2f34098dcf9ff35d328595f2591db30d5a0",
+    "atlasfish-dev/atlasfish.spec": "43a87d8e30752994aa4f0826236b0dac9f998838b64dc34da42c6510a5a2e7d6",
+    "atlasfish-dev/dependency-pins.json": "e2fdc99f160c65f4d6246fdbfe63474183b373921dc3af185b3b68fd4f44469b"
+  },
+  "native_validation": "not run",
+  "upgrade": {
+    "base_manifest_sha256": "a1ff6bddb4366f3525f3b3fdb771796c47defcecb84f7a60c90749c3e147a6c0",
+    "overlay_manifest_sha256": "bc3dcc58ad6e43072aeb52fe38c5b37796a21b7a93f7ec3bc4347e111b195826",
+    "changed_files": [
+      "atlasfish-dev/atlasfish.spec",
+      "atlasfish-dev/dependency-pins.json",
+      "sailfish/CMakeLists.txt",
+      "sailfish/app.cpp",
+      "sailfish/app_info.cpp",
+      "sailfish/data/atlasfish_strings.txt",
+      "sailfish/osm_account.cpp",
+      "sailfish/qml/pages/MapPage.qml",
+      "sailfish/qml/pages/NavigationBottomPanel.qml",
+      "sailfish/qml/pages/OnlineTransitPanel.qml",
+      "sailfish/qml/pages/RoutePanel.qml",
+      "sailfish/qml/pages/SearchPage.qml",
+      "sailfish/regional_transit.cpp",
+      "sailfish/routing.cpp",
+      "sailfish/search_model.cpp",
+      "sailfish/search_model.hpp",
+      "sailfish/transit_planner.cpp",
+      "sailfish/voice_pack_install.cpp"
+    ]
+  }
+}

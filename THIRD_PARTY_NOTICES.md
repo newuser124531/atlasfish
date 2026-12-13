@@ -1,0 +1,41 @@
+# Third-party notices
+
+AtlasFish application code is licensed under Apache-2.0. The RPM also contains
+components with their own terms. Its application-level licence field does not
+relicense those components.
+
+## Map and native application components
+
+CoMaps, the native Sailfish port, map resources, fonts and icons retain their
+original notices. See [NOTICE](NOTICE), the pinned upstream source and the
+application's About/licences page. OpenStreetMap data is credited separately in
+the application. Expat, FreeType and HarfBuzz notice files are installed with the
+package; their exact revisions are recorded in [dependency maintenance](docs/dependencies.md).
+
+## Bundled speech
+
+Speech synthesis runs in a separate executable. Its components include Sherpa-ONNX
+(Apache-2.0), ONNX Runtime (MIT), Piper phonemization code (MIT) and eSpeak NG
+(GPL-3.0-or-later). The speech executable incorporating eSpeak is distributed
+under GPL-3.0-or-later, with original component terms and notices retained. GCC
+runtime notices include the GCC Runtime Library Exception. This does not change
+the licence of the separate AtlasFish application sources.
+
+The Cori model is supplied with its original model card. The Piper voice
+repository declares MIT licensing; the model card separately identifies the
+training recordings as public-domain LibriVox recordings. Keep these records
+with the model rather than treating the dataset statement as a licence for every
+speech component.
+
+Original notices and model metadata are retained in [third-party/speech](third-party/speech).
+Source-relative links in copied notices refer to files in their original source
+archives. The release includes `atlasfish-0.5.4-speech-sources.zip` alongside the RPM. It
+contains the recorded engine, phonemizer, eSpeak and ONNX Runtime source archives,
+additional dependency sources, build instructions, source URLs and checksums.
+See [speech source directions](docs/speech-sources.md) and
+[SOURCES.json](third-party/speech/SOURCES.json).
+
+These accompanying materials apply to the unchanged, device-tested 0.5.4 RPM.
+Future builds also install the collected speech notices and show them in About.
+Optional voice packs can have different licences; inspect each pack's model card
+and licence before redistribution.
