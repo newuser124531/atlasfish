@@ -32,7 +32,7 @@ and `notices/`. The build installs the runtime as `atlasfish-neural-tts`.
 Preserve the original model cards and engine and dependency licences.
 [Voice guidance](docs/voices.md) describes supported model families.
 
-The manual GitHub Actions workflow obtains these binary speech inputs and generated
+The GitHub Actions build workflow obtains these binary speech inputs and generated
 map resources from the public 0.5.4 RPM, verifies its SHA-256 before extraction
 and records the copied files in `bootstrap-inputs.json`. Application code is
 compiled from source. This bootstrap is an explicit binary build input, not a
@@ -67,10 +67,15 @@ notices use mode 0644; private review reports retain the build's restrictive uma
 
 ## Automated build
 
-Run **Build AtlasFish RPM** from GitHub Actions on the reviewed commit. The workflow
+Changes to native source, voice inputs, tests or build tooling on `main` run
+**Build AtlasFish RPM** automatically; it can also be started manually. The build
 has read access to repository contents and retains the package and reports as an
-artifact for seven days. Publication is a separate, reviewed operation. Existing
-release assets are never replaced by a build.
+artifact for seven days. **Publish validated AtlasFish RPM** runs after a successful
+`main` build. It checks the exact RPM checksum, final package reports and real
+voice synthesis results, creates a draft with the RPM and downloadable ZIPs,
+verifies downloaded asset checksums, then publishes it. Existing tags and release
+assets are never replaced. The publication workflow can also take a successful
+build run ID manually. Update its release identifiers when preparing a new version.
 
 The workflow requires an ARM64 runner with Docker. It records the resolved SDK
 container digest. The source cache key includes the application manifest,

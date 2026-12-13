@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-review-test-') as temporary:
     (source/'extra.cmake').write_text('private-fixture-marker\n')
     assert subprocess.run(command,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode!=0
 
-    rpm=package/'atlasfish-0.5.4-1.aarch64.rpm';rpm.write_bytes(b'fixture rpm')
+    rpm=package/'atlasfish-0.5.4-2.aarch64.rpm';rpm.write_bytes(b'fixture rpm')
     checksum=review.digest(rpm)
     for name in review.REPORTS:
         path=package/name
@@ -76,6 +76,18 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-review-test-') as temporary:
         assert not any(n.endswith('.rpm') or n.endswith('build.log') for n in archive.namelist())
         assert all(i.date_time==(1980,1,1,0,0,0) for i in archive.infolist())
     out.unlink()
+    # Exercise the actual build entry point; a stale RPM-release check used to
+    # reject the repaired package after compilation and all native checks passed.
+    subprocess.run([sys.executable,str(KIT/'collect_review.py'),'--rpm',str(rpm),
+                    '--output',str(out)],check=True,stdout=subprocess.DEVNULL)
+    assert out.is_file()
+    out.unlink()
+    previous=package/'atlasfish-0.5.4-1.aarch64.rpm'
+    previous.write_bytes(rpm.read_bytes())
+    result=subprocess.run([sys.executable,str(KIT/'collect_review.py'),'--rpm',str(previous),
+                           '--output',str(out)],capture_output=True,text=True)
+    assert result.returncode != 0 and 'Unexpected successful-build receipt' in result.stderr
+    assert not out.exists()
     (package/'runtime-review.json').write_text('private-fixture-marker\n')
     refused(lambda:review.collect(rpm,out,(b'private-fixture-marker',)));assert not out.exists()
     (package/'runtime-review.json').write_text('{}\n')

@@ -1,0 +1,139 @@
+name: Publish validated AtlasFish RPM
+
+on:
+  workflow_run:
+    workflows: [Build AtlasFish RPM]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful native RPM build run ID
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: atlasfish-rpm-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+      TAG: v0.5.4-2
+    steps:
+      - name: Verify the successful build
+        id: build
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" > "$RUNNER_TEMP/build-run.json"
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          run = json.loads((Path(os.environ['RUNNER_TEMP'])/'build-run.json').read_text())
+          assert run['status'] == 'completed' and run['conclusion'] == 'success'
+          assert run['path'] == '.github/workflows/release-rpm.yml'
+          assert run['head_branch'] == 'main' and run['event'] in ('push', 'workflow_dispatch')
+          assert run['head_repository']['full_name'] == os.environ['GH_REPO']
+          assert re.fullmatch('[0-9a-f]{40}', run['head_sha'])
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('sha='+run['head_sha']+'\n')
+          PY
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ steps.build.outputs.sha }}
+          persist-credentials: false
+      - name: Download and verify exact package evidence
+        run: |
+          set -euo pipefail
+          gh run download "$RUN_ID" --name atlasfish-0.5.4-2-aarch64 --dir output
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path('output')
+          rpm = root/'atlasfish-0.5.4-2.aarch64.rpm'
+          digest = hashlib.sha256(rpm.read_bytes()).hexdigest()
+          assert (root/(rpm.name+'.sha256')).read_text().strip() == digest+'  '+rpm.name
+          for name in ('final-rpm-headers.json', 'final-rpm-privacy.json', 'dependency-security.json', 'updated-advisories.json'):
+              report = json.loads((root/name).read_text())
+              assert report['rpm_sha256'] == digest, name
+              if name.startswith('final-rpm'):
+                  assert not report['findings'], name
+              if name == 'dependency-security.json':
+                  assert report['smoke'] == 'passed', name
+          smoke = json.loads((root/'voice-install-smoke.json').read_text())
+          assert {r['code'] for r in smoke['voices']} == {'pt', 'es', 'ja', 'ko'}
+          lock = json.loads(Path('voice-assets.lock.json').read_text())['assets']
+          for row in smoke['voices']:
+              assert row['result'] == 'passed' and row['wav_bytes'] > 44
+              assert row['archive_sha256'] == lock[row['pack']]['sha256']
+          PY
+      - name: Prepare public downloads
+        run: |
+          set -euo pipefail
+          mkdir public-downloads
+          cp output/atlasfish-0.5.4-2.aarch64.rpm output/atlasfish-0.5.4-2.aarch64.rpm.sha256 public-downloads/
+          cp output/voice-install-smoke.json public-downloads/
+          git archive --format=zip --prefix=atlasfish-0.5.4-2/ HEAD > public-downloads/atlasfish-0.5.4-2-source.zip
+          python3 - <<'PY'
+          import hashlib, zipfile
+          from pathlib import Path
+          root = Path('public-downloads')
+          with zipfile.ZipFile(root/'atlasfish-0.5.4-2-aarch64.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+              archive.write(root/'atlasfish-0.5.4-2.aarch64.rpm', 'atlasfish-0.5.4-2.aarch64.rpm')
+              archive.write(root/'atlasfish-0.5.4-2.aarch64.rpm.sha256', 'atlasfish-0.5.4-2.aarch64.rpm.sha256')
+          lines = [hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name
+                   for p in sorted(root.iterdir()) if p.is_file()]
+          (root/'SHA256SUMS').write_text('\n'.join(lines)+'\n')
+          PY
+          cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
+          Fix additional voices downloading successfully but failing installation.
+
+          - Accept the legitimate upstream eSpeak `Mr serious` data filename while preserving archive safety and checksum checks.
+          - Validate Portuguese, Spanish, Japanese and Korean downloads with real speech synthesis in the Sailfish ARM64 SDK.
+          - Correct release-review validation for RPM revision 2.
+
+          Update AtlasFish, then open Settings → Voice and audio and download the failed voice again. No manual cleanup is needed.
+
+          The ARM64 RPM is available directly and inside the package ZIP. The source ZIP contains this release's managed source and build instructions. Unchanged speech-runtime sources and notices remain available in [the 0.5.4 speech source archive](https://github.com/newuser124531/atlasfish/releases/download/v0.5.4/atlasfish-0.5.4-speech-sources.zip). See BUILDING.md for pinned upstream source and bootstrap inputs.
+          NOTES
+      - name: Create and verify draft before publication
+        env:
+          BUILD_SHA: ${{ steps.build.outputs.sha }}
+        run: |
+          set -euo pipefail
+          # Refuse to overwrite an existing tag or release.
+          gh api "repos/$GH_REPO/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          releases = json.loads((Path(os.environ['RUNNER_TEMP'])/'releases.json').read_text())
+          assert not any(r['tag_name'] == os.environ['TAG'] for r in releases), 'Release already exists'
+          PY
+          gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" > "$RUNNER_TEMP/tags.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          tags = json.loads((Path(os.environ['RUNNER_TEMP'])/'tags.json').read_text())
+          assert not any(r['ref'] == 'refs/tags/'+os.environ['TAG'] for r in tags), 'Tag already exists'
+          PY
+          gh release create "$TAG" --target "$BUILD_SHA" --draft --title 'AtlasFish 0.5.4-2' \
+            --notes-file "$RUNNER_TEMP/release-notes.md" public-downloads/*
+          mkdir verified-downloads
+          gh release download "$TAG" --dir verified-downloads
+          (cd verified-downloads && sha256sum -c SHA256SUMS)
+          gh release edit "$TAG" --draft=false --latest
+          gh release view "$TAG" --json url,isDraft,tagName

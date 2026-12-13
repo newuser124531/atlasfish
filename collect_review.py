@@ -13,6 +13,7 @@ import zipfile
 from privacy_audit import scan_stream, HARD
 
 VERSION = '0.5.4'
+RELEASE = '2'
 REPORTS = ('dependency-security.json','final-rpm-privacy.json','final-rpm-headers.json',
            'dependency-evidence.json','runtime-review.json','extra-source-overrides.json',
            'build-environment.json','source-inventory.json','source-export-review.json',
@@ -126,7 +127,7 @@ def main():
         rpm = Path(receipt.read_text().strip()).resolve(strict=True)
         if rpm.parent.parent != root:
             raise ValueError('Unexpected successful-build directory')
-    if rpm.name != 'atlasfish-'+VERSION+'-1.aarch64.rpm':
+    if rpm.name != 'atlasfish-'+VERSION+'-'+RELEASE+'.aarch64.rpm':
         raise ValueError('Unexpected successful-build receipt')
     kit = Path(__file__).resolve().parent
     data = subprocess.check_output([sys.executable,str(kit/'local_markers.py')])

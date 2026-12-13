@@ -41,7 +41,7 @@ def header(stream):
     return rows, data, prefix + indexes + data
 
 
-def inspect(stream, markers=(), version='0.5.4'):
+def inspect(stream, markers=(), version='0.5.4', release='2'):
     lead = exact(stream, 96)
     if lead[:6] != b'\xed\xab\xee\xdb\x03\x00':
         raise ValueError('Unsupported RPM lead')
@@ -59,7 +59,7 @@ def inspect(stream, markers=(), version='0.5.4'):
         if end < 0:
             raise ValueError('Unterminated RPM identity field')
         fields[name] = data[offset:end].decode('utf-8', 'strict')
-    expected = {'name':'atlasfish','version':version,'release':'1','arch':'aarch64',
+    expected = {'name':'atlasfish','version':version,'release':release,'arch':'aarch64',
                 'buildhost':'atlasfish-build','vendor':'AtlasFish','packager':'AtlasFish contributors',
                 'license':'Apache-2.0','url':'https://github.com/newuser124531/atlasfish'}
     findings = []

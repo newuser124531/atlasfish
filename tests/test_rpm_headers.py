@@ -1,7 +1,9 @@
 import io
 from pathlib import Path
 import struct
+import subprocess
 import sys
+import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import audit_rpm_headers as audit
 
@@ -15,7 +17,7 @@ def header(rows):
     return b'\x8e\xad\xe8\x01\0\0\0\0' + struct.pack('>II', len(rows), len(data)) + indexes + data
 
 
-fields = {1000:'atlasfish',1001:'0.5.4',1002:'1',1007:'atlasfish-build',1011:'AtlasFish',
+fields = {1000:'atlasfish',1001:'0.5.4',1002:'2',1007:'atlasfish-build',1011:'AtlasFish',
           1014:'Apache-2.0',1015:'AtlasFish contributors',
           1020:'https://github.com/newuser124531/atlasfish',1022:'aarch64'}
 
@@ -30,6 +32,20 @@ def fixture(values=fields, signature=None, extra=None):
 
 
 assert audit.inspect(io.BytesIO(fixture()))['findings'] == []
+# Test the production CLI used after rpmbuild, including its current revision.
+with tempfile.TemporaryDirectory(prefix='atlasfish-header-test-') as temporary:
+    rpm=Path(temporary)/'candidate.rpm'
+    rpm.write_bytes(fixture())
+    command=[sys.executable,str(Path(audit.__file__)),str(rpm),'--fail-hard']
+    assert subprocess.run(command,capture_output=True).returncode == 0
+    previous=dict(fields)
+    previous[1002]='1'
+    rpm.write_bytes(fixture(previous))
+    result=subprocess.run(command,capture_output=True,text=True)
+    assert result.returncode == 2 and 'unexpected-rpm-identity' in result.stdout
+    assert audit.inspect(io.BytesIO(fixture(previous)))['findings'] == [
+        {'field':'release','checks':['unexpected-rpm-identity']}]
+
 wrong = dict(fields, **{})
 wrong[1007] = 'fixture-person-host'
 report = audit.inspect(io.BytesIO(fixture(wrong)))

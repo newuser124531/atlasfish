@@ -5,6 +5,7 @@
 - Fix downloaded voice installation rejecting the upstream eSpeak `Mr serious` filename.
 - Retain strict archive path, link, checksum and required-file validation.
 - Check real Portuguese, Spanish, Japanese and Korean downloads and synthesis during native builds.
+- Accept revision 2 in RPM identity and release review and publish verified RPM and source downloads after a successful build.
 
 ## 0.5.4
 
