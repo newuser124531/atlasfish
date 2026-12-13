@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4-2
+
+- Fix downloaded voice installation rejecting the upstream eSpeak `Mr serious` filename.
+- Retain strict archive path, link, checksum and required-file validation.
+- Check real Portuguese, Spanish, Japanese and Korean downloads and synthesis during native builds.
+
 ## 0.5.4
 
 Initial public release, bringing together offline maps and navigation,

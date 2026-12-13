@@ -15,8 +15,8 @@ python3 "$KIT/package_permissions.py" "$PWD/stage"
 python3 "$KIT/privacy_audit.py" "$PWD/stage" --mode stage --markers-file "$MARKERS" --fail-hard > payload-privacy.json
 mkdir -p rpmbuild/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
 rpmbuild -bb --define "_topdir $PWD/rpmbuild" --define "atlasfish_stage $PWD/stage" --define "_buildhost atlasfish-build" "$WORK/source/atlasfish-dev/atlasfish.spec"
-p="$PWD/rpmbuild/RPMS/aarch64/atlasfish-0.5.4-1.aarch64.rpm"
-test "$(rpm -qp --qf '%{NAME} %{VERSION} %{RELEASE} %{ARCH}' "$p")" = 'atlasfish 0.5.4 1 aarch64'
+p="$PWD/rpmbuild/RPMS/aarch64/atlasfish-0.5.4-2.aarch64.rpm"
+test "$(rpm -qp --qf '%{NAME} %{VERSION} %{RELEASE} %{ARCH}' "$p")" = 'atlasfish 0.5.4 2 aarch64'
 if python3 "$KIT/audit_rpm_headers.py" "$p" --markers-file "$MARKERS" --fail-hard > final-rpm-headers.json; then
   :
 else
@@ -53,6 +53,6 @@ cp "$WORK/http-identity-054-$STAMP.json" http-identity.json
 cp "$WORK/sdk-packages-054-$STAMP.txt" sdk-packages.txt
 cp "$WORK/cdn-audit-054-$STAMP.txt" cdn-audit.txt
 find stage -type f | sort > staged-files.txt
-cp "$p" atlasfish-0.5.4-1.aarch64.rpm
+cp "$p" atlasfish-0.5.4-2.aarch64.rpm
 
 printf 'Build output: %s\n' "$PKG"

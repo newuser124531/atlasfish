@@ -7,7 +7,7 @@
     "native_port_commit": "cf7624006685c2c9bd6c94937939e7267a477c10",
     "target": "SailfishOS-5.1.0.11-aarch64",
     "application_version": "0.5.4",
-    "source_status": "0.5.4 candidate with endpoint swapping, saved-label search and pinned upstream Expat fixes; native validation pending"
+    "source_status": "0.5.4-2 voice installation fix; native validation recorded separately"
   },
   "files": [
     {
@@ -622,7 +622,7 @@
     "sailfish/data/voice_catalogue.json": "7df40366173d361558408debc77c89c3ed395cda5635377bd62960db0043c5a9",
     "sailfish/data/voice_only_strings.txt": "2c737a247296d59af1cb5db0d25cc555922777f147d2a34839923d772285dfee",
     "sailfish/qml/pages/VoicePackDetailPage.qml": "7c06e9e4e7a41a073bd3b77e39e1d0bf202e1b1bc12870225428a0b118bd5253",
-    "sailfish/voice_pack_extract.hpp": "3c9ce6c0792e8d742d029755e57456eb03196d2d88221e03210a98d645e340e2",
+    "sailfish/voice_pack_extract.hpp": "349d4dbf7107e391ae9117f4d1665ee5c1e3a06b06271259394bae35177bc6ab",
     "sailfish/voice_pack_install.cpp": "88612beacd0b4ee49880908034ee59c8535268e701f7b0bf6533f8deacb7c96e",
     "sailfish/voice_packs.cpp": "bbc457834caf4eb5a175ce5fce79c90022e7d4d5c3866b25d895ac70fc5397c4",
     "sailfish/voice_packs.hpp": "f17c130d6f61db3e29e19ba215320b11cbf226749b74ddac5c7cb051932fe799",
@@ -643,7 +643,7 @@
     "sailfish/icons/108x108/atlasfish.png": "0ace82f21b318c0c03576eb80d4266bf5bb05e157070a437b7a7e4bacedabe0e",
     "sailfish/icons/128x128/atlasfish.png": "e15eb475f1b0359c11f730b1b7ed51226c4c2b664a7de2eed47661d9a685a00b",
     "sailfish/icons/172x172/atlasfish.png": "37ea06dff769016546ae76b75bd1c2f34098dcf9ff35d328595f2591db30d5a0",
-    "atlasfish-dev/atlasfish.spec": "43a87d8e30752994aa4f0826236b0dac9f998838b64dc34da42c6510a5a2e7d6",
+    "atlasfish-dev/atlasfish.spec": "222c51b1dddecf6eefdc2c3c1da4585270c0a017685470d64889d0e96278e2c1",
     "atlasfish-dev/dependency-pins.json": "e2fdc99f160c65f4d6246fdbfe63474183b373921dc3af185b3b68fd4f44469b"
   },
   "native_validation": "not run",

@@ -58,6 +58,10 @@ A download requires room for both the archive and extracted files. Cancellation
 cleans up temporary data. Downloaded models remain in application storage across
 RPM updates. Models that share assets can be removed together.
 
+If a pack downloaded but failed preparation with 0.5.4-1, update to 0.5.4-2
+and download it again. The earlier extractor rejected an upstream eSpeak
+filename containing a space. No manual cleanup of voice data is needed.
+
 A missing trusted publisher checksum disables installation. An existing
 unverified pack can remain on disk without being available for selection.
 

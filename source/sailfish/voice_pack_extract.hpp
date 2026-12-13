@@ -60,7 +60,9 @@ inline void Extract(fs::path const & input, fs::path const & target, std::string
     bool const data=parts.front()=="espeak-ng-data";
     bool const wanted=(parts.size()==1 && required.count(parts.front())) || data || (parts.size()==1 && Notice(parts.front()));
     if (!wanted) continue;
-    if (!std::all_of(parts.begin(),parts.end(),[data](std::string const & part){return SafeName(part) || (data && part=="!v");})) throw std::runtime_error("Unsafe selected filename");
+    // Upstream eSpeak data includes voices/!v/Mr serious. Keep the exception
+    // limited to known data names; catalogue names and path checks stay strict.
+    if (!std::all_of(parts.begin(),parts.end(),[data](std::string const & part){return SafeName(part) || (data && (part=="!v" || part=="Mr serious"));})) throw std::runtime_error("Unsafe selected filename");
     if (archive_entry_symlink(entry) || archive_entry_hardlink(entry)) throw std::runtime_error("Unexpected link in voice archive");
     if (archive_entry_filetype(entry)==AE_IFDIR) continue;
     if (archive_entry_filetype(entry)!=AE_IFREG) throw std::runtime_error("Unexpected archive member type");

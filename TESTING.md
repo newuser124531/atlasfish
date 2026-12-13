@@ -31,6 +31,12 @@ Run native imports and device behaviour in the Sailfish SDK and on the phone.
 Coverage includes routing defaults, endpoint editing and swapping, saved-label
 ranking, HTTP identity, dependency pins and rollback, Expat build compatibility,
 voice-runtime CLI handling, privacy scanning and release evidence.
+`test_voice_pack_extract.py` compiles the production extractor against libarchive,
+checks upstream filenames and retained notices, and rejects traversal, links,
+duplicates and missing model data. Pass `--archive /path/to/Portuguese.tar.bz2`
+to test the actual publisher pack. Native builds also run
+`ci/check-voice-install.py` against the staged installer and speech runtime with
+real Portuguese, Spanish, Japanese and Korean downloads and synthesis.
 `test_package_permissions.py` stages files under `umask 077`, detects unreadable
 installed directories and notices, and verifies permission repair without changes
 to file bytes, executable modes or external link targets.
