@@ -1,9 +1,7 @@
 # AtlasFish screenshot gallery
 
-All 37 supplied screenshots are represented below as flattened, metadata-free
-PNG copies. Open an image to inspect its original resolution. Private saved
-values, coordinate rows, current-position route information, location-relative
-distances/bearings and a capture-filename notification have been covered with
+These 34 screenshots are flattened, metadata-free PNG copies. Open an image to inspect its original resolution. Private saved
+values, coordinate rows and location-relative distances/bearings are covered with
 solid opaque boxes. Images retain their original dimensions and unchanged pixels
 outside those boxes. The original files are not included.
 
@@ -88,14 +86,3 @@ predictions or successful completion of a device test.
 | Offline maps |
 |---|
 | <img src="32-offline-maps.png" alt="Offline maps" width="220"> |
-
-
-## Additional redacted states
-
-The current-position route and navigation maps are covered broadly, including
-route metrics that could disclose a private origin. Prefer the public-landmark
-route examples above. The notification example has its capture filename covered.
-
-| Current-position route (location hidden) | Navigation controls (location hidden) | Journey share notification (filename hidden) |
-|---|---|---|
-| <img src="01-current-position-route.png" alt="Current-position route (location hidden)" width="220"> | <img src="14-navigation-controls.png" alt="Navigation controls (location hidden)" width="220"> | <img src="09-share-journey-notification.png" alt="Journey share notification (filename hidden)" width="220"> |

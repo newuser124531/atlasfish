@@ -2,68 +2,6 @@
   "coordinate_system": "Pixels of each final image; rectangles [left, top, right, bottom], right/bottom excluded.",
   "images": [
     {
-      "file": "01-current-position-route.png",
-      "width": 727,
-      "height": 1600,
-      "redactions": [
-        [
-          0,
-          0,
-          727,
-          61
-        ],
-        [
-          0,
-          61,
-          15,
-          356
-        ],
-        [
-          712,
-          61,
-          727,
-          356
-        ],
-        [
-          104,
-          78,
-          701,
-          148
-        ],
-        [
-          0,
-          355,
-          727,
-          1205
-        ],
-        [
-          32,
-          1341,
-          698,
-          1468
-        ],
-        [
-          0,
-          0,
-          727,
-          88
-        ],
-        [
-          0,
-          88,
-          28,
-          355
-        ],
-        [
-          698,
-          88,
-          727,
-          355
-        ]
-      ],
-      "sha256": "5dcd10c62da84665d3156becfb542262f8a2c75ec5831d0ef04d670f9e3eae79"
-    },
-    {
       "file": "02-driving-route.png",
       "width": 727,
       "height": 1600,
@@ -113,20 +51,6 @@
       "sha256": "0045a646cdf181e03fcb43424f2c61c1927c7b0ed299ea09d3e7fd86842d2594"
     },
     {
-      "file": "09-share-journey-notification.png",
-      "width": 727,
-      "height": 1600,
-      "redactions": [
-        [
-          0,
-          55,
-          727,
-          141
-        ]
-      ],
-      "sha256": "3612c48f0f0a71829a768f0b2b868a97dacfe2f7f2685d2b50716157c2920b2d"
-    },
-    {
       "file": "10-share-journey.png",
       "width": 727,
       "height": 1600,
@@ -153,26 +77,6 @@
       "height": 1600,
       "redactions": [],
       "sha256": "1f5aa1d573b65364678575ba85a114021ef4b29a65d9805c807431e504fcd85b"
-    },
-    {
-      "file": "14-navigation-controls.png",
-      "width": 727,
-      "height": 1600,
-      "redactions": [
-        [
-          0,
-          0,
-          727,
-          1347
-        ],
-        [
-          215,
-          1347,
-          635,
-          1479
-        ]
-      ],
-      "sha256": "a126487e725d0a69d2d210280fde4ae28669d6bc189fcf7dc7d5d749b8308f3c"
     },
     {
       "file": "15-place-card.png",

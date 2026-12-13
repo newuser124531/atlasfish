@@ -52,12 +52,9 @@ completed successfully. See [testing](../TESTING.md).
 
 ## Scope of the example gallery
 
-The [gallery](screenshots/README.md) contains 37 flattened PNG copies from the
-supplied screenshots. It covers private saved-place values, current-position
-route geometry and associated metrics, coordinate rows, location-relative
-distances/bearings and a screenshot filename notification. The two
-current-position examples are deliberately covered broadly; use the public
-landmark routes for clearer documentation.
+The [gallery](screenshots/README.md) contains 34 flattened PNG copies from the
+supplied screenshots. It covers private saved-place values, coordinate rows and
+location-relative distances/bearings. Route examples use public landmarks.
 
 Other public map labels, landmark descriptions, transport queries, settings and
 downloaded-region choices remain visible. Generic **Home** and **Work** control

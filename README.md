@@ -15,7 +15,7 @@ native interface built for ARM64 Sailfish devices.
 
 Explore the [illustrated user guide](docs/user-guide.md) and the
 [complete screenshot gallery](docs/screenshots/README.md). Private saved locations,
-current-position routes and location-relative distances are covered in the images.
+coordinates and location-relative distances are covered in the images.
 
 ## Features
 

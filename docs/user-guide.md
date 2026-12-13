@@ -6,7 +6,7 @@ English-language screenshots. Labels can vary with language and app version.
 
 Images show captured UI states, not current service information or additional
 device-test results. Solid dark boxes hide private saved-place details,
-current-position route information, coordinates and location-relative distances.
+coordinates and location-relative distances.
 Public landmarks and map labels remain visible. See the
 [full gallery](screenshots/README.md) and [screenshot privacy guide](sharing-screenshots.md).
 
