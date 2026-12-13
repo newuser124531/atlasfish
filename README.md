@@ -7,6 +7,16 @@ Offline maps, navigation and public transport for Sailfish OS.
 AtlasFish brings map browsing, route planning and journey guidance together in a
 native interface built for ARM64 Sailfish devices.
 
+<p>
+  <img src="docs/screenshots/02-driving-route.png" alt="Driving route between public landmarks" width="210">
+  <img src="docs/screenshots/04-transit-alternatives.png" alt="Public transport journey comparison" width="210">
+  <img src="docs/screenshots/24-search-at-selected-time.png" alt="Restaurant search filtered by opening time; location distances hidden" width="210">
+</p>
+
+Explore the [illustrated user guide](docs/user-guide.md) and the
+[complete screenshot gallery](docs/screenshots/README.md). Private saved locations,
+current-position routes and location-relative distances are covered in the images.
+
 ## Features
 
 - Offline maps, address search and driving, walking and cycling routes.
@@ -31,11 +41,13 @@ moving from the earlier application.
 
 | Guide | Covers |
 |---|---|
+| [Illustrated user guide](docs/user-guide.md) | Map controls, search, transport, saved places and settings |
 | [Route planning](docs/routing.md) | Directions, endpoint editing, route modes and guidance |
 | [Search and saved places](docs/search.md) | Saved labels, result priority and search filters |
 | [Voice guidance](docs/voices.md) | Voice selection, downloads and offline playback |
 | [Languages](docs/localisation.md) | Interface, map and voice language settings |
 | [Privacy](PRIVACY.md) | Local data, accounts and online services |
+| [Sharing screenshots safely](docs/sharing-screenshots.md) | Preparing public examples and covering location clues |
 
 ## Development
 

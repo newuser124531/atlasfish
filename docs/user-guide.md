@@ -1,0 +1,186 @@
+# AtlasFish illustrated user guide
+
+AtlasFish combines offline maps, place search, route planning and public
+transport in a map-first Sailfish OS interface. This guide follows the supplied
+English-language screenshots. Labels can vary with language and app version.
+
+Images show captured UI states, not current service information or additional
+device-test results. Solid dark boxes hide private saved-place details,
+current-position route information, coordinates and location-relative distances.
+Public landmarks and map labels remain visible. See the
+[full gallery](screenshots/README.md) and [screenshot privacy guide](sharing-screenshots.md).
+
+## Start with the map
+
+Tap **Where to?** to search, or choose a category such as **Restaurant**, **Café**
+or **Supermarket**. The lower map controls open Home/Work shortcuts, favourites,
+sharing and the menu. The layers button opens map appearance controls; the
+position arrow requests the current location.
+
+Map appearance has **Walking**, **Cycling**, **Driving** and **Public transport**
+presets, plus controls such as transit lines, contours and 3D buildings. A map
+appearance preset changes the presentation; use the route-mode strip to choose
+how to travel.
+
+| Map browsing | Public transport map appearance |
+|---|---|
+| <img src="screenshots/34-light-map.png" alt="Map search bar, categories and lower controls" width="260"> | <img src="screenshots/12-map-appearance-transit.png" alt="Public transport map preset with transit line control" width="260"> |
+
+Light and dark map examples are in the [gallery](screenshots/README.md#maps-and-place-cards).
+Use **Settings → Map and display** for appearance, measurement units, map-label
+size and other map preferences.
+
+## Download maps
+
+Open **Settings → Offline maps**, search for a region and download the areas you
+need. Country rows can contain several maps; the displayed map count helps
+distinguish a partial country download from a complete one. Allow storage for
+updates as well as the installed maps.
+
+<img src="screenshots/32-offline-maps.png" alt="Download Maps page with country map counts and stored sizes" width="260">
+
+Downloaded maps support local browsing, map search and native road routes.
+**Offline transport** is a separate setting: timetables and network packs have
+their own coverage. Online journey planning and fresh service predictions still
+need their respective service and a connection. See [known issues](../KNOWN_ISSUES.md).
+
+## Search and opening hours
+
+Enter a place or category. The list shows place names, categories and available
+address information. Choose **Map** to display the results geographically, then
+tap a place to open its card.
+
+Use **Open now** for places recorded as open now, or **Open at…** to choose a
+date and local time. In the opening-hours dialog, select **Open at specific
+time**, set the date and time, and accept with **Done**. **Any time** clears the
+filter. Recorded hours can be incomplete or outdated.
+
+| Search list | Choose a time | Filtered results |
+|---|---|---|
+| <img src="screenshots/22-search-results.png" alt="Restaurant results with location distances covered" width="210"> | <img src="screenshots/23-opening-hours-filter.png" alt="Opening hours dialog with a specific date and time" width="210"> | <img src="screenshots/24-search-at-selected-time.png" alt="Places recorded as open at the selected time; distances covered" width="210"> |
+
+**Search saved labels** also searches your favourite-place labels. These results
+are excluded while an opening-hours filter is active because saved labels have
+no verified opening hours. See [search and saved places](search.md) for matching,
+priority and hidden lists.
+
+## Read a place card
+
+Tap a place to see its available details: category, address, opening hours,
+description, website and other links. **Route from**, **Save** and **Route to**
+are at the bottom. Additional actions can appear further down the card,
+including **Departures** and editing links. External links open the relevant
+service or application.
+
+| Landmark card | Opening-hours example |
+|---|---|
+| <img src="screenshots/36-landmark-card.png" alt="Nelson's Column place card with route and save actions; distance covered" width="260"> | <img src="screenshots/37-place-opening-hours.png" alt="Buckingham Palace place card showing recorded opening status; distance covered" width="260"> |
+
+These are public map examples. Their opening status and descriptions are
+captured content, not a recommendation or a statement of current conditions.
+
+## Plan a route
+
+Choose a place, then **Route to** or **Route from**. Directions to a place use
+the current position when available; otherwise choose an origin. Directions
+from a place ask for a destination. Tap **From** or **To** to change an endpoint.
+
+Choose **Drive**, **Transit**, **Walk** or **Cycle** in the strip at the top.
+Inspect the map and route summary before **Start journey**. A route between two
+manually selected public landmarks is useful for planning without disclosing
+your own position.
+
+| Driving route | Cycling route |
+|---|---|
+| <img src="screenshots/02-driving-route.png" alt="Driving route between Buckingham Palace and Hampstead Theatre" width="260"> | <img src="screenshots/13-cycling-route.png" alt="Cycling route between the same public landmarks" width="260"> |
+
+See [route planning](routing.md) for endpoint swapping, stops, alternatives and
+editing a route during guidance. Starting guidance from somewhere other than
+the planned origin may require replanning.
+
+## Compare public transport journeys
+
+Choose **Transit** and set the travel time. Open **Route options** to review
+preferred transport types, transfers, walking and accessibility choices.
+Choose **Find journeys** after setting the endpoints and time.
+
+| Planner | Preferences | Alternatives |
+|---|---|---|
+| <img src="screenshots/05-transit-planner.png" alt="Public transport planner with departure time and Find journeys" width="210"> | <img src="screenshots/06-route-options.png" alt="Transport preferences and route options" width="210"> | <img src="screenshots/04-transit-alternatives.png" alt="Expanded comparison showing journey times, walking and transport legs" width="210"> |
+
+Expand the results sheet to compare journey cards. Select a card, inspect
+**Details**, then choose **Start journey**. Walking legs, transport segments,
+departure/arrival times and transfers help compare the options. Times and
+availability depend on the query, provider and current data.
+
+The planner's **Service options** reveals service switching and configuration.
+Set the default under **Settings → Transport services**; HERE needs your own
+credentials. **Live journey updates** is controlled there too. See
+[routing](routing.md#online-public-transport) for provider and offline limitations.
+
+## Check departures
+
+Open **Departures** from a place card. **Map Point** uses the selected map
+location; **Near me** uses a usable current position. **Refresh now** requests
+a new snapshot and **Later +30 min** moves the query forward.
+
+<img src="screenshots/16-departures.png" alt="Departures at a selected public map point, with Scheduled status" width="260">
+
+Read the status on each row. The shown examples are **Scheduled** timetable
+entries. A moving countdown alone does not mean a prediction has refreshed.
+See [departure status and snapshots](routing.md#departures-at-a-place).
+
+## Save places and share journeys
+
+Use **Save** on a place card for favourite lists. Open **Settings → Saved places**
+or the map's favourites button to browse them. The pull-down menu includes list
+creation, import, export and visibility controls.
+
+Set private shortcuts in **Settings → Home & Work** using address search, current
+location or a chosen map point. The mode buttons request directions to the saved
+point. **Clear saved place** asks for confirmation before removing a shortcut.
+
+| Home & Work | Favourite lists | Journey sharing |
+|---|---|---|
+| <img src="screenshots/18-home-work.png" alt="Home and Work controls with both private saved-place values covered" width="210"> | <img src="screenshots/20-favourites-menu.png" alt="Favourites pull-down menu with import, export and list controls" width="210"> | <img src="screenshots/10-share-journey.png" alt="Journey share panel with Share, Copy text and Copy link" width="210"> |
+
+The journey sheet's share icon opens **Share…**, **Copy text** and **Copy link**.
+Review the payload before sending it. A link or favourites export can contain
+exact coordinates even when a screenshot of it has been redacted.
+
+## Voices and language
+
+Open **Settings → Voice and audio** to manage guidance and compatible voice
+packs. The installed section shows the selected voice with a check mark;
+available packs show download controls. **Voice Instructions** controls spoken
+guidance. Download and preview a voice before relying on it offline.
+
+Open **Settings → Language** for the interface language, or choose **Follow
+system**. The language page asks for an application restart. Voice language is
+managed independently in **Voice and audio**.
+
+| Voice packs | Interface language |
+|---|---|
+| <img src="screenshots/28-voice-audio.png" alt="Voice instructions switch and installed and available voices" width="260"> | <img src="screenshots/29-interface-language.png" alt="Interface language selector and restart instruction" width="260"> |
+
+See [voice guidance](voices.md) for compatibility, downloads and road-instruction
+language support, and [localisation](localisation.md) for the different language
+settings.
+
+## Find a setting
+
+| Setting | Use |
+|---|---|
+| Default route options | Save transport preferences for future requests |
+| Voice and audio | Enable speech and manage voice language and packs |
+| Language | Select the interface language |
+| Map and display | Appearance, units, map labels and general preferences |
+| Transport services | Choose the online service and live journey updates |
+| Offline maps / Offline transport | Manage their separate downloaded data |
+| Home & Work / Saved places | Manage shortcuts and favourite lists |
+| Saved journey | Reopen an available saved transport journey |
+| OpenStreetMap account | Configure the optional map-contribution account |
+| About AtlasFish | Application information and notices |
+
+The [settings screenshots](screenshots/README.md#settings-and-downloads) show the
+menu in full. For installation and updates, see [installation](../INSTALL.md).

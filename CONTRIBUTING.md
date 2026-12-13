@@ -10,6 +10,10 @@ expected behaviour and actual result. For routing problems, identify the mode,
 provider and whether the relevant maps or offline data were installed. Use a
 synthetic example or redact private locations and account details.
 
+Follow the [screenshot checklist](docs/sharing-screenshots.md) before attaching
+images. Use public landmarks for reproducible route examples, and remove
+location-relative distances as well as saved labels and coordinates.
+
 Report security-sensitive problems through the process in [Security](SECURITY.md).
 
 ## Prepare a change

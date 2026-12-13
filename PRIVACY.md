@@ -57,7 +57,10 @@ queued edits can upload when the account is signed in.
 
 Application diagnostics are opt-in and record event metadata instead of raw
 message text. Helper processes and inherited components can produce additional
-output. Review logs and screenshots before sharing them.
+output. Review logs and screenshots before sharing them. Screenshots can reveal
+Home/Work labels, coordinates, current-position routes and distances to public
+places. See [sharing screenshots safely](docs/sharing-screenshots.md) for a
+publication checklist and the scope of the example-image redactions.
 
 Build reports, source-review exports, private marker lists and device samples
 remain local to the development workflow. Repository history and historic release

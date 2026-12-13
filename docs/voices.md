@@ -4,6 +4,11 @@ Open Settings → Voice and audio to preview and select a voice. A bundled model
 provides initial speech; additional compatible voices can be downloaded through
 the voice manager.
 
+The [voice screen in the illustrated guide](user-guide.md#voices-and-language)
+shows installed and available packs. The check mark identifies the selected
+installed voice; download sizes are examples and can change between catalogue
+versions. **Voice Instructions** controls spoken guidance.
+
 Voice selection follows the application language by default and can be changed
 independently. Installed models synthesise speech locally. If a matching voice
 is unavailable, the app does not substitute an unrelated spoken language.

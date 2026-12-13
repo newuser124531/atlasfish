@@ -1,7 +1,7 @@
 # Search and saved places
 
 Search finds places in downloaded maps and, by default, the labels you give
-saved places. A saved label such as **Work Teresa** appears before ordinary map
+saved places. A saved label such as **Library North** appears before ordinary map
 results when you search for it. Saved results are marked and show their list.
 
 Exact saved-label matches come first, followed by prefixes, partial phrases and
@@ -22,3 +22,39 @@ labels have no verified hours and are excluded while **Open now** or a chosen
 opening time is active. Clear that filter to include saved labels again.
 
 See [route planning](routing.md) for endpoint defaults and swapping.
+
+## Search the map and opening hours
+
+Tap **Where to?** or a category chip such as **Restaurant** on the map. Enter
+your query and select a result to open its place card. Use **Map** to view the
+results on the map. The [illustrated guide](user-guide.md#search-and-opening-hours)
+shows the list and map views.
+
+**Open now** filters results using recorded opening hours. **Open at…** opens a
+dialog with **Any time**, **Open now** and **Open at specific time**. For a
+specific time, choose the date and local time, then accept with **Done**.
+The filter button displays the selected day/time. Choose **Any time** to clear it.
+Recorded hours can be incomplete or outdated; check the place before travelling.
+
+## Home and Work shortcuts
+
+Open **Settings → Home & Work**. Choose **Change address**, **Use current
+location** or **Choose on map** to set each shortcut. A usable position is needed
+for **Use current location**. If a selected map point is available, the page also
+offers an action to save it directly.
+
+The **Walk**, **Transit**, **Drive** and **Cycle** buttons request directions to
+the saved point. **Clear saved place** removes that shortcut after confirmation.
+These shortcuts are separate from the favourite lists opened through **Saved
+places**. Both can disclose private locations in screenshots, shared links or
+exports; see [sharing screenshots safely](sharing-screenshots.md).
+
+## Favourite lists
+
+Open **Settings → Saved places** or the map's favourites button. Select a list to
+browse its places. The pull-down menu offers **Import Favourites**, **Export all
+Favourites**, **Hide all** and **Create a new list**. Hiding a list changes its map
+visibility; saved-label search still includes hidden lists when enabled.
+
+Review labels and exact positions before sharing an exported file. Image
+redaction does not remove private data from an accompanying favourites export.

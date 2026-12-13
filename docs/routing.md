@@ -3,6 +3,9 @@
 AtlasFish combines offline map routing with online and regional offline public
 transport options. Choose a mode that matches the journey and available data.
 
+See the [illustrated guide](user-guide.md#plan-a-route) for route-mode controls,
+journey cards and public transport settings in the app.
+
 ## Request directions
 
 Select a place on the map, in search results or in saved places, then choose a
@@ -50,6 +53,37 @@ transport uses the selected service. Regional offline results depend on installe
 timetable or network packs; network estimates are labelled and do not contain a
 live departure schedule.
 
+### Online public transport
+
+Choose **Transit**, then use the journey time control to select when to travel.
+For **Depart at** or **Arrive by**, set the date and time before choosing
+**Find journeys**. Open **Route options** to review transport preferences,
+transfers, walking and accessibility choices. Service coverage determines which
+preferences can be honoured.
+
+Expand **Service options** to see the active service and its settings. The
+**Use HERE** / **Use Transitous** button changes the service for the request;
+the default is managed under **Settings → Transport services**. HERE requires
+your own configured credentials.
+
+Journey cards show the total duration, departure/arrival times, walking and
+transport legs. Expand the sheet to compare alternatives, select a card and use
+**Details** to inspect the itinerary before **Start journey**. Displayed times
+are examples of the selected query, not a guarantee of current service.
+
+### Departures at a place
+
+Open a place card and choose **Departures**. Use **Map Point** to keep the board
+centred on the selected place, or **Near me** to use a usable device position.
+**Refresh now** requests a new snapshot. **Later +30 min** moves the query
+forward; it does not enable automatic refreshing.
+
+Read each row's status: **Scheduled** is timetable information, **Live at fetch**
+is a fetched prediction, and **Old prediction** is stale live information.
+Countdowns change with time even when the underlying snapshot has not refreshed.
+Hold a departure to save its stop. Online boards need connectivity; offline
+departures need a compatible installed timetable pack.
+
 ## Follow the journey
 
 Start guidance after reviewing the selected route. Navigation from the current
@@ -62,3 +96,10 @@ and live service information can differ from conditions on the ground.
 
 See [voice guidance](voices.md), [language settings](localisation.md) and
 [known issues](../KNOWN_ISSUES.md) for related controls and limitations.
+
+## Share a journey
+
+Use the share icon in the route or journey sheet. **Share…** opens the system
+share interface; **Copy text** and **Copy link** place the selected journey
+information on the clipboard. Review endpoints and labels before sending them.
+Links can disclose exact locations, including saved Home or Work points.

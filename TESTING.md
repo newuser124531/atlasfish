@@ -5,6 +5,11 @@ map/data versions and tested scenarios. Use synthetic journeys and account data
 where possible, and run navigation tests while stationary, as a passenger or with
 an appropriate replay setup.
 
+For public visual reports, use the [screenshot checklist](docs/sharing-screenshots.md)
+and [illustrated guide](docs/user-guide.md) as examples. A screenshot demonstrates
+the displayed state; it does not establish successful guidance, fresh service
+predictions, offline operation or a passing device regression test.
+
 ## Local checks
 
 Run checks from the repository root:

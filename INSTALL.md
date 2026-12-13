@@ -21,6 +21,9 @@ Allow location access when you want directions from your current position.
 Download the maps you need, review the navigation preferences and preview the
 selected voice. When location is unavailable, choose a route origin manually.
 
+The [illustrated user guide](docs/user-guide.md) shows the map controls,
+**Settings → Offline maps**, voice selection and route planning screens.
+
 Online public transport and map downloads need connectivity. HERE and
 OpenStreetMap features use their respective account or provider settings.
 
