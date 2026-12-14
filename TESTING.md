@@ -54,6 +54,7 @@ validate Sailfish imports or the live user interface.
 | Endpoint editing | Edit both endpoints during planning, native guidance and transport guidance; cancel and confirm search/map choices |
 | Endpoint swapping | Swap during planning and both kinds of guidance; verify stops, current-position destinations, incomplete routes and fresh online results |
 | Saved-label search | Exact Work North first; case/accents/partial words; toggle off/on and restart; rename/delete/import; hidden lists; endpoint selection and hours filters |
+| Bookmark save | Open a place from an active search and save, remove and restore it. Check the results refresh and the saved place persists after reopening the app. Repeat from a map tap. |
 | Location | Test absent, late, stale and inaccurate fixes; preserve manual point choices |
 | Routes | Check each mode, genuine alternatives, selection, stops, reverse and restore |
 | Public transport | Test provider selection, refresh, offline data, boarding/alighting, missed connections and accepted/declined replacements |

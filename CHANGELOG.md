@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4-4
+
+- Fix a crash when saving or removing a place while a search is active.
+
 ## Source notice correction — 13 December 2026
 
 - Add explicit modification notices to 82 changed CoMaps/native-port files.

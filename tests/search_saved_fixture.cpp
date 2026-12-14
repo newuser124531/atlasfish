@@ -1,6 +1,9 @@
 #include <QAbstractListModel>
 #include <QColor>
+#include <QCoreApplication>
+#include <QEventLoop>
 #include <QStringList>
+#include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
 #include <algorithm>
@@ -98,10 +101,31 @@ struct Framework {
   void FillSearchResultsMarks(bool,search::Results const &r) { ++markUpdates;mapResults=r; }
   void UpdateViewport(search::Results const &r) { mapResults=r; }
 };
+Framework GetFramework() { return {}; }
+
+struct BookmarksNotifier : QObject
+{
+  static BookmarksNotifier & Instance()
+  {
+    static BookmarksNotifier notifier;
+    return notifier;
+  }
+
+  bool notifying = false;
+
+  void NotifyChange()
+  {
+    notifying = true;
+    setObjectName(objectName() == "changed" ? "changed again" : "changed");
+    notifying = false;
+  }
+};
+
 namespace settings {
 bool include=true;
 void Set(char const *,bool value) { include=value; }
 }
+bool LoadSetting(char const *, bool) { return settings::include; }
 QString Localized(QString const &key,QStringList const & = {}) { return key; }
 QString FormatDuration(long) { return "1 min"; }
 QString FormatLatLon(double,double) { return "Coordinates"; }
@@ -112,20 +136,29 @@ public:
   Framework m_framework;
   QString m_query;
   std::string m_linkLocale;
-  struct Timer { bool started=false;void start() { started=true; } void stop() { started=false; } } m_runTimer;
-  std::unique_ptr<search::Results> m_results=std::make_unique<search::Results>();
-  std::unique_ptr<search::Results> m_filteredResults=std::make_unique<search::Results>();
+  QTimer m_runTimer;
+  std::unique_ptr<search::Results> m_results;
+  std::unique_ptr<search::Results> m_filteredResults;
   QVariantList m_savedResults;
   bool m_includeSavedPlaces=true;
   double m_hoursEpoch=-1;
   QColor m_highlightColor;
   uint64_t m_timestamp=1;
   int preferenceSignals=0;
+  int runs=0;
   bool searching=true;
+  explicit SearchModel(QObject * parent = nullptr);
   void includeSavedPlacesChanged() { ++preferenceSignals; }
   void hoursEpochChanged() {}
   void queryChanged() {}
-  void Run() {}
+  void Run()
+  {
+    assert(!BookmarksNotifier::Instance().notifying);
+    m_runTimer.stop();
+    ++runs;
+    m_framework.GetSearchAPI().CancelAllSearches();
+    RebuildSavedResults();
+  }
   void SetSearching(bool value) { searching=value; }
   void SaveToHistory(QString const &) {}
   void setQuery(QString const &q);
@@ -146,7 +179,8 @@ public:
 @PRODUCTION_HELPERS@
 @PRODUCTION_METHODS@
 
-int main() {
+int main(int argc, char ** argv) {
+  QCoreApplication app(argc, argv);
   auto normal=[](QString const &s){return NormaliseSavedLabel(s);};
   auto rank=[&](QString const &a,QString const &b){return SavedLabelRank(normal(a),normal(b));};
   assert(rank("Work North","  WORK\tNorth ")==0);
@@ -197,15 +231,34 @@ int main() {
   model.m_query="   ";model.RebuildSavedResults();assert(model.m_savedResults.isEmpty());
   // The local list changes immediately, before the native debounce; old callbacks are retired.
   auto const oldStamp=model.m_timestamp;
-  model.setQuery("work north");assert(model.m_runTimer.started && model.m_framework.api.cancelled>0);
+  model.setQuery("work north");assert(model.m_runTimer.isActive() && model.m_framework.api.cancelled>0);
   assert(model.m_results->GetCount()==0 && model.rowCount()==2);
   search::Results stale;stale.AddResultNoChecks(search::Result({1,1},"stale"));
   model.OnResults(oldStamp,std::move(stale));assert(model.m_results->GetCount()==0);
   search::Results fresh;fresh.AddResultNoChecks(search::Result({1,1},"fresh"));fresh.ended=true;
   model.OnResults(model.m_timestamp,std::move(fresh));assert((*model.m_results)[0].GetString()=="fresh" && !model.searching);
+
+  // Saving with an active query must wait until the bookmark manager finishes notification.
+  auto & notifier = BookmarksNotifier::Instance();
+  model.m_runTimer.stop();
+  manager.marks[6] = {6, 10, "Work North", {11, 12}};
+  auto const cancellations = model.m_framework.api.cancelled;
+  notifier.NotifyChange();
+  notifier.NotifyChange();
+  assert(model.m_framework.api.cancelled == cancellations && model.m_runTimer.isActive());
+  QEventLoop loop;
+  QObject::connect(&model.m_runTimer, &QTimer::timeout, &loop, &QEventLoop::quit);
+  QTimer::singleShot(2000, &loop, &QEventLoop::quit);
+  loop.exec();
+  assert(model.runs == 1 && model.m_framework.api.cancelled == cancellations + 1);
+  assert(model.data(model.index(0), SearchModel::NameRole).toString() == "Work North");
+  assert(!model.m_runTimer.isActive());
+
   SearchModel suggestions;
+  notifier.NotifyChange();
+  assert(!suggestions.m_runTimer.isActive());
   search::Result suggestion({0,0},"suggestion");suggestion.type=search::Result::Type::PureSuggest;suggestion.suggestion="complete";
   suggestions.m_results->AddResultNoChecks(std::move(suggestion));
   assert(suggestions.MapResults().GetCount()==0);assert(!suggestions.activate(0) && suggestions.m_query=="complete");
-  std::cout<<"Saved label matching/ranking, merged row identity, toggle persistence, safe display, deletion and stale-result checks: PASS\n";
+  std::cout<<"Saved label matching, merged row identity, stale results and deferred bookmark refresh: PASS\n";
 }

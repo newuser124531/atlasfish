@@ -35,7 +35,7 @@ source=(KIT/'source/sailfish/search_model.cpp').read_text()
 header=(KIT/'source/sailfish/search_model.hpp').read_text()
 helpers=source[source.index('QString NormaliseSavedLabel('):source.index('}  // namespace\n')]
 methods=[]
-for signature in ['int SearchModel::rowCount(', 'QVariant SearchModel::data(',
+for signature in ['SearchModel::SearchModel(', 'int SearchModel::rowCount(', 'QVariant SearchModel::data(',
                   'void SearchModel::setQuery(',
                   'QHash<int, QByteArray> SearchModel::roleNames(', 'bool SearchModel::activate(',
                   'QVariantMap SearchModel::pointAt(', 'void SearchModel::showOnMap(',
@@ -43,7 +43,8 @@ for signature in ['int SearchModel::rowCount(', 'QVariant SearchModel::data(',
                   'void SearchModel::setIncludeSavedPlaces(', 'void SearchModel::RebuildSavedResults(',
                   'search::Results SearchModel::MapResults(', 'void SearchModel::OnResults(']:
     start=source.index(signature);end=source.index('\n}\n',start)+3
-    methods.append(source[start:end])
+    # The fixture uses an existing Qt signal with the same delivery semantics.
+    methods.append(source[start:end].replace('&BookmarksNotifier::changed', '&BookmarksNotifier::objectNameChanged'))
 enums='\n'.join(re.findall(r'  enum (?:Roles|OpenState)\n  \{.*?\n  \};',header,re.S))
 fixture=(KIT/'tests/search_saved_fixture.cpp').read_text().replace('@PRODUCTION_ENUMS@',enums)
 fixture=fixture.replace('@PRODUCTION_HELPERS@',helpers).replace('@PRODUCTION_METHODS@','\n'.join(methods))

@@ -7,7 +7,7 @@
     "native_port_commit": "cf7624006685c2c9bd6c94937939e7267a477c10",
     "target": "SailfishOS-5.1.0.11-aarch64",
     "application_version": "0.5.4",
-    "source_status": "0.5.4-2 voice installation fix; native validation recorded separately"
+    "source_status": "0.5.4-4 bookmark save fix; native validation recorded separately"
   },
   "files": [
     {
@@ -470,7 +470,7 @@
     "sailfish/qml/pages/cmf-icons/walk-light.svg": "d9fb9b1785c4f8f05bcaf0800fc7b773a64f3b27c5e605f856a0f5f5460e004a",
     "sailfish/qml/pages/cmf-icons/walk-selected-dark.svg": "0ea16e93508980fcd29423f84d72b3863176bf6f569ab2147efc3a3a8e522aa2",
     "sailfish/qml/pages/cmf-icons/walk-selected-light.svg": "3d3a792920dd3aa12b9ac7ce013e626c3c9367949123185f27dfd4f3b5db012b",
-    "sailfish/search_model.cpp": "1cc35605632d11ad6fbafbb2cd6bd87eaea27eb01cc52afe111bbc5524208bc9",
+    "sailfish/search_model.cpp": "a9bec52a07edcdfb28d5b593663ecde95967150bae67700bebc3ff870fc98efb",
     "sailfish/search_model.hpp": "f18004d704e5d13fd8fbf864239fbf100189fe0b4af01d5d1b1ee847b9da3e8c",
     "libs/platform/localization_sailfish.cpp": "a6768644866035fb73ca9ea0006294ecd781910302d01ef82d55af0cbbcb3d69",
     "libs/routing/routing_options.cpp": "6d948f189118de793ad6ad17387c0e6b458242b17e2d9599040c3474d0237f57",
@@ -643,7 +643,7 @@
     "sailfish/icons/108x108/atlasfish.png": "cae732c03761eef0e7649396e912e65a0a66f4d528970b0f917e89cc7d1cb0c5",
     "sailfish/icons/128x128/atlasfish.png": "3d73feff2d24a846f09396180cc30da112b9aeac387a2a86de0bb704bfdb0f98",
     "sailfish/icons/172x172/atlasfish.png": "52495a4c6f1a8e8b189ac8d400e35bcab68bbf73da2d611e8c832170e400f42a",
-    "atlasfish-dev/atlasfish.spec": "a0056a902eaadba0e560dacf097d17ce01832add6c4451a7c0537eb76da7eb7e",
+    "atlasfish-dev/atlasfish.spec": "bbb0ae86d07ed8a8007b3440c4ba0fc2b8f03f1f1ee436fb1f699c86fe2329b6",
     "atlasfish-dev/dependency-pins.json": "e2fdc99f160c65f4d6246fdbfe63474183b373921dc3af185b3b68fd4f44469b"
   },
   "native_validation": "not run",

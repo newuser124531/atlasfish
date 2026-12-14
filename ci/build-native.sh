@@ -33,7 +33,8 @@ bash configure.sh --skip-map-download --skip-generate-symbols --skip-generate-dr
 cd "$KIT"
 for test in test_http_identity.py test_privacy_audit.py test_release_evidence.py \
   test_review_collection.py test_rpm_headers.py test_verify_source.py \
-  test_voice_runtime_help.py test_voice_pack_extract.py test_dependency_upgrade.py test_package_permissions.py; do
+  test_voice_runtime_help.py test_voice_pack_extract.py test_dependency_upgrade.py test_package_permissions.py \
+  test_saved_search.py; do
   python3 "tests/$test"
 done
 bash "$KIT/build.sh" "$WORK"
@@ -41,7 +42,7 @@ python3 - <<'PY'
 from pathlib import Path
 import hashlib,json,shutil,subprocess
 work=Path('/work');kit=Path('/kit');out=Path('/output')
-name='atlasfish-0.5.4-3.aarch64.rpm'
+name='atlasfish-0.5.4-4.aarch64.rpm'
 packages=[p for p in work.glob('packaging-0.5.4-*') if (p/name).is_file()]
 if len(packages)!=1:raise SystemExit('Expected exactly one successful native build')
 package=packages[0]

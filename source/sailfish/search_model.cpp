@@ -109,7 +109,10 @@ SearchModel::SearchModel(QObject * parent)
   connect(&m_runTimer, &QTimer::timeout, this, &SearchModel::Run);
   connect(&BookmarksNotifier::Instance(), &BookmarksNotifier::changed, this, [this]
   {
-    if (!m_query.trimmed().isEmpty()) Run();
+    // CancelAllSearches clears viewport marks through the bookmark manager.
+    // Wait for the current bookmark edit to finish before restarting search.
+    if (!m_query.trimmed().isEmpty())
+      m_runTimer.start();
   });
 }
 
