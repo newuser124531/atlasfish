@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4-5
+
+- Restore current CoMaps downloads and updates with map series `2026.10.27`.
+- Add optional automatic updates for downloaded offline maps.
+
 ## 0.5.4-4
 
 - Fix a crash when saving or removing a place while a search is active.

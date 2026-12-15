@@ -35,6 +35,7 @@ std::string_view constexpr kEditsPublicNoticeShown = "SailfishEditsPublicNoticeS
 std::string_view constexpr kAutoNightInNavigation = "AutoDarkNavigation";
 std::string_view constexpr kSearchHistory = "SailfishSearchHistory";
 std::string_view constexpr kAutoDownload = "SailfishAutoDownload";
+std::string_view constexpr kAutoMapUpdates = "AtlasFishAutoMapUpdates";
 std::string_view constexpr kMobileData = "SailfishMobileData";
 
 struct Mode3d
@@ -316,6 +317,16 @@ bool AppSettings::IsOnWifi()
 void AppSettings::setAutoDownload(bool enabled)
 {
   SaveUiSetting(kAutoDownload, enabled);
+}
+
+bool AppSettings::autoMapUpdates() const
+{
+  return LoadSetting(kAutoMapUpdates, false);
+}
+
+void AppSettings::setAutoMapUpdates(bool enabled)
+{
+  SaveUiSetting(kAutoMapUpdates, enabled);
 }
 
 int AppSettings::mobileData() const

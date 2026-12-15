@@ -36,6 +36,7 @@ class AppSettings : public QObject
   Q_PROPERTY(QString donateUrl READ donateUrl CONSTANT)
   Q_PROPERTY(bool buildings3d READ buildings3d WRITE setBuildings3d NOTIFY changed)
   Q_PROPERTY(bool autoDownload READ autoDownload WRITE setAutoDownload NOTIFY changed)
+  Q_PROPERTY(bool autoMapUpdates READ autoMapUpdates WRITE setAutoMapUpdates NOTIFY changed)
   // MobileData: map downloads over a cellular connection.
   Q_PROPERTY(int mobileData READ mobileData WRITE setMobileData NOTIFY changed)
   Q_PROPERTY(bool perspectiveView READ perspectiveView WRITE setPerspectiveView NOTIFY changed)
@@ -119,6 +120,8 @@ public:
   void setBuildings3d(bool enabled);
   bool autoDownload() const { return IsAutoDownloadEnabled(); }
   void setAutoDownload(bool enabled);
+  bool autoMapUpdates() const;
+  void setAutoMapUpdates(bool enabled);
   int mobileData() const;
   void setMobileData(int mobileData);
   bool perspectiveView() const;

@@ -39,6 +39,16 @@ updates as well as the installed maps.
 
 <img src="screenshots/32-offline-maps.png" alt="Download Maps page with country map counts and stored sizes" width="260">
 
+To update manually, pull down on **Offline maps** and choose **Check for
+updates**. When updates are available, choose **Update all** or use a region's
+**Update map** action. AtlasFish uses the map series supported by its navigation
+engine.
+
+Enable **Automatically update maps** on the same page to check daily and start
+updates for downloaded regions when AtlasFish is open on Wi-Fi and no journey
+is active. The option is off by default. Download progress and cancellation are
+available in **Offline maps**.
+
 Downloaded maps support local browsing, map search and native road routes.
 **Offline transport** is a separate setting: timetables and network packs have
 their own coverage. Online journey planning and fresh service predictions still

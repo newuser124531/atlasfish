@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-review-test-') as temporary:
     (source/'extra.cmake').write_text('private-fixture-marker\n')
     assert subprocess.run(command,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode!=0
 
-    rpm=package/'atlasfish-0.5.4-4.aarch64.rpm';rpm.write_bytes(b'fixture rpm')
+    rpm=package/'atlasfish-0.5.4-5.aarch64.rpm';rpm.write_bytes(b'fixture rpm')
     checksum=review.digest(rpm)
     for name in review.REPORTS:
         path=package/name
@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-review-test-') as temporary:
                     '--output',str(out)],check=True,stdout=subprocess.DEVNULL)
     assert out.is_file()
     out.unlink()
-    previous=package/'atlasfish-0.5.4-3.aarch64.rpm'
+    previous=package/'atlasfish-0.5.4-4.aarch64.rpm'
     previous.write_bytes(rpm.read_bytes())
     result=subprocess.run([sys.executable,str(KIT/'collect_review.py'),'--rpm',str(previous),
                            '--output',str(out)],capture_output=True,text=True)

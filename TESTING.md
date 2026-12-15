@@ -50,6 +50,7 @@ validate Sailfish imports or the live user interface.
 |---|---|
 | Installation | Update over an existing package; verify data, launch, permissions and rollback package |
 | Maps and search | Render downloaded maps; search addresses and places; test download, pause, resume and low storage |
+| Map updates | Check and update manually with automatic updates off. Opt in with an outdated region on Wi-Fi and confirm it updates while AtlasFish is in the foreground. Repeat with mobile data, a route open, and low storage. Verify the preference survives restart. |
 | Direction requests | To X defaults to current position or asks for an origin; From X immediately asks for a destination |
 | Endpoint editing | Edit both endpoints during planning, native guidance and transport guidance; cancel and confirm search/map choices |
 | Endpoint swapping | Swap during planning and both kinds of guidance; verify stops, current-position destinations, incomplete routes and fresh online results |

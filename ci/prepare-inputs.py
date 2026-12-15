@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recover unchanged generated map resources and speech inputs from a pinned RPM."""
+"""Recover bootstrap assets and speech inputs from a pinned RPM."""
 import argparse
 import hashlib
 import json
@@ -56,7 +56,7 @@ def main():
     (work/'bootstrap-inputs.json').write_text(json.dumps({
         'schema': 1, 'source_release': 'v0.5.4',
         'rpm_sha256': '2c41c1fad6b2b5665389605cda9088997cf3ef90ae42086c98a155aa81e532df',
-        'scope': 'Bundled speech runtime/model/notices and generated map resources; application code is rebuilt.',
+        'scope': 'Bundled speech runtime/model/notices, icons and legacy generated data. The build overlays the verified current map resources.',
         'files': records}, indent=2)+'\n')
 
 

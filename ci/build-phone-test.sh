@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+kit="$(cd "$(dirname "$0")/.." && pwd)"
+build_dir=$1
+image_id=sha256:3238a8434d0c678a3865ea38f2e55c78cca1d86e8deb9a07c0603cb314787008
+
+if ! image=$(docker image inspect --format '{{.Id}}' "$image_id" 2>/dev/null); then
+  printf 'The configured Sailfish Docker image is unavailable locally (%s).\n' "$image_id" >&2
+  exit 1
+fi
+printf 'Using the existing local Sailfish ARM64 image %s.\n' "$image"
+mkdir "$build_dir"
+
+docker run --rm --pull=never --platform linux/arm64 --entrypoint /bin/bash -i \
+  --mount "type=bind,source=$kit,target=/kit,readonly" \
+  --mount "type=bind,source=$build_dir,target=/work" \
+  --env "ATLASFISH_RELEASE_CHECKS=${ATLASFISH_RELEASE_CHECKS:-0}" \
+  --env "ATLASFISH_JOBS=${ATLASFISH_JOBS:-2}" "$image" -s <<'CONTAINER'
+set -euo pipefail
+cd /work
+mkdir -p kit bootstrap build-tools/bin output
+cp -a /kit/. kit/
+
+curl --fail --location --retry 3 \
+  https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-arm64 \
+  -o build-tools/bin/jq
+echo '8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309  build-tools/bin/jq' | sha256sum -c -
+chmod 755 build-tools/bin/jq
+curl --fail --location --retry 3 \
+  https://github.com/newuser124531/atlasfish/releases/download/v0.5.4/atlasfish-0.5.4-1.aarch64.rpm \
+  -o atlasfish-0.5.4.rpm
+echo '2c41c1fad6b2b5665389605cda9088997cf3ef90ae42086c98a155aa81e532df  atlasfish-0.5.4.rpm' | sha256sum -c -
+(cd bootstrap && rpm2cpio ../atlasfish-0.5.4.rpm | cpio -idm --quiet --no-absolute-filenames)
+python3 kit/ci/prepare-inputs.py bootstrap /work
+echo "Preparing pinned CoMaps source and submodules (allow a few minutes)."
+python3 kit/prepare_source.py source --voice-runtime voice-inputs
+python3 kit/ci/prepare-inputs.py bootstrap /work --resources
+
+if [ "$ATLASFISH_RELEASE_CHECKS" = 1 ]; then
+  echo 'Compiling and running the native RPM release checks.'
+  exec bash /work/kit/ci/build-native.sh /work/kit /work/output
+fi
+
+echo "Installing build dependencies in the disposable container."
+zypper --gpg-auto-import-keys --non-interactive refresh
+zypper --non-interactive install --no-recommends \
+  gcc-c++ make git python3-pip rpm-build binutils icu \
+  'pkgconfig(sailfishapp)' 'pkgconfig(sailfishsecrets)' 'pkgconfig(mlite5)' \
+  'pkgconfig(Qt5Core)' 'pkgconfig(Qt5DBus)' 'pkgconfig(Qt5Network)' \
+  'pkgconfig(Qt5Gui)' 'pkgconfig(Qt5Qml)' 'pkgconfig(Qt5Quick)' \
+  'pkgconfig(Qt5Sensors)' 'pkgconfig(Qt5Positioning)' \
+  'pkgconfig(libpulse-simple)' 'pkgconfig(libarchive)' 'pkgconfig(libcurl)' \
+  'pkgconfig(openssl)' 'pkgconfig(zlib)' 'pkgconfig(libpng)' 'pkgconfig(glesv2)'
+python3 -m pip install --disable-pip-version-check --no-cache-dir \
+  --prefix /work/build-tools cmake==3.31.10 ninja==1.13.2
+export PATH="/work/build-tools/bin:$PATH"
+export PYTHONPATH="$(find /work/build-tools -type d -name site-packages -print | paste -sd -)${PYTHONPATH:+:$PYTHONPATH}"
+
+(cd source && bash configure.sh --skip-map-download --skip-generate-symbols --skip-generate-drules)
+python3 kit/tests/test_saved_search.py
+python3 kit/tests/test_map_updates.py
+python3 kit/tests/test_map_resources.py
+echo "Compiling the Sailfish ARM64 RPM."
+bash kit/build.sh /work
+
+package_name=atlasfish-0.5.4-5.aarch64.rpm
+shopt -s nullglob
+packages=(packaging-0.5.4-*/"$package_name")
+test "${#packages[@]}" -eq 1
+install -m 0644 "${packages[0]}" "output/$package_name"
+(cd output && sha256sum "$package_name" > "$package_name.sha256")
+CONTAINER
+
+test -s "$build_dir/output/atlasfish-0.5.4-5.aarch64.rpm"
+printf 'Built %s/output/atlasfish-0.5.4-5.aarch64.rpm\n' "$build_dir"

@@ -103,6 +103,14 @@ Page {
                                     : page.downloadedOnly ? appInfo.localized("download_maps")
                                                           : appInfo.localized("downloader_available_maps")
             }
+            TextSwitch {
+                visible: page.isRoot && page.downloadedOnly && !page.searching
+                text: appInfo.localized("cmf_auto_map_updates")
+                description: appInfo.localized("cmf_auto_map_updates_description")
+                checked: appSettings.autoMapUpdates
+                automaticCheck: false
+                onClicked: appSettings.autoMapUpdates = !checked
+            }
             SearchField {
                 width: parent.width
                 visible: page.isRoot

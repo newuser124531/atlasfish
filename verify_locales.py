@@ -47,7 +47,7 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
         raise ValueError('Voice choices do not match display locale codes')
     data = parse_catalogue(catalogue_file)
     core = {k: v for k, v in data.items() if k.startswith('cmf_')}
-    if len(core) != 155:
+    if len(core) != 157:
         raise ValueError('Unexpected number of shared custom keys')
     for key, values in core.items():
         if set(values) != set(languages):
@@ -59,7 +59,7 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
     extra = {k: v for k, v in data.items() if not k.startswith('cmf_')}
     if len(extra) != 110 or any(set(v) != {'sw','ur'} for v in extra.values()):
         raise ValueError('Inherited override catalogue is incomplete')
-    print('47 display locales; 155 shared keys; all 26 voice codes match display choices.')
+    print(f'47 display locales; {len(core)} shared keys; all 26 voice codes match display choices.')
     print(f'{len(core)*len(languages)} shared translation entries; {len(extra)*2} inherited Swahili/Urdu overrides.')
     return rows, data
 

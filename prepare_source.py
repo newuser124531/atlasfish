@@ -47,13 +47,14 @@ def main():
     destination.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='atlasfish-source-',dir=destination.parent) as temporary:
         root = Path(temporary)/'source'
-        def git(*arguments):
+        def git(*arguments, progress=False):
             return subprocess.check_output(['git',*dependency.OPTIONS,'-C',str(root),*arguments],
-                                           stderr=subprocess.PIPE,timeout=1800)
+                                           stderr=None if progress else subprocess.PIPE,timeout=1800)
         root.mkdir()
         git('init','--quiet')
         git('remote','add','origin',UPSTREAM)
-        git('fetch','--depth=1','--no-tags','origin',PIN)
+        print('Fetching the pinned CoMaps Sailfish source.', flush=True)
+        git('fetch','--progress','--depth=1','--no-tags','origin',PIN,progress=True)
         git('checkout','--detach',PIN)
         if git('rev-parse','HEAD').decode().strip() != PIN:
             raise ValueError('Upstream revision did not verify')
@@ -64,12 +65,14 @@ def main():
             checked(root,name)
         git('submodule','init','--',*modules)
         git('config','submodule.3party/freetype/freetype.url','https://github.com/freetype/freetype.git')
-        git('submodule','update','--init','--recursive','--depth=1','--jobs=4','--',*modules)
+        print('Fetching the pinned native dependencies.', flush=True)
+        git('submodule','update','--progress','--init','--recursive','--depth=1','--jobs=4','--',*modules,progress=True)
         for name in sorted(paths):
             target = checked(root,name)
             target.parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(checked(kit/'source',name),target)
         plan = dependency.load_plan(root)
+        print('Applying the verified native dependency updates.', flush=True)
         dependency.prepare(root,plan)
         if args.voice_runtime:
             inputs = args.voice_runtime.resolve(strict=True)

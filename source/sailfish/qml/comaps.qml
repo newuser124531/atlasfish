@@ -74,7 +74,8 @@ ApplicationWindow {
         if (!updateOfferPending || pageStack.depth !== 1 || pageStack.busy)
             return
         updateOfferPending = false
-        if (!downloads.shouldOfferUpdate() || appSettings.downloadPermission() === AppSettings.DownloadDenied)
+        if (appSettings.autoMapUpdates || !downloads.shouldOfferUpdate()
+                || appSettings.downloadPermission() === AppSettings.DownloadDenied)
             return
         // Accepting also confirms a download over mobile data, which the dialog explains then.
         downloads.setUpdateOffered()
@@ -105,6 +106,16 @@ ApplicationWindow {
         target: pageStack
         onDepthChanged: offerUpdate()
         onBusyChanged: offerUpdate()
+    }
+
+    Timer {
+        running: appSettings.autoMapUpdates && Qt.application.active
+                 && worldDownload.state === WorldDownload.Ready && appWindow.mapPage !== null
+                 && !appWindow.mapPage.mapItem.routing.active && !appWindow.mapPage.onlineTransit
+        repeat: true
+        triggeredOnStart: true
+        interval: 15000
+        onTriggered: downloads.runAutomaticMapUpdates()
     }
 
     // Keep the device from suspending while maps download, so a blanked screen doesn't stall them.

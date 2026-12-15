@@ -34,6 +34,7 @@ for cmd in git python3 cmake ninja c++ rpmbuild; do command -v "$cmd"; done
 # Builds consume the current release source directly; they never upgrade an old tree.
 python3 "$KIT/verify_source.py" "$WORK/source"
 python3 "$KIT/dependency_upgrade.py" prepare "$WORK/source"
+python3 "$KIT/map_resources.py" install "$WORK/source"
 python3 "$KIT/sdk_identity.py" "$WORK/source" > "$WORK/http-identity-054-$STAMP.json"
 python3 "$KIT/audit_cdn.py" "$WORK/source" > "$WORK/cdn-audit-054-$STAMP.txt"
 python3 "$KIT/privacy_audit.py" "$WORK/source" --mode source --manifest "$WORK/source/comapsfish-dev/integration.json" --markers-file "$MARKERS" --fail-hard > "$WORK/source-privacy-054-$STAMP.json"
@@ -47,7 +48,8 @@ cmake -S source -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PRE
   -DCMAKE_PROJECT_atlasfish_sailfish_INCLUDE:FILEPATH="$KIT/expat-build.cmake"
 if command -v qmllint >/dev/null 2>&1; then
   echo 'Checking QML with SDK qmllint (syntax and import diagnostics):'
-  for qml in InterfaceLanguagePage.qml MapPage.qml NavigationBottomPanel.qml OnlineTransitPanel.qml RoutePanel.qml SearchPage.qml; do
+  qmllint "$WORK/source/sailfish/qml/comaps.qml"
+  for qml in InterfaceLanguagePage.qml MapPage.qml MapsPage.qml NavigationBottomPanel.qml OnlineTransitPanel.qml RoutePanel.qml SearchPage.qml; do
     qmllint "$WORK/source/sailfish/qml/pages/$qml"
   done
 fi
@@ -56,6 +58,7 @@ PKG="$WORK/packaging-0.5.4-$STAMP"
 mkdir "$PKG"; cd "$PKG"; mkdir stage
 python3 "$KIT/dependency_upgrade.py" verify "$WORK/source" --build "$WORK/build" --output "$PWD/dependency-security.json" --smoke "$KIT/dependency_smoke.cpp"
 DESTDIR="$PWD/stage" cmake -P "$WORK/build/sailfish/cmake_install.cmake"
+python3 "$KIT/map_resources.py" verify "$PWD/stage/usr/share/atlasfish/data"
 for n in atlasfish atlasfish-neural-tts atlasfish-voice-player atlasfish-voice-install; do test -x "stage/usr/bin/$n"; done
 test -f stage/usr/share/applications/atlasfish.desktop
 test -f stage/etc/sailjail/permissions/atlasfish.profile

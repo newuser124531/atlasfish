@@ -33,22 +33,29 @@ and `notices/`. The build installs the runtime as `atlasfish-neural-tts`.
 Preserve the original model cards and engine and dependency licences.
 [Voice guidance](docs/voices.md) describes supported model families.
 
-The GitHub Actions build workflow obtains these binary speech inputs and generated
-map resources from the public 0.5.4 RPM, verifies its SHA-256 before extraction
-and records the copied files in `bootstrap-inputs.json`. Application code is
-compiled from source. This bootstrap is an explicit binary build input, not a
-claim of a fully reproducible speech-runtime build. The same inputs can be
+The GitHub Actions build workflow obtains these binary speech inputs and common
+assets from the public 0.5.4 RPM, verifies its SHA-256 before extraction and
+records the copied files in `bootstrap-inputs.json`. The same inputs can be
 prepared locally with `ci/prepare-inputs.py` after extracting the verified RPM.
+Application code is compiled from source. The build replaces the bootstrap map
+catalogue, type tables, drawing rules and symbol sheets using the separately
+verified [map resource archive](docs/map-data.md).
 
-For a local build, generate styles, symbols and translations with the pinned
-native port's prerequisites installed:
+For a local build, generate the remaining resources with the pinned native
+port's prerequisites installed. `build.sh` installs the matching map resources
+before compiling:
 
 ```bash
 cd ../atlasfish-work/source
-bash configure.sh --skip-map-download
+bash configure.sh --skip-map-download --skip-generate-symbols --skip-generate-drules
 ```
 
 ## Compile and package
+
+On a Mac with the configured Sailfish ARM64 Docker image already installed,
+run `bash ci/build-phone-test.sh /path/to/new/work-directory` from this
+checkout or the source ZIP. It uses the pinned local image and writes the
+test RPM and checksum under the work directory's `output/`.
 
 Inside the configured Sailfish ARM64 SDK target:
 
