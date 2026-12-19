@@ -52,6 +52,8 @@ class Routing : public QObject
   // Transit legs as {icon, number, color, textColor}, or the distances between the points and stops of a ruler
   // route.
   Q_PROPERTY(QVariantList transitSteps READ transitSteps NOTIFY stateChanged)
+  Q_PROPERTY(QVariantList drivingSteps READ drivingSteps NOTIFY stateChanged)
+  Q_PROPERTY(int nextDrivingStep READ nextDrivingStep NOTIFY navigationChanged)
   Q_PROPERTY(QString errorTitle READ errorTitle NOTIFY stateChanged)
   Q_PROPERTY(QString errorMessage READ errorMessage NOTIFY stateChanged)
   Q_PROPERTY(QStringList missingMaps READ missingMaps NOTIFY stateChanged)
@@ -167,6 +169,8 @@ public:
   QString arrival() const { return m_arrival; }
   QString walkingDistance() const { return m_walkingDistance; }
   QVariantList transitSteps() const { return m_transitSteps; }
+  QVariantList drivingSteps() const { return m_drivingSteps; }
+  int nextDrivingStep() const { return m_nextDrivingStep; }
   QString errorTitle() const { return m_errorTitle; }
   QString errorMessage() const { return m_errorMessage; }
   QStringList missingMaps() const { return m_missingMaps; }
@@ -195,6 +199,7 @@ public:
   // The vehicle style while navigating by car, else the style of the map mode.
   void UpdateNavigationStyle();
   bool navigating() const { return m_navigating; }
+  bool drivingRecoveryPending() const { return m_resumeDriving; }
   QVariantMap navigation() const { return m_navigation; }
   bool darkOutside() const { return m_darkOutside; }
 
@@ -299,6 +304,7 @@ signals:
   void stateChanged();
   void optionsChanged();
   void navigatingChanged();
+  void drivingRecoveryChanged();
   // With every position while navigating.
   void navigationChanged();
   // Emitted only after the native engine reports a completed route, never for a manual stop.
@@ -349,6 +355,10 @@ private:
   void SetRouteError(int code, QStringList const & absentCountries);
   void SetError(QString const & title, QString const & message);
   void SaveRouteForRestart();
+  void SetDrivingRecoveryPending(bool pending);
+  bool ResumeDrivingAtPosition();
+  void LoadDrivingSteps();
+  void UpdateDrivingProgress();
   void LoadElevation();
   void ClearElevationActivePoint();
   // For the mark of the elevation chart.
@@ -365,6 +375,12 @@ private:
   void LeaveNavigation();
   void SetupVoice();
   void UpdateVoiceLocale();
+  struct VoiceSelection
+  {
+    QString language;
+    bool neural = false;
+  };
+  VoiceSelection SelectVoice(bool road) const;
   void SpeakGuidance(QStringList const & texts);
   void StopGuidance();
   std::string AppVoiceLanguage() const;
@@ -399,6 +415,9 @@ private:
   QString m_arrival;
   QString m_walkingDistance;
   QVariantList m_transitSteps;
+  QVariantList m_drivingSteps;
+  std::vector<double> m_drivingStepEnds;
+  int m_nextDrivingStep = -1;
   QString m_errorTitle;
   QString m_errorMessage;
   QStringList m_missingMaps;
@@ -407,6 +426,10 @@ private:
   double m_elevationActivePoint = -1;
   int m_storageSlot = 0;
   bool m_navigating = false;
+  bool m_resumeDriving = false;
+  qint64 m_drivingRecoveryDeadline = 0;
+  qint64 m_drivingSavedAt = 0;
+  int m_savedNextStop = -1;
   // START moved the start to the position; navigate once the route is rebuilt.
   bool m_startWhenBuilt = false;
   QStringList m_lastGuidance;

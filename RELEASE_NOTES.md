@@ -1,12 +1,10 @@
-# AtlasFish 0.5.4-5
+# AtlasFish 0.5.4-6
 
-Offline maps use the current CoMaps map series `2026.10.27`.
-In **Offline maps**, use **Check for updates** to refresh the catalogue and
-**Update all** to refresh downloaded regions.
+Driving guidance keeps its screen-on request active. If the app restarts during
+a recent drive, it can rebuild and resume the route after obtaining a location fix.
 
-To install updates automatically while AtlasFish is open on Wi-Fi, enable
-**Automatically update maps** in **Settings → Offline maps**. It starts off.
+Street names and exit numbers have higher contrast. **Route overview** shows the
+turns, distances and roundabout exits before departure and during driving guidance.
 
-Malaysia, Tanzania and Vietnam now have smaller regional downloads. If you had
-one of the old country-wide files, select its replacement regions in **Offline maps**.
-Hainan, Hong Kong and Macau are now separate downloads from Guangdong.
+Voice guidance uses the selected road voice when available and falls back to the
+built-in English voice. **Settings → Voice and audio** includes a test button.

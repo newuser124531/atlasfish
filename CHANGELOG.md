@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.4-6
+
+- Keep the display awake during guidance and resume recent driving routes after an app restart once GPS is available.
+- Improve street-name and exit-number contrast on the navigation banner.
+- Use the built-in English road voice when the preferred voice cannot provide directions.
+- Show driving manoeuvres in Route overview before departure and during guidance.
+
 ## 0.5.4-5
 
 - Restore current CoMaps downloads and updates with map series `2026.10.27`.

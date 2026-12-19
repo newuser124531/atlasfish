@@ -20,6 +20,7 @@ Item {
     signal stopClicked()
     signal settingsClicked()
     signal voiceSettingsClicked()
+    signal overviewClicked()
     signal recordClicked()
     signal originChangeRequested()
     signal destinationChangeRequested()
@@ -159,13 +160,25 @@ Item {
             }
         }
 
-        SailNavAction {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width - 2 * Theme.horizontalPageMargin
-            text: appInfo.localized("navigation_stop_button")
-            destructive: true
-            primary: false
-            onClicked: panel.stopClicked()
+        Row {
+            x: Theme.horizontalPageMargin
+            width: parent.width - 2 * x
+            spacing: Theme.paddingSmall
+            SailNavAction {
+                id: overviewButton
+                visible: panel.routing.drivingSteps.length > 0
+                width: (parent.width - parent.spacing) / 2
+                text: appInfo.localized("cmf_driving_overview")
+                primary: false
+                onClicked: panel.overviewClicked()
+            }
+            SailNavAction {
+                width: overviewButton.visible ? overviewButton.width : parent.width
+                text: appInfo.localized("navigation_stop_button")
+                destructive: true
+                primary: false
+                onClicked: panel.stopClicked()
+            }
         }
 
         Row {

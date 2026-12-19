@@ -47,7 +47,7 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
         raise ValueError('Voice choices do not match display locale codes')
     data = parse_catalogue(catalogue_file)
     core = {k: v for k, v in data.items() if k.startswith('cmf_')}
-    if len(core) != 157:
+    if len(core) != 158:
         raise ValueError('Unexpected number of shared custom keys')
     for key, values in core.items():
         if set(values) != set(languages):

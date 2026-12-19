@@ -27,7 +27,24 @@ Page {
                 width:parent.width; label:appInfo.localized("cmf_ui_75"); currentIndex:routing.voiceLanguageIndex
                 menu:ContextMenu { Repeater { model:routing.voiceLanguages; MenuItem { text:modelData.code ? modelData.name : appInfo.localized("cmf_voice_follow"); onClicked:routing.voiceLanguage=modelData.code } } }
             }
-            Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Style.muted(page.dark);font.pixelSize:Theme.fontSizeSmall;text:routing.wantedVoiceLanguageName+(routing.voiceAvailable ? " · "+routing.selectedVoiceName : " · "+appInfo.localized("pref_tts_unavailable")) }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                wrapMode: Text.Wrap
+                color: Style.muted(page.dark)
+                font.pixelSize: Theme.fontSizeSmall
+                text: routing.wantedVoiceLanguageName + " · " + (routing.voiceAvailable
+                      ? (routing.voiceLanguage !== routing.wantedVoiceLanguage ? routing.voiceLanguageName + " · " : "")
+                        + routing.selectedVoiceName : appInfo.localized("pref_tts_unavailable"))
+            }
+            SailNavAction {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                primary: false
+                enabled: routing.voiceAvailable
+                text: appInfo.localized("pref_tts_test_voice_title")
+                onClicked: routing.testVoice()
+            }
             Column {
                 x:Theme.horizontalPageMargin;width:parent.width-2*x;spacing:Theme.paddingSmall
                 visible:routing.voicePackBusy || !!routing.voicePackError
@@ -53,7 +70,7 @@ Page {
                                 Label { width:parent.width;text:modelData.name;color:Style.ink(page.dark);font.pixelSize:Theme.fontSizeMedium;truncationMode:TruncationMode.Fade;textFormat:Text.PlainText }
                                 Label { width:parent.width;text:modelData.voice+(!modelData.road ? " · "+appInfo.localized("cmf_voice_transit_only") : "");color:Style.muted(page.dark);font.pixelSize:Theme.fontSizeSmall;truncationMode:TruncationMode.Fade;textFormat:Text.PlainText }
                             }
-                            Label { id:stateLabel;anchors.right:parent.right;anchors.rightMargin:Theme.horizontalPageMargin;anchors.verticalCenter:parent.verticalCenter;color:Style.accent(page.dark);font.pixelSize:Theme.fontSizeSmall;text:modelData.installed ? (routing.wantedVoiceLanguage===modelData.code && routing.naturalVoice ? "✓" : "›") : modelData.downloadable ? Math.ceil(modelData.bytes/1048576)+" MB  ↓" : "—" }
+                            Label { id:stateLabel;anchors.right:parent.right;anchors.rightMargin:Theme.horizontalPageMargin;anchors.verticalCenter:parent.verticalCenter;color:Style.accent(page.dark);font.pixelSize:Theme.fontSizeSmall;text:modelData.installed ? (routing.voiceLanguage===modelData.code && routing.naturalVoice ? "✓" : "›") : modelData.downloadable ? Math.ceil(modelData.bytes/1048576)+" MB  ↓" : "—" }
                         }
                     }
                 }

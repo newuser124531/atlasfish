@@ -3,6 +3,7 @@
 #include <QFileInfo>
 #include <QObject>
 #include <QProcess>
+#include <QSet>
 #include <QStringList>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -21,9 +22,9 @@ public:
 
   bool Available(QString const & code) const
   {
-    return !code.isEmpty() && m_failedCode != code && QFileInfo(Engine()).isExecutable() && QFileInfo(Player()).isExecutable();
+    return !code.isEmpty() && !m_failedCodes.contains(code) && QFileInfo(Engine()).isExecutable() && QFileInfo(Player()).isExecutable();
   }
-  void Reset() { m_failedCode.clear(); }
+  void Reset() { m_failedCodes.clear(); }
   void Stop()
   {
     ++m_generation;
@@ -47,14 +48,14 @@ public:
     Stop();
     auto const generation = m_generation;
     auto dir = std::make_shared<QTemporaryDir>();
-    if (!dir->isValid()) { m_failedCode = code; return false; }
+    if (!dir->isValid()) { m_failedCodes.insert(code); return false; }
     QString const wav = dir->path() + QStringLiteral("/prompt.wav");
     auto * synth = NewProcess(dir);
     m_process = synth;
     auto const fail = [this, generation, failed, code]
     {
       if (generation != m_generation) return;
-      m_failedCode = code;
+      m_failedCodes.insert(code);
       Stop();
       failed();
     };
@@ -110,6 +111,6 @@ private:
   }
   QProcess * m_process = nullptr;
   unsigned long long m_generation = 0;
-  QString m_failedCode;
+  QSet<QString> m_failedCodes;
 };
 }  // namespace sailfish

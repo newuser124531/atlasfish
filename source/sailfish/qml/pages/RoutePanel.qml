@@ -48,6 +48,7 @@ MapPanel {
     signal chooseOnMapClicked()
     signal onlinePlannerClicked(var endpoints)
     signal shareRequested()
+    signal overviewRequested()
 
     readonly property bool onlineTransit: routing.routerType === Routing.Transit
     readonly property bool canCompare: hasStart && hasFinish && routing.points.length === 2
@@ -144,6 +145,14 @@ MapPanel {
                 }
             }
             BusyIndicator { anchors.horizontalCenter:parent.horizontalCenter; running:routing.building; visible:running; size:BusyIndicatorSize.Small }
+            SailNavAction {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                visible: routing.drivingSteps.length > 0
+                primary: false
+                text: appInfo.localized("cmf_driving_overview")
+                onClicked: panel.overviewRequested()
+            }
             Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:text!=="";text:routing.errorTitle;color:Theme.errorColor;wrapMode:Text.Wrap }
             Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:text!=="";text:routing.errorMessage;color:SailNavStyle.muted(Theme.colorScheme===Theme.LightOnDark);wrapMode:Text.Wrap;font.pixelSize:Theme.fontSizeSmall }
             Row {

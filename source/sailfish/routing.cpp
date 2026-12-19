@@ -21,6 +21,7 @@
 
 #include "routing/following_info.hpp"
 #include "routing/lanes/lane_info.hpp"
+#include "routing/route_step.hpp"
 #include "routing/router.hpp"
 #include "routing/routing_callbacks.hpp"
 #include "routing/routing_options.hpp"
@@ -42,16 +43,19 @@
 #include "geometry/mercator.hpp"
 
 #include "base/assert.hpp"
+#include "base/logging.hpp"
 #include "base/sunrise_sunset.hpp"
 
 #include <QColor>
 #include <QDateTime>
 #include <QGuiApplication>
+#include <QPointer>
 #include <QVariantMap>
 #include <QSet>
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <utility>
 #include <vector>
 
@@ -78,6 +82,7 @@ static_assert(Routing::Ferry == static_cast<int>(RoutingOptions::Ferry));
 static_assert(Routing::Dirty == static_cast<int>(RoutingOptions::Dirty));
 
 std::string_view constexpr kVoiceEnabledSetting = "SailfishVoiceInstructions";
+std::string_view constexpr kDrivingRecoveryTime = "AtlasFishDrivingRecoveryTime";
 // Empty for the app language.
 std::string_view constexpr kVoiceLanguageSetting = "SailfishVoiceLanguage";
 std::string_view constexpr kAnnounceStreetsSetting = "SailfishVoiceStreetNames";
@@ -87,6 +92,8 @@ std::string_view constexpr kVoiceVolumeSetting = "TtsVolume";
 std::string_view constexpr kDisclaimerSetting = "IsDisclaimerApproved";
 
 qint64 constexpr kDarkOutsideCheckIntervalMs = 60 * 1000;
+qint64 constexpr kDrivingCheckpointIntervalMs = 60 * 1000;
+int64_t constexpr kDrivingRecoveryWindowSeconds = 30 * 60;
 
 std::string VoiceSetting(std::string const & language)
 {
@@ -409,6 +416,8 @@ Routing::Routing(Framework & framework, QObject * parent)
   {
     if (r == RoutingManager::Recommendation::RebuildAfterPointsLoading && !m_navigating)
     {
+      if (ResumeDrivingAtPosition() || m_resumeDriving)
+        return;
       auto const points = m_framework.GetRoutingManager().GetRoutePoints();
       if (!points.empty() && points.front().m_isMyPosition) setStartToMyPosition();
       else if (points.size() >= 2) Build();
@@ -509,6 +518,7 @@ void Routing::setRouterType(int type)
 {
   if (type == routerType())
     return;
+  SetDrivingRecoveryPending(false);
   UseRouter(type);
   if (EnsureDefaultStart())
     emit pointsChanged();
@@ -743,7 +753,12 @@ bool Routing::canAddStop() const
 void Routing::SaveRouteForRestart()
 {
   auto & manager = m_framework.GetRoutingManager();
-  if (m_navigating || (active() && m_built))
+  bool const resumeDrive = routerType() == Vehicle && !manager.IsRouteFinished() &&
+                           manager.GetRoutePointsCount() >= 2 &&
+                           (m_navigating || m_resumeDriving || m_startWhenBuilt);
+  m_drivingSavedAt = resumeDrive ? QDateTime::currentMSecsSinceEpoch() : 0;
+  settings::Set(kDrivingRecoveryTime, static_cast<int64_t>(m_drivingSavedAt / 1000));
+  if (resumeDrive || m_navigating || (active() && m_built))
     manager.SaveRoutePoints();
   else if (active())
     // A restart must not bring back an earlier route of this planning.
@@ -756,11 +771,46 @@ void Routing::restoreSavedRoute()
   if (active() || !manager.HasSavedRoutePoints())
     return;
   m_useDefaultStart = false;
-  manager.LoadRoutePoints([this](bool success)
+  auto const saved = LoadSetting(kDrivingRecoveryTime, int64_t{0});
+  auto const now = QDateTime::currentMSecsSinceEpoch() / 1000;
+  bool const recentDrive = routerType() == Vehicle && disclaimerAccepted() && saved > 0 && saved <= now &&
+                           now - saved <= kDrivingRecoveryWindowSeconds;
+  manager.LoadRoutePoints([self = QPointer<Routing>(this), recentDrive, saved](bool success)
   {
-    if (success)
-      OnPointsChanged();
+    if (!success || !self)
+      return;
+    if (recentDrive && self->routerType() == Vehicle && self->m_framework.GetRoutingManager().GetRoutePointsCount() >= 2)
+    {
+      self->m_drivingRecoveryDeadline = saved + kDrivingRecoveryWindowSeconds;
+      self->SetDrivingRecoveryPending(true);
+      if (!self->ResumeDrivingAtPosition())
+        emit self->pointsChanged();
+      return;
+    }
+    self->OnPointsChanged();
   });
+}
+
+void Routing::SetDrivingRecoveryPending(bool pending)
+{
+  if (std::exchange(m_resumeDriving, pending) != pending)
+    emit drivingRecoveryChanged();
+}
+
+bool Routing::ResumeDrivingAtPosition()
+{
+  if (!m_resumeDriving || !m_framework.GetCurrentPosition())
+    return false;
+  SetDrivingRecoveryPending(false);
+  if (QDateTime::currentMSecsSinceEpoch() / 1000 > m_drivingRecoveryDeadline)
+  {
+    OnPointsChanged();
+    return true;
+  }
+  m_startWhenBuilt = true;
+  LOG(LINFO, ("Restoring active driving guidance"));
+  setStartToMyPosition();
+  return true;
 }
 
 void Routing::start()
@@ -793,8 +843,10 @@ void Routing::start()
   cancelPick();
   manager.FollowRoute();
   m_navigating = true;
+  m_savedNextStop = -1;
   SaveRouteForRestart();
   m_darkOutsideCheckMs = 0;
+  m_neuralVoice->Reset();
   UpdateVoiceLocale();
   UpdateNavigationStyle();
   emit navigatingChanged();
@@ -819,7 +871,10 @@ void Routing::EndNavigation()
 void Routing::LeaveNavigation()
 {
   m_navigating = false;
+  settings::Set(kDrivingRecoveryTime, int64_t{0});
   m_navigation.clear();
+  m_nextDrivingStep = -1;
+  UpdateVoiceLocale();
   UpdateNavigationStyle();
   emit navigatingChanged();
   emit navigationChanged();
@@ -842,15 +897,48 @@ bool Routing::preferNaturalVoice() const
 
 bool Routing::naturalVoice() const
 {
-  auto const code = wantedVoiceLanguage();
-  return preferNaturalVoice() && m_voicePacks->Available(code) && m_neuralVoice->Available(code);
+  return SelectVoice(m_navigating).neural;
+}
+
+Routing::VoiceSelection Routing::SelectVoice(bool road) const
+{
+  auto const preferred = wantedVoiceLanguage();
+  auto const roadLocale = [road](QString const & code)
+  {
+    return !road || !VoiceLanguageName(code.toStdString()).isEmpty();
+  };
+  auto const canUseNeural = [this, road, &roadLocale](QString const & code)
+  {
+    return roadLocale(code) && (!road || m_voicePacks->Road(code)) &&
+           m_neuralVoice->Available(code) && m_voicePacks->Available(code);
+  };
+  bool const preferredNeural = canUseNeural(preferred);
+  if (preferNaturalVoice() && preferredNeural)
+    return {preferred, true};
+  if (roadLocale(preferred) && m_voice->IsAvailable() && m_voice->Language() == preferred.toStdString())
+    return {preferred, false};
+  if (preferredNeural)
+    return {preferred, true};
+
+  auto const english = QStringLiteral("en");
+  if (preferred != english && canUseNeural(english))
+    return {english, true};
+  return {};
 }
 
 void Routing::UpdateVoiceLocale()
 {
   auto & manager = m_framework.GetRoutingManager();
-  if (roadVoiceAvailable()) manager.SetTurnNotificationsLocale(voiceLanguage().toStdString());
-  if (m_navigating) manager.EnableTurnNotifications(voiceEnabled() && roadVoiceAvailable());
+  auto const roadVoice = SelectVoice(true);
+  // Recalculation notifications consult the text locale even when audio is disabled.
+  auto const locale = roadVoice.language.isEmpty() ? std::string("en") : roadVoice.language.toStdString();
+  if (manager.GetTurnNotificationsLocale() != locale)
+  {
+    m_lastGuidance.clear();
+    manager.SetTurnNotificationsLocale(locale);
+  }
+  manager.EnableTurnNotifications(m_navigating && LoadSetting(kVoiceEnabledSetting, true) &&
+                                  !roadVoice.language.isEmpty());
   emit voiceChanged();
 }
 
@@ -873,18 +961,23 @@ void Routing::cancelGuidance() { StopGuidance(); m_lastGuidance.clear(); }
 void Routing::SpeakGuidance(QStringList const & texts)
 {
   if (texts.isEmpty()) return;
-  if (naturalVoice())
+  auto const voice = SelectVoice(m_navigating);
+  if (voice.language.isEmpty())
+    return;
+  if (voice.neural)
   {
     m_voice->Stop();
-    auto const code = wantedVoiceLanguage();
-    if (m_neuralVoice->Speak(texts, voiceVolume(), code, m_voicePacks->Args(code), [this, texts, code]
+    auto const failed = [this, texts, code = voice.language]
     {
+      LOG(LWARNING, ("Navigation voice playback failed"));
       UpdateVoiceLocale();
       if (voiceEnabled() && QString::fromStdString(m_voice->Language()) == code) m_voice->Speak(texts);
-    })) return;
-    UpdateVoiceLocale();
+    };
+    if (!m_neuralVoice->Speak(texts, voiceVolume(), voice.language, m_voicePacks->Args(voice.language), failed))
+      failed();
+    return;
   }
-  if (m_voice->Language() == WantedVoiceLanguage()) m_voice->Speak(texts);
+  m_voice->Speak(texts);
 }
 
 void Routing::SetupVoice()
@@ -909,7 +1002,7 @@ void Routing::SetupVoice()
 
 bool Routing::voiceAvailable() const
 {
-  return naturalVoice() || (m_voice->IsAvailable() && m_voice->Language() == WantedVoiceLanguage());
+  return !SelectVoice(m_navigating).language.isEmpty();
 }
 
 bool Routing::voiceEnabled() const
@@ -920,15 +1013,16 @@ bool Routing::voiceEnabled() const
 void Routing::setVoiceEnabled(bool enabled)
 {
   settings::Set(kVoiceEnabledSetting, enabled);
-  m_framework.GetRoutingManager().EnableTurnNotifications(voiceEnabled() && roadVoiceAvailable());
   if (!enabled)
     StopGuidance();
-  emit voiceChanged();
+  else
+    m_neuralVoice->Reset();
+  UpdateVoiceLocale();
 }
 
 QString Routing::voiceLanguage() const
 {
-  return naturalVoice() ? wantedVoiceLanguage() : QString::fromStdString(m_voice->Language());
+  return SelectVoice(m_navigating).language;
 }
 
 void Routing::setVoiceLanguage(QString const & language)
@@ -977,14 +1071,12 @@ QString Routing::wantedVoiceLanguage() const { return QString::fromStdString(Wan
 bool Routing::followVoiceLanguage() const { return LoadSetting(kVoiceLanguageSetting, std::string()).empty(); }
 QString Routing::selectedVoiceName() const
 {
-  if (naturalVoice()) return m_voicePacks->Row(wantedVoiceLanguage()).value("voice").toString();
+  if (naturalVoice()) return m_voicePacks->Row(voiceLanguage()).value("voice").toString();
   return voiceLanguageName();
 }
 bool Routing::roadVoiceAvailable() const
 {
-  if (!voiceAvailable()) return false;
-  if (naturalVoice() && !m_voicePacks->Road(voiceLanguage())) return false;
-  return !VoiceLanguageName(voiceLanguage().toStdString()).isEmpty();
+  return !SelectVoice(true).language.isEmpty();
 }
 QVariantList Routing::voicePacks() const
 {
@@ -1096,7 +1188,7 @@ void Routing::openSpeechNote()
 
 void Routing::testVoice()
 {
-  if (naturalVoice()) { previewVoicePack(wantedVoiceLanguage()); return; }
+  if (naturalVoice()) { previewVoicePack(voiceLanguage()); return; }
   // Turn instructions rather than app texts, which are in the app language that may have no voice.
   std::pair<char const *, char const *> constexpr kTests[] = {{"in_200_meters", "make_a_left_turn"},
                                                               {"in_1_kilometer", "make_a_slight_right_turn"},
@@ -1144,6 +1236,8 @@ void Routing::UpdateDarkOutside()
 
 void Routing::OnPositionFound()
 {
+  if (ResumeDrivingAtPosition())
+    return;
   if (EnsureDefaultStart())
     OnPointsChanged();
   else if (m_waitingForPosition && active())
@@ -1164,7 +1258,7 @@ void Routing::UpdateNavigation(double speedMps)
   {
     QStringList texts;
     for (auto const & text : notifications)
-      texts.append(QString::fromStdString(text));
+      if (!text.empty()) texts.append(QString::fromStdString(text));
     if (!texts.isEmpty()) m_lastGuidance = texts;
     SpeakGuidance(texts);
   }
@@ -1184,7 +1278,18 @@ void Routing::UpdateNavigation(double speedMps)
   if (!info.IsValid())
     return;
 
+  if (routerType() == Vehicle)
+  {
+    auto const now = QDateTime::currentMSecsSinceEpoch();
+    bool const passedStop = info.m_indexOfNextStop >= 0 && info.m_indexOfNextStop != m_savedNextStop;
+    if (passedStop || now < m_drivingSavedAt || now - m_drivingSavedAt >= kDrivingCheckpointIntervalMs)
+    {
+      m_savedNextStop = info.m_indexOfNextStop;
+      SaveRouteForRestart();
+    }
+  }
   m_navigation = MakeNavigation(info, speedMps);
+  UpdateDrivingProgress();
   emit navigationChanged();
 }
 
@@ -1715,6 +1820,8 @@ void Routing::CloseRoute()
   m_lastGuidance.clear();
   cancelPick();
   m_startWhenBuilt = false;
+  SetDrivingRecoveryPending(false);
+  settings::Set(kDrivingRecoveryTime, int64_t{0});
   m_useDefaultStart = true;
   m_framework.GetRoutingManager().CloseRouting(true /* removeRoutePoints */);
   m_framework.GetRoutingManager().DeleteSavedRoutePoints();
@@ -1739,6 +1846,9 @@ void Routing::ClearResult()
   m_arrival.clear();
   m_walkingDistance.clear();
   m_transitSteps.clear();
+  m_drivingSteps.clear();
+  m_drivingStepEnds.clear();
+  m_nextDrivingStep = -1;
   m_missingMaps.clear();
   m_elevation.clear();
   m_ascentDescent.clear();
@@ -1748,6 +1858,7 @@ void Routing::ClearResult()
 
 void Routing::OnPointsChanged()
 {
+  SetDrivingRecoveryPending(false);
   EnsureDefaultStart();
   emit pointsChanged();
   if (!active())
@@ -2014,7 +2125,7 @@ void Routing::OnRouteBuilt(int code, QStringList const & absentCountries)
     SetError(Localized("unable_to_calc_alert_title"), Localized("unable_to_calc_alert_subtitle"));
   }
   emit stateChanged();
-  if (std::exchange(m_startWhenBuilt, false) && m_built)
+  if (result != RouterResultCode::NoCurrentPosition && std::exchange(m_startWhenBuilt, false) && m_built)
     start();
 }
 
@@ -2045,8 +2156,44 @@ void Routing::SetRouteSummary()
       m_transitSteps = RulerSteps(m_framework.GetRoutingManager().GetRoutePoints());
     else
       m_arrival = ArrivalIn(info.m_time);
+    if (routerType() == Vehicle)
+      LoadDrivingSteps();
     LoadElevation();
   }
+}
+
+void Routing::LoadDrivingSteps()
+{
+  auto locale = AppVoiceLanguage();
+  if (VoiceLanguageName(locale).isEmpty())
+    locale = "en";
+  auto const steps = m_framework.GetRoutingManager().GetRouteTurnsForDisplay(locale);
+  m_drivingStepEnds.reserve(steps.size());
+  double distance = 0.0;
+  for (auto const & step : steps)
+  {
+    distance += step.m_distMeters;
+    m_drivingStepEnds.push_back(distance);
+    m_drivingSteps.append(QVariantMap{{"instruction", ToQString(step.m_textualInstruction)},
+                                      {"street", ToQString(step.m_toStreetName)},
+                                      {"icon", TurnIcon(step.m_turn)},
+                                      {"exit", IsRoundabout(step.m_turn) ? static_cast<int>(step.m_exitNum) : 0},
+                                      {"distance", ToQString(step.m_formattedDistance.ToString())}});
+  }
+}
+
+void Routing::UpdateDrivingProgress()
+{
+  if (m_drivingStepEnds.empty() || !m_framework.GetRoutingManager().IsRouteValid())
+    return;
+  auto const & polyline = m_framework.GetRoutingManager().GetRoutePolyline();
+  if (!polyline.IsValid())
+    return;
+  auto const travelled = polyline.GetDistanceFromStartMeters();
+  auto const next = std::lower_bound(m_drivingStepEnds.begin(), m_drivingStepEnds.end(), travelled);
+  m_nextDrivingStep = static_cast<int>(next - m_drivingStepEnds.begin());
+  if (next != m_drivingStepEnds.end())
+    m_navigation["distanceToDrivingStep"] = ToQString(platform::Distance::CreateFormatted(*next - travelled).ToString());
 }
 
 // Same messages as ResultCodesHelper on Android.

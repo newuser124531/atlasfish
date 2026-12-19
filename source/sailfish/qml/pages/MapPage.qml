@@ -286,6 +286,10 @@ Page {
     function openSailNavSettings() {
         pageStack.push(Qt.resolvedUrl("SailNavSettingsPage.qml"), { planner: onlinePlanner, routing: map.routing, mapPage: page })
     }
+    function openDrivingOverview() {
+        var overview = pageStack.push(Qt.resolvedUrl("DrivingOverviewPage.qml"), { routing: map.routing })
+        overview.showOnMap.connect(function() { page.runOnMap(function() { map.fitNativeRoute() }) })
+    }
     function showShare(payload, heading, point, points, mode) {
         if(!payload)return
         runOnMap(function(){
@@ -406,12 +410,13 @@ Page {
         onEndpointRequested: page.queueRouteEndpoint(type,true)
     }
 
-    // Recording keeps the device awake.
+    // Guidance and recording keep the device awake, including a temporary trip to the cover.
     KeepAlive {
         enabled: map.trackRecording || map.routing.navigating || transitPanel.guiding
     }
     DisplayBlanking {
-        preventBlanking: (appSettings.keepScreenOn || map.routing.navigating || transitPanel.guiding) && Qt.application.active
+        // Don't release a running guidance session's display request during a transient focus change.
+        preventBlanking: map.routing.navigating || transitPanel.guiding || (appSettings.keepScreenOn && Qt.application.active)
     }
 
 
@@ -973,6 +978,7 @@ Page {
         onStopClicked: map.routing.stopNavigation()
         onSettingsClicked: page.openSailNavSettings()
         onVoiceSettingsClicked: pageStack.push(Qt.resolvedUrl("SailNavVoicePage.qml"), { routing: map.routing })
+        onOverviewClicked: page.openDrivingOverview()
         onOriginChangeRequested: page.chooseRouteEndpoint(Routing.Start)
         onDestinationChangeRequested: page.chooseRouteEndpoint(Routing.Finish)
         onSwapRequested: page.swapRouteEndpoints()
@@ -1225,6 +1231,7 @@ Page {
         onFitRequested:fitNativeTimer.restart()
         onOnlinePlannerClicked: page.openOnlinePlanner(endpoints)
         onShareRequested: page.shareCurrentRoute()
+        onOverviewRequested: page.openDrivingOverview()
         routing: map.routing
         placePage: map.placePage
         onSearchClicked: {if(map.routing.pickType>=0)page.chooseRouteEndpoint(map.routing.pickType);else page.openSearch()}

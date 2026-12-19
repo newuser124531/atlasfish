@@ -17,6 +17,7 @@ Item {
     readonly property real streetBottom: streetBar.visible ? streetBar.height : 0
     // Readable on the ambience highlight color of the cards, which can be light or dark.
     readonly property color cardTextColor: SailNavStyle.actionInk(Theme.colorScheme === Theme.LightOnDark)
+    readonly property color streetTextColor: SailNavStyle.ink(Theme.colorScheme === Theme.LightOnDark)
 
     height: Math.max(turnColumn.height, speedLimit.visible ? speedLimit.y + speedLimit.height : 0,
                      rightHeight)
@@ -135,15 +136,16 @@ Item {
                         radius: Theme.paddingSmall / 2
                         color: modelData.color || "transparent"
                         border.width: parent.exit ? Theme.dp(2) : Theme.dp(1)
-                        border.color: parent.exit ? cardTextColor : modelData.textColor || "transparent"
+                        border.color: parent.exit ? streetTextColor : modelData.textColor || "transparent"
                     }
                     Label {
                         id: partLabel
                         x: parent.shield ? Theme.paddingSmall : 0
                         width: parent.shield ? implicitWidth : parent.width
                         text: modelData.text
+                        textFormat: Text.PlainText
                         font.bold: parent.shield
-                        color: parent.shield && !parent.exit ? modelData.textColor : cardTextColor
+                        color: parent.shield && !parent.exit && modelData.textColor ? modelData.textColor : streetTextColor
                         truncationMode: TruncationMode.Fade
                     }
                 }

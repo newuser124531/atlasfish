@@ -17,7 +17,7 @@ def header(rows):
     return b'\x8e\xad\xe8\x01\0\0\0\0' + struct.pack('>II', len(rows), len(data)) + indexes + data
 
 
-fields = {1000:'atlasfish',1001:'0.5.4',1002:'5',1007:'atlasfish-build',1011:'AtlasFish',
+fields = {1000:'atlasfish',1001:'0.5.4',1002:'6',1007:'atlasfish-build',1011:'AtlasFish',
           1014:'Apache-2.0 AND CC-BY-3.0',1015:'AtlasFish contributors',
           1020:'https://github.com/newuser124531/atlasfish',1022:'aarch64'}
 
@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-header-test-') as temporary:
     command=[sys.executable,str(Path(audit.__file__)),str(rpm),'--fail-hard']
     assert subprocess.run(command,capture_output=True).returncode == 0
     previous=dict(fields)
-    previous[1002]='4'
+    previous[1002]='5'
     rpm.write_bytes(fixture(previous))
     result=subprocess.run(command,capture_output=True,text=True)
     assert result.returncode == 2 and 'unexpected-rpm-identity' in result.stdout

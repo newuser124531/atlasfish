@@ -121,6 +121,7 @@ MapItem::MapItem(QQuickItem * parent)
   connect(this, &QQuickItem::windowChanged, this, &MapItem::OnWindowChanged);
   connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, &MapItem::OnApplicationStateChanged);
   connect(m_routing.get(), &Routing::navigatingChanged, this, [this] { UpdateLocationService(); });
+  connect(m_routing.get(), &Routing::drivingRecoveryChanged, this, [this] { UpdateLocationService(); });
 
   m_storageSlot = m_framework.GetStorage().Subscribe([this](storage::CountryId const &) {
     UpdateCurrentCountry();
@@ -438,6 +439,7 @@ void MapItem::OnMyPositionModeChanged(location::EMyPositionMode mode)
 void MapItem::UpdateLocationService(bool restart)
 {
   bool const active = m_framework.IsTrackRecordingEnabled() || m_routing->navigating() || m_transitGuiding ||
+                      (!m_inBackground && m_routing->drivingRecoveryPending()) ||
                       (!m_inBackground && m_myPositionMode != location::NotFollowNoPosition);
   if (active && (restart || !m_locationActive))
     m_locationService->Start();

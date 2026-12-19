@@ -7152,6 +7152,55 @@
     eu = Instalatutako lizentzia-oharrak
     gl = Avisos de licenza instalados
 
+  [cmf_driving_overview]
+    en = Route overview
+    ar = نظرة عامة على المسار
+    eu = Ibilbidearen ikuspegi orokorra
+    bn = রুটের সারসংক্ষেপ
+    bg = Преглед на маршрута
+    ca = Vista general de la ruta
+    zh-Hans = 路线概览
+    zh-Hant = 路線總覽
+    zh-HK = 路線概覽
+    yue = 路線概覽
+    hr = Pregled rute
+    cs = Přehled trasy
+    da = Ruteoversigt
+    nl = Routeoverzicht
+    et = Marsruudi ülevaade
+    fi = Reitin yleiskatsaus
+    fr = Aperçu de l’itinéraire
+    gl = Vista xeral da ruta
+    de = Routenübersicht
+    el = Επισκόπηση διαδρομής
+    he = סקירת המסלול
+    hi = मार्ग का अवलोकन
+    hu = Útvonal áttekintése
+    id = Ringkasan rute
+    it = Panoramica del percorso
+    ja = ルートの概要
+    ko = 경로 개요
+    lv = Maršruta pārskats
+    lt = Maršruto apžvalga
+    ms = Gambaran keseluruhan laluan
+    nb = Ruteoversikt
+    fa = نمای کلی مسیر
+    pl = Przegląd trasy
+    pt = Visão geral do percurso
+    ro = Prezentarea traseului
+    ru = Обзор маршрута
+    sr = Преглед руте
+    sk = Prehľad trasy
+    sl = Pregled poti
+    es = Vista general de la ruta
+    sw = Muhtasari wa njia
+    sv = Ruttöversikt
+    th = ภาพรวมเส้นทาง
+    tr = Rota özeti
+    uk = Огляд маршруту
+    ur = راستے کا جائزہ
+    vi = Tổng quan tuyến đường
+
   [cmf_voice_prefer]
     en = Prefer downloaded voices
     es = Preferir voces descargadas
