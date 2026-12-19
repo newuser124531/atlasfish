@@ -4,7 +4,7 @@
 set -euo pipefail
 umask 077
 unset PYTHONOPTIMIZE
-[ "$#" -eq 1 ] || { echo 'Usage: bash build.sh WORKSPACE_WITH_SOURCE_DIRECTORY' >&2; exit 1; }
+[[ $# -eq 1 || $# -eq 2 ]] || { echo 'Usage: bash build.sh WORKSPACE_WITH_SOURCE_DIRECTORY [EXISTING_PACKAGE_DIRECTORY]' >&2; exit 1; }
 WORK=$(cd "$1" && pwd)
 KIT=$(cd "$(dirname "$0")" && pwd)
 JOBS=${ATLASFISH_JOBS:-2}
@@ -30,6 +30,15 @@ done < "$repos"
 export GIT_CONFIG_COUNT=$count
 rm -f "$repos"
 test "$(git -C "$WORK/source" rev-parse HEAD)" = cf7624006685c2c9bd6c94937939e7267a477c10
+if [[ $# -eq 2 ]]; then
+  PKG=$(cd "$2" && pwd)
+  if [[ ${PKG%/*} != "$WORK" || ! ${PKG##*/} =~ ^packaging-0\.5\.4-([0-9]{8}-[0-9]{6}-[0-9]+)$ ]]; then
+    echo 'Choose a packaging directory from this build workspace.' >&2
+    exit 1
+  fi
+  bash "$KIT/package-rpm.sh" "$WORK" "$PKG" "${BASH_REMATCH[1]}" "$MARKERS" --existing-rpm
+  exit
+fi
 for cmd in git python3 cmake ninja c++ rpmbuild; do command -v "$cmd"; done
 # Builds consume the current release source directly; they never upgrade an old tree.
 python3 "$KIT/verify_source.py" "$WORK/source"

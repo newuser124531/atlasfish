@@ -8,11 +8,11 @@ case "$#" in
     mkdir "$KIT"
     git -c safe.directory=/kit -C /kit archive HEAD | tar -xf - -C "$KIT"
     ;;
-  2)
+  2|3)
     KIT=$1
     OUTPUT=$2
     ;;
-  *) echo 'Usage: build-native.sh [PREPARED_KIT OUTPUT]' >&2; exit 1 ;;
+  *) echo 'Usage: build-native.sh [PREPARED_KIT OUTPUT [EXISTING_PACKAGE_DIRECTORY]]' >&2; exit 1 ;;
 esac
 export PATH="$WORK/build-tools/bin:$PATH"
 test "$(uname -m)" = aarch64
@@ -38,8 +38,10 @@ if int(version.split('.')[0]) < 13:
     raise SystemExit('The native source requires GCC 13 or newer.')
 PY
 python3 "$KIT/verify_source.py" "$WORK/source"
-cd "$WORK/source"
-bash configure.sh --skip-map-download --skip-generate-symbols --skip-generate-drules
+if [[ $# -ne 3 ]]; then
+  cd "$WORK/source"
+  bash configure.sh --skip-map-download --skip-generate-symbols --skip-generate-drules
+fi
 cd "$KIT"
 for test in test_http_identity.py test_privacy_audit.py test_release_evidence.py \
   test_review_collection.py test_rpm_headers.py test_verify_source.py \
@@ -47,21 +49,29 @@ for test in test_http_identity.py test_privacy_audit.py test_release_evidence.py
   test_saved_search.py test_map_updates.py test_map_resources.py test_driving_guidance.py; do
   python3 "tests/$test"
 done
-bash "$KIT/build.sh" "$WORK"
-python3 - "$KIT" "$OUTPUT" <<'PY'
+if [[ $# -eq 3 ]]; then
+  bash "$KIT/build.sh" "$WORK" "$3"
+else
+  bash "$KIT/build.sh" "$WORK"
+fi
+python3 - "$KIT" "$OUTPUT" "${3:-}" <<'PY'
 from pathlib import Path
-import hashlib,json,shutil,subprocess,sys
-work=Path('/work');kit,out=map(Path,sys.argv[1:])
+import hashlib,json,shutil,subprocess,sys,tempfile
+work=Path('/work');kit,out=map(Path,sys.argv[1:3])
 name='atlasfish-0.5.4-6.aarch64.rpm'
-packages=[p for p in work.glob('packaging-0.5.4-*') if (p/name).is_file()]
-if len(packages)!=1:raise SystemExit('Expected exactly one successful native build')
-package=packages[0]
-subprocess.run(['python3',str(kit/'ci/check-voice-install.py'),'--stage',str(package/'stage'),
-                '--work',str(work/'voice-install-smoke'),'--report',str(out/'voice-install-smoke.json')],check=True)
+if sys.argv[3]:
+    package=Path(sys.argv[3])
+else:
+    packages=[p for p in work.glob('packaging-0.5.4-*') if (p/name).is_file()]
+    if len(packages)!=1:raise SystemExit('Expected exactly one successful native build')
+    package=packages[0]
+out.mkdir(exist_ok=True)
+with tempfile.TemporaryDirectory(prefix='voice-install-smoke-',dir=work) as smoke:
+    subprocess.run(['python3',str(kit/'ci/check-voice-install.py'),'--stage',str(package/'stage'),
+                    '--work',str(Path(smoke)/'work'),'--report',str(out/'voice-install-smoke.json')],check=True)
 subprocess.run(['python3',str(kit/'review-updated.py'),'--online','--rpm',str(package/name)],check=True)
 subprocess.run(['python3',str(kit/'collect_review.py'),'--rpm',str(package/name),
                 '--output',str(package/'atlasfish-0.5.4-release-review.zip')],check=True)
-out.mkdir(exist_ok=True)
 for report in (name,'atlasfish-0.5.4-release-review.zip','final-rpm-headers.json',
                'final-rpm-privacy.json','dependency-security.json','updated-advisories.json'):
     shutil.copyfile(package/report,out/report)

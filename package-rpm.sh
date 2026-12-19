@@ -3,7 +3,10 @@
 set -euo pipefail
 umask 077
 unset PYTHONOPTIMIZE
-[ "$#" -eq 4 ] || { echo 'Usage: bash package-rpm.sh WORK PACKAGE INPUT_STAMP MARKERS' >&2; exit 1; }
+if [[ $# -ne 4 && ( $# -ne 5 || $5 != --existing-rpm ) ]]; then
+  echo 'Usage: bash package-rpm.sh WORK PACKAGE INPUT_STAMP MARKERS [--existing-rpm]' >&2
+  exit 1
+fi
 WORK=$(cd "$1" && pwd)
 PKG=$(cd "$2" && pwd)
 STAMP=$3
@@ -11,12 +14,21 @@ MARKERS=$4
 KIT=$(cd "$(dirname "$0")" && pwd)
 export PATH="$WORK/build-tools/bin:$PATH"
 cd "$PKG"
-python3 "$KIT/package_permissions.py" "$PWD/stage"
-python3 "$KIT/privacy_audit.py" "$PWD/stage" --mode stage --markers-file "$MARKERS" --fail-hard > payload-privacy.json
-mkdir -p rpmbuild/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
-rpmbuild -bb --define "_topdir $PWD/rpmbuild" --define "atlasfish_stage $PWD/stage" --define "_buildhost atlasfish-build" "$WORK/source/atlasfish-dev/atlasfish.spec"
 p="$PWD/rpmbuild/RPMS/aarch64/atlasfish-0.5.4-6.aarch64.rpm"
-test "$(rpm -qp --qf '%{NAME} %{VERSION} %{RELEASE} %{ARCH}' "$p")" = 'atlasfish 0.5.4 5 aarch64'
+if [[ $# -eq 4 ]]; then
+  python3 "$KIT/package_permissions.py" "$PWD/stage"
+  python3 "$KIT/privacy_audit.py" "$PWD/stage" --mode stage --markers-file "$MARKERS" --fail-hard > payload-privacy.json
+  mkdir -p rpmbuild/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
+  rpmbuild -bb --define "_topdir $PWD/rpmbuild" --define "atlasfish_stage $PWD/stage" --define "_buildhost atlasfish-build" "$WORK/source/atlasfish-dev/atlasfish.spec"
+else
+  rpm -K "$p"
+  python3 "$KIT/privacy_audit.py" "$PWD/stage" --mode stage --markers-file "$MARKERS" --fail-hard > payload-privacy.json
+fi
+identity=$(rpm -qp --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}.rpm' "$p")
+if [[ "$identity" != "${p##*/}" ]]; then
+  printf 'RPM identity mismatch. Expected %s, found %s.\n' "${p##*/}" "$identity" >&2
+  exit 1
+fi
 if python3 "$KIT/audit_rpm_headers.py" "$p" --markers-file "$MARKERS" --fail-hard > final-rpm-headers.json; then
   :
 else
