@@ -555,6 +555,7 @@ Page {
         }
         visible: page.navigating && !page.choosingPosition
         navigation: map.routing.navigation
+        locationStatus: map.locationLost ? appInfo.localized("cmf_ui_83") : ""
         androidDp: page.androidDp
         landscape: page.isLandscape
     }
@@ -973,6 +974,7 @@ Page {
         radius: page.isPortrait ? 0 : Theme.paddingLarge
         visible: page.navigating && !page.onlineTransit
         navigation: map.routing.navigation
+        locationAvailable: !map.locationLost
         routing: map.routing
         androidDp: page.androidDp
         onStopClicked: map.routing.stopNavigation()

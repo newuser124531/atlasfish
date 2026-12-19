@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4-8
+
+- Reconnect to the system location provider during normal map use, navigation and recording.
+- Use fresh, measured fixes for live location and show a waiting message during guidance if the fix expires.
+
 ## 0.5.4-7
 
 - Preserve recent driving routes during startup and reconnect to the location service if it stalls while resuming a drive.

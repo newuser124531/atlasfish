@@ -8,8 +8,10 @@ methods = []
 for filename, signatures in (
     ('routing.cpp', ('Routing::VoiceSelection Routing::SelectVoice(', 'void Routing::SaveRouteForRestart()',
                      'bool Routing::ResumeDrivingAtPosition()', 'void Routing::UpdateDrivingProgress()')),
-    ('map_item.cpp', ('void MapItem::UpdateLocationService(', 'void MapItem::RetryDrivingLocation()',
-                      'void MapItem::OnLocationError(')),
+    ('map_item.cpp', ('void MapItem::OnMyPositionModeChanged(', 'void MapItem::UpdateLocationService()',
+                      'void MapItem::ReconnectLocation()',
+                      'void MapItem::InvalidateLocation()', 'void MapItem::OnLocationError(',
+                      'void MapItem::OnLocationUpdated(')),
 ):
     source = (KIT/'source/sailfish'/filename).read_text()
     for signature in signatures:
@@ -22,4 +24,4 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-driving-guidance-') as direct
     cpp.write_text(fixture.replace('@PRODUCTION_METHODS@', '\n'.join(methods)))
     subprocess.run(['c++', '-std=c++17', '-Wall', '-Wextra', '-Werror', str(cpp), '-o', str(binary)], check=True)
     subprocess.run([str(binary)], check=True)
-print('Driving voice fallback, route recovery, GPS reconnect and next-turn progress passed.')
+print('Driving voice fallback, route recovery, location quality, expiry and reconnect checks passed.')

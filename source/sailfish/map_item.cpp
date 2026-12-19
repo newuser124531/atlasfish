@@ -64,8 +64,12 @@ double constexpr kMinShownSpeed = 0.5;
 // QCompassReading::calibrationLevel() thresholds of the two calibration notices.
 double constexpr kCalibrationRecommended = 0.67;
 double constexpr kCalibrationRequired = 0.34;
-int constexpr kDrivingLocationRetryMs = 45000;
-int constexpr kDrivingLocationErrorRetryMs = 5000;
+int constexpr kLocationMaxRetryMs = 180000;
+int constexpr kLocationErrorRetryMs = 5000;
+int constexpr kLiveLocationMaxAgeMs = 30000;
+int constexpr kLocationClockSkewMs = 5000;
+int constexpr kLiveLocationAccuracy = 100;
+int constexpr kPlanningLocationAccuracy = 1500;
 
 static_assert(MapItem::Walking == static_cast<int>(MapMode::Walking));
 static_assert(MapItem::Cycling == static_cast<int>(MapMode::Cycling));
@@ -109,7 +113,6 @@ private:
 MapItem::MapItem(QQuickItem * parent)
   : QQuickItem(parent)
   , m_framework(GetFramework())
-  , m_locationService(CreateDesktopLocationService(*this))
   , m_placePage(std::make_unique<PlacePage>(m_framework))
   , m_routing(std::make_unique<Routing>(m_framework))
   , m_compass(new QCompass(this))
@@ -124,8 +127,13 @@ MapItem::MapItem(QQuickItem * parent)
   connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, &MapItem::OnApplicationStateChanged);
   connect(m_routing.get(), &Routing::navigatingChanged, this, [this] { UpdateLocationService(); });
   connect(m_routing.get(), &Routing::drivingRecoveryChanged, this, [this] { UpdateLocationService(); });
-  m_drivingLocationRetry.setSingleShot(true);
-  connect(&m_drivingLocationRetry, &QTimer::timeout, this, &MapItem::RetryDrivingLocation);
+  m_locationRetry.setSingleShot(true);
+  m_locationExpiry.setSingleShot(true);
+  m_locationExpiry.setTimerType(Qt::PreciseTimer);
+  connect(&m_locationRetry, &QTimer::timeout, this, &MapItem::ReconnectLocation);
+  connect(&m_locationExpiry, &QTimer::timeout, this, &MapItem::InvalidateLocation);
+  m_planningRequest.setSingleShot(true);
+  connect(&m_planningRequest, &QTimer::timeout, this, &MapItem::StopPlanningLocation);
 
   m_storageSlot = m_framework.GetStorage().Subscribe([this](storage::CountryId const &) {
     UpdateCurrentCountry();
@@ -144,7 +152,12 @@ MapItem::~MapItem()
   m_framework.SetMyPositionModeListener(nullptr);
   m_framework.SetUserPositionListener(nullptr);
   m_framework.GetStorage().Unsubscribe(m_storageSlot);
-  m_locationService->Stop();
+  m_locationRetry.stop();
+  m_locationExpiry.stop();
+  StopPlanningLocation();
+  m_locationActive = false;
+  if (m_locationService)
+    m_locationService->Stop();
   if (!m_contextFactory)
     return;
 
@@ -316,7 +329,8 @@ QVariantMap MapItem::planningPosition() const
   auto const now = QDateTime::currentMSecsSinceEpoch();
   auto usable = [now](QVariantMap const & p) {
     double const stamp = p.value("received").toDouble(), accuracy = p.value("accuracy").toDouble();
-    return !p.isEmpty() && !p.value("simulated").toBool() && stamp > 0 && stamp <= now && now - stamp <= 120000 && accuracy > 0 && accuracy <= 1500;
+    return !p.isEmpty() && !p.value("simulated").toBool() && stamp > 0 && stamp <= now + kLocationClockSkewMs &&
+           now - stamp < kLiveLocationMaxAgeMs && accuracy > 0 && accuracy <= kPlanningLocationAccuracy;
   };
   bool const primary = usable(m_transitPosition), secondary = usable(m_planningPosition);
   if (primary && (!secondary || m_transitPosition.value("accuracy").toDouble() <= m_planningPosition.value("accuracy").toDouble())) return m_transitPosition;
@@ -328,26 +342,46 @@ void MapItem::requestSailNavLocation()
   if (m_inBackground || simulatingLocation()) return;
   UpdateLocationService();
   auto const current = planningPosition();
-  if (!current.isEmpty() && current.value("accuracy").toDouble() <= 100) return;
-  auto const now = QDateTime::currentMSecsSinceEpoch();
-  if (m_lastPlanningRequest > 0 && now - m_lastPlanningRequest < 30000) return;
-  m_lastPlanningRequest = now;
-  if (!m_planningSource) {
-    m_planningSource = QGeoPositionInfoSource::createDefaultSource(this);
-    if (!m_planningSource) return;
-    m_planningSource->setPreferredPositioningMethods(QGeoPositionInfoSource::AllPositioningMethods);
-    connect(m_planningSource, &QGeoPositionInfoSource::positionUpdated, this, [this](QGeoPositionInfo const & fix) {
-      if (m_inBackground || simulatingLocation() || !fix.isValid() || !fix.hasAttribute(QGeoPositionInfo::HorizontalAccuracy)) return;
-      auto const coordinate = fix.coordinate();
-      double const accuracy = fix.attribute(QGeoPositionInfo::HorizontalAccuracy);
-      auto const stamp = fix.timestamp().toMSecsSinceEpoch(), now = QDateTime::currentMSecsSinceEpoch();
-      if (!coordinate.isValid() || !std::isfinite(accuracy) || accuracy <= 0 || accuracy > 1500 || stamp <= 0 || stamp > now || now - stamp > 120000) return;
-      m_planningPosition = QVariantMap{{"lat", coordinate.latitude()}, {"lon", coordinate.longitude()}, {"accuracy", accuracy}, {"received", static_cast<double>(stamp)}, {"simulated", false}, {"planningOnly", true}};
-      emit transitPositionChanged();
-    });
+  if (!current.isEmpty() && current.value("accuracy").toDouble() <= kLiveLocationAccuracy) return;
+  if (m_locationActive || m_planningRequest.isActive()) return;
+
+  auto * source = QGeoPositionInfoSource::createDefaultSource(this);
+  if (!source) return;
+  m_planningSource = source;
+  source->setPreferredPositioningMethods(QGeoPositionInfoSource::AllPositioningMethods);
+  connect(source, &QGeoPositionInfoSource::positionUpdated, this, [this, source](QGeoPositionInfo const & fix) {
+    if (source != m_planningSource || !m_planningRequest.isActive() || m_inBackground || simulatingLocation() ||
+        !fix.isValid() || !fix.hasAttribute(QGeoPositionInfo::HorizontalAccuracy))
+      return;
+    auto const coordinate = fix.coordinate();
+    double const accuracy = fix.attribute(QGeoPositionInfo::HorizontalAccuracy);
+    auto const stamp = fix.timestamp().toMSecsSinceEpoch(), now = QDateTime::currentMSecsSinceEpoch();
+    if (!coordinate.isValid() || !std::isfinite(accuracy) || accuracy <= 0 || accuracy > kPlanningLocationAccuracy ||
+        stamp <= 0 || stamp > now + kLocationClockSkewMs || now - stamp >= kLiveLocationMaxAgeMs)
+      return;
+    auto const previous = m_planningPosition.value("received").toDouble();
+    if (stamp <= previous && previous <= now + kLocationClockSkewMs)
+      return;
+    m_planningPosition = QVariantMap{{"lat", coordinate.latitude()}, {"lon", coordinate.longitude()},
+                                    {"accuracy", accuracy}, {"received", static_cast<double>(stamp)},
+                                    {"simulated", false}, {"planningOnly", true}};
+    if (accuracy <= kLiveLocationAccuracy)
+      StopPlanningLocation();
+    emit transitPositionChanged();
+  });
+  // Subscribe briefly so the Qt 5 provider can wait for a new fix when there is no cached position.
+  m_planningRequest.start(20000);
+  source->startUpdates();
+}
+
+void MapItem::StopPlanningLocation()
+{
+  m_planningRequest.stop();
+  if (auto * source = std::exchange(m_planningSource, nullptr))
+  {
+    source->stopUpdates();
+    source->deleteLater();
   }
-  // Explicit, bounded OS request; it does not override the user's location settings.
-  m_planningSource->requestUpdate(20000);
 }
 
 QVariantMap MapItem::describeSailNavPoint(double lat, double lon) const
@@ -381,8 +415,17 @@ void MapItem::zoomOut()
 
 void MapItem::switchMyPositionMode()
 {
-  if (m_contextFactory)
-    m_framework.SwitchMyPositionNextMode();
+  if (!m_contextFactory)
+    return;
+  if (m_locationActive && m_locationRetryBlocked)
+  {
+    m_locationRetryBlocked = false;
+    m_locationRetryDelayMs = kLocationRetryMs;
+    ReconnectLocation();
+    return;
+  }
+  m_keepMapLocation = false;
+  m_framework.SwitchMyPositionNextMode();
 }
 
 int MapItem::mapMode() const
@@ -434,36 +477,39 @@ void MapItem::OnMyPositionModeChanged(location::EMyPositionMode mode)
 {
   bool const changed = mode != m_myPositionMode;
   m_myPositionMode = mode;
-  // Drape asks for a position by entering PendingPosition, either on start or from the button, e.g. after GPS was off.
-  UpdateLocationService(mode == location::PendingPosition);
+  if (mode != location::NotFollowNoPosition)
+    m_keepMapLocation = false;
+  else if (m_keepMapLocation)
+    // The renderer persisted its no-position mode after signal loss. Keep location enabled on the next launch.
+    settings::Set("LastLocationStateMode", location::PendingPosition);
+  UpdateLocationService();
   if (changed)
     emit myPositionModeChanged();
 }
 
-void MapItem::UpdateLocationService(bool restart)
+void MapItem::UpdateLocationService()
 {
   if (!m_contextFactory)
     return;
 
-  bool const recoveringDrive = !m_inBackground && m_routing->drivingRecoveryPending();
-  if (!recoveringDrive)
-  {
-    m_drivingLocationRetry.stop();
-    m_drivingLocationRetried = false;
-  }
-  else if (!m_drivingLocationRetried && !m_drivingLocationRetry.isActive())
-  {
-    m_drivingLocationRetry.start(kDrivingLocationRetryMs);
-  }
-
-  bool const active = m_framework.IsTrackRecordingEnabled() || m_routing->navigating() || m_transitGuiding ||
-                      recoveringDrive ||
-                      (!m_inBackground && m_myPositionMode != location::NotFollowNoPosition);
+  bool const active = !simulatingLocation() &&
+      (m_framework.IsTrackRecordingEnabled() || m_routing->navigating() || m_transitGuiding ||
+       (!m_inBackground && (m_routing->drivingRecoveryPending() || m_keepMapLocation ||
+                           m_myPositionMode != location::NotFollowNoPosition)));
   bool const wasActive = std::exchange(m_locationActive, active);
-  if (active && (restart || !wasActive))
-    m_locationService->Start();
+  if (active && !wasActive)
+  {
+    StopPlanningLocation();
+    m_locationRetryBlocked = false;
+    m_locationRetryDelayMs = kLocationRetryMs;
+    ReconnectLocation();
+  }
   else if (!active && wasActive)
+  {
+    m_locationRetry.stop();
     m_locationService->Stop();
+    m_locationService.reset();
+  }
 
   if (active && !m_inBackground)
     m_compass->start();
@@ -471,54 +517,126 @@ void MapItem::UpdateLocationService(bool restart)
     m_compass->stop();
 }
 
-void MapItem::RetryDrivingLocation()
+void MapItem::ReconnectLocation()
 {
-  if (m_inBackground || !m_routing->drivingRecoveryPending() || m_drivingLocationRetried)
+  if (!m_locationActive || m_locationRetryBlocked)
     return;
 
-  // Restarting updates on a stalled GeoClue client can leave the same client in use.
-  m_drivingLocationRetried = true;
-  LOG(LINFO, ("Reconnecting location while restoring driving guidance"));
-  m_locationService->Stop();
-  m_locationService.reset();
+  if (m_locationService)
+  {
+    LOG(LINFO, ("Reconnecting location provider"));
+    m_locationService->Stop();
+    m_locationService.reset();
+  }
   m_locationService = CreateDesktopLocationService(*this);
-  UpdateLocationService(true);
+  m_locationRetry.start(m_locationRetryDelayMs);
+  m_locationRetryDelayMs = std::min(m_locationRetryDelayMs * 2, kLocationMaxRetryMs);
+  m_locationService->Start();
+}
+
+void MapItem::InvalidateLocation()
+{
+  m_locationExpiry.stop();
+  if (std::exchange(m_locationLost, true))
+    return;
+
+  m_keepMapLocation = m_keepMapLocation || m_myPositionMode != location::NotFollowNoPosition;
+  m_transitPosition.clear();
+  m_framework.OnLocationError(location::ETimeout);
+  if (!m_positionInfo.isEmpty())
+  {
+    m_positionInfo.clear();
+    emit positionInfoChanged();
+  }
+  emit transitPositionChanged();
+  emit locationLostChanged();
 }
 
 void MapItem::OnLocationError(location::TLocationError errorCode)
 {
-  if (simulatingLocation() || errorCode == location::ENoError)
+  if (!m_locationActive || simulatingLocation() || errorCode == location::ENoError)
     return;
-  if (m_drivingLocationRetry.isActive())
+
+  bool const unavailable = errorCode == location::EDenied || errorCode == location::ENotSupported;
+  bool const lostProvider = unavailable || errorCode == location::EGPSIsOff;
+  if (unavailable)
   {
-    if (errorCode == location::EDenied || errorCode == location::ENotSupported)
-    {
-      m_drivingLocationRetry.stop();
-      m_drivingLocationRetried = true;
-    }
-    else if (errorCode != location::ETimeout && m_drivingLocationRetry.remainingTime() > kDrivingLocationErrorRetryMs)
-    {
-      m_drivingLocationRetry.start(kDrivingLocationErrorRetryMs);
-    }
+    m_locationRetry.stop();
+    m_locationRetryBlocked = true;
   }
-  m_transitPosition.clear();
-  if (errorCode == location::EDenied) m_planningPosition.clear();
-  emit transitPositionChanged();
+  else if (errorCode != location::ETimeout && m_locationRetryDelayMs <= 2 * kLocationRetryMs &&
+           m_locationRetry.remainingTime() > kLocationErrorRetryMs)
+  {
+    // Retry early on the first provider error. Later attempts keep their backoff.
+    m_locationRetry.start(kLocationErrorRetryMs);
+    m_locationRetryDelayMs = 2 * kLocationRetryMs;
+  }
+
   LOG(LWARNING, ("Location error:", errorCode));
-  m_framework.OnLocationError(errorCode);
-  // Timeouts just mean no fix yet, e.g. indoors.
-  bool const disabled =
-      errorCode == location::EDenied || errorCode == location::EGPSIsOff || errorCode == location::ENotSupported;
-  if (!std::exchange(m_locationLost, true))
-    emit locationLostChanged();
-  if (disabled && !std::exchange(m_locationErrorShown, true))
+  if (lostProvider)
+  {
+    if (!m_planningPosition.isEmpty())
+    {
+      m_planningPosition.clear();
+      if (m_locationLost)
+        emit transitPositionChanged();
+    }
+    InvalidateLocation();
+  }
+  if (unavailable && !std::exchange(m_locationErrorShown, true))
     emit notice(Localized("location_is_disabled_long_text"));
 }
 
 void MapItem::OnLocationUpdated(location::GpsInfo const & info)
 {
-  if (!simulatingLocation())
-    UpdateLocation(info);
+  if (!m_locationActive || m_locationRetryBlocked || simulatingLocation() || !info.IsValid())
+    return;
+
+  double const now = QDateTime::currentMSecsSinceEpoch();
+  double const stamp = info.m_timestamp * 1000.0;
+  double const age = now - stamp;
+  double const accuracy = info.m_horizontalAccuracy;
+  if (!std::isfinite(stamp) || stamp <= 0 || age < -kLocationClockSkewMs || age >= kLiveLocationMaxAgeMs ||
+      (stamp <= m_lastLocationStamp && m_lastLocationStamp <= now + kLocationClockSkewMs) ||
+      !std::isfinite(info.m_latitude) || !std::isfinite(info.m_longitude) ||
+      std::abs(info.m_latitude) > 90 || std::abs(info.m_longitude) > 180 ||
+      !std::isfinite(accuracy) || accuracy <= 0 || accuracy > kPlanningLocationAccuracy)
+    return;
+
+  bool const planningOnly = accuracy > kLiveLocationAccuracy;
+  if (planningOnly)
+  {
+    auto const previous = m_planningPosition.value("received").toDouble();
+    if (stamp <= previous && previous <= now + kLocationClockSkewMs)
+      return;
+  }
+
+  m_locationRetryDelayMs = kLocationRetryMs;
+  m_locationRetry.start(kLocationRetryMs);
+  if (planningOnly)
+  {
+    m_planningPosition = QVariantMap{{"lat", info.m_latitude}, {"lon", info.m_longitude},
+                                    {"accuracy", accuracy}, {"received", stamp},
+                                    {"simulated", false}, {"planningOnly", true}};
+    emit transitPositionChanged();
+    return;
+  }
+
+  m_lastLocationStamp = stamp;
+  m_locationExpiry.start(static_cast<int>(std::ceil(kLiveLocationMaxAgeMs - std::max(0.0, age))));
+  auto fix = info;
+  if (!std::isfinite(fix.m_speed))
+    fix.m_speed = -1;
+  if (!std::isfinite(fix.m_bearing) || fix.m_bearing > 360)
+    fix.m_bearing = -1;
+  if (!std::isfinite(fix.m_altitude))
+  {
+    fix.m_altitude = 0;
+    fix.m_verticalAccuracy = -1;
+  }
+  if (!std::isfinite(fix.m_verticalAccuracy))
+    fix.m_verticalAccuracy = -1;
+  UpdateLocation(fix);
 }
 
 void MapItem::setSimulatingLocation(bool simulating)
@@ -530,11 +648,16 @@ void MapItem::setSimulatingLocation(bool simulating)
     m_simulatedPoint = m_framework.GetCurrentPosition().value_or(m_framework.GetViewportCenter());
     m_simulatedRouteSize = 0;
     m_simulationTimer.start();
+    m_locationExpiry.stop();
+    StopPlanningLocation();
+    UpdateLocationService();
     SimulateLocation();
   }
   else
   {
     m_simulationTimer.stop();
+    InvalidateLocation();
+    UpdateLocationService();
   }
   emit simulatingLocationChanged();
 }
@@ -598,15 +721,8 @@ void MapItem::SimulateLocation()
 
 void MapItem::UpdateLocation(location::GpsInfo const & info)
 {
-  if (!std::isfinite(info.m_latitude) || !std::isfinite(info.m_longitude) || std::abs(info.m_latitude) > 90 || std::abs(info.m_longitude) > 180)
-    m_transitPosition.clear();
-  else
-    m_transitPosition = QVariantMap{{"lat", info.m_latitude}, {"lon", info.m_longitude},
-                                  {"accuracy", info.m_horizontalAccuracy},
-                                  // GpsInfo normally contains seconds since epoch. Accept milliseconds too,
-                                  // but never substitute receipt time for an unknown source timestamp.
-                                  {"received", std::isfinite(info.m_timestamp) && info.m_timestamp > 0 ?
-                                      (info.m_timestamp > 1.0e11 ? info.m_timestamp : info.m_timestamp * 1000.0) : 0.0},
+  m_transitPosition = QVariantMap{{"lat", info.m_latitude}, {"lon", info.m_longitude},
+                                  {"accuracy", info.m_horizontalAccuracy}, {"received", info.m_timestamp * 1000.0},
                                   {"callbackEpoch", static_cast<double>(QDateTime::currentMSecsSinceEpoch())},
                                   {"simulated", simulatingLocation()}};
   emit transitPositionChanged();
@@ -777,7 +893,8 @@ void MapItem::UpdatePositionInfo()
 {
   m_positionInfoMs = QDateTime::currentMSecsSinceEpoch();
   QVariantMap info;
-  if (auto const position = m_framework.GetCurrentPosition())
+  auto const position = m_locationLost ? std::nullopt : m_framework.GetCurrentPosition();
+  if (position)
   {
     auto const latLon = mercator::ToLatLon(*position);
     info["address"] = QString::fromStdString(m_framework.GetAddressAtPoint(*position).FormatAddress());
@@ -850,6 +967,7 @@ void MapItem::OnApplicationStateChanged(Qt::ApplicationState state)
   LOG(LINFO, (inBackground ? "Entering background" : "Entering foreground"));
   if (inBackground)
   {
+    StopPlanningLocation();
     UpdatePositionInfo();
     UpdateLocationService();
     m_framework.SetRenderingDisabled(false /* destroySurface */);
@@ -859,6 +977,15 @@ void MapItem::OnApplicationStateChanged(Qt::ApplicationState state)
   {
     m_framework.EnterForeground();
     m_framework.SetRenderingEnabled();
+    if (!m_locationLost && !simulatingLocation() &&
+        QDateTime::currentMSecsSinceEpoch() - m_transitPosition.value("received").toDouble() >= kLiveLocationMaxAgeMs)
+      InvalidateLocation();
+    if (m_locationActive && m_locationRetryBlocked)
+    {
+      m_locationRetryBlocked = false;
+      m_locationRetryDelayMs = kLocationRetryMs;
+      ReconnectLocation();
+    }
     UpdateLocationService();
   }
 }

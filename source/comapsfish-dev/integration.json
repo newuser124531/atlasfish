@@ -7,7 +7,7 @@
     "native_port_commit": "cf7624006685c2c9bd6c94937939e7267a477c10",
     "target": "SailfishOS-5.1.0.11-aarch64",
     "application_version": "0.5.4",
-    "source_status": "0.5.4-7 driving guidance, voice fallback, route overview and location recovery after restart; device validation recorded separately"
+    "source_status": "0.5.4-8 location validation and reconnection for map, guidance and recording; device validation recorded separately"
   },
   "files": [
     {
@@ -264,8 +264,8 @@
     "sailfish/icons/172x172/comapsfish.png": "642294bf5db5fc446c33519a3e33a1a46f12d539ff0d3e1ae19c67943de7d888",
     "sailfish/icons/86x86/comapsfish.png": "69529e592c55931e859133c1322188b67b46f02a3da808f1f12dae6cfc645a68",
     "sailfish/icons/branding/comapsfish.png": "7af28c3049ebb0cbe7ee6847a2a34dc8f17c256288da5b0eb6d7249d0d8cd618",
-    "sailfish/map_item.cpp": "97809d2049454529c78f11c77cdf27eff5c8ce9698a4ef3b5d117b4560b58885",
-    "sailfish/map_item.hpp": "43cbbca3166f36412924862f88ad2f65ce4443b79b023dbc80f685934819ba70",
+    "sailfish/map_item.cpp": "b9f7e013a6b3a5d768484e1148916148fd5cb5ee53ca4190007a71635ce7839e",
+    "sailfish/map_item.hpp": "e52a8551461ead0b33a4bdea7a2e1b156b6842f86c6fab17a3fd3e1e38203b40",
     "sailfish/neural_voice.hpp": "fd61afe8cffd9974c092a44fc8786adf757506c8444fecd9edd28bc86be12a68",
     "sailfish/osm_account.cpp": "a145f8b674ef88ae7bd72d5853ee6c61d772c8dac30e111f405224e75c29a136",
     "sailfish/osm_account.hpp": "c700417fb0c049353d9a39df381654cc3bb878473df1df3aec43a9ef1156613a",
@@ -276,10 +276,10 @@
     "sailfish/qml/pages/JourneyProgress.js": "06da5936ea9ed95c1f9d59bc5f61f5910dc72be45c4426c1a61d6b814fd5663d",
     "sailfish/qml/pages/JourneySummary.js": "a332774b6f31c67f75d31477e30eb5311298c038b98d2c0df6f53356a1c3eee7",
     "sailfish/qml/pages/JourneyTimelinePage.qml": "f3b677f54632915c64b101f37aa80cfda488321a1e011c03a28820889b8a4fd6",
-    "sailfish/qml/pages/MapPage.qml": "3e1c49d925b3e0a1077a1980d0cb0d28e5edbaaaa638397cfbb734ff12e60b4f",
+    "sailfish/qml/pages/MapPage.qml": "cbb39742c22f48f80b0f965466ff25210d611f5527258633db87333554a542a8",
     "sailfish/qml/pages/MapPanel.qml": "f49896547000259eede7d78f96c84eb7f95e29a9464e66ac3dcb231e4140270e",
-    "sailfish/qml/pages/NavigationBottomPanel.qml": "a552b3d479b95eee6eeac8afcfb7b2d86a0f6d3865dd409587b16c24d657065a",
-    "sailfish/qml/pages/NavigationTopPanel.qml": "5d5eff363ae2bb15c88084488c9485801b652524378b7b807f3cee39ac0e449b",
+    "sailfish/qml/pages/NavigationBottomPanel.qml": "0aa5c6a2f7579828af995d1c62c11227e1f0889096e199da88884196ba54a283",
+    "sailfish/qml/pages/NavigationTopPanel.qml": "0f4e2b974bd7193d1ff62b04bcf5439fc2bbd45f6d8a3f152492b22bb67edc2f",
     "sailfish/qml/pages/NetworkFallback.qml": "fc6f9d7ebb56f8100a802fa458ab418c702423af1e95d599e48594dd91ba69a2",
     "sailfish/qml/pages/NetworkRouting.js": "bb0a73bf9b9fe4de2ada679e8336aac3ecc73f1abcf6a3d4edc66c31d96da6ed",
     "sailfish/qml/pages/OfflineBoardsPage.qml": "b3d72c66622f2aad73bc6599ef439c6a88730160588ac477c7abd58e644af3fa",
@@ -649,7 +649,8 @@
     "sailfish/countries_model.hpp": "b9d5f6f3d3207c2ab221a097bf6d4c60793ee22581bf9700ab44608cf6a2b450",
     "private.h": "08e63202a15840a5302ef36b0a2f509139f36840e61e7594ad6835e8051cfbf7",
     "sailfish/data/types_strings.txt": "fdbcdbd3062b896360f0ff4596b2799323dde40e2eceb306ae41b38b41d5ec76",
-    "sailfish/qml/pages/DrivingOverviewPage.qml": "8a23e71f924e2e218f9518236c155e64bb34f50ca19ab38ff144e703edcd3800"
+    "sailfish/qml/pages/DrivingOverviewPage.qml": "8a23e71f924e2e218f9518236c155e64bb34f50ca19ab38ff144e703edcd3800",
+    "libs/platform/location_service/qt_location_service.cpp": "bd6ee96ca013261a7ff768b42013806250af905e453c6a14bc2603f1a2955743"
   },
   "native_validation": "not run",
   "upgrade": {

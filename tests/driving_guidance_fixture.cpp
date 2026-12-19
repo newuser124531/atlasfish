@@ -1,6 +1,8 @@
 #include <algorithm>
 #include <cassert>
+#include <cmath>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <memory>
 #include <string>
@@ -63,10 +65,11 @@ struct Manager
 struct Framework
 {
   bool fixed = false;
+  bool recording = false;
   Manager manager;
   bool GetCurrentPosition() const { return fixed; }
-  bool IsTrackRecordingEnabled() const { return false; }
-  void OnLocationError(int) {}
+  bool IsTrackRecordingEnabled() const { return recording; }
+  void OnLocationError(int) { fixed = false; }
   Manager & GetRoutingManager() { return manager; }
 };
 
@@ -86,7 +89,14 @@ constexpr char kDrivingRecoveryTime[] = "AtlasFishDrivingRecoveryTime";
 namespace settings
 {
 int64_t savedAt = 0;
-void Set(char const *, int64_t value) { savedAt = value; }
+int64_t lastLocationMode = -1;
+void Set(std::string const & key, int64_t value)
+{
+  if (key == kDrivingRecoveryTime)
+    savedAt = value;
+  else if (key == "LastLocationStateMode")
+    lastLocationMode = value;
+}
 }
 
 struct Routing
@@ -131,7 +141,21 @@ struct Routing
 namespace location
 {
 enum TLocationError { ENoError, EDenied, ENotSupported, ETimeout, EUnknown, EGPSIsOff };
-enum EMyPositionMode { NotFollowNoPosition };
+enum EMyPositionMode { NotFollowNoPosition, NotFollow, PendingPosition };
+
+struct GpsInfo
+{
+  bool valid = true;
+  double m_timestamp = 0;
+  double m_latitude = 0;
+  double m_longitude = 0;
+  double m_horizontalAccuracy = 0;
+  double m_speed = -1;
+  double m_bearing = -1;
+  double m_altitude = 0;
+  double m_verticalAccuracy = -1;
+  bool IsValid() const { return valid; }
+};
 }
 
 struct Timer
@@ -156,11 +180,31 @@ struct Compass
   void stop() {}
 };
 
-constexpr int kDrivingLocationRetryMs = 45000;
-constexpr int kDrivingLocationErrorRetryMs = 5000;
+constexpr int kLocationMaxRetryMs = 180000;
+constexpr int kLocationErrorRetryMs = 5000;
+constexpr int kLiveLocationMaxAgeMs = 30000;
+constexpr int kLocationClockSkewMs = 5000;
+constexpr int kLiveLocationAccuracy = 100;
+constexpr int kPlanningLocationAccuracy = 1500;
 #define emit
 
 QString Localized(char const * text) { return text; }
+
+struct QVariantMap : std::map<std::string, double>
+{
+  using std::map<std::string, double>::map;
+  struct Variant
+  {
+    double number;
+    double toDouble() const { return number; }
+  };
+  Variant value(std::string const & key) const
+  {
+    auto it = find(key);
+    return {it == end() ? 0.0 : it->second};
+  }
+  bool isEmpty() const { return empty(); }
+};
 
 struct MapItem
 {
@@ -171,29 +215,51 @@ struct MapItem
   bool m_inBackground = false;
   bool m_transitGuiding = false;
   bool m_locationActive = false;
-  bool m_drivingLocationRetried = false;
-  bool m_locationLost = false;
+  bool m_locationLost = true;
   bool m_locationErrorShown = false;
+  bool m_keepMapLocation = false;
+  static constexpr int kLocationRetryMs = 45000;
+  int m_locationRetryDelayMs = kLocationRetryMs;
+  bool m_locationRetryBlocked = false;
+  double m_lastLocationStamp = 0;
   location::EMyPositionMode m_myPositionMode = location::NotFollowNoPosition;
-  Timer m_drivingLocationRetry;
-  std::unique_ptr<LocationService> m_locationService = std::make_unique<LocationService>();
+  Timer m_locationRetry;
+  Timer m_locationExpiry;
+  std::unique_ptr<LocationService> m_locationService;
   Compass compass;
   Compass * m_compass = &compass;
-  std::string m_transitPosition;
-  std::string m_planningPosition;
-  unsigned reconnects = 0;
+  QVariantMap m_transitPosition;
+  QVariantMap m_planningPosition;
+  QVariantMap m_positionInfo;
+  unsigned connections = 0;
+  unsigned liveFixes = 0;
+  location::GpsInfo lastFix;
   bool simulatingLocation() const { return false; }
   void transitPositionChanged() {}
   void locationLostChanged() {}
+  void positionInfoChanged() {}
+  void myPositionModeChanged() {}
   void notice(QString const &) {}
-  void UpdateLocationService(bool restart = false);
-  void RetryDrivingLocation();
+  void StopPlanningLocation() {}
+  void OnMyPositionModeChanged(location::EMyPositionMode mode);
+  void UpdateLocationService();
+  void ReconnectLocation();
+  void InvalidateLocation();
   void OnLocationError(location::TLocationError errorCode);
+  void OnLocationUpdated(location::GpsInfo const & info);
+  void UpdateLocation(location::GpsInfo const & info)
+  {
+    ++liveFixes;
+    lastFix = info;
+    m_transitPosition["received"] = info.m_timestamp * 1000;
+    m_locationLost = false;
+    m_framework.fixed = true;
+  }
 };
 
 std::unique_ptr<LocationService> CreateDesktopLocationService(MapItem & item)
 {
-  ++item.reconnects;
+  ++item.connections;
   return std::make_unique<LocationService>();
 }
 
@@ -248,35 +314,86 @@ int main()
   assert(routing.m_nextDrivingStep == 2 && routing.m_navigation["distanceToDrivingStep"] == "0.000000");
 
   MapItem map;
-  map.route.m_resumeDriving = true;
+  map.m_myPositionMode = location::NotFollow;
   map.UpdateLocationService();
-  assert(!map.m_locationActive && !map.m_drivingLocationRetry.isActive());
+  assert(!map.m_locationActive && !map.m_locationRetry.isActive());
   map.m_contextFactory = true;
   map.UpdateLocationService();
-  assert(map.m_locationActive && map.m_locationService->starts == 1);
-  assert(map.m_drivingLocationRetry.remainingTime() == kDrivingLocationRetryMs);
+  assert(map.m_locationActive && map.connections == 1 && map.m_locationService->starts == 1);
   map.OnLocationError(location::EGPSIsOff);
-  assert(map.m_drivingLocationRetry.remainingTime() == kDrivingLocationErrorRetryMs);
-  map.m_drivingLocationRetry.remaining = 1000;
+  assert(map.m_locationRetry.remainingTime() == kLocationErrorRetryMs);
+  map.ReconnectLocation();
+  assert(map.connections == 2 && map.m_locationRetry.remainingTime() == 90000);
   map.OnLocationError(location::EUnknown);
-  assert(map.m_drivingLocationRetry.remainingTime() == 1000);
-  map.m_drivingLocationRetry.stop();
-  map.RetryDrivingLocation();
-  assert(map.reconnects == 1 && map.m_locationService->starts == 1);
-  map.RetryDrivingLocation();
-  assert(map.reconnects == 1);
-  assert(!map.m_drivingLocationRetry.isActive());
+  assert(map.m_locationRetry.remainingTime() == 90000);
+
+  location::GpsInfo sample;
+  sample.m_timestamp = 60;
+  sample.m_horizontalAccuracy = 10;
+  map.OnLocationUpdated(sample);
+  sample.m_timestamp = 110;
+  map.OnLocationUpdated(sample);
+  sample.m_timestamp = 96;
+  sample.m_latitude = std::numeric_limits<double>::quiet_NaN();
+  map.OnLocationUpdated(sample);
+  sample.m_latitude = 0;
+  sample.m_horizontalAccuracy = 0;
+  map.OnLocationUpdated(sample);
+  assert(map.m_locationLost && map.liveFixes == 0 && map.m_lastLocationStamp == 0);
+
+  sample.m_timestamp = 98;
+  sample.m_horizontalAccuracy = 800;
+  map.OnLocationUpdated(sample);
+  assert(map.m_locationLost && map.m_planningPosition.value("accuracy").toDouble() == 800);
+  sample.m_timestamp = 97;
+  sample.m_horizontalAccuracy = 15;
+  sample.m_speed = std::numeric_limits<double>::infinity();
+  map.OnLocationUpdated(sample);
+  assert(!map.m_locationLost && map.liveFixes == 1 && map.lastFix.m_speed == -1);
+  assert(map.m_locationExpiry.remainingTime() == 27000);
+  map.OnLocationUpdated(sample);
+  sample.m_timestamp = 96.9;
+  map.OnLocationUpdated(sample);
+  assert(map.liveFixes == 1);
+  sample.m_timestamp = 98.5;
+  sample.m_horizontalAccuracy = 250;
+  map.OnLocationUpdated(sample);
+  assert(map.liveFixes == 1 && map.m_locationExpiry.remainingTime() == 27000);
+  map.OnLocationError(location::ETimeout);
+  assert(!map.m_locationLost && map.m_framework.fixed);
+  map.InvalidateLocation();
+  map.OnMyPositionModeChanged(location::NotFollowNoPosition);
+  assert(map.m_locationLost && !map.m_framework.fixed && map.m_locationActive);
+  assert(settings::lastLocationMode == location::PendingPosition);
+
   map.m_inBackground = true;
   map.UpdateLocationService();
-  map.RetryDrivingLocation();
-  assert(!map.m_locationActive && map.reconnects == 1);
+  map.ReconnectLocation();
+  assert(!map.m_locationActive && map.connections == 2);
+  map.m_framework.recording = true;
+  map.UpdateLocationService();
+  assert(map.m_locationActive && map.connections == 3);
+  map.m_framework.recording = false;
+  map.route.m_navigating = true;
+  map.UpdateLocationService();
+  map.ReconnectLocation();
+  assert(map.m_locationActive && map.connections == 4);
+  map.route.m_navigating = false;
   map.m_inBackground = false;
+  map.route.m_resumeDriving = true;
+  map.m_keepMapLocation = false;
   map.UpdateLocationService();
   map.OnLocationError(location::EDenied);
-  map.UpdateLocationService();
-  assert(!map.m_drivingLocationRetry.isActive());
+  map.ReconnectLocation();
+  sample.m_timestamp = 99;
+  sample.m_horizontalAccuracy = 15;
+  map.OnLocationUpdated(sample);
+  assert(!map.m_locationRetry.isActive() && map.connections == 4 && map.liveFixes == 1);
   map.route.m_resumeDriving = false;
   map.UpdateLocationService();
-  map.RetryDrivingLocation();
-  assert(map.reconnects == 1 && !map.m_drivingLocationRetry.isActive());
+  assert(!map.m_locationActive && !map.m_locationRetry.isActive());
+  map.route.m_resumeDriving = true;
+  map.UpdateLocationService();
+  map.OnLocationUpdated(sample);
+  assert(map.m_locationActive && map.connections == 5 && map.liveFixes == 2 && !map.m_locationLost);
 }

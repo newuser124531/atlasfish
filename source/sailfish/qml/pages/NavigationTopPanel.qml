@@ -6,7 +6,9 @@ import Sailfish.Silica 1.0
 import "SailNavStyle.js" as SailNavStyle
 
 Item {
+    id: panel
     property var navigation
+    property string locationStatus
     // MapButton.androidDp, for the sizes of the Android turn card and speed limit.
     property real androidDp
     // As layout-land/layout_nav_top.xml, the speed limit and lanes follow the turn card in a row below the street
@@ -19,14 +21,34 @@ Item {
     readonly property color cardTextColor: SailNavStyle.actionInk(Theme.colorScheme === Theme.LightOnDark)
     readonly property color streetTextColor: SailNavStyle.ink(Theme.colorScheme === Theme.LightOnDark)
 
-    height: Math.max(turnColumn.height, speedLimit.visible ? speedLimit.y + speedLimit.height : 0,
-                     rightHeight)
+    height: locationBanner.visible ? locationBanner.height
+                                   : Math.max(turnColumn.height, speedLimit.visible ? speedLimit.y + speedLimit.height : 0,
+                                              rightHeight)
     // The street and lanes bars, all that reaches the right edge; the controls there only need to clear these.
     readonly property real rightHeight: lanesBar.visible ? lanesBar.y + lanesBar.height
                                       : streetBottom
 
+    Rectangle {
+        id: locationBanner
+        visible: panel.locationStatus !== ""
+        width: parent.width
+        height: locationLabel.height + 2 * Theme.paddingMedium
+        radius: Theme.paddingMedium
+        color: SailNavStyle.surface(Theme.colorScheme === Theme.LightOnDark)
+
+        Label {
+            id: locationLabel
+            anchors.centerIn: parent
+            width: parent.width - 2 * Theme.paddingMedium
+            text: panel.locationStatus
+            wrapMode: Text.WordWrap
+            color: panel.streetTextColor
+        }
+    }
+
     Column {
         id: turnColumn
+        visible: !locationBanner.visible
         spacing: margin
 
         // nav_next_turn_frame wide, with a nav_next_turn_sign arrow.
@@ -88,7 +110,7 @@ Item {
     // Below the turn cards in portrait, right of them in landscape.
     RoadSign {
         id: speedLimit
-        visible: !!navigation.speedLimit
+        visible: !locationBanner.visible && !!navigation.speedLimit
         x: landscape ? turnColumn.width + margin : 0
         y: landscape ? streetBottom + margin : turnColumn.height + margin
         width: 60 * androidDp
@@ -98,7 +120,7 @@ Item {
 
     Rectangle {
         id: streetBar
-        visible: !!navigation.street
+        visible: !locationBanner.visible && !!navigation.street
         anchors {
             left: turnColumn.right
             leftMargin: Theme.paddingMedium
@@ -161,7 +183,7 @@ Item {
         // Centered under the street bar; in landscape only pushed right when they would reach the speed limit.
         readonly property real minX: landscape && speedLimit.visible ? speedLimit.x + speedLimit.width + margin : 0
 
-        visible: lanes.length > 0
+        visible: !locationBanner.visible && lanes.length > 0
         x: Math.max(minX, streetBar.x + (streetBar.width - width) / 2)
         y: landscape ? streetBottom + margin : streetBar.visible ? streetBottom + Theme.paddingSmall : 0
         width: lanesRow.width + 2 * Theme.paddingMedium

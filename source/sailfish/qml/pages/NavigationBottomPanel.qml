@@ -11,6 +11,7 @@ Item {
     id: panel
 
     property var navigation
+    property bool locationAvailable: true
     // MapItem.routing.
     property QtObject routing
     // MapButton.androidDp.
@@ -82,7 +83,7 @@ Item {
             // Red over the speed limit, and red behind it over a speed camera limit.
             Rectangle {
                 id: speedView
-                readonly property bool camAlert: !!navigation.speedCamLimitExceeded
+                readonly property bool camAlert: panel.locationAvailable && !!navigation.speedCamLimitExceeded
 
                 width: Math.max(numbers.columnWidth, speedNumber.width + 2 * Theme.paddingSmall)
                 height: parent.height
@@ -92,10 +93,10 @@ Item {
                 NavigationNumber {
                     id: speedNumber
                     anchors.horizontalCenter: parent.horizontalCenter
-                    value: navigation.speed || ""
+                    value: panel.locationAvailable ? navigation.speed || "" : "—"
                     units: navigation.speedUnits || ""
                     valueColor: speedView.camAlert ? Theme.lightPrimaryColor
-                              : navigation.speedLimitExceeded ? "#f51e30" : Theme.primaryColor
+                              : panel.locationAvailable && navigation.speedLimitExceeded ? "#f51e30" : Theme.primaryColor
                     unitsColor: speedView.camAlert ? Theme.lightPrimaryColor : Theme.secondaryColor
                 }
             }

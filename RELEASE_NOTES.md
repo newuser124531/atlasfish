@@ -1,7 +1,9 @@
-# AtlasFish 0.5.4-7
+# AtlasFish 0.5.4-8
 
-AtlasFish preserves the route when reopening during a recent drive. If the location
-service stalls, AtlasFish reconnects and resumes guidance once it has a fix.
+AtlasFish reconnects if the system location provider stops delivering fresh fixes.
+Live guidance uses a recent fix with measured accuracy. Approximate fixes can
+help with trip planning, and guidance displays **Waiting for location** when its
+position expires. Recent drives can resume after reopening AtlasFish.
 
 Driving guidance keeps its screen-on request active.
 Street names and exit numbers have higher contrast. **Route overview** shows the

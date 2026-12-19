@@ -232,10 +232,11 @@ private:
   // Drape needs the touches of a gesture to end it: Qt sends TouchCancel without points.
   void CancelTouch();
   void OnMyPositionModeChanged(location::EMyPositionMode mode);
-  // Location runs for recording and navigation, and in the foreground while the position is on; the compass only
-  // with it in the foreground. Restart also starts a running service again.
-  void UpdateLocationService(bool restart = false);
-  void RetryDrivingLocation();
+  // Location runs for recording and guidance, and in the foreground while the position is on.
+  void UpdateLocationService();
+  void ReconnectLocation();
+  void InvalidateLocation();
+  void StopPlanningLocation();
   void OnCompassReading();
   // Auto-downloads the map of the region the user is in.
   void OnCurrentCountryChanged(std::string const & countryId);
@@ -274,15 +275,21 @@ private:
   qreal m_rightInset = 0;
   bool m_inBackground = false;
   bool m_locationActive = false;
-  QTimer m_drivingLocationRetry;
-  bool m_drivingLocationRetried = false;
+  // The renderer can switch to its no-position mode when a fix is lost. Keep listening if location was requested.
+  bool m_keepMapLocation = false;
+  static constexpr int kLocationRetryMs = 45000;
+  QTimer m_locationRetry;
+  QTimer m_locationExpiry;
+  int m_locationRetryDelayMs = kLocationRetryMs;
+  bool m_locationRetryBlocked = false;
+  double m_lastLocationStamp = 0;
   bool m_locationErrorShown = false;
-  bool m_locationLost = false;
+  bool m_locationLost = true;
   bool m_transitGuiding = false;
   QVariantMap m_transitPosition;
   QVariantMap m_planningPosition;
   QGeoPositionInfoSource * m_planningSource = nullptr;
-  qint64 m_lastPlanningRequest = 0;
+  QTimer m_planningRequest;
   QVariantList m_transitRoutes;
   QVariantList m_transitProjection;
   std::shared_ptr<ScreenBase const> m_transitScreen;
