@@ -64,6 +64,8 @@ double constexpr kMinShownSpeed = 0.5;
 // QCompassReading::calibrationLevel() thresholds of the two calibration notices.
 double constexpr kCalibrationRecommended = 0.67;
 double constexpr kCalibrationRequired = 0.34;
+int constexpr kDrivingLocationRetryMs = 45000;
+int constexpr kDrivingLocationErrorRetryMs = 5000;
 
 static_assert(MapItem::Walking == static_cast<int>(MapMode::Walking));
 static_assert(MapItem::Cycling == static_cast<int>(MapMode::Cycling));
@@ -122,6 +124,8 @@ MapItem::MapItem(QQuickItem * parent)
   connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, &MapItem::OnApplicationStateChanged);
   connect(m_routing.get(), &Routing::navigatingChanged, this, [this] { UpdateLocationService(); });
   connect(m_routing.get(), &Routing::drivingRecoveryChanged, this, [this] { UpdateLocationService(); });
+  m_drivingLocationRetry.setSingleShot(true);
+  connect(&m_drivingLocationRetry, &QTimer::timeout, this, &MapItem::RetryDrivingLocation);
 
   m_storageSlot = m_framework.GetStorage().Subscribe([this](storage::CountryId const &) {
     UpdateCurrentCountry();
@@ -438,14 +442,28 @@ void MapItem::OnMyPositionModeChanged(location::EMyPositionMode mode)
 
 void MapItem::UpdateLocationService(bool restart)
 {
+  if (!m_contextFactory)
+    return;
+
+  bool const recoveringDrive = !m_inBackground && m_routing->drivingRecoveryPending();
+  if (!recoveringDrive)
+  {
+    m_drivingLocationRetry.stop();
+    m_drivingLocationRetried = false;
+  }
+  else if (!m_drivingLocationRetried && !m_drivingLocationRetry.isActive())
+  {
+    m_drivingLocationRetry.start(kDrivingLocationRetryMs);
+  }
+
   bool const active = m_framework.IsTrackRecordingEnabled() || m_routing->navigating() || m_transitGuiding ||
-                      (!m_inBackground && m_routing->drivingRecoveryPending()) ||
+                      recoveringDrive ||
                       (!m_inBackground && m_myPositionMode != location::NotFollowNoPosition);
-  if (active && (restart || !m_locationActive))
+  bool const wasActive = std::exchange(m_locationActive, active);
+  if (active && (restart || !wasActive))
     m_locationService->Start();
-  else if (!active && m_locationActive)
+  else if (!active && wasActive)
     m_locationService->Stop();
-  m_locationActive = active;
 
   if (active && !m_inBackground)
     m_compass->start();
@@ -453,10 +471,36 @@ void MapItem::UpdateLocationService(bool restart)
     m_compass->stop();
 }
 
+void MapItem::RetryDrivingLocation()
+{
+  if (m_inBackground || !m_routing->drivingRecoveryPending() || m_drivingLocationRetried)
+    return;
+
+  // Restarting updates on a stalled GeoClue client can leave the same client in use.
+  m_drivingLocationRetried = true;
+  LOG(LINFO, ("Reconnecting location while restoring driving guidance"));
+  m_locationService->Stop();
+  m_locationService.reset();
+  m_locationService = CreateDesktopLocationService(*this);
+  UpdateLocationService(true);
+}
+
 void MapItem::OnLocationError(location::TLocationError errorCode)
 {
-  if (simulatingLocation())
+  if (simulatingLocation() || errorCode == location::ENoError)
     return;
+  if (m_drivingLocationRetry.isActive())
+  {
+    if (errorCode == location::EDenied || errorCode == location::ENotSupported)
+    {
+      m_drivingLocationRetry.stop();
+      m_drivingLocationRetried = true;
+    }
+    else if (errorCode != location::ETimeout && m_drivingLocationRetry.remainingTime() > kDrivingLocationErrorRetryMs)
+    {
+      m_drivingLocationRetry.start(kDrivingLocationErrorRetryMs);
+    }
+  }
   m_transitPosition.clear();
   if (errorCode == location::EDenied) m_planningPosition.clear();
   emit transitPositionChanged();

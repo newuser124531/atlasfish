@@ -752,15 +752,19 @@ bool Routing::canAddStop() const
 
 void Routing::SaveRouteForRestart()
 {
+  // Startup can change the application state before the saved route has been loaded.
+  if (!active())
+    return;
+
   auto & manager = m_framework.GetRoutingManager();
   bool const resumeDrive = routerType() == Vehicle && !manager.IsRouteFinished() &&
                            manager.GetRoutePointsCount() >= 2 &&
                            (m_navigating || m_resumeDriving || m_startWhenBuilt);
   m_drivingSavedAt = resumeDrive ? QDateTime::currentMSecsSinceEpoch() : 0;
   settings::Set(kDrivingRecoveryTime, static_cast<int64_t>(m_drivingSavedAt / 1000));
-  if (resumeDrive || m_navigating || (active() && m_built))
+  if (resumeDrive || m_navigating || m_built)
     manager.SaveRoutePoints();
-  else if (active())
+  else
     // A restart must not bring back an earlier route of this planning.
     manager.DeleteSavedRoutePoints();
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4-7
+
+- Preserve recent driving routes during startup and reconnect to the location service if it stalls while resuming a drive.
+
 ## 0.5.4-6
 
 - Keep the display awake during guidance and resume recent driving routes after an app restart once GPS is available.

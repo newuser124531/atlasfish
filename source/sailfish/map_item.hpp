@@ -235,6 +235,7 @@ private:
   // Location runs for recording and navigation, and in the foreground while the position is on; the compass only
   // with it in the foreground. Restart also starts a running service again.
   void UpdateLocationService(bool restart = false);
+  void RetryDrivingLocation();
   void OnCompassReading();
   // Auto-downloads the map of the region the user is in.
   void OnCurrentCountryChanged(std::string const & countryId);
@@ -273,6 +274,8 @@ private:
   qreal m_rightInset = 0;
   bool m_inBackground = false;
   bool m_locationActive = false;
+  QTimer m_drivingLocationRetry;
+  bool m_drivingLocationRetried = false;
   bool m_locationErrorShown = false;
   bool m_locationLost = false;
   bool m_transitGuiding = false;

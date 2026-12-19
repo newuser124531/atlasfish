@@ -1,8 +1,9 @@
-# AtlasFish 0.5.4-6
+# AtlasFish 0.5.4-7
 
-Driving guidance keeps its screen-on request active. If the app restarts during
-a recent drive, it can rebuild and resume the route after obtaining a location fix.
+AtlasFish preserves the route when reopening during a recent drive. If the location
+service stalls, AtlasFish reconnects and resumes guidance once it has a fix.
 
+Driving guidance keeps its screen-on request active.
 Street names and exit numbers have higher contrast. **Route overview** shows the
 turns, distances and roundabout exits before departure and during driving guidance.
 

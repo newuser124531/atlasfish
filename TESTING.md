@@ -3,7 +3,8 @@
 ## Driving guidance on Sailfish OS
 
 - Set a short driving route with several manoeuvres. Open **Route overview** before starting and again during guidance. Check the ordered instructions, roundabout exits, next-turn highlight and **Show on map**.
-- While parked or as a passenger, check street names and exit numbers in both light and dark themes. During guidance, leave the phone untouched past its usual blanking timeout, then go to Home and return. Check that guidance continues. Leave and reopen AtlasFish during a recent drive and check that it resumes after obtaining a position.
+- While parked or as a passenger, check street names and exit numbers in both light and dark themes. During guidance, leave the phone untouched past its usual blanking timeout, then go to Home and return. Check that guidance continues.
+- Start driving guidance, close AtlasFish from the app overview, and reopen it. Leave the location button untouched. Check that a live location appears and guidance to the saved destination resumes. Repeat outdoors after reopening with poor reception and waiting for the fix to return.
 - In **Settings → Voice and audio**, test the bundled English voice and an installed road voice in your language. Also check that a missing voice falls back to English, mute suppresses prompts, and upcoming turns are spoken during driving guidance.
 
 Record the application version, package checksum, device, Sailfish OS version,

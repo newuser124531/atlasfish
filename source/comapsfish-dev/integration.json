@@ -7,7 +7,7 @@
     "native_port_commit": "cf7624006685c2c9bd6c94937939e7267a477c10",
     "target": "SailfishOS-5.1.0.11-aarch64",
     "application_version": "0.5.4",
-    "source_status": "0.5.4-6 driving guidance, voice fallback and route overview; device validation recorded separately"
+    "source_status": "0.5.4-7 driving guidance, voice fallback, route overview and location recovery after restart; device validation recorded separately"
   },
   "files": [
     {
@@ -264,8 +264,8 @@
     "sailfish/icons/172x172/comapsfish.png": "642294bf5db5fc446c33519a3e33a1a46f12d539ff0d3e1ae19c67943de7d888",
     "sailfish/icons/86x86/comapsfish.png": "69529e592c55931e859133c1322188b67b46f02a3da808f1f12dae6cfc645a68",
     "sailfish/icons/branding/comapsfish.png": "7af28c3049ebb0cbe7ee6847a2a34dc8f17c256288da5b0eb6d7249d0d8cd618",
-    "sailfish/map_item.cpp": "fae51b4d92ed8093e210fe879fa67ee32d8d988ba7dfc210c64a2a989a36c157",
-    "sailfish/map_item.hpp": "ddac15fc9cb505db1bc76e2d3724e24d3bb1729aaf324905fc6b41a152497af2",
+    "sailfish/map_item.cpp": "97809d2049454529c78f11c77cdf27eff5c8ce9698a4ef3b5d117b4560b58885",
+    "sailfish/map_item.hpp": "43cbbca3166f36412924862f88ad2f65ce4443b79b023dbc80f685934819ba70",
     "sailfish/neural_voice.hpp": "fd61afe8cffd9974c092a44fc8786adf757506c8444fecd9edd28bc86be12a68",
     "sailfish/osm_account.cpp": "a145f8b674ef88ae7bd72d5853ee6c61d772c8dac30e111f405224e75c29a136",
     "sailfish/osm_account.hpp": "c700417fb0c049353d9a39df381654cc3bb878473df1df3aec43a9ef1156613a",
@@ -314,7 +314,7 @@
     "sailfish/qml/pages/VoiceHelpPage.qml": "12c355deed705df8214d541ab06758835305d72e98381bfc68b460e6aebe855d",
     "sailfish/regional_transit.cpp": "407734adba7dc0f122bf3711d4850062116c25b81fcd4ef34876b555d129c749",
     "sailfish/regional_transit.hpp": "63263cb1ce864b29f895f574d13212564fcd3bdec5099a2a2957170bffa75b00",
-    "sailfish/routing.cpp": "4b907fdfc95be71e288c9ed68e9d93a75d1329e3c889adf3978e619fa22f1890",
+    "sailfish/routing.cpp": "3ab200412382600d62bb5a8eacea3eadaf8cd776ffe970785e3c0aa6ea56ee6e",
     "sailfish/routing.hpp": "21dd699c9ac6de7053bcf4e36934d21f9c01d9f2f78ca19fa81bb383734ed106",
     "sailfish/transit_planner.cpp": "4de08f6bf3632e77678fa5575970fc0a2ec31157de3da71ff006ad2e2b606444",
     "sailfish/transit_planner.hpp": "dc14c45a85b8cfbdf5d542f511a3de6dbcd271e8d76877536278d07323bff401",
