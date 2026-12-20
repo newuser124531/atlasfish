@@ -10,6 +10,7 @@
 #include <QStorageInfo>
 #include <QUrl>
 
+#include <algorithm>
 #include <array>
 #include <vector>
 
@@ -20,24 +21,23 @@ namespace offline_storage
 namespace
 {
 std::array<Kind, 3> constexpr kKinds{{Kind::Maps, Kind::Voices, Kind::Transit}};
+using Locations = std::array<QString, kKinds.size()>;
+char const kRoot[] = "offlineStorage";
+char const kPendingRoot[] = "pendingOfflineStorage";
+char const kFolder[] = "atlasfish-downloads";
+char const kVoices[] = "voice-packs";
+char const kTransit[] = "offline-transit";
 
-struct Keys
+struct LegacyKeys
 {
   char const * current;
   char const * pending;
-  char const * folder;
 };
 
-Keys StorageKeys(Kind kind)
-{
-  switch (kind)
-  {
-  case Kind::Maps: return {"mapsStorage", "pendingMove", "atlasfish-maps"};
-  case Kind::Voices: return {"voicesStorage", "pendingVoices", "atlasfish-voices"};
-  case Kind::Transit: return {"transitStorage", "pendingTransit", "atlasfish-transit"};
-  }
-  return {"", "", ""};
-}
+std::array<LegacyKeys, kKinds.size()> constexpr kLegacyKeys{{
+    {"mapsStorage", "pendingMove"}, {"voicesStorage", "pendingVoices"}, {"transitStorage", "pendingTransit"}}};
+
+size_t Index(Kind kind) { return static_cast<size_t>(kind); }
 
 QString SettingsFile()
 {
@@ -47,6 +47,16 @@ QString SettingsFile()
 bool Contains(QString const & parent, QString const & path)
 {
   return path == parent || path.startsWith(parent + '/');
+}
+
+bool Overlaps(QString const & first, QString const & second)
+{
+  return Contains(first, second) || Contains(second, first);
+}
+
+Locations Under(QString const & root)
+{
+  return {root, QDir(root).filePath(kVoices), QDir(root).filePath(kTransit)};
 }
 
 bool IsMounted(QString const & path)
@@ -66,15 +76,55 @@ bool IsMounted(QString const & path)
 bool Ready(QString const & path)
 {
   QFileInfo const info(path);
-  return !path.isEmpty() && IsMounted(path) && info.isDir() && info.isWritable() &&
+  return !path.isEmpty() && IsMounted(path) && info.isDir() && info.isReadable() && info.isWritable() &&
          info.canonicalFilePath() == path;
+}
+
+bool HasTransitFiles(QString const & path)
+{
+  for (auto const & subfolder : {"Networks", "Transport"})
+  {
+    QDirIterator it(QDir(path).filePath(subfolder), QDir::Files, QDirIterator::Subdirectories);
+    if (it.hasNext())
+      return true;
+  }
+  return false;
+}
+
+Locations ConfiguredPaths(QSettings const & settings)
+{
+  auto const root = settings.value(kRoot).toString();
+  if (!root.isEmpty())
+    return Under(root);
+
+  auto paths = Under(InternalRoot());
+  for (auto kind : kKinds)
+  {
+    auto const index = Index(kind);
+    auto const saved = settings.value(kLegacyKeys[index].current).toString();
+    if (!saved.isEmpty())
+      paths[index] = saved;
+  }
+  auto const voice = Index(Kind::Voices);
+  auto const legacyVoice = Under(paths[Index(Kind::Maps)])[voice];
+  if (settings.value(kLegacyKeys[voice].current).toString().isEmpty() &&
+      !QFileInfo::exists(paths[voice]) && Ready(legacyVoice))
+    paths[voice] = legacyVoice;
+
+  auto const transit = Index(Kind::Transit);
+  auto const documents = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+  auto const legacyTransit = QDir(documents).filePath("AtlasFish");
+  if (settings.value(kLegacyKeys[transit].current).toString().isEmpty() &&
+      !HasTransitFiles(paths[transit]) && HasTransitFiles(legacyTransit))
+    paths[transit] = legacyTransit;
+  return paths;
 }
 
 bool Included(Kind kind, QString const & relative)
 {
   auto const first = relative.section('/', 0, 0);
   if (kind == Kind::Maps)
-    return first != "voice-packs" && first != "backups";
+    return first != kVoices && first != kTransit && first != "backups";
   if (kind == Kind::Voices)
     return !first.startsWith('.');
   return first == "Networks" || first == "Transport";
@@ -93,18 +143,20 @@ bool SameFile(QString const & from, QString const & to)
   QFile left(from), right(to);
   if (!left.open(QIODevice::ReadOnly) || !right.open(QIODevice::ReadOnly) || left.size() != right.size())
     return false;
+  auto const expected = left.size();
   while (!left.atEnd())
   {
     auto const bytes = left.read(256 * 1024);
     if (bytes.isEmpty() || bytes != right.read(bytes.size()))
       return false;
   }
-  return true;
+  return left.pos() == expected && right.pos() == expected && left.atEnd() && right.atEnd() &&
+         left.error() == QFileDevice::NoError && right.error() == QFileDevice::NoError;
 }
 
 bool Plan(Kind kind, QString const & from, QString const & to, std::vector<File> & files)
 {
-  if (from == to || Contains(from, to) || Contains(to, from))
+  if (!IsMounted(from))
     return false;
   if (!QFileInfo::exists(from))
     return !QFileInfo(from).isSymLink();
@@ -122,7 +174,7 @@ bool Plan(Kind kind, QString const & from, QString const & to, std::vector<File>
     auto const target = QDir(to).filePath(relative);
     auto const dest = QFileInfo(target);
     auto const entry = it.fileInfo();
-    if (entry.isSymLink() || dest.isSymLink())
+    if (entry.isSymLink() || !entry.isReadable() || dest.isSymLink())
       return false;
     if (entry.isDir())
     {
@@ -138,7 +190,7 @@ bool Plan(Kind kind, QString const & from, QString const & to, std::vector<File>
   return true;
 }
 
-bool Copy(File const & file)
+bool Copy(File const & file, std::function<void(qint64)> const & copiedBytes)
 {
   if (!EnsureDirectory(QFileInfo(file.to).path()) || QFileInfo::exists(file.to) || QFileInfo(file.to).isSymLink())
     return false;
@@ -154,110 +206,175 @@ bool Copy(File const & file)
     if (bytes.isEmpty() || target.write(bytes) != bytes.size())
       return false;
     copied += bytes.size();
+    copiedBytes(bytes.size());
   }
-  return copied == file.size && target.commit();
+  return copied == file.size && !QFileInfo::exists(file.to) && !QFileInfo(file.to).isSymLink() && target.commit();
 }
 
-bool Move(Kind kind, QSettings & settings, QString const & to, std::function<void(double)> const & progress)
+bool ReservedChild(Kind parent, QString const & root, Kind child, QString const & path)
 {
-  auto const keys = StorageKeys(kind);
-  auto const from = ActivePath(kind);
-  if (from == to)
+  return parent == Kind::Maps && child != Kind::Maps && path == Under(root)[Index(child)];
+}
+
+bool ShareMapRoot(Kind first, QString const & left, Kind second, QString const & right)
+{
+  return ReservedChild(first, left, second, right) || ReservedChild(second, right, first, left);
+}
+
+bool SafeTargets(Locations const & from, Locations const & to)
+{
+  for (auto kind : kKinds)
+  {
+    auto const i = Index(kind);
+    if (from[i] == to[i])
+      continue;
+    for (auto other : kKinds)
+    {
+      auto const j = Index(other);
+      if (Overlaps(from[j], to[i]) && !(from[j] == to[j] && ShareMapRoot(other, from[j], kind, to[i])))
+        return false;
+      if (i != j && Overlaps(to[j], to[i]) && !ShareMapRoot(other, to[j], kind, to[i]))
+        return false;
+    }
+  }
+  return true;
+}
+
+void ClearPending(QSettings & settings)
+{
+  settings.remove(kPendingRoot);
+  for (auto const & keys : kLegacyKeys)
+    settings.remove(keys.pending);
+}
+
+bool SourceStoragePresent(QSettings const & settings, Locations const & paths)
+{
+  auto const root = settings.value(kRoot).toString();
+  if (!root.isEmpty())
+    return Ready(root);
+  for (auto kind : kKinds)
+  {
+    auto const i = Index(kind);
+    if (!IsMounted(paths[i]) || (!settings.value(kLegacyKeys[i].current).toString().isEmpty() && !Ready(paths[i])))
+      return false;
+  }
+  return true;
+}
+
+bool SaveLocations(QSettings & settings, QString const & root, Locations const & paths)
+{
+  auto const previous = settings.value(kRoot);
+  std::array<QVariant, kKinds.size()> legacy;
+  for (auto kind : kKinds)
+  {
+    auto const i = Index(kind);
+    legacy[i] = settings.value(kLegacyKeys[i].current);
+    if (root.isEmpty() && Ready(paths[i]))
+      settings.setValue(kLegacyKeys[i].current, paths[i]);
+    else
+      settings.remove(kLegacyKeys[i].current);
+  }
+  settings.setValue(kRoot, root);
+  ClearPending(settings);
+  settings.sync();
+  if (settings.status() == QSettings::NoError)
     return true;
 
-  std::vector<File> files;
-  if (!EnsureDirectory(to) || !Plan(kind, from, to, files))
+  // Restore the old values in memory too if the settings could not be committed.
+  settings.setValue(kRoot, previous);
+  for (auto kind : kKinds)
+    settings.setValue(kLegacyKeys[Index(kind)].current, legacy[Index(kind)]);
+  return false;
+}
+
+bool Move(QSettings & settings, QString const & root, Locations const & from, Locations const & to,
+          std::function<void(double)> const & progress)
+{
+  if (!SourceStoragePresent(settings, from) || !SafeTargets(from, to))
     return false;
 
-  qint64 done = 0, total = 0;
+  std::vector<File> files;
+  for (auto kind : kKinds)
+  {
+    auto const i = Index(kind);
+    if (from[i] != to[i] && (!EnsureDirectory(to[i]) || !Plan(kind, from[i], to[i], files)))
+      return false;
+  }
+  qint64 total = 0, done = 0;
   for (auto const & file : files)
-    total += file.size;
+    if (!file.exists)
+      total += file.size;
+  if (!root.isEmpty())
+  {
+    auto const available = QStorageInfo(root).bytesAvailable();
+    if (available >= 0 && total > available)
+      return false;
+  }
+
   std::vector<QString> created;
-  auto const rollback = [&] {
-    if (Ready(to))
-      for (auto const & file : created)
-        QFile::remove(file);
+  auto const copiedBytes = [&](qint64 bytes)
+  {
+    done += bytes;
+    progress(total > 0 ? static_cast<double>(done) / total : 1.);
   };
-  for (auto const & file : files)
+  bool const copied = std::all_of(files.cbegin(), files.cend(), [&](File const & file)
   {
     if (!file.exists)
     {
-      if (!Copy(file))
-      {
-        rollback();
+      if (!Copy(file, copiedBytes))
         return false;
-      }
       created.push_back(file.to);
     }
-    done += file.size;
-    progress(total > 0 ? static_cast<double>(done) / total : 1.);
-  }
-
-  if (!Ready(to))
-    return false;
-  auto const previous = settings.value(keys.current);
-  auto const voiceKeys = StorageKeys(Kind::Voices);
-  auto const legacyVoices = QDir(from).filePath("voice-packs");
-  bool const keepLegacyVoices = kind == Kind::Maps && from != DefaultPath(Kind::Maps) &&
-                                ActivePath(Kind::Voices) == legacyVoices &&
-                                settings.value(voiceKeys.current).toString().isEmpty();
-  if (keepLegacyVoices)
-    settings.setValue(voiceKeys.current, legacyVoices);
-  settings.setValue(keys.current, to == DefaultPath(kind) ? QString() : to);
-  settings.sync();
-  if (settings.status() != QSettings::NoError)
+    return IsMounted(file.to) && SameFile(file.from, file.to);
+  });
+  bool const available = root.isEmpty() || Ready(root);
+  if (!copied || !available || !SaveLocations(settings, root, to))
   {
-    settings.setValue(keys.current, previous);
-    if (keepLegacyVoices)
-      settings.remove(voiceKeys.current);
-    rollback();
+    for (auto const & path : created)
+      if (IsMounted(path) && QFileInfo(path).canonicalFilePath() == path)
+        QFile::remove(path);
     return false;
   }
 
-  // The previous files stay intact until the destination is committed. A retry can reuse identical copies.
+  // Keep the original libraries until the files are verified and the new setting is committed.
   for (auto const & file : files)
-  {
-    auto const source = QFileInfo(file.from);
-    auto const target = QFileInfo(file.to);
-    if (Ready(to) && Ready(from) && source.canonicalFilePath() == file.from &&
-        target.canonicalFilePath() == file.to && target.size() == file.size &&
-        (!file.exists || SameFile(file.from, file.to)))
+    if (IsMounted(file.from) && IsMounted(file.to) && QFileInfo(file.from).canonicalFilePath() == file.from &&
+        QFileInfo(file.to).canonicalFilePath() == file.to && SameFile(file.from, file.to))
       QFile::remove(file.from);
-  }
+  progress(1.);
   return true;
 }
 }  // namespace
 
-QString DefaultPath(Kind kind)
+QString InternalRoot()
 {
-  auto const data = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-  switch (kind)
-  {
-  case Kind::Maps: return data;
-  case Kind::Voices: return QDir(data).filePath("voice-packs");
-  case Kind::Transit:
-    return QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath("AtlasFish");
-  }
-  return {};
+  return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+}
+
+QString SelectedRoot()
+{
+  QSettings const settings(SettingsFile(), QSettings::IniFormat);
+  auto const root = settings.value(kRoot).toString();
+  if (!root.isEmpty())
+    return root;
+  return ConfiguredPaths(settings) == Under(InternalRoot()) ? InternalRoot() : QString();
 }
 
 QString ActivePath(Kind kind)
 {
-  auto const configured = QSettings(SettingsFile(), QSettings::IniFormat).value(StorageKeys(kind).current).toString();
-  if (Ready(configured))
+  QSettings const settings(SettingsFile(), QSettings::IniFormat);
+  auto const root = settings.value(kRoot).toString();
+  auto const fallback = Under(InternalRoot())[Index(kind)];
+  if (!root.isEmpty() && !Ready(root))
+    return fallback;
+  auto const configured = ConfiguredPaths(settings)[Index(kind)];
+  auto const info = QFileInfo(configured);
+  if (Ready(configured) || (!root.isEmpty() && !info.exists() && !info.isSymLink()))
     return configured;
-  auto const fallback = DefaultPath(kind);
-  if (kind == Kind::Voices && configured.isEmpty() && !QFileInfo::exists(fallback))
-  {
-    // Older versions also moved the voice-packs subfolder when moving maps to a card.
-    auto const legacy = QDir(ActivePath(Kind::Maps)).filePath("voice-packs");
-    if (Ready(legacy))
-      return legacy;
-  }
   return fallback;
 }
 
-QString Destination(Kind kind, QString const & parent)
+QString Destination(QString const & parent)
 {
   auto const path = parent.startsWith("file:") ? QUrl(parent).toLocalFile() : parent;
   if (path.isEmpty() || !QDir::isAbsolutePath(path))
@@ -266,8 +383,11 @@ QString Destination(Kind kind, QString const & parent)
   auto const home = QFileInfo(QDir::homePath()).canonicalFilePath();
   if (!Ready(canonical) || (!Contains(home, canonical) && !Contains("/run/media", canonical)))
     return {};
-  return QDir(canonical).filePath(StorageKeys(kind).folder);
+  return canonical == SelectedRoot() || QFileInfo(canonical).fileName() == kFolder
+         ? canonical : QDir(canonical).filePath(kFolder);
 }
+
+bool IsAvailable(QString const & root) { return Ready(root); }
 
 bool EnsureDirectory(QString const & path)
 {
@@ -284,57 +404,52 @@ bool EnsureDirectory(QString const & path)
 bool HasPendingMove()
 {
   QSettings const settings(SettingsFile(), QSettings::IniFormat);
-  for (auto kind : kKinds)
-    if (!settings.value(StorageKeys(kind).pending).toString().isEmpty())
-      return true;
-  return false;
+  return !settings.value(kPendingRoot).toString().isEmpty() ||
+         std::any_of(kLegacyKeys.cbegin(), kLegacyKeys.cend(), [&](LegacyKeys const & keys)
+         { return !settings.value(keys.pending).toString().isEmpty(); });
 }
 
-bool ScheduleMove(Kind kind, QString const & path)
+bool ScheduleMove(QString const & root)
 {
-  if (path.isEmpty() || !QDir::isAbsolutePath(path) || QDir::cleanPath(path) != path)
-    return false;
-  auto const from = ActivePath(kind);
-  if (path == from)
-    return true;
-  if (Contains(path, from) || Contains(from, path))
-    return false;
-  for (auto other : kKinds)
-  {
-    if (other == kind)
-      continue;
-    auto const used = ActivePath(other);
-    // The existing phone default nests voice-packs inside the map root, which excludes them explicitly.
-    if (other == Kind::Maps && kind == Kind::Voices && path == DefaultPath(kind) && used == DefaultPath(other))
-      continue;
-    if (other == Kind::Voices && kind == Kind::Maps && used == DefaultPath(other) && path == DefaultPath(kind))
-      continue;
-    if (Contains(used, path) || Contains(path, used))
-      return false;
-  }
-  if (!EnsureDirectory(path))
+  if (root.isEmpty() || !QDir::isAbsolutePath(root) || QDir::cleanPath(root) != root)
     return false;
   QSettings settings(SettingsFile(), QSettings::IniFormat);
-  settings.setValue(StorageKeys(kind).pending, path);
+  auto const from = ConfiguredPaths(settings);
+  if (!SourceStoragePresent(settings, from) || !SafeTargets(from, Under(root)) ||
+      !EnsureDirectory(root))
+    return false;
+  settings.setValue(kPendingRoot, root);
   settings.sync();
   return settings.status() == QSettings::NoError;
 }
 
-bool ApplyPendingMoves(std::function<void(double)> const & progress)
+bool ApplyPendingMove(std::function<void(double)> const & progress)
 {
   QSettings settings(SettingsFile(), QSettings::IniFormat);
-  bool success = true;
-  for (auto kind : kKinds)
+  auto const root = settings.value(kPendingRoot).toString();
+  auto const from = ConfiguredPaths(settings);
+  auto to = root.isEmpty() ? from : Under(root);
+  if (root.isEmpty())
   {
-    auto const keys = StorageKeys(kind);
-    auto const target = settings.value(keys.pending).toString();
-    if (target.isEmpty())
-      continue;
-    success = Move(kind, settings, target, progress) && success;
-    settings.remove(keys.pending);
-    settings.sync();
+    for (auto kind : kKinds)
+    {
+      auto const i = Index(kind);
+      auto const target = settings.value(kLegacyKeys[i].pending).toString();
+      if (!target.isEmpty())
+        to[i] = target;
+    }
+    if (from == to)
+    {
+      ClearPending(settings);
+      settings.sync();
+      return settings.status() == QSettings::NoError;
+    }
   }
-  return success && settings.status() == QSettings::NoError;
+  if (Move(settings, root, from, to, progress))
+    return true;
+  ClearPending(settings);
+  settings.sync();
+  return false;
 }
 }
 }

@@ -1,12 +1,12 @@
-# AtlasFish 0.5.4-9
+# AtlasFish 0.5.4-10
 
 English Cori is now a separate download in **Settings → Voice and audio**.
 Visual guidance works immediately. Download English or another road voice to
 enable offline speech, or use a compatible installed system voice.
 
-In **Settings → Map and display**, choose separate phone folders or microSD
-locations for maps, voice packs and offline transport data. AtlasFish moves the
-selected library when it restarts and keeps the source files if a copy fails.
+In **Settings → Map and display → Offline storage**, choose phone storage, a
+folder on the phone, or a mounted memory card. AtlasFish moves maps, voice packs
+and offline transport together on restart and keeps the originals if a copy fails.
 
 AtlasFish reconnects if the system location provider stops delivering fresh fixes.
 Live guidance uses a recent fix with measured accuracy. Approximate fixes can

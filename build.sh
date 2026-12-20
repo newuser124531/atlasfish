@@ -58,7 +58,7 @@ cmake -S source -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PRE
 if command -v qmllint >/dev/null 2>&1; then
   echo 'Checking QML with SDK qmllint (syntax and import diagnostics):'
   qmllint "$WORK/source/sailfish/qml/comaps.qml"
-  for qml in DrivingOverviewPage.qml InterfaceLanguagePage.qml MapPage.qml MapsPage.qml NavigationBottomPanel.qml NavigationTopPanel.qml OnlineTransitPanel.qml RoutePanel.qml SailNavVoicePage.qml SearchPage.qml; do
+  for qml in DrivingOverviewPage.qml InterfaceLanguagePage.qml MapPage.qml MapsPage.qml NavigationBottomPanel.qml NavigationTopPanel.qml OfflineBoardsPage.qml OnlineTransitPanel.qml RoutePanel.qml SailNavVoicePage.qml SearchPage.qml SettingsPage.qml StoragePage.qml; do
     qmllint "$WORK/source/sailfish/qml/pages/$qml"
   done
 fi

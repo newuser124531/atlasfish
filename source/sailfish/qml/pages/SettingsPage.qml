@@ -105,17 +105,9 @@ Page {
                 onClicked: appSettings.transliteration = !checked
             }
             ValueButton {
-                label: appInfo.localized("maps_storage")
+                label: appInfo.localized("cmf_storage_title")
                 value: mapsStorage.currentName
                 onClicked: pageStack.push(Qt.resolvedUrl("StoragePage.qml"))
-            }
-            ValueButton {
-                label: appInfo.localized("cmf_storage_voices")
-                onClicked: pageStack.push(Qt.resolvedUrl("StoragePage.qml"), { storageKind: 1 })
-            }
-            ValueButton {
-                label: appInfo.localized("cmf_storage_transit")
-                onClicked: pageStack.push(Qt.resolvedUrl("StoragePage.qml"), { storageKind: 2 })
             }
             ValueButton {
                 label: appInfo.localized("backup_automatic")

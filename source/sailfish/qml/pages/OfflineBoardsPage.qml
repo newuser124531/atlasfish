@@ -38,7 +38,15 @@ Page {
                 id: packBox; width: parent.width; label: "Timetable pack"; currentIndex: Math.max(0,page.packs.indexOf(page.preferredPack))
                 menu: ContextMenu { Repeater { model: page.packs; MenuItem { text: modelData } } }
             }
-            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: page.packs.length?"Installed local packs remain available without a connection. Import updated packs before their coverage ends.":"No packs installed. Use pack_gtfs.py and install-pack.sh on your Mac. Files are read from Documents/AtlasFish/Transport."; wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeSmall }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                text: page.packs.length ? "Installed local packs remain available without a connection. Import updated packs before their coverage ends."
+                                        : page.planner ? appInfo.localized("cmf_storage_timetable_folder", [page.planner.localPackDirectory()]) : ""
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+            }
             Button { anchors.horizontalCenter: parent.horizontalCenter; text: "Refresh installed packs"; onClicked: {page.packs=page.planner.localPacks();page.rows=[]} }
             Row {
                 x: Theme.horizontalPageMargin; width: parent.width-2*x; spacing: Theme.paddingSmall

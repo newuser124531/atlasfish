@@ -8,7 +8,6 @@
 #include "sailfish/offline_storage.hpp"
 
 #include "map/framework.hpp"
-#include "platform/platform.hpp"
 #include "storage/storage.hpp"
 
 #include <QDir>
@@ -18,19 +17,6 @@
 
 namespace sailfish
 {
-namespace
-{
-using offline_storage::Kind;
-
-QString CurrentPath(int storage)
-{
-  auto const kind = static_cast<Kind>(storage);
-  if (kind == Kind::Maps)
-    return QDir::cleanPath(QString::fromStdString(GetPlatform().WritableDir()));
-  return offline_storage::ActivePath(kind);
-}
-}  // namespace
-
 bool MapsStorage::s_moveFailed = false;
 
 MapsStorage::MapsStorage(Framework & framework, QObject * parent) : QObject(parent), m_framework(framework) {}
@@ -42,45 +28,40 @@ bool MapsStorage::HasPendingMove()
 
 QString MapsStorage::ApplyPendingMove(std::function<void(double)> const & progress)
 {
-  s_moveFailed = !offline_storage::ApplyPendingMoves(progress);
-  return offline_storage::ActivePath(Kind::Maps);
+  s_moveFailed = !offline_storage::ApplyPendingMove(progress);
+  return offline_storage::ActivePath(offline_storage::Kind::Maps);
 }
 
 QVariantList MapsStorage::locations() const
 {
-  return locationsFor(Maps);
-}
-
-QVariantList MapsStorage::locationsFor(int storage) const
-{
-  if (storage < Maps || storage > Transit)
-    return {};
-  auto const kind = static_cast<Kind>(storage);
-  auto const current = CurrentPath(storage);
-  auto const phone = offline_storage::DefaultPath(kind);
+  auto const current = currentFolder();
   QVariantList result;
-  auto const add = [&](QString const & path, QString const & name, QStorageInfo const & volume)
+  auto const add = [&](QString const & path, QString const & name, QString const & details)
   {
-    auto const details = volume.isReady() ?
-        Localized("maps_storage_free_size", {FormatSize(volume.bytesAvailable()), FormatSize(volume.bytesTotal())}) :
-        path;
     result.append(QVariantMap{{"path", path}, {"name", name}, {"details", details}, {"current", path == current}});
   };
+  auto const space = [](QStorageInfo const & volume)
+  {
+    return volume.isReady() ?
+        Localized("maps_storage_free_size", {FormatSize(volume.bytesAvailable()), FormatSize(volume.bytesTotal())}) :
+        QString();
+  };
 
-  add(phone, Localized("maps_storage_internal"), QStorageInfo(QDir::homePath()));
+  add(offline_storage::InternalRoot(), Localized("maps_storage_internal"), space(QStorageInfo(QDir::homePath())));
   for (auto const & volume : QStorageInfo::mountedVolumes())
   {
     if (!volume.isValid() || !volume.isReady() || volume.isReadOnly() || !volume.rootPath().startsWith("/run/media/"))
       continue;
     auto const label = Localized("maps_storage_removable");
     auto const name = volume.name().isEmpty() ? label : label + " (" + volume.name() + ")";
-    auto const path = kind == Kind::Maps ? volume.rootPath() + "/atlasfish"
-                                         : offline_storage::Destination(kind, volume.rootPath());
+    auto const path = offline_storage::Destination(volume.rootPath());
     if (!path.isEmpty())
-      add(path, name, volume);
+      add(path, name, space(volume));
   }
-  if (std::none_of(result.cbegin(), result.cend(), [](QVariant const & item) { return item.toMap().value("current").toBool(); }))
-    add(current, current, QStorageInfo(current));
+  if (!current.isEmpty() && std::none_of(result.cbegin(), result.cend(), [](QVariant const & item)
+      { return item.toMap().value("current").toBool(); }))
+    add(current, current, offline_storage::IsAvailable(current) ? space(QStorageInfo(current)) :
+                                                                  Localized("cmf_storage_unavailable"));
   return result;
 }
 
@@ -98,36 +79,34 @@ QString MapsStorage::currentName() const
     if (map.value("current").toBool())
       return map.value("name").toString();
   }
-  return CurrentPath(Maps);
+  return Localized("cmf_storage_separate");
+}
+
+QString MapsStorage::currentFolder() const
+{
+  return offline_storage::SelectedRoot();
 }
 
 bool MapsStorage::moveTo(QString const & path)
 {
-  return moveToLocation(Maps, path);
-}
-
-bool MapsStorage::moveToLocation(int storage, QString const & path)
-{
-  for (auto const & location : locationsFor(storage))
+  for (auto const & location : locations())
   {
     auto const choice = location.toMap();
     if (choice.value("path").toString() == path)
-      return choice.value("current").toBool() || Schedule(storage, path);
+      return choice.value("current").toBool() || Schedule(path);
   }
   return false;
 }
 
-bool MapsStorage::moveToFolder(int storage, QString const & folder)
+bool MapsStorage::moveToFolder(QString const & folder)
 {
-  if (storage < Maps || storage > Transit)
-    return false;
-  auto const path = offline_storage::Destination(static_cast<Kind>(storage), folder);
-  return !path.isEmpty() && (path == CurrentPath(storage) || Schedule(storage, path));
+  auto const path = offline_storage::Destination(folder);
+  return !path.isEmpty() && (path == currentFolder() || Schedule(path));
 }
 
-bool MapsStorage::Schedule(int storage, QString const & path)
+bool MapsStorage::Schedule(QString const & path)
 {
-  if (m_movePending || !offline_storage::ScheduleMove(static_cast<Kind>(storage), path))
+  if (m_movePending || !offline_storage::ScheduleMove(path))
     return false;
   m_movePending = true;
   emit changed();

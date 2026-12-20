@@ -55,8 +55,8 @@ Page {
                 onClicked: pageStack.push(Qt.resolvedUrl("VoicePackDetailPage.qml"), {routing: page.routing, code: page.suggestedDownload.code})
             }
             ValueButton {
-                label: appInfo.localized("cmf_storage_voices")
-                onClicked: pageStack.push(Qt.resolvedUrl("StoragePage.qml"), {storageKind: 1})
+                label: appInfo.localized("cmf_storage_title")
+                onClicked: pageStack.push(Qt.resolvedUrl("StoragePage.qml"))
             }
             SailNavAction {
                 x: Theme.horizontalPageMargin

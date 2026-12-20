@@ -77,7 +77,7 @@ void SetDefaultSurfaceFormat()
 
 // The copy can take minutes, e.g. to a slow memory card, so its progress is shown meanwhile. Without text: the
 // strings come from the platform, which may only start once the maps folder is known.
-QString MoveMaps()
+QString MoveDownloads()
 {
   if (!sailfish::MapsStorage::HasPendingMove())
     return sailfish::MapsStorage::ApplyPendingMove([](double) {});
@@ -105,7 +105,7 @@ void SetupPlatform()
 {
   // Platform reads these on first use; the defaults match the installed RPM layout and Sailjail.
   SetEnvIfUnset("MWM_RESOURCES_DIR", SailfishApp::pathTo(QStringLiteral("data")).toLocalFile());
-  QString writableDir = MoveMaps();
+  QString writableDir = MoveDownloads();
   if (writableDir.isEmpty())
     writableDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
   QDir().mkpath(writableDir);

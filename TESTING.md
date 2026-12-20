@@ -8,7 +8,7 @@
 - While parked outdoors, start guidance and switch off location in the Sailfish settings. Check that the live speed and turn instructions give way to a location status. Switch location on and return to AtlasFish. Check that the position and guidance resume for the same destination.
 - Restart the app with location enabled and open the map without starting a route. Check that the position arrives without pressing the location button. Start a track recording, go to Home, and check that recording continues once a live position is available.
 - With a fresh install and no voice packs, check that a driving route starts and shows turn instructions. Open **Settings → Voice and audio**, download and preview English Cori, then select another installed road voice. Check that fallback to English requires Cori to be installed and that mute suppresses prompts.
-- Move maps, voices and offline transport data separately to a chosen phone folder or microSD card. Restart after each change and check the destination and existing downloads. Test moving back to phone storage, starting with the card removed, and recovering after reinserting it.
+- On an upgrade from separate folders, select a common folder in **Settings → Map and display → Offline storage** and restart. In airplane mode, open a downloaded map, play a downloaded voice and open an offline timetable. Move the same files to microSD and back to phone storage. With the card removed, check that a move is refused and restart with the card reinserted to recover access.
 
 Record the application version, package checksum, device, Sailfish OS version,
 map/data versions and tested scenarios. Use synthetic journeys and account data

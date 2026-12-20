@@ -966,6 +966,11 @@ void TransitPlanner::clearPersonalPlace(QString const & key)
   emit changed();
 }
 
+QString TransitPlanner::localPackDirectory() const
+{
+  return LocalPackDir();
+}
+
 QStringList TransitPlanner::localPacks() const
 {
   QDir dir(LocalPackDir());

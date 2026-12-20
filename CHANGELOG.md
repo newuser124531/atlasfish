@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4-10
+
+- Choose one folder for maps, voices and offline transport. AtlasFish checks every copy before switching locations, including when upgrading from separate folders.
+
 ## 0.5.4-9
 
 - Make the English Cori voice an optional, verified download. The speech runtime stays installed, and visual navigation works without a voice pack.

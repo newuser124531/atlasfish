@@ -86,6 +86,7 @@ public:
   Q_INVOKABLE void setDefaultPreferences(QVariantMap const & prefs);
   Q_INVOKABLE void resetPreferences();
   Q_INVOKABLE QStringList localPacks() const;
+  Q_INVOKABLE QString localPackDirectory() const;
   bool packBusy() const { return !m_packReply.isNull() || m_packConverting; }
   QString packMessage() const { return m_packMessage; }
   Q_INVOKABLE void downloadPack(QString const & key);

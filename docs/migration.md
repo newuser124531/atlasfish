@@ -33,9 +33,11 @@ Re-create saved addresses and preferences. Complete or back up pending
 OpenStreetMap edits separately.
 
 Compatible regional transport packs can be copied from the earlier application's
-Transport and Networks folders under Documents into the corresponding AtlasFish
-folders. Preserve their directory structure and check coverage after import.
-Optional voices use separate application storage and may need downloading again.
+`Transport` and `Networks` folders into `offline-transit` in the AtlasFish folder
+shown under **Settings → Map and display → Offline storage**. Preserve their
+directory structure and check coverage after import. Optional voices may need
+downloading again. AtlasFish moves its own packs together with maps when you change
+its offline storage folder.
 
 ## Accounts
 

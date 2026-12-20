@@ -8180,15 +8180,25 @@
     ur = AtlasFish کھلی ہونے پر اپ ڈیٹس وائی فائی کے ذریعے شروع ہوتی ہیں۔
     vi = Bản cập nhật bắt đầu qua Wi-Fi khi AtlasFish đang mở.
 
-  [cmf_storage_voices]
-    en = Voice storage
-    es = Almacenamiento de voces
-    pt = Armazenamento de vozes
+  [cmf_storage_title]
+    en = Offline storage
+    es = Almacenamiento sin conexión
+    pt = Armazenamento offline
 
-  [cmf_storage_transit]
-    en = Offline transport storage
-    es = Almacenamiento de transporte sin conexión
-    pt = Armazenamento de transportes offline
+  [cmf_storage_separate]
+    en = Separate folders
+    es = Carpetas separadas
+    pt = Pastas separadas
+
+  [cmf_storage_unavailable]
+    en = Folder unavailable. Reconnect its storage and restart AtlasFish.
+    es = Carpeta no disponible. Vuelve a conectar el almacenamiento y reinicia AtlasFish.
+    pt = Pasta indisponível. Volte a ligar o armazenamento e reinicie o AtlasFish.
+
+  [cmf_storage_timetable_folder]
+    en = No timetables installed. Copy a compatible timetable into %@.
+    es = No hay horarios instalados. Copia un horario compatible en %@.
+    pt = Não há horários instalados. Copie um horário compatível para %@.
 
   [cmf_storage_choose_folder]
     en = Choose folder
@@ -8196,9 +8206,9 @@
     pt = Escolher pasta
 
   [cmf_storage_summary]
-    en = Choose a phone folder or a mounted memory card. AtlasFish moves the existing downloads when it restarts.
-    es = Elige una carpeta del teléfono o una tarjeta de memoria montada. AtlasFish mueve las descargas existentes al reiniciar.
-    pt = Escolha uma pasta do telefone ou um cartão de memória montado. O AtlasFish move as transferências existentes ao reiniciar.
+    en = Store maps, voices and offline transport together. AtlasFish uses an atlasfish-downloads folder in any custom location. Existing downloads move on restart.
+    es = Guarda juntos los mapas, las voces y el transporte sin conexión. AtlasFish usa una carpeta atlasfish-downloads en la ubicación que elijas. Las descargas se mueven al reiniciar.
+    pt = Guarde mapas, vozes e dados de transportes offline na mesma pasta. O AtlasFish usa uma pasta atlasfish-downloads na localização escolhida. As transferências são movidas ao reiniciar.
 
   [cmf_storage_move]
     en = Move offline downloads
@@ -8206,9 +8216,9 @@
     pt = Mover transferências offline
 
   [cmf_storage_move_error]
-    en = Could not move the downloads. Check that the folder is writable and has space. The originals are kept if a move fails.
-    es = No se pudieron mover las descargas. Comprueba que la carpeta tiene espacio y permite escritura. Si falla el traslado, se conservan los originales.
-    pt = Não foi possível mover as transferências. Verifique se pode escrever na pasta e se há espaço. Se a transferência falhar, os originais são conservados.
+    en = Could not move the downloads. Reconnect any previous storage and check that the destination is writable and has space. Your original files are kept.
+    es = No se pudieron mover las descargas. Vuelve a conectar el almacenamiento anterior y comprueba que el destino tiene espacio y permite escritura. Se conservan los archivos originales.
+    pt = Não foi possível mover as transferências. Volte a ligar o armazenamento anterior e verifique se a pasta de destino tem espaço e permite escrita. Os ficheiros originais são conservados.
 
   [cmf_storage_restart]
     en = Close and reopen AtlasFish to move the downloads.

@@ -8,36 +8,28 @@ import "SailNavStyle.js" as Style
 import "notices.js" as Toast
 
 Page {
-    id: page
-    property int storageKind: 0
-    property var storageLocations: []
-    readonly property string storageTitle: appInfo.localized(storageKind === 0 ? "maps_storage"
-                                                            : storageKind === 1 ? "cmf_storage_voices" : "cmf_storage_transit")
-    function refreshLocations() { storageLocations = mapsStorage.locationsFor(storageKind) }
     Rectangle { anchors.fill:parent; z:-1; color:Style.surface(Theme.colorScheme===Theme.LightOnDark) }
     palette.primaryColor:Style.ink(Theme.colorScheme===Theme.LightOnDark)
     palette.secondaryColor:Style.muted(Theme.colorScheme===Theme.LightOnDark)
     palette.highlightColor:Style.accent(Theme.colorScheme===Theme.LightOnDark)
     palette.secondaryHighlightColor:Style.accent(Theme.colorScheme===Theme.LightOnDark)
     allowedOrientations: Orientation.All
-    // The maps move on the next start.
+    // Downloads move on the next start.
     backNavigation: !mapsStorage.movePending
     showNavigationIndicator: backNavigation
     onStatusChanged: if (status === PageStatus.Activating) mapsStorage.refresh()
-    Component.onCompleted: refreshLocations()
-    Connections { target: mapsStorage; onChanged: page.refreshLocations() }
 
     SilicaListView {
         id: listView
         anchors.fill: parent
         visible: !mapsStorage.movePending
-        model: page.storageLocations
+        model: mapsStorage.locations
 
         header: Column {
             width: listView.width
 
             PageHeader {
-                title: page.storageTitle
+                title: appInfo.localized("cmf_storage_title")
             }
             PageLabel {
                 text: appInfo.localized("cmf_storage_summary")
@@ -45,8 +37,15 @@ Page {
                 color: Theme.secondaryHighlightColor
                 bottomPadding: Theme.paddingLarge
             }
+            PageLabel {
+                visible: text.length > 0
+                text: mapsStorage.currentFolder
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                bottomPadding: Theme.paddingMedium
+            }
             DetailItem {
-                visible: page.storageKind === 0
                 label: appInfo.localized("maps_storage_downloaded")
                 value: mapsStorage.downloadedSize
             }
@@ -67,7 +66,7 @@ Page {
                     return
                 var path = modelData.path
                 remorseAction(appInfo.localized("cmf_storage_move"), function() {
-                    if (!mapsStorage.moveToLocation(page.storageKind, path))
+                    if (!mapsStorage.moveTo(path))
                         Toast.showLong(appInfo.localized("cmf_storage_move_error"))
                 })
             }
@@ -122,7 +121,7 @@ Page {
         id: folderPicker
         FolderPickerPage {
             dialogTitle: appInfo.localized("cmf_storage_choose_folder")
-            onSelectedPathChanged: if (selectedPath && !mapsStorage.moveToFolder(page.storageKind, selectedPath))
+            onSelectedPathChanged: if (selectedPath && !mapsStorage.moveToFolder(selectedPath))
                 Toast.showLong(appInfo.localized("cmf_storage_move_error"))
         }
     }

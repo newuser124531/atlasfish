@@ -29,4 +29,4 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-storage-') as path:
                     *qt_flags, '-o', str(binary)], check=True)
     subprocess.run([str(binary)], check=True, env={**os.environ, 'HOME': str(home),
                    'XDG_CONFIG_HOME': str(config), 'XDG_DATA_HOME': str(root/'data')})
-print('Independent offline roots, verified copies, conflict recovery, remount and phone storage: PASS')
+print('Unified offline storage, legacy migration, conflict recovery, unavailable storage and return to phone: PASS')
