@@ -1,10 +1,17 @@
-# AtlasFish 0.5.4-10
+# AtlasFish 0.5.4-11
+
+AtlasFish uses one device location subscription for browsing, planning and guidance.
+It requires recent measured fixes for guidance and recording, keeps monitoring while
+guiding in the background, and reconnects when the provider stops delivering usable fixes.
+
+Settings and Storage use native Silica controls. The map controls and navigation
+overlays take their colours from the active Ambience and keep route information legible.
 
 English Cori is now a separate download in **Settings → Voice and audio**.
 Visual guidance works immediately. Download English or another road voice to
 enable offline speech, or use a compatible installed system voice.
 
-In **Settings → Map and display → Offline storage**, choose phone storage, a
+In **Settings → Storage**, choose phone storage, a
 folder on the phone, or a mounted memory card. AtlasFish moves maps, voice packs
 and offline transport together on restart and keeps the originals if a copy fails.
 

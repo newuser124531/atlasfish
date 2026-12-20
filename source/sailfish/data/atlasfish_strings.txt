@@ -8181,9 +8181,9 @@
     vi = Bản cập nhật bắt đầu qua Wi-Fi khi AtlasFish đang mở.
 
   [cmf_storage_title]
-    en = Offline storage
-    es = Almacenamiento sin conexión
-    pt = Armazenamento offline
+    en = Storage
+    es = Almacenamiento
+    pt = Armazenamento
 
   [cmf_storage_separate]
     en = Separate folders

@@ -1,6 +1,6 @@
 # Source provenance
 
-Reviewed on 13 December 2026 against native CoMaps Sailfish port revision
+Reviewed against native CoMaps Sailfish port revision
 `cf7624006685c2c9bd6c94937939e7267a477c10` (tag `v2026.11.29-2`).
 The port includes the CoMaps core and its inherited notices. Sources:
 [CoMaps](https://codeberg.org/comaps/comaps) and
@@ -8,19 +8,18 @@ The port includes the CoMaps core and its inherited notices. Sources:
 
 ## File-level results
 
-[provenance.tsv](provenance.tsv) inventories all 394 files in `source/`, with
+[provenance.tsv](provenance.tsv) inventories all 403 files in `source/`, with
 their SHA-256, classification and, where applicable, upstream path and Git blob.
 
 | Classification | Files | Meaning |
 |---|---:|---|
 | Unchanged upstream | 1 | `LICENSE`, byte-for-byte identical to the pinned port |
-| Modified upstream | 84 | Existing upstream files changed for AtlasFish |
-| Added by AtlasFish | 309 | Application modules, translations, artwork and build metadata at additional paths |
+| Modified upstream | 89 | Existing upstream files changed for AtlasFish |
+| Added by AtlasFish | 313 | Application modules, translations, artwork and build metadata at additional paths |
 
 Each modified upstream file now carries an explicit **Modified by AtlasFish
-contributors (2026)** notice. Original source contents were otherwise preserved
-by this correction; upstream copyright/licence headers and the complete upstream
-NOTICE text remain present. Core changes cover rendering, networking, language
+contributors (2026)** notice. The managed sources retain upstream copyright and
+licence headers and the complete upstream NOTICE text. Core changes cover rendering, networking, language
 selection and routing. Native application changes cover packaging, settings,
 maps, search, saved places, guidance and the QML interface.
 

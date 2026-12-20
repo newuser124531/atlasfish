@@ -254,6 +254,11 @@ int main(int argc, char ** argv) {
   assert(model.data(model.index(0), SearchModel::NameRole).toString() == "Work North");
   assert(!model.m_runTimer.isActive());
 
+  auto const runsBeforeClear = model.runs;
+  model.setQuery("  ");
+  assert(model.rowCount() == 0 && !model.m_runTimer.isActive() && !model.searching);
+  assert(model.runs == runsBeforeClear);
+
   SearchModel suggestions;
   notifier.NotifyChange();
   assert(!suggestions.m_runTimer.isActive());

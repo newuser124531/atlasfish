@@ -4,15 +4,9 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
-import "SailNavStyle.js" as Style
 import "notices.js" as Toast
 
 Page {
-    Rectangle { anchors.fill:parent; z:-1; color:Style.surface(Theme.colorScheme===Theme.LightOnDark) }
-    palette.primaryColor:Style.ink(Theme.colorScheme===Theme.LightOnDark)
-    palette.secondaryColor:Style.muted(Theme.colorScheme===Theme.LightOnDark)
-    palette.highlightColor:Style.accent(Theme.colorScheme===Theme.LightOnDark)
-    palette.secondaryHighlightColor:Style.accent(Theme.colorScheme===Theme.LightOnDark)
     allowedOrientations: Orientation.All
     // Downloads move on the next start.
     backNavigation: !mapsStorage.movePending
@@ -59,8 +53,7 @@ Page {
 
         delegate: ListItem {
             id: item
-            contentHeight: Theme.itemSizeMedium
-            highlighted: down || modelData.current
+            contentHeight: Math.max(Theme.itemSizeMedium, locationLabels.implicitHeight + 2 * Theme.paddingSmall)
             onClicked: {
                 if (modelData.current)
                     return
@@ -72,24 +65,35 @@ Page {
             }
 
             Column {
+                id: locationLabels
                 x: Theme.horizontalPageMargin
-                width: parent.width - 2 * x
+                width: parent.width - 2 * x - (selected.visible ? selected.width + Theme.paddingSmall : 0)
                 anchors.verticalCenter: parent.verticalCenter
 
                 Label {
                     width: parent.width
                     text: modelData.name
                     textFormat: Text.PlainText
-                    highlighted: item.highlighted
+                    color: modelData.current || item.highlighted ? Theme.highlightColor : Theme.primaryColor
                     truncationMode: TruncationMode.Fade
                 }
                 Label {
                     width: parent.width
                     text: modelData.details
                     textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
                     font.pixelSize: Theme.fontSizeSmall
                     color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
                 }
+            }
+            Icon {
+                id: selected
+                visible: modelData.current
+                anchors.right: parent.right
+                anchors.rightMargin: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                source: "image://theme/icon-s-accept"
+                color: Theme.highlightColor
             }
         }
 
@@ -107,7 +111,7 @@ Page {
             horizontalAlignment: Text.AlignHCenter
             text: appInfo.localized("cmf_storage_restart")
             wrapMode: Text.Wrap
-            color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
+            color: Theme.highlightColor
             font.pixelSize: Theme.fontSizeLarge
         }
         Button {

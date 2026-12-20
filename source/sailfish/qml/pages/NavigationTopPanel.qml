@@ -17,9 +17,10 @@ Item {
     // margin_half, as between the Android turn card, the turn after it, the speed limit and the lanes.
     readonly property real margin: 8 * androidDp
     readonly property real streetBottom: streetBar.visible ? streetBar.height : 0
-    // Readable on the ambience highlight color of the cards, which can be light or dark.
-    readonly property color cardTextColor: SailNavStyle.actionInk(Theme.colorScheme === Theme.LightOnDark)
-    readonly property color streetTextColor: SailNavStyle.ink(Theme.colorScheme === Theme.LightOnDark)
+    readonly property color surfaceColor: SailNavStyle.ambienceSurface(Theme.colorScheme === Theme.LightOnDark, Theme.highlightColor)
+    readonly property color turnColor: Qt.rgba(Theme.highlightColor.r, Theme.highlightColor.g, Theme.highlightColor.b, 1)
+    readonly property color cardTextColor: SailNavStyle.contrastInk(turnColor)
+    readonly property color streetTextColor: SailNavStyle.contrastInk(surfaceColor)
 
     height: locationBanner.visible ? locationBanner.height
                                    : Math.max(turnColumn.height, speedLimit.visible ? speedLimit.y + speedLimit.height : 0,
@@ -34,7 +35,7 @@ Item {
         width: parent.width
         height: locationLabel.height + 2 * Theme.paddingMedium
         radius: Theme.paddingMedium
-        color: SailNavStyle.surface(Theme.colorScheme === Theme.LightOnDark)
+        color: panel.surfaceColor
 
         Label {
             id: locationLabel
@@ -56,7 +57,7 @@ Item {
             width: 88 * androidDp
             height: turnContent.height + 2 * Theme.paddingMedium
             radius: Theme.paddingMedium
-            color: SailNavStyle.action(Theme.colorScheme === Theme.LightOnDark)
+            color: panel.turnColor
 
             Column {
                 id: turnContent
@@ -94,7 +95,7 @@ Item {
             width: 88 * androidDp
             height: 32 * androidDp
             radius: Theme.paddingSmall
-            color: SailNavStyle.action(Theme.colorScheme === Theme.LightOnDark)
+            color: panel.turnColor
 
             Icon {
                 anchors.centerIn: parent
@@ -128,7 +129,7 @@ Item {
         }
         height: streetRow.height + 2 * Theme.paddingMedium
         radius: Theme.paddingMedium
-        color: SailNavStyle.surface(Theme.colorScheme === Theme.LightOnDark)
+        color: panel.surfaceColor
         clip: true
 
         Row {
@@ -189,7 +190,7 @@ Item {
         width: lanesRow.width + 2 * Theme.paddingMedium
         height: visible ? Theme.iconSizeMedium + 2 * Theme.paddingSmall : 0
         radius: Theme.paddingMedium
-        color: SailNavStyle.action(Theme.colorScheme === Theme.LightOnDark)
+        color: panel.turnColor
 
         Row {
             id: lanesRow

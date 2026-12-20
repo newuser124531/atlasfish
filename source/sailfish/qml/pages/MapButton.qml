@@ -27,7 +27,7 @@ Rectangle {
     width: size
     height: size
     radius: square ? Theme.paddingMedium : width / 2
-    color: Style.surface(Theme.colorScheme === Theme.LightOnDark)
+    color: Style.ambienceSurface(Theme.colorScheme === Theme.LightOnDark, Theme.highlightColor)
     border.width: 1
     border.color: Style.outline(Theme.colorScheme === Theme.LightOnDark)
     opacity: enabled ? 1.0 : Theme.opacityLow

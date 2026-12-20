@@ -555,15 +555,16 @@ Page {
         }
         visible: page.navigating && !page.choosingPosition
         navigation: map.routing.navigation
-        locationStatus: map.locationLost ? appInfo.localized("cmf_ui_83") : ""
+        locationStatus: !map.locationLost ? "" : appInfo.localized(map.locationUnavailable
+                         ? "current_location_unknown_error_title" : "cmf_ui_83")
         androidDp: page.androidDp
         landscape: page.isLandscape
     }
 
     Column {
         id: discoveryBar
-        visible: !page.navigating && !page.onlineTransit && !page.choosingPosition && !page.fullscreen && !map.placePage.open && !map.routing.active
-                 && !map.routing.active && !map.placePage.open && !map.trackRecording
+        visible: !page.navigating && !page.onlineTransit && !page.choosingPosition && !page.fullscreen
+                 && !map.placePage.open && !map.routing.active && !map.trackRecording
         anchors {
             top: parent.top
             topMargin: page.topInset + page.buttonMargin
@@ -578,7 +579,7 @@ Page {
             width: parent.width
             height: Theme.itemSizeSmall
             radius: height / 2
-            color: SailNavStyle.surface(Theme.colorScheme === Theme.LightOnDark)
+            color: SailNavStyle.ambienceSurface(Theme.colorScheme === Theme.LightOnDark, Theme.highlightColor)
             border.color: SailNavStyle.outline(Theme.colorScheme === Theme.LightOnDark)
             border.width: 1
             Row {
@@ -589,16 +590,17 @@ Page {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Theme.itemSizeSmall
                     height: Theme.itemSizeSmall
-                    Image {
+                    Icon {
                         anchors.centerIn: parent
                         width: Theme.iconSizeMedium
                         height: width
-                        fillMode: Image.PreserveAspectFit
-                        source: "../../icons/branding/atlasfish.png"
+                        source: "image://theme/icon-m-search"
+                        color: SailNavStyle.ink(Theme.colorScheme === Theme.LightOnDark)
                     }
                 }
                 Label {
-                    width: parent.width - discoverySearchIcon.width - 2 * parent.spacing - Theme.itemSizeMedium
+                    width: parent.width - discoverySearchIcon.width - 2 * parent.spacing
+                           - (clearSearch.visible ? clearSearch.width : Theme.paddingMedium)
                     anchors.verticalCenter: parent.verticalCenter
                     text: search.query === "" ? appInfo.localized("cmf_where_to") : search.query
                     textFormat: Text.PlainText
@@ -609,12 +611,17 @@ Page {
             }
             MouseArea {
                 anchors.fill: parent
+                Accessible.role: Accessible.Button
+                Accessible.name: appInfo.localized("search")
                 onClicked: page.openSearch()
             }
-            Item {
+            IconButton {
+                id: clearSearch
+                visible: search.query !== ""
                 anchors.right:parent.right; anchors.verticalCenter:parent.verticalCenter; width:Theme.itemSizeMedium; height:parent.height
-                CmfIcon { name:search.query!==""?"close":"search"; width:Theme.iconSizeLarge; anchors.centerIn:parent }
-                MouseArea { anchors.fill:parent; Accessible.role:Accessible.Button; Accessible.name:search.query!==""?"Clear search":"Search"; onClicked:{if(search.query!=="")search.query="";else page.openSearch()} }
+                icon.source: "image://theme/icon-m-clear"
+                Accessible.name: appInfo.localized("clear")
+                onClicked: search.query = ""
             }
         }
 
@@ -804,7 +811,7 @@ Page {
 
             source: Qt.resolvedUrl("cmf-icons/" + (icons[map.myPositionMode] || "location") + ".svg")
             highlighted: map.myPositionMode === MapItem.Follow || map.myPositionMode === MapItem.FollowAndRotate
-            busy: map.myPositionMode === MapItem.PendingPosition
+            busy: map.myPositionMode === MapItem.PendingPosition && !map.locationUnavailable
             onClicked: map.switchMyPositionMode()
         }
     }

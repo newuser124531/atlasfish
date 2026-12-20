@@ -54,10 +54,6 @@ Page {
                 text: page.suggestedDownload ? appInfo.localized("download") + " · " + page.suggestedDownload.name : ""
                 onClicked: pageStack.push(Qt.resolvedUrl("VoicePackDetailPage.qml"), {routing: page.routing, code: page.suggestedDownload.code})
             }
-            ValueButton {
-                label: appInfo.localized("cmf_storage_title")
-                onClicked: pageStack.push(Qt.resolvedUrl("StoragePage.qml"))
-            }
             SailNavAction {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x

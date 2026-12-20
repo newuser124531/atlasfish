@@ -3,16 +3,9 @@
 
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import "SailNavStyle.js" as SailNav013Theme
 import app.atlasfish 1.0
 
 Page {
-    palette.primaryColor: SailNav013Theme.ink(Theme.colorScheme===Theme.LightOnDark)
-    palette.secondaryColor: SailNav013Theme.muted(Theme.colorScheme===Theme.LightOnDark)
-    palette.highlightColor: SailNav013Theme.accent(Theme.colorScheme===Theme.LightOnDark)
-    palette.secondaryHighlightColor: SailNav013Theme.accent(Theme.colorScheme===Theme.LightOnDark)
-
-    Rectangle { anchors.fill: parent; z: -1; color: SailNav013Theme.surface(Theme.colorScheme === Theme.LightOnDark) }
     id: page
 
     // MapItem.routing.
@@ -31,8 +24,8 @@ Page {
             id: column
             width: parent.width
 
-            SailNavHeader {
-                title: appInfo.localized("settings")
+            PageHeader {
+                title: appInfo.localized("cmf_ui_67")
             }
             ValueButton {
                 label: appInfo.localized("profile")
@@ -40,7 +33,7 @@ Page {
                 onClicked: pageStack.push(Qt.resolvedUrl("OsmAccountPage.qml"))
             }
 
-            SailNavSectionHeader {
+            SectionHeader {
                 text: appInfo.localized("prefs_group_general")
             }
             ComboBox {
@@ -103,11 +96,6 @@ Page {
                 automaticCheck: false
                 checked: appSettings.transliteration
                 onClicked: appSettings.transliteration = !checked
-            }
-            ValueButton {
-                label: appInfo.localized("cmf_storage_title")
-                value: mapsStorage.currentName
-                onClicked: pageStack.push(Qt.resolvedUrl("StoragePage.qml"))
             }
             ValueButton {
                 label: appInfo.localized("backup_automatic")
@@ -181,7 +169,7 @@ Page {
                 }
             }
 
-            SailNavSectionHeader {
+            SectionHeader {
                 text: appInfo.localized("prefs_group_route")
             }
             TextSwitch {
@@ -219,7 +207,7 @@ Page {
                 onClicked: pageStack.push(Qt.resolvedUrl("RoutingOptionsPage.qml"), { routing: routing, persistentDefaults:true })
             }
 
-            SailNavSectionHeader {
+            SectionHeader {
                 text: appInfo.localized("privacy")
             }
             TextSwitch {
@@ -237,7 +225,7 @@ Page {
                 onClicked: appSettings.onlinePostcodes = !checked
             }
 
-            SailNavSectionHeader {
+            SectionHeader {
                 text: appInfo.localized("prefs_group_information")
             }
             TextRow {

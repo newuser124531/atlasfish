@@ -18,6 +18,8 @@ Item {
     property real androidDp
     property bool recording
     property bool expanded
+    readonly property color surfaceColor: SailNavStyle.ambienceSurface(Theme.colorScheme === Theme.LightOnDark, Theme.highlightColor)
+    readonly property color timeColor: SailNavStyle.ambienceInk(Theme.highlightColor, surfaceColor)
     signal stopClicked()
     signal settingsClicked()
     signal voiceSettingsClicked()
@@ -36,7 +38,7 @@ Item {
     Rectangle {
         id: background
         anchors.fill: parent
-        color: SailNavStyle.surface(Theme.colorScheme === Theme.LightOnDark)
+        color: panel.surfaceColor
     }
 
     MouseArea {
@@ -112,7 +114,7 @@ Item {
                         id: hoursLabel
                         visible: (navigation.hoursLeft || 0) > 0
                         text: navigation.hoursLeft || ""
-                        color: Theme.highlightColor
+                        color: panel.timeColor
                         font.pixelSize: Theme.fontSizeExtraLarge
                         font.bold: true
                     }
@@ -120,19 +122,19 @@ Item {
                         visible: (navigation.hoursLeft || 0) > 0
                         anchors.baseline: hoursLabel.baseline
                         text: (navigation.hourUnits || "") + " "
-                        color: Theme.highlightColor
+                        color: panel.timeColor
                     }
                     Label {
                         id: minutesLabel
                         text: navigation.minutesLeft !== undefined ? navigation.minutesLeft : ""
-                        color: Theme.highlightColor
+                        color: panel.timeColor
                         font.pixelSize: Theme.fontSizeExtraLarge
                         font.bold: true
                     }
                     Label {
                         anchors.baseline: minutesLabel.baseline
                         text: navigation.minuteUnits || ""
-                        color: Theme.highlightColor
+                        color: panel.timeColor
                     }
                 }
                 Label {
@@ -157,7 +159,7 @@ Item {
             Rectangle {
                 width: parent.width * (navigation.progress || 0)
                 height: parent.height
-                color: Theme.highlightColor
+                color: panel.timeColor
             }
         }
 
@@ -165,19 +167,16 @@ Item {
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * x
             spacing: Theme.paddingSmall
-            SailNavAction {
+            Button {
                 id: overviewButton
                 visible: panel.routing.drivingSteps.length > 0
                 width: (parent.width - parent.spacing) / 2
                 text: appInfo.localized("cmf_driving_overview")
-                primary: false
                 onClicked: panel.overviewClicked()
             }
-            SailNavAction {
+            Button {
                 width: overviewButton.visible ? overviewButton.width : parent.width
                 text: appInfo.localized("navigation_stop_button")
-                destructive: true
-                primary: false
                 onClicked: panel.stopClicked()
             }
         }
@@ -235,14 +234,6 @@ Item {
                 icon.sourceSize: Qt.size(Theme.iconSizeMedium, Theme.iconSizeMedium)
                 Accessible.name: appInfo.localized(panel.recording ? "stop_track_recording" : "start_track_recording")
                 onClicked: panel.recordClicked()
-            }
-            // Stops without asking.
-            Button {
-                anchors.verticalCenter: parent.verticalCenter
-                text: appInfo.localized("navigation_stop_button")
-                backgroundColor: "#f51e30"
-                color: Theme.lightPrimaryColor
-                onClicked: panel.stopClicked()
             }
         }
     }

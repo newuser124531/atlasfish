@@ -24,9 +24,8 @@
 
 class Framework;
 class QCompass;
+class QtLocationService;
 class ScreenBase;
-
-class QGeoPositionInfoSource;
 
 namespace sailfish
 {
@@ -64,6 +63,7 @@ class MapItem
   // {address, coordinates, altitude, speed} for the app cover; empty without a position.
   Q_PROPERTY(QVariantMap positionInfo READ positionInfo NOTIFY positionInfoChanged)
   Q_PROPERTY(bool locationLost READ locationLost NOTIFY locationLostChanged)
+  Q_PROPERTY(bool locationUnavailable READ locationUnavailable NOTIFY locationUnavailableChanged)
   Q_PROPERTY(bool transitGuiding READ transitGuiding WRITE setTransitGuiding NOTIFY transitGuidingChanged)
   Q_PROPERTY(QVariantMap transitPosition READ transitPosition NOTIFY transitPositionChanged)
   Q_PROPERTY(QVariantMap planningPosition READ planningPosition NOTIFY transitPositionChanged)
@@ -173,6 +173,7 @@ public:
   QString recordingSummary() const { return m_recordingSummary; }
   QVariantMap positionInfo() const { return m_positionInfo; }
   bool locationLost() const { return m_locationLost; }
+  bool locationUnavailable() const { return m_locationUnavailable; }
   bool simulatingLocation() const { return m_simulationTimer.isActive(); }
   void setSimulatingLocation(bool simulating);
   QVariantMap recordingElevation() const { return m_recordingElevation; }
@@ -197,6 +198,7 @@ signals:
   void recordingStatsChanged();
   void positionInfoChanged();
   void locationLostChanged();
+  void locationUnavailableChanged();
   void transitGuidingChanged();
   void transitPositionChanged();
   void transitRouteTapped(int index);
@@ -235,8 +237,9 @@ private:
   // Location runs for recording and guidance, and in the foreground while the position is on.
   void UpdateLocationService();
   void ReconnectLocation();
+  void StopLocationService();
   void InvalidateLocation();
-  void StopPlanningLocation();
+  void SetLocationUnavailable(bool unavailable);
   void OnCompassReading();
   // Auto-downloads the map of the region the user is in.
   void OnCurrentCountryChanged(std::string const & countryId);
@@ -257,7 +260,7 @@ private:
   Framework & m_framework;
   std::unique_ptr<qt::common::QtOGLContextFactory> m_contextFactory;
   std::unique_ptr<gui::Skin> m_skin;
-  std::unique_ptr<location::LocationService> m_locationService;
+  std::unique_ptr<QtLocationService> m_locationService;
   std::unique_ptr<PlacePage> m_placePage;
   std::unique_ptr<Routing> m_routing;
   bool m_choosingPosition = false;
@@ -275,20 +278,21 @@ private:
   qreal m_rightInset = 0;
   bool m_inBackground = false;
   bool m_locationActive = false;
+  bool m_liveLocation = false;
+  bool m_preciseLocation = false;
   // The renderer can switch to its no-position mode when a fix is lost. Keep listening if location was requested.
   bool m_keepMapLocation = false;
-  static constexpr int kLocationRetryMs = 45000;
+  static constexpr int kLocationRetryMs = 60000;
   QTimer m_locationRetry;
   QTimer m_locationExpiry;
   int m_locationRetryDelayMs = kLocationRetryMs;
-  bool m_locationRetryBlocked = false;
+  bool m_locationUnavailable = false;
   double m_lastLocationStamp = 0;
   bool m_locationErrorShown = false;
   bool m_locationLost = true;
   bool m_transitGuiding = false;
   QVariantMap m_transitPosition;
   QVariantMap m_planningPosition;
-  QGeoPositionInfoSource * m_planningSource = nullptr;
   QTimer m_planningRequest;
   QVariantList m_transitRoutes;
   QVariantList m_transitProjection;
@@ -315,6 +319,7 @@ private:
   QVariantMap m_recordingElevation;
   std::string m_currentCountryId;
   QVariantMap m_currentCountry;
+  QTimer m_countryProgress;
   int m_storageSlot = 0;
 };
 }  // namespace sailfish

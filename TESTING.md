@@ -8,7 +8,17 @@
 - While parked outdoors, start guidance and switch off location in the Sailfish settings. Check that the live speed and turn instructions give way to a location status. Switch location on and return to AtlasFish. Check that the position and guidance resume for the same destination.
 - Restart the app with location enabled and open the map without starting a route. Check that the position arrives without pressing the location button. Start a track recording, go to Home, and check that recording continues once a live position is available.
 - With a fresh install and no voice packs, check that a driving route starts and shows turn instructions. Open **Settings → Voice and audio**, download and preview English Cori, then select another installed road voice. Check that fallback to English requires Cori to be installed and that mute suppresses prompts.
-- On an upgrade from separate folders, select a common folder in **Settings → Map and display → Offline storage** and restart. In airplane mode, open a downloaded map, play a downloaded voice and open an offline timetable. Move the same files to microSD and back to phone storage. With the card removed, check that a move is refused and restart with the card reinserted to recover access.
+- Test acquisition outdoors from a cold start, and repeat before and after a loss of signal while guiding. Compare time to the first usable fix on the same phone and ensure that an approximate network position never drives a turn prompt or a track point.
+- Start guidance or recording, go to the Sailfish cover, then reopen the app. Check that fixes continue during the activity and that idle map browsing pauses location on the cover.
+- Switch between light and dark Ambiences with different highlight colours. Check map controls, street names, the next turn, arrival time and Settings in portrait and landscape.
+- On an upgrade from separate folders, select a common folder in **Settings → Storage** and restart. In airplane mode, open a downloaded map, play a downloaded voice and open an offline timetable. Move the same files to microSD and back to phone storage. With the card removed, check that a move is refused and restart with the card reinserted to recover access.
+
+Location has a single owner in `MapItem`. `QtLocationService` adapts Qt Positioning
+fixes, and `location_policy.hpp` defines the limits for accepting them. Map browsing
+requests a lower update frequency. Guidance, recovery and recording request one-second
+updates where supported. A fix that fails the guidance limits can still be used by
+trip planning if it meets the planning limits. Expiry and provider recovery use
+separate timers so a provider supplying only coarse fixes cannot keep old guidance active.
 
 Record the application version, package checksum, device, Sailfish OS version,
 map/data versions and tested scenarios. Use synthetic journeys and account data

@@ -208,7 +208,12 @@ void SearchModel::setQuery(QString const & query)
   if (query == m_query)
     return;
   m_query = query;
-  if (m_query.isEmpty() && m_hoursEpoch >= 0) { m_hoursEpoch = -1; emit hoursEpochChanged(); }
+  bool const hasQuery = !m_query.trimmed().isEmpty();
+  if (!hasQuery && m_hoursEpoch >= 0)
+  {
+    m_hoursEpoch = -1;
+    emit hoursEpochChanged();
+  }
   m_linkLocale.clear();
   // Retire the previous query before the debounce so its rows cannot be selected or restored.
   ++m_timestamp;
@@ -218,12 +223,12 @@ void SearchModel::setQuery(QString const & query)
   m_filteredResults->Clear();
   RebuildSavedResults();
   endResetModel();
-  SetSearching(!m_query.trimmed().isEmpty());
+  SetSearching(hasQuery);
   emit queryChanged();
-  if (m_query.isEmpty())
-    Run();
-  else
+  if (hasQuery)
     m_runTimer.start();
+  else
+    m_runTimer.stop();
 }
 
 QVariantList SearchModel::categories() const
@@ -509,7 +514,7 @@ void SearchModel::Run()
   m_filteredResults->Clear();
   RebuildSavedResults();
   endResetModel();
-  if (m_query.isEmpty())
+  if (m_query.trimmed().isEmpty())
   {
     SetSearching(false);
     return;

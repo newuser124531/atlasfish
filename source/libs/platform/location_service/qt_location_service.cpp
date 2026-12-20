@@ -3,70 +3,51 @@
 
 #include "platform/location_service/qt_location_service.hpp"
 
-#include "platform/location.hpp"
-
 #include "base/logging.hpp"
-
 #include "std/target_os.hpp"
 
 #include <QDateTime>
-#include <QGeoPositionInfoSource>
+#include <QVariant>
 
-#include <cmath>
+#include <algorithm>
 
 namespace
 {
-static location::GpsInfo gpsInfoFromQGeoPositionInfo(QGeoPositionInfo const & i, location::TLocationSource source)
+location::GpsInfo ToGpsInfo(QGeoPositionInfo const & position, location::TLocationSource source)
 {
-  location::GpsInfo info;
-  info.m_source = source;
-
-  info.m_latitude = i.coordinate().latitude();
-  info.m_longitude = i.coordinate().longitude();
-  if (i.coordinate().type() == QGeoCoordinate::Coordinate3D)
-    info.m_altitude = i.coordinate().altitude();
-  info.m_timestamp = i.timestamp().toMSecsSinceEpoch() / 1000.0;
-
-  if (i.hasAttribute(QGeoPositionInfo::HorizontalAccuracy))
-    info.m_horizontalAccuracy = static_cast<double>(i.attribute(QGeoPositionInfo::HorizontalAccuracy));
-
-  if (i.hasAttribute(QGeoPositionInfo::VerticalAccuracy))
-    info.m_verticalAccuracy = static_cast<double>(i.attribute(QGeoPositionInfo::VerticalAccuracy));
-
-  if (i.hasAttribute(QGeoPositionInfo::Direction))
-    info.m_bearing = static_cast<double>(i.attribute(QGeoPositionInfo::Direction));
-
-  if (i.hasAttribute(QGeoPositionInfo::GroundSpeed))
-    info.m_speed = static_cast<double>(i.attribute(QGeoPositionInfo::GroundSpeed));
-
-  return info;
+  auto const coordinate = position.coordinate();
+  location::GpsInfo fix;
+  fix.m_source = source;
+  fix.m_timestamp = position.timestamp().toMSecsSinceEpoch() / 1000.0;
+  fix.m_latitude = coordinate.latitude();
+  fix.m_longitude = coordinate.longitude();
+  if (position.hasAttribute(QGeoPositionInfo::HorizontalAccuracy))
+    fix.m_horizontalAccuracy = position.attribute(QGeoPositionInfo::HorizontalAccuracy);
+  if (coordinate.type() == QGeoCoordinate::Coordinate3D)
+  {
+    fix.m_altitude = coordinate.altitude();
+    if (position.hasAttribute(QGeoPositionInfo::VerticalAccuracy))
+      fix.m_verticalAccuracy = position.attribute(QGeoPositionInfo::VerticalAccuracy);
+  }
+  if (position.hasAttribute(QGeoPositionInfo::Direction))
+    fix.m_bearing = position.attribute(QGeoPositionInfo::Direction);
+  if (position.hasAttribute(QGeoPositionInfo::GroundSpeed))
+    fix.m_speed = position.attribute(QGeoPositionInfo::GroundSpeed);
+  return fix;
 }
 
-static location::TLocationError tLocationErrorFromQGeoPositionInfoError(QGeoPositionInfoSource::Error error)
+location::TLocationError ToLocationError(QGeoPositionInfoSource::Error error)
 {
-  location::TLocationError result = location::TLocationError::ENotSupported;
   switch (error)
   {
-  case QGeoPositionInfoSource::AccessError: result = location::TLocationError::EDenied; break;
-  case QGeoPositionInfoSource::ClosedError: result = location::TLocationError::EGPSIsOff; break;
-  case QGeoPositionInfoSource::NoError: result = location::TLocationError::ENoError; break;
+  case QGeoPositionInfoSource::AccessError: return location::EDenied;
+  case QGeoPositionInfoSource::ClosedError: return location::EGPSIsOff;
+  case QGeoPositionInfoSource::NoError: return location::ENoError;
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-  case QGeoPositionInfoSource::UpdateTimeoutError: result = location::TLocationError::ETimeout; break;
+  case QGeoPositionInfoSource::UpdateTimeoutError: return location::ETimeout;
 #endif
-  case QGeoPositionInfoSource::UnknownSourceError: result = location::TLocationError::EUnknown; break;
-  default: break;
+  default: return location::EUnknown;
   }
-  return result;
-}
-
-static location::TLocationSource qStringToTLocationSource(QString const & sourceName)
-{
-  // Qt 5 on Sailfish OS uses the GeoClue 1 plugin ("geoclue"). An undefined source makes GpsInfo invalid,
-  // which drops every fix.
-  if ("geoclue2" == sourceName || "geoclue" == sourceName)
-    return location::TLocationSource::EGeoClue2;
-
-  return location::TLocationSource::EUndefined;
 }
 }  // namespace
 
@@ -80,127 +61,105 @@ QtLocationService::QtLocationService(location::LocationObserver & observer, std:
 #else
   m_positionSource = QGeoPositionInfoSource::createSource(QString::fromStdString(sourceName), this);
 #endif
-
+#if defined(OMIM_OS_SAILFISH)
+  if (!m_positionSource)
+    m_positionSource = QGeoPositionInfoSource::createDefaultSource(this);
+#endif
   if (!m_positionSource)
   {
-    LOG(LWARNING, ("Failed to acquire QGeoPositionInfoSource from ", sourceName));
+    LOG(LWARNING, ("Location provider unavailable", sourceName));
     return;
   }
 
-  if (!connect(m_positionSource, &QGeoPositionInfoSource::positionUpdated, this, &QtLocationService::OnLocationUpdate))
-  {
-    LOG(LERROR, ("Failed to connect the signal:", "positionUpdated"));
-    return;
-  }
-
-  LOG(LDEBUG, ("Signal successfully connected:", "positionUpdated"));
-
+  connect(m_positionSource, &QGeoPositionInfoSource::positionUpdated, this, &QtLocationService::OnLocationUpdate);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
   auto const errorSignal = &QGeoPositionInfoSource::errorOccurred;
+  connect(m_positionSource, &QGeoPositionInfoSource::supportedPositioningMethodsChanged, this,
+          &QtLocationService::OnSupportedPositioningMethodsChanged);
 #else
   auto const errorSignal =
       static_cast<void (QGeoPositionInfoSource::*)(QGeoPositionInfoSource::Error)>(&QGeoPositionInfoSource::error);
 #endif
-  if (!connect(m_positionSource, errorSignal, this, &QtLocationService::OnErrorOccurred))
-  {
-    LOG(LERROR, ("Failed to connect the signal:", "errorOccurred"));
-    return;
-  }
-  LOG(LDEBUG, ("Signal successfully connected:", "errorOccurred"));
-
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-  if (!connect(m_positionSource, &QGeoPositionInfoSource::supportedPositioningMethodsChanged, this,
-               &QtLocationService::OnSupportedPositioningMethodsChanged))
-  {
-    LOG(LERROR, ("Failed to connect the signal:", "supportedPositioningMethodsChanged"));
-    return;
-  }
-  LOG(LDEBUG, ("Signal successfully connected:", "supportedPositioningMethodsChanged"));
-#endif
-
-  m_positionSource->setUpdateInterval(1000);
+  connect(m_positionSource, errorSignal, this, &QtLocationService::OnErrorOccurred);
+  SetInterval(1000);
   m_positionSource->setPreferredPositioningMethods(QGeoPositionInfoSource::AllPositioningMethods);
 }
 
 void QtLocationService::OnLocationUpdate(QGeoPositionInfo const & info)
 {
-  if (!info.isValid())
-  {
-    LOG(LWARNING,
-        ("Location update with Invalid timestamp or coordinates from:", m_positionSource->sourceName().toStdString()));
+  if (!m_listening || !info.isValid())
     return;
-  }
 #if defined(OMIM_OS_SAILFISH)
-  // GpsInfo defaults to 100 m when the provider supplies no accuracy. Do not pass that off as a measurement.
+  // GpsInfo has a default accuracy. Sailfish records only measurements supplied by the device.
   if (!info.hasAttribute(QGeoPositionInfo::HorizontalAccuracy))
     return;
-  double const accuracy = info.attribute(QGeoPositionInfo::HorizontalAccuracy);
-  auto const age = QDateTime::currentMSecsSinceEpoch() - info.timestamp().toMSecsSinceEpoch();
-  if (!std::isfinite(accuracy) || accuracy <= 0 || age < -5000 || age >= 30000)
-    return;
+  auto constexpr source = location::EGeoClue2;
+#else
+  auto const name = m_positionSource->sourceName();
+  auto const source = name == "geoclue2" || name == "geoclue" ? location::EGeoClue2 : location::EUndefined;
 #endif
-  auto const & coordinate = info.coordinate();
-  LOG(LDEBUG, ("Location updated with valid coordinates:", coordinate.longitude(), coordinate.latitude()));
-  m_observer.OnLocationUpdated(
-      gpsInfoFromQGeoPositionInfo(info, qStringToTLocationSource(m_positionSource->sourceName())));
   if (!m_clientIsActive)
   {
     m_clientIsActive = true;
     m_positionSource->startUpdates();
   }
+  m_observer.OnLocationUpdated(ToGpsInfo(info, source));
 }
 
-void QtLocationService::OnErrorOccurred(QGeoPositionInfoSource::Error positioningError)
+void QtLocationService::OnErrorOccurred(QGeoPositionInfoSource::Error error)
 {
-  LOG(LWARNING, ("Location error occured QGeoPositionInfoSource::Error code:", positioningError));
+  if (!m_listening || error == QGeoPositionInfoSource::NoError)
+    return;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
   m_clientIsActive = false;
-  m_observer.OnLocationError(tLocationErrorFromQGeoPositionInfoError(positioningError));
+#endif
+  m_observer.OnLocationError(ToLocationError(error));
 }
 
 void QtLocationService::OnSupportedPositioningMethodsChanged()
 {
-  auto positioningMethods = m_positionSource->supportedPositioningMethods();
-  LOG(LDEBUG, ("Supported Positioning Method changed for:", m_positionSource->sourceName().toStdString(),
-               "to:", positioningMethods));
-  if (positioningMethods == QGeoPositionInfoSource::NoPositioningMethods)
+  if (m_listening && m_positionSource->supportedPositioningMethods() == QGeoPositionInfoSource::NoPositioningMethods)
   {
     m_clientIsActive = false;
-    m_observer.OnLocationError(location::TLocationError::EGPSIsOff);
+    m_observer.OnLocationError(location::EGPSIsOff);
+  }
+}
+
+void QtLocationService::SetInterval(int milliseconds)
+{
+  if (m_positionSource)
+  {
+    auto const interval = std::max(milliseconds, m_positionSource->minimumUpdateInterval());
+    if (m_positionSource->updateInterval() != interval)
+      m_positionSource->setUpdateInterval(interval);
   }
 }
 
 void QtLocationService::Start()
 {
-#if defined(OMIM_OS_SAILFISH)
+  m_listening = true;
   if (!m_positionSource)
   {
     m_observer.OnLocationError(location::ENotSupported);
     return;
   }
-#endif
-  if (m_positionSource)
-  {
-    LOG(LDEBUG, ("Starting Updates from:", m_positionSource->sourceName().toStdString()));
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-    // Request the first update with a timeout to 30 minutes which is needed on devices that don't make use of `A-GNSS`
-    // and can't get a lock within Qt's default `UPDATE_TIMEOUT_COLDSTART` (currently 2 minutes).
-    m_positionSource->requestUpdate(1800000);
+  // Keep the Qt 6 cold-start allowance for devices without assisted GNSS.
+  m_positionSource->requestUpdate(1800000);
 #else
-    // Qt 5 (the GeoClue 1 plugin on Sailfish OS) emits a timeout at once from requestUpdate() without a fix,
-    // so subscribe right away.
-    m_positionSource->startUpdates();
-    m_clientIsActive = true;
+  // GeoClue 1 can time out immediately when requestUpdate() is used during a cold start.
+  m_clientIsActive = true;
+  m_positionSource->startUpdates();
 #endif
-  }
 }
 
 void QtLocationService::Stop()
 {
-  if (m_positionSource && m_clientIsActive)
-  {
-    LOG(LDEBUG, ("Stopping Updates from:", m_positionSource->sourceName().toStdString()));
+  auto const wasListening = m_listening;
+  m_listening = false;
+  m_clientIsActive = false;
+  if (m_positionSource && wasListening)
     m_positionSource->stopUpdates();
-  }
 }
 
 std::unique_ptr<location::LocationService> CreateQtLocationService(location::LocationObserver & observer,

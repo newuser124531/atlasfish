@@ -49,6 +49,7 @@ set(SRC
   framework_access.hpp
   helpers.cpp
   helpers.hpp
+  location_policy.hpp
   map_item.cpp
   map_item.hpp
   maps_storage.cpp
@@ -85,6 +86,8 @@ set(SRC
   ${OMIM_ROOT}/qt/qt_common/qtoglcontextfactory.hpp
 )
 
+# The engine's fast-math flags may assume a fix cannot contain NaN. Qt uses NaN for missing measurements.
+set_source_files_properties(map_item.cpp PROPERTIES COMPILE_OPTIONS "-fno-finite-math-only")
 add_library(${PROJECT_NAME}_lib SHARED ${SRC})
 # No unity build for the app, so compiler errors point at one source file.
 set_target_properties(${PROJECT_NAME}_lib PROPERTIES OUTPUT_NAME atlasfish AUTOMOC ON UNITY_BUILD OFF)

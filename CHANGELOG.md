@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4-11
+
+- Share one device location subscription across map browsing, route planning, navigation and track recording. Accuracy and freshness requirements follow the active task, and guidance reconnects if usable fixes stop arriving.
+- Coalesce map download progress refreshes and avoid extra search work when clearing the query.
+- Bring Storage to the top level of Settings. Use Silica controls for Settings and Storage and adapt navigation overlays to the active Ambience.
+
 ## 0.5.4-10
 
 - Choose one folder for maps, voices and offline transport. AtlasFish checks every copy before switching locations, including when upgrading from separate folders.
