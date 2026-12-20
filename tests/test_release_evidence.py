@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory() as tmp:
     old=h(out);source.export(root,out,m,ir,lock,[b'private-example']);assert h(out)==old
     (root/'tracked.txt').write_text('changed')
     try:source.export(root,out,m,ir,lock,[])
-    except ValueError:pass
+    except ValueError as error:assert str(error)=='Review source differs from manifest: tracked.txt'
     else:raise AssertionError('modified export accepted')
 
 calls=[]

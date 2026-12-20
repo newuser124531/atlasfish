@@ -643,7 +643,7 @@
     "sailfish/icons/108x108/atlasfish.png": "cae732c03761eef0e7649396e912e65a0a66f4d528970b0f917e89cc7d1cb0c5",
     "sailfish/icons/128x128/atlasfish.png": "3d73feff2d24a846f09396180cc30da112b9aeac387a2a86de0bb704bfdb0f98",
     "sailfish/icons/172x172/atlasfish.png": "52495a4c6f1a8e8b189ac8d400e35bcab68bbf73da2d611e8c832170e400f42a",
-    "atlasfish-dev/atlasfish.spec": "b93ce0f3b014d4d4fe7ec69aee3b9005f8725c638ac31a61abf25eda8820c955",
+    "atlasfish-dev/atlasfish.spec": "23e1842751a00fb4a378b11731417934ad3ec0afcb71645d5f0b2e01aa9e2f03",
     "atlasfish-dev/dependency-pins.json": "e2fdc99f160c65f4d6246fdbfe63474183b373921dc3af185b3b68fd4f44469b",
     "sailfish/countries_model.cpp": "87567ea341f64189f9607cc43c5c7848f7b1b03029d48110d078250ca47a9804",
     "sailfish/countries_model.hpp": "b9d5f6f3d3207c2ab221a097bf6d4c60793ee22581bf9700ab44608cf6a2b450",

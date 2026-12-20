@@ -30,6 +30,10 @@ def payload(kit):
     actual = {p.relative_to(kit/'source').as_posix() for p in (kit/'source').rglob('*') if p.is_file()}
     if actual != set(paths):
         raise ValueError('Unlisted source files in payload')
+    review = json.loads(checked(kit/'source', 'comapsfish-dev/integration.json').read_text())
+    for name, expected in review['sha256'].items():
+        if paths.get(name) != expected:
+            raise ValueError('Source review checksum differs from the build manifest: ' + name)
     return paths
 
 

@@ -71,7 +71,7 @@ def export(root,out,manifest,identity,lock,markers):
     files={}
     for name,wanted in hashes.items():
         p=safe(root,name);data=p.read_bytes()
-        if hashlib.sha256(data).hexdigest()!=wanted:raise ValueError('Review source differs from manifest')
+        if hashlib.sha256(data).hexdigest()!=wanted:raise ValueError('Review source differs from manifest: '+name)
         files['source/'+name]=data
     for name in ('LICENSE','NOTICE'):files['source/'+name]=safe(root,name).read_bytes()
     files['integration.json']=manifest.read_bytes();files['http-identity.json']=identity.read_bytes();files['voice-assets.lock.json']=lock.read_bytes()

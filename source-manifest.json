@@ -9,7 +9,7 @@
     "atlasfish-dev/atlasfish.spec": "23e1842751a00fb4a378b11731417934ad3ec0afcb71645d5f0b2e01aa9e2f03",
     "atlasfish-dev/dependency-pins.json": "e2fdc99f160c65f4d6246fdbfe63474183b373921dc3af185b3b68fd4f44469b",
     "comapsfish-dev/comapsfish.spec": "9b6cca6fda164150bc2d8493dab43fc2c72330c25c2e4b80efdc25ba94492e90",
-    "comapsfish-dev/integration.json": "63c1a0b8c6214406cf606e53cd67160924b96d3a4d7959332e675aa2f3ffc2e8",
+    "comapsfish-dev/integration.json": "e5dfbcc46bc55f7f610c588f6ca67004f710cd351232e6c5a2974dd2a0373aac",
     "configure.sh": "b02b10495f9458bcb80f3424a00301299329b3f61a5e8bf3867ce1b3c76c7c00",
     "libs/drape_frontend/drape_engine.cpp": "6b8d0f4e058c3d1c0d51dd2df15d7793adf00830ad5f9dc4b1d8a227d79b6f46",
     "libs/drape_frontend/drape_engine.hpp": "d8f758e2749ea33efa4939eacbc26e07046ddc05a372f2122ee2091e9e60aec1",

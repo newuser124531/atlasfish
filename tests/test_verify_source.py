@@ -1,5 +1,6 @@
 """Source verification rejects changed files, altered manifests and linked inputs."""
 from pathlib import Path
+import hashlib
 import json
 import shutil
 import sys
@@ -35,9 +36,30 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-source-check-') as temporary:
     assert verify(source, KIT) == len(json.loads((KIT/'source-manifest.json').read_text())['sha256'])
     bundle = root/'kit'
     bundle.mkdir()
-    shutil.copytree(KIT/'source', bundle/'source')
+    shutil.move(source, bundle/'source')
     shutil.copyfile(KIT/'source-manifest.json', bundle/'source-manifest.json')
-    (bundle/'source/unlisted.cpp').write_text('unlisted source\n')
+    source = bundle/'source'
+    assert verify(source, bundle)
+    unlisted = source/'unlisted.cpp'
+    unlisted.write_text('unlisted source\n')
     refused(lambda: verify(source, bundle))
+    unlisted.unlink()
 
-print('Source manifest: real bundle, changed prepared file, linked input and unlisted bundle file: PASS')
+    manifest_name = 'comapsfish-dev/integration.json'
+    review_path = source/manifest_name
+    review = json.loads(review_path.read_text())
+    spec = 'atlasfish-dev/atlasfish.spec'
+    review['sha256'][spec] = '0' * 64
+    review_path.write_text(json.dumps(review))
+    build_path = bundle/'source-manifest.json'
+    build = json.loads(build_path.read_text())
+    build['sha256'][manifest_name] = hashlib.sha256(review_path.read_bytes()).hexdigest()
+    build_path.write_text(json.dumps(build))
+    try:
+        verify(source, bundle)
+    except ValueError as error:
+        assert str(error) == 'Source review checksum differs from the build manifest: ' + spec
+    else:
+        raise AssertionError('Stale RPM spec in the review manifest was accepted')
+
+print('Source manifest: real bundle, changed or linked input, unlisted file and stale review checksum: PASS')
