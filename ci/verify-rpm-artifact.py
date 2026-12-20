@@ -11,7 +11,7 @@ def read_json(path):
 
 
 def verify(root, voice_lock):
-    rpm = root/'atlasfish-0.5.4-8.aarch64.rpm'
+    rpm = root/'atlasfish-0.5.4-9.aarch64.rpm'
     digest = hashlib.sha256(rpm.read_bytes()).hexdigest()
     if (root/(rpm.name+'.sha256')).read_text().strip() != digest+'  '+rpm.name:
         raise ValueError('RPM checksum does not match its sidecar')
@@ -27,7 +27,7 @@ def verify(root, voice_lock):
             raise ValueError('Dependency smoke test failed')
 
     voices = read_json(root/'voice-install-smoke.json')['voices']
-    if {row['code'] for row in voices} != {'pt', 'es', 'ja', 'ko'}:
+    if {row['code'] for row in voices} != {'en', 'pt', 'es', 'ja', 'ko'}:
         raise ValueError('Missing voice installation results')
     packs = read_json(voice_lock)['assets']
     for row in voices:

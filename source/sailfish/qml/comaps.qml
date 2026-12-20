@@ -31,7 +31,7 @@ ApplicationWindow {
     }
     allowedOrientations: defaultAllowedOrientations
     Component.onDestruction: downloadNotification.close()
-    Component.onCompleted: if (mapsStorage.moveFailed) Toast.showLong(appInfo.localized("move_maps_error"))
+    Component.onCompleted: if (mapsStorage.moveFailed) Toast.showLong(appInfo.localized("cmf_storage_move_error"))
 
     ShareAction {
         id: fileShare

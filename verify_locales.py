@@ -46,7 +46,16 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
     if len(voices) != 26 or len(voice_codes) != 26 or not voice_codes <= set(languages):
         raise ValueError('Voice choices do not match display locale codes')
     data = parse_catalogue(catalogue_file)
-    core = {k: v for k, v in data.items() if k.startswith('cmf_')}
+    storage = {k: v for k, v in data.items() if k.startswith('cmf_storage_')}
+    if set(storage) != {'cmf_storage_voices', 'cmf_storage_transit', 'cmf_storage_choose_folder',
+                       'cmf_storage_summary', 'cmf_storage_move', 'cmf_storage_move_error', 'cmf_storage_restart'}:
+        raise ValueError('Unexpected offline storage strings')
+    for key, values in storage.items():
+        if 'en' not in values or not set(values) <= set(languages):
+            raise ValueError('Missing English fallback or invalid locale: ' + key)
+        if any(placeholders(text) != placeholders(values['en']) for text in values.values()):
+            raise ValueError('Placeholder mismatch: ' + key)
+    core = {k: v for k, v in data.items() if k.startswith('cmf_') and k not in storage}
     if len(core) != 158:
         raise ValueError('Unexpected number of shared custom keys')
     for key, values in core.items():

@@ -3,10 +3,17 @@
 
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import Sailfish.Pickers 1.0
 import "SailNavStyle.js" as Style
 import "notices.js" as Toast
 
 Page {
+    id: page
+    property int storageKind: 0
+    property var storageLocations: []
+    readonly property string storageTitle: appInfo.localized(storageKind === 0 ? "maps_storage"
+                                                            : storageKind === 1 ? "cmf_storage_voices" : "cmf_storage_transit")
+    function refreshLocations() { storageLocations = mapsStorage.locationsFor(storageKind) }
     Rectangle { anchors.fill:parent; z:-1; color:Style.surface(Theme.colorScheme===Theme.LightOnDark) }
     palette.primaryColor:Style.ink(Theme.colorScheme===Theme.LightOnDark)
     palette.secondaryColor:Style.muted(Theme.colorScheme===Theme.LightOnDark)
@@ -17,29 +24,38 @@ Page {
     backNavigation: !mapsStorage.movePending
     showNavigationIndicator: backNavigation
     onStatusChanged: if (status === PageStatus.Activating) mapsStorage.refresh()
+    Component.onCompleted: refreshLocations()
+    Connections { target: mapsStorage; onChanged: page.refreshLocations() }
 
     SilicaListView {
         id: listView
         anchors.fill: parent
         visible: !mapsStorage.movePending
-        model: mapsStorage.locations
+        model: page.storageLocations
 
         header: Column {
             width: listView.width
 
             PageHeader {
-                title: appInfo.localized("maps_storage")
+                title: page.storageTitle
             }
             PageLabel {
-                text: appInfo.localized("maps_storage_summary")
+                text: appInfo.localized("cmf_storage_summary")
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.secondaryHighlightColor
                 bottomPadding: Theme.paddingLarge
             }
             DetailItem {
+                visible: page.storageKind === 0
                 label: appInfo.localized("maps_storage_downloaded")
                 value: mapsStorage.downloadedSize
             }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: appInfo.localized("cmf_storage_choose_folder")
+                onClicked: pageStack.push(folderPicker)
+            }
+            Item { width: 1; height: Theme.paddingMedium }
         }
 
         delegate: ListItem {
@@ -50,9 +66,9 @@ Page {
                 if (modelData.current)
                     return
                 var path = modelData.path
-                remorseAction(appInfo.localized("move_maps"), function() {
-                    if (!mapsStorage.moveTo(path))
-                        Toast.showLong(appInfo.localized("move_maps_error"))
+                remorseAction(appInfo.localized("cmf_storage_move"), function() {
+                    if (!mapsStorage.moveToLocation(page.storageKind, path))
+                        Toast.showLong(appInfo.localized("cmf_storage_move_error"))
                 })
             }
 
@@ -64,12 +80,14 @@ Page {
                 Label {
                     width: parent.width
                     text: modelData.name
+                    textFormat: Text.PlainText
                     highlighted: item.highlighted
                     truncationMode: TruncationMode.Fade
                 }
                 Label {
                     width: parent.width
                     text: modelData.details
+                    textFormat: Text.PlainText
                     font.pixelSize: Theme.fontSizeSmall
                     color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
                 }
@@ -88,7 +106,7 @@ Page {
         Label {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: appInfo.localized("maps_storage_restart")
+            text: appInfo.localized("cmf_storage_restart")
             wrapMode: Text.Wrap
             color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
             font.pixelSize: Theme.fontSizeLarge
@@ -97,6 +115,15 @@ Page {
             anchors.horizontalCenter: parent.horizontalCenter
             text: appInfo.localized("close")
             onClicked: Qt.quit()
+        }
+    }
+
+    Component {
+        id: folderPicker
+        FolderPickerPage {
+            dialogTitle: appInfo.localized("cmf_storage_choose_folder")
+            onSelectedPathChanged: if (selectedPath && !mapsStorage.moveToFolder(page.storageKind, selectedPath))
+                Toast.showLong(appInfo.localized("cmf_storage_move_error"))
         }
     }
 }

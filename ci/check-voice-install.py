@@ -24,6 +24,7 @@ subprocess.run(['moc', str(header), '-o', str(moc)], check=True)
 helper = work/'voice-args'
 subprocess.run(['c++', '-std=c++17', '-fPIC', '-I'+str(KIT/'source'),
                 str(KIT/'tests/voice_pack_args_fixture.cpp'), str(KIT/'source/sailfish/voice_packs.cpp'),
+                str(KIT/'source/sailfish/offline_storage.cpp'),
                 str(moc), '-o', str(helper), *flags], check=True)
 installer = stage/'usr/bin/atlasfish-voice-install'
 runtime = stage/'usr/bin/atlasfish-neural-tts'
@@ -31,7 +32,7 @@ rows = json.loads((KIT/'voice-catalogue.json').read_text())
 assets = json.loads((KIT/'voice-assets.lock.json').read_text())['assets']
 downloaded = {}
 results = []
-for code in ('pt', 'es', 'ja', 'ko'):
+for code in ('en', 'pt', 'es', 'ja', 'ko'):
     row = next(r for r in rows if r['code'] == code)
     pack = row['pack']
     asset = assets[pack]

@@ -110,6 +110,14 @@ Page {
                 onClicked: pageStack.push(Qt.resolvedUrl("StoragePage.qml"))
             }
             ValueButton {
+                label: appInfo.localized("cmf_storage_voices")
+                onClicked: pageStack.push(Qt.resolvedUrl("StoragePage.qml"), { storageKind: 1 })
+            }
+            ValueButton {
+                label: appInfo.localized("cmf_storage_transit")
+                onClicked: pageStack.push(Qt.resolvedUrl("StoragePage.qml"), { storageKind: 2 })
+            }
+            ValueButton {
                 label: appInfo.localized("backup_automatic")
                 value: bookmarksIO.backupPeriod === 0 ? appInfo.localized("off")
                      : appInfo.localized(bookmarksIO.backupPeriod === 1 ? "daily" : "backup_weekly")

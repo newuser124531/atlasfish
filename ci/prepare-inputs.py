@@ -28,8 +28,9 @@ def main():
         voice.mkdir()
         shutil.copyfile(old/'usr/bin/atlasfish-neural-tts', voice/'comapsfish-neural-tts')
         (voice/'comapsfish-neural-tts').chmod(0o755)
-        for name in ('model', 'notices'):
-            shutil.copytree(old/'usr/share/atlasfish/voice'/name, voice/name)
+        shared = Path('model/espeak-ng-data')
+        shutil.copytree(old/'usr/share/atlasfish/voice'/shared, voice/shared)
+        shutil.copytree(old/'usr/share/atlasfish/voice/notices', voice/'notices')
         return
     source = work/'source'
     data = old/'usr/share/atlasfish/data'

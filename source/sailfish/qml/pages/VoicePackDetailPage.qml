@@ -44,7 +44,7 @@ Page {
                 SailNavAction { width:parent.width;visible:!!page.notices;primary:false;text:appInfo.localized("cmf_voice_licences");onClicked:page.showNotices=!page.showNotices }
                 Label { width:parent.width;visible:page.showNotices && !!page.notices;text:page.notices;wrapMode:Text.Wrap;textFormat:Text.PlainText;font.pixelSize:Theme.fontSizeSmall;color:Style.ink(page.dark) }
                 BackgroundItem {
-                    width:parent.width;visible:!pack.bundled && (pack.installed || pack.hasFiles);enabled:!routing.voicePackBusy;height:Theme.itemSizeMedium
+                    width:parent.width;visible:pack.installed || pack.hasFiles;enabled:!routing.voicePackBusy;height:Theme.itemSizeMedium
                     Label { anchors.centerIn:parent;text:appInfo.localized("delete");color:Style.muted(page.dark) }
                     onClicked:remorse.execute(appInfo.localized("delete")+" · "+(page.shared ? "日本語 / 한국어" : pack.name),function(){routing.removeVoicePack(code)})
                     RemorseItem { id:remorse }

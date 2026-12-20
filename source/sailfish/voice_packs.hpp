@@ -10,7 +10,7 @@
 #include <memory>
 
 namespace sailfish {
-// All downloaded data stays inside app-private persistent storage. One transaction at a time.
+// Voice packs are staged on the selected volume and published one at a time.
 class VoicePacks : public QObject {
   Q_OBJECT
 public:
@@ -39,7 +39,6 @@ signals:
   void installed(QString const & code);
 private:
   enum Phase {Idle,Downloading,Probing};
-  QString Root() const;
   QString Directory(QVariantMap const & row) const;
   bool Check(QVariantMap const & row, QString const & dir, bool receipt) const;
   void ReadOutput();
@@ -48,6 +47,7 @@ private:
   void Complete();
   void Reset(QString const & error);
   QVariantList m_rows;
+  QString const m_root;
   QProcess m_process;
   QTimer m_timer;
   Phase m_phase=Idle;

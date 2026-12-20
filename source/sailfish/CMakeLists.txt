@@ -53,6 +53,8 @@ set(SRC
   map_item.hpp
   maps_storage.cpp
   maps_storage.hpp
+  offline_storage.cpp
+  offline_storage.hpp
   media_pause.cpp
   media_pause.hpp
   opening_hours_editor.cpp
@@ -218,7 +220,8 @@ target_link_libraries(atlasfish-voice-player PRIVATE ${CMF_PULSE_LIBRARIES})
 add_dependencies(${PROJECT_NAME} atlasfish-voice-player)
 install(TARGETS atlasfish-voice-player DESTINATION bin)
 install(PROGRAMS voice_runtime/comapsfish-neural-tts DESTINATION bin RENAME atlasfish-neural-tts)
-install(DIRECTORY voice_runtime/model voice_runtime/notices DESTINATION ${APP_DATA_DIR}/voice)
+install(DIRECTORY voice_runtime/model/espeak-ng-data DESTINATION ${APP_DATA_DIR}/voice/model)
+install(DIRECTORY voice_runtime/notices DESTINATION ${APP_DATA_DIR}/voice)
 install(FILES icons/branding/atlasfish.png icons/branding/atlasfish.svg icons/branding/atlasfish-wordmark.svg icons/branding/atlasfish-wordmark.png DESTINATION ${APP_DATA_DIR}/icons/branding)
 # Install our distinct icon after upstream's application icon rule.
 foreach(size 86 108 128 172)

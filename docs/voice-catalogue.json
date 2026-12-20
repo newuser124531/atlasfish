@@ -3,7 +3,7 @@
     "code": "en",
     "name": "English",
     "voice": "Cori",
-    "pack": "bundled-cori",
+    "pack": "vits-piper-en_GB-cori-medium",
     "kind": "piper",
     "files": [
       "en_GB-cori-medium.onnx",

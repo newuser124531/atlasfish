@@ -81,7 +81,11 @@ for name in atlasfish.svg atlasfish-wordmark.svg atlasfish.png atlasfish-wordmar
 if grep -R -nE 'app\.comapsfish|comapsfish://|/usr/(bin|share)/comapsfish|icons/branding/comapsfish' stage/usr/share/atlasfish/qml; then echo "Legacy runtime identity found in staged QML" >&2; exit 1; fi
 
 grep -q Secrets stage/usr/share/applications/atlasfish.desktop
-test -s stage/usr/share/atlasfish/voice/model/en_GB-cori-medium.onnx
+test -s stage/usr/share/atlasfish/voice/model/espeak-ng-data/phondata
+if [ -n "$(find stage/usr/share/atlasfish/voice/model -name '*.onnx' -print -quit)" ]; then
+  printf '%s\n' 'Downloadable voice models must stay outside the application RPM.' >&2
+  exit 1
+fi
 for n in SheetHandle.qml RouteChoiceCard.qml InterfaceLanguagePage.qml Reoptimisation.js; do test -s "stage/usr/share/atlasfish/qml/pages/$n"; done
 cmp "$WORK/source/sailfish/data/atlasfish_strings.txt" stage/usr/share/atlasfish/data/strings/atlasfish_strings.txt
 cmp "$WORK/source/sailfish/data/voice_only_strings.txt" stage/usr/share/atlasfish/data/strings/voice_only_strings.txt

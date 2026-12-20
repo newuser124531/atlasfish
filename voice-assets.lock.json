@@ -45,6 +45,13 @@
       "sha256": "50487d9c95fdf2191f31d2588569381063ba1591dcd4c7d4bdd30f12b2191714",
       "updated": "2025-12-04T06:02:14Z"
     },
+    "vits-piper-en_GB-cori-medium": {
+      "id": 268505885,
+      "size": 67257412,
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-cori-medium.tar.bz2",
+      "sha256": "49c9a5361bbdd95d7ca9687c4de11e5908481f65e7c7c368960df79949fdac2b",
+      "updated": "2025-06-30T02:22:22Z"
+    },
     "vits-piper-es_ES-davefx-medium": {
       "id": 324610525,
       "size": 67184952,

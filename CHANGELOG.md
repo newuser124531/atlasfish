@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4-9
+
+- Make the English Cori voice an optional, verified download. The speech runtime stays installed, and visual navigation works without a voice pack.
+- Choose separate phone folders or microSD locations for maps, voices and offline transport data. AtlasFish moves each selected library on restart.
+
 ## 0.5.4-8
 
 - Reconnect to the system location provider during normal map use, navigation and recording.

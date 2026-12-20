@@ -30,7 +30,7 @@ def candidates(path):
 
 def validate(lock,rows):
     assert lock['runtime']=='v1.13.8' and lock['repository']==REPO and lock['tag']=='tts-models'
-    packs={r['pack'] for r in rows if r['pack']!='bundled-cori'}
+    packs={r['pack'] for r in rows}
     assert set(lock['assets'])==packs
     for pack,a in lock['assets'].items():
         if a is None: continue
@@ -45,7 +45,7 @@ def lock_assets(rows,assets):
         if a['name'] in lookup: raise ValueError('Duplicate release asset')
         lookup[a['name']]=a
     lock={'runtime':'v1.13.8','repository':REPO,'tag':'tts-models','assets':{}}
-    for pack in sorted({r['pack'] for r in rows if r['pack']!='bundled-cori'}):
+    for pack in sorted({r['pack'] for r in rows}):
         a=lookup.get(pack+'.tar.bz2')
         if not a or a.get('state','uploaded')!='uploaded': lock['assets'][pack]=None;continue
         digest=a.get('digest') or ''
@@ -72,7 +72,7 @@ def acquire(path,rows):
 def stage(root,rows,lock):
     data=root/'data';result=[]
     for row in rows:
-        r=dict(row);a=lock['assets'].get(r['pack']);r['bundled']=r['pack']=='bundled-cori';r['asset']=a
+        r=dict(row);r['asset']=lock['assets'].get(r['pack'])
         # Never feed one language's instructions to a different language's voice.
         r['road']= (data/'sound-strings'/f"{r['code']}.json"/'localize.json').is_file()
         result.append(r)
@@ -80,10 +80,10 @@ def stage(root,rows,lock):
     write(catalogue,result,public=True)
     if (catalogue.stat().st_mode & 0o7777)!=0o644:
         raise ValueError('Public voice catalogue must have mode 0644')
-    print('Voice catalogue:',len(result),'language choices;',sum(r['bundled'] or r['asset'] is not None for r in result),'resolved; road phrase files:',sum(r['road'] for r in result))
+    print('Voice catalogue:',len(result),'language choices;',sum(r['asset'] is not None for r in result),'resolved; road phrase files:',sum(r['road'] for r in result))
     for r in result:
-        if not r['bundled'] and r['asset'] is None: print('Not available from release:',r['code'],r['pack'])
-        elif not r['bundled'] and not r['asset']['sha256']: print('Publisher SHA-256 unavailable (installation disabled pending trusted digest):',r['code'])
+        if r['asset'] is None: print('Not available from release:',r['code'],r['pack'])
+        elif not r['asset']['sha256']: print('Publisher SHA-256 unavailable (installation disabled pending trusted digest):',r['code'])
         if not r['road']: print('Transit voice only; native road catalogue missing:',r['code'])
 
 if __name__=='__main__':

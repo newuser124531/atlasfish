@@ -14,6 +14,15 @@ Page {
         if (!routing) return []
         return routing.voicePacks.filter(function(row) { return row.installed === installed })
     }
+    readonly property var suggestedDownload: {
+        if (!routing || routing.voiceAvailable) return null
+        var choices = rows(false)
+        for (var i = 0; i < choices.length; ++i)
+            if (choices[i].code === routing.wantedVoiceLanguage && choices[i].downloadable) return choices[i]
+        for (var j = 0; j < choices.length; ++j)
+            if (choices[j].code === "en" && choices[j].downloadable) return choices[j]
+        return null
+    }
     onStatusChanged: if (status === PageStatus.Active && routing) routing.refreshVoice()
     Connections { target:Qt.application; onActiveChanged: if(Qt.application.active && page.status===PageStatus.Active && page.routing) page.routing.refreshVoice() }
     Rectangle { anchors.fill:parent;color:Style.surface(page.dark) }
@@ -36,6 +45,18 @@ Page {
                 text: routing.wantedVoiceLanguageName + " · " + (routing.voiceAvailable
                       ? (routing.voiceLanguage !== routing.wantedVoiceLanguage ? routing.voiceLanguageName + " · " : "")
                         + routing.selectedVoiceName : appInfo.localized("pref_tts_unavailable"))
+            }
+            SailNavAction {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                visible: !!page.suggestedDownload
+                primary: false
+                text: page.suggestedDownload ? appInfo.localized("download") + " · " + page.suggestedDownload.name : ""
+                onClicked: pageStack.push(Qt.resolvedUrl("VoicePackDetailPage.qml"), {routing: page.routing, code: page.suggestedDownload.code})
+            }
+            ValueButton {
+                label: appInfo.localized("cmf_storage_voices")
+                onClicked: pageStack.push(Qt.resolvedUrl("StoragePage.qml"), {storageKind: 1})
             }
             SailNavAction {
                 x: Theme.horizontalPageMargin

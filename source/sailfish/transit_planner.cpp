@@ -1,4 +1,5 @@
 #include "sailfish/transit_planner.hpp"
+#include "sailfish/offline_storage.hpp"
 #include <Secrets/storesecretrequest.h>
 #include <Secrets/storedsecretrequest.h>
 #include <Secrets/deletesecretrequest.h>
@@ -823,11 +824,11 @@ namespace
 {
 QString NetworkPackDir()
 {
-  return QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QStringLiteral("/AtlasFish/Networks");
+  return QDir(offline_storage::ActivePath(offline_storage::Kind::Transit)).filePath("Networks");
 }
 QString LocalPackDir()
 {
-  return QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QStringLiteral("/AtlasFish/Transport");
+  return QDir(offline_storage::ActivePath(offline_storage::Kind::Transit)).filePath("Transport");
 }
 bool LocalPackName(QString const & name)
 {
@@ -927,10 +928,11 @@ void TransitPlanner::finishPack(QString const & generation, QVariantMap const & 
   auto const feed = FeedFor(m_packKey);
   bool ok=!feed.file.isEmpty() && error.isEmpty() && pack.value("schema").toInt()==1 && pack.value("validFrom").toLongLong()<=now && pack.value("validUntil").toLongLong()>now && pack.value("source").toString()==feed.source && pack.value("licence").toString()==feed.licence && pack.value("name").toString()==feed.name && !pack.value("trips").toList().isEmpty() && pack.value("trips").toList().size()<=30000 && !pack.value("stops").toList().isEmpty() && bytes.size()<=12*1024*1024;
   if (ok) {
-    QDir().mkpath(LocalPackDir());
-    QSaveFile file(QDir(LocalPackDir()).filePath(feed.file));
+    auto const directory = LocalPackDir();
+    QSaveFile file(QDir(directory).filePath(feed.file));
     file.setDirectWriteFallback(false);
-    ok=file.open(QIODevice::WriteOnly) && file.write(bytes)==bytes.size() && file.commit();
+    ok=offline_storage::EnsureDirectory(directory) && file.open(QIODevice::WriteOnly) &&
+       file.write(bytes)==bytes.size() && file.commit();
   }
   m_packMessage=ok?QStringLiteral("Timetable installed. Ready for offline planning."):(error.isEmpty()?QStringLiteral("Could not install a valid timetable. Existing packs were kept."):error.left(240));
   emit packChanged(); if(ok) emit changed();

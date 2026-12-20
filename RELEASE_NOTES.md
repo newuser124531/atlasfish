@@ -1,4 +1,12 @@
-# AtlasFish 0.5.4-8
+# AtlasFish 0.5.4-9
+
+English Cori is now a separate download in **Settings → Voice and audio**.
+Visual guidance works immediately. Download English or another road voice to
+enable offline speech, or use a compatible installed system voice.
+
+In **Settings → Map and display**, choose separate phone folders or microSD
+locations for maps, voice packs and offline transport data. AtlasFish moves the
+selected library when it restarts and keeps the source files if a copy fails.
 
 AtlasFish reconnects if the system location provider stops delivering fresh fixes.
 Live guidance uses a recent fix with measured accuracy. Approximate fixes can
@@ -9,5 +17,5 @@ Driving guidance keeps its screen-on request active.
 Street names and exit numbers have higher contrast. **Route overview** shows the
 turns, distances and roundabout exits before departure and during driving guidance.
 
-Voice guidance uses the selected road voice when available and falls back to the
-built-in English voice. **Settings → Voice and audio** includes a test button.
+Voice guidance uses the selected road voice when available and can fall back to
+English when Cori is installed. **Settings → Voice and audio** includes a test button.

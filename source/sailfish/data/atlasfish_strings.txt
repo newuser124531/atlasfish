@@ -8179,3 +8179,38 @@
     uk = Оновлення починаються через Wi-Fi, коли AtlasFish відкрито.
     ur = AtlasFish کھلی ہونے پر اپ ڈیٹس وائی فائی کے ذریعے شروع ہوتی ہیں۔
     vi = Bản cập nhật bắt đầu qua Wi-Fi khi AtlasFish đang mở.
+
+  [cmf_storage_voices]
+    en = Voice storage
+    es = Almacenamiento de voces
+    pt = Armazenamento de vozes
+
+  [cmf_storage_transit]
+    en = Offline transport storage
+    es = Almacenamiento de transporte sin conexión
+    pt = Armazenamento de transportes offline
+
+  [cmf_storage_choose_folder]
+    en = Choose folder
+    es = Elegir carpeta
+    pt = Escolher pasta
+
+  [cmf_storage_summary]
+    en = Choose a phone folder or a mounted memory card. AtlasFish moves the existing downloads when it restarts.
+    es = Elige una carpeta del teléfono o una tarjeta de memoria montada. AtlasFish mueve las descargas existentes al reiniciar.
+    pt = Escolha uma pasta do telefone ou um cartão de memória montado. O AtlasFish move as transferências existentes ao reiniciar.
+
+  [cmf_storage_move]
+    en = Move offline downloads
+    es = Mover las descargas sin conexión
+    pt = Mover transferências offline
+
+  [cmf_storage_move_error]
+    en = Could not move the downloads. Check that the folder is writable and has space. The originals are kept if a move fails.
+    es = No se pudieron mover las descargas. Comprueba que la carpeta tiene espacio y permite escritura. Si falla el traslado, se conservan los originales.
+    pt = Não foi possível mover as transferências. Verifique se pode escrever na pasta e se há espaço. Se a transferência falhar, os originais são conservados.
+
+  [cmf_storage_restart]
+    en = Close and reopen AtlasFish to move the downloads.
+    es = Cierra y vuelve a abrir AtlasFish para mover las descargas.
+    pt = Feche e volte a abrir o AtlasFish para mover as transferências.

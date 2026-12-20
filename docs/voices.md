@@ -1,8 +1,8 @@
 # Voice guidance
 
-Open Settings → Voice and audio to preview and select a voice. A bundled model
-provides initial speech; additional compatible voices can be downloaded through
-the voice manager.
+Open Settings → Voice and audio to download, preview and select a voice. English
+Cori is an optional pack. Visual guidance starts as soon as a route is ready,
+and spoken instructions are available once a compatible voice is installed.
 
 The [voice screen in the illustrated guide](user-guide.md#voices-and-language)
 shows installed and available packs. The check mark identifies the selected
@@ -11,7 +11,8 @@ versions. **Voice Instructions** controls spoken guidance.
 
 Voice selection follows the application language by default and can be changed
 independently. Installed models synthesise speech locally. If a matching voice
-is unavailable, the app does not substitute an unrelated spoken language.
+is unavailable, road guidance can fall back to installed English. Where no road
+voice is available, visual turn instructions continue.
 
 ## Voice catalogue
 
@@ -21,7 +22,7 @@ runtime compatibility.
 
 | Language | Voice | Pack type |
 |---|---|---|
-| English (`en`) | [Cori](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/medium/MODEL_CARD) | Bundled |
+| English (`en`) | [Cori](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/medium/MODEL_CARD) | piper |
 | Português (`pt`) | [Tugão](https://huggingface.co/rhasspy/piper-voices/blob/main/pt/pt_PT/tug%C3%A3o/medium/MODEL_CARD) | piper |
 | Español (`es`) | [Davefx](https://huggingface.co/rhasspy/piper-voices/blob/main/es/es_ES/davefx/medium/MODEL_CARD) | piper |
 | Català (`ca`) | [Ona](https://huggingface.co/rhasspy/piper-voices/blob/main/ca/ca_ES/upc_ona/medium/MODEL_CARD) | piper |
@@ -55,8 +56,11 @@ preparation to finish. The installer verifies the download, extracts required
 model data and runs a synthesis probe. Preview the voice before using guidance.
 
 A download requires room for both the archive and extracted files. Cancellation
-cleans up temporary data. Downloaded models remain in application storage across
-RPM updates. Models that share assets can be removed together.
+cleans up temporary data. Downloaded models survive RPM updates. Use **Voice
+storage** to choose a folder on the phone or a mounted microSD card. AtlasFish
+uses a dedicated subfolder and moves installed packs on restart. Reinsert a
+missing card and restart the app to use packs on it again. Models that share
+assets can be removed together.
 
 If a pack downloaded but failed preparation with 0.5.4-1, update to 0.5.4-2
 and download it again. The earlier extractor rejected an upstream eSpeak
