@@ -527,7 +527,7 @@
     "tests/test_http_identity.py": "bb24a3cff8a6357285a82bf729c3a1657ca84aad65a9e9aec7494dfe32153764",
     "tests/test_map_resources.py": "59419b0e0e30625a185666032d803e5d78f88ae804033b4ac49e885f54f1dddb",
     "tests/test_map_updates.py": "774acf0a68a84fa5c2655509f885530b63f3986feb8955d7fb0d8003e79fef31",
-    "tests/test_offline_storage.py": "bd9a00db3dc4213c85d861f4bbc4fe34edbd03c875cda384fa0fde0c176e1739",
+    "tests/test_offline_storage.py": "8c2f9f572a4cda50072b828541be1e4643be1b9efa234b60758399e33ff01845",
     "tests/test_package_permissions.py": "f31beb9eb9b59f3c286cc7dcf27a86fe8511bd2fe115a5da005896794d48d7a2",
     "tests/test_privacy_audit.py": "812bbba7804f44c00217b3843472fa19dc1178eb8bfd85e30fb022683cb0a406",
     "tests/test_qml_syntax.py": "8bab88be3a3311755d61110317162ec299944cdb8896782f0f747a678a7aeb80",
