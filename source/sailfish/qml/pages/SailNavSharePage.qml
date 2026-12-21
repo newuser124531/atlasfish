@@ -17,7 +17,7 @@ Page {
         Column {
             id:content; width:parent.width; spacing:Theme.paddingMedium
             SailNavHeader { title:page.heading }
-            Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; text:"Review before sharing. The following text includes location or journey information."; font.pixelSize:Theme.fontSizeSmall; wrapMode:Text.Wrap; color:Style.muted(Theme.colorScheme===Theme.LightOnDark) }
+            Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; text:"Review before sharing. The following text includes location or journey information."; font.pixelSize:Style.detailSize(); wrapMode:Text.Wrap; color:Style.muted(Theme.colorScheme===Theme.LightOnDark) }
             SailNavAction { x:Theme.horizontalPageMargin; width:parent.width-2*x; text:"Copy to clipboard"; enabled:!!page.payload; onClicked:{ClipboardHelper.copy(page.payload);page.message="Copied. Paste into your preferred messaging app."} }
             SailNavAction { primary:false; x:Theme.horizontalPageMargin; width:parent.width-2*x; text:"Compose email"; enabled:!!page.payload; onClicked:Qt.openUrlExternally("mailto:?subject="+encodeURIComponent(page.heading)+"&body="+encodeURIComponent(page.payload)) }
             Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; text:page.message; visible:!!text; wrapMode:Text.Wrap }

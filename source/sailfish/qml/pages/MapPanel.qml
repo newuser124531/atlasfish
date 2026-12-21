@@ -121,7 +121,7 @@ DockedPanel {
                     }
                     text: title
                     color: SailNavStyle.ink(Theme.colorScheme === Theme.LightOnDark)
-                    font.pixelSize: Theme.fontSizeLarge
+                    font.pixelSize: SailNavStyle.titleSize()
                     truncationMode: TruncationMode.Fade
                 }
                 IconButton {

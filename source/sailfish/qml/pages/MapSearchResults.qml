@@ -9,7 +9,12 @@ Rectangle {
     property real maximumListHeight
     readonly property int resultCount: results.count
     readonly property bool dark: Theme.colorScheme === Theme.LightOnDark
+    readonly property real rowHeight: Math.max(Theme.itemSizeSmall,
+        nameMetrics.height + detailMetrics.height + 2 * Theme.paddingSmall)
     signal resultPicked(int row)
+
+    FontMetrics { id: nameMetrics; font.family: Theme.fontFamily; font.pixelSize: Style.bodySize() }
+    FontMetrics { id: detailMetrics; font.family: Theme.fontFamily; font.pixelSize: Style.detailSize() }
 
     radius: Theme.paddingLarge
     color: Style.surface(dark)
@@ -34,7 +39,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: appInfo.localized("cmf_map_results")
             color: toggle.highlighted ? Style.accent(sheet.dark) : Theme.primaryColor
-            font.pixelSize: Theme.fontSizeSmall
+            font.pixelSize: Style.bodySize()
             truncationMode: TruncationMode.Fade
         }
 
@@ -54,14 +59,14 @@ Rectangle {
         anchors.top: toggle.bottom
         x: Theme.paddingSmall
         width: parent.width - 2 * x
-        height: sheet.expanded ? Math.min(sheet.maximumListHeight, count * Theme.itemSizeSmall) : 0
+        height: sheet.expanded ? Math.min(sheet.maximumListHeight, count * sheet.rowHeight) : 0
         clip: true
         model: sheet.searchModel
         boundsBehavior: Flickable.StopAtBounds
 
         delegate: ListItem {
             width: results.width
-            contentHeight: Theme.itemSizeSmall
+            contentHeight: sheet.rowHeight
             onClicked: sheet.resultPicked(index)
 
             Label {
@@ -71,7 +76,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 text: model.distance
                 color: Style.accent(sheet.dark)
-                font.pixelSize: Theme.fontSizeExtraSmall
+                font.pixelSize: Style.detailSize()
             }
 
             Column {
@@ -85,7 +90,7 @@ Rectangle {
                     text: model.name
                     textFormat: Text.StyledText
                     color: Theme.primaryColor
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Style.bodySize()
                     font.italic: model.suggest
                     truncationMode: TruncationMode.Fade
                 }
@@ -95,7 +100,7 @@ Rectangle {
                     text: model.address || model.description
                     textFormat: model.address ? Text.StyledText : Text.PlainText
                     color: Theme.secondaryColor
-                    font.pixelSize: Theme.fontSizeExtraSmall
+                    font.pixelSize: Style.detailSize()
                     truncationMode: TruncationMode.Fade
                 }
             }

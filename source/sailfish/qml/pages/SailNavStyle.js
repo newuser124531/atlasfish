@@ -1,6 +1,11 @@
 .pragma library
 .import Sailfish.Silica 1.0 as Silica
 
+// Use the same theme scale on pages and over the map.
+function titleSize() { return Silica.Theme.fontSizeLarge }
+function bodySize() { return Silica.Theme.fontSizeMedium }
+function detailSize() { return Silica.Theme.fontSizeSmall }
+
 // Map controls need a legible surface even over labels, roads and satellite-like detail.
 function surface(dark) { return ambienceSurface(dark, Silica.Theme.highlightColor) }
 function card(dark) { return Qt.tint(surface(dark), alpha(Silica.Theme.primaryColor, 0.075)) }

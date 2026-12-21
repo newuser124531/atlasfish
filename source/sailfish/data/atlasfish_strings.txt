@@ -7936,7 +7936,7 @@
     vi = Đổi điểm đi và điểm đến
 
   [cmf_swap_endpoints_label]
-    en = Origin <-> Destination
+    en = Origin ↔ Destination
     ar = نقطة البداية ↔ الوجهة
     eu = Abiapuntua ↔ Helmuga
     bn = শুরু ↔ গন্তব্য

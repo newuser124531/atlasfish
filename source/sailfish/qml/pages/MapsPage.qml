@@ -207,7 +207,7 @@ Page {
                         : page.searching ? model.parentName
                         : model.description
                     visible: text !== ""
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Style.detailSize()
                     truncationMode: TruncationMode.Fade
                     color: model.status === CountriesModel.Error ? Theme.errorColor
                                                                  : item.highlighted ? Style.accent(Theme.colorScheme===Theme.LightOnDark)
@@ -224,7 +224,7 @@ Page {
                 }
                 text: appInfo.formatSize(page.downloadedOnly && !page.searching && !item.busy ? model.localSize
                                                                                               : model.size)
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Style.detailSize()
                 color: item.highlighted ? Style.accent(Theme.colorScheme===Theme.LightOnDark) : Style.muted(Theme.colorScheme===Theme.LightOnDark)
             }
 

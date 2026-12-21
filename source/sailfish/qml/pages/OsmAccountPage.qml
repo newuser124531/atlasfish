@@ -50,7 +50,7 @@ Page {
             PageLabel {
                 visible: !osmAccount.loggedIn
                 text: appInfo.localized("login_osm_presentation")
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Style.detailSize()
                 color: Theme.secondaryHighlightColor
             }
             PageLabel {
@@ -104,7 +104,7 @@ Page {
                     width: parent.width - 2 * x
                     text: osmAccount.userName
                     textFormat: Text.PlainText
-                    font.pixelSize: Theme.fontSizeLarge
+                    font.pixelSize: Style.titleSize()
                     color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
                     truncationMode: TruncationMode.Fade
                 }

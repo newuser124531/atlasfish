@@ -26,7 +26,7 @@ Page {
             }
             PageLabel {
                 text: appInfo.localized("backup_description")
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Style.detailSize()
                 color: Theme.secondaryHighlightColor
                 bottomPadding: Theme.paddingLarge
             }
@@ -71,7 +71,7 @@ Page {
                       ? appInfo.localized("backup_none")
                       : appInfo.localized("backup_last", [Format.formatDate(bookmarksIO.lastBackup,
                                                                             Formatter.DateMedium)])
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Style.detailSize()
                 color: Style.muted(Theme.colorScheme===Theme.LightOnDark)
             }
         }

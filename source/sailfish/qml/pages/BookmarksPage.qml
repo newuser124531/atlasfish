@@ -116,7 +116,7 @@ Page {
                             return tracks
                         return appInfo.localized("comma_separated_pair", [bookmarks, tracks])
                     }
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Style.detailSize()
                     color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
                 }
             }

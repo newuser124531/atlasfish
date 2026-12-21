@@ -43,7 +43,7 @@ Page {
             // linkColor only works for StyledText.
             text: "<style>a { color: " + Theme.highlightColor + "; }</style>" + modelData.html
             textFormat: Text.RichText
-            font.pixelSize: Theme.fontSizeSmall
+            font.pixelSize: Style.detailSize()
             onLinkActivated: page.openLink(link)
         }
 

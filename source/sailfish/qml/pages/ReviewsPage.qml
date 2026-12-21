@@ -34,7 +34,7 @@ Page {
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     text: placePage.stars.toLocaleString(Qt.locale(), "f", 1)
-                    font.pixelSize: Theme.fontSizeLarge
+                    font.pixelSize: Style.titleSize()
                     color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
                 }
                 StarRating {
@@ -93,7 +93,7 @@ Page {
                             verticalCenter: authorLabel.verticalCenter
                         }
                         text: modelData.date
-                        font.pixelSize: Theme.fontSizeExtraSmall
+                        font.pixelSize: Style.detailSize()
                         color: Theme.secondaryHighlightColor
                     }
                 }
@@ -104,7 +104,7 @@ Page {
                     width: parent.width
                     visible: text !== ""
                     text: modelData.opinion
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Style.detailSize()
                     wrapMode: Text.Wrap
                 }
             }

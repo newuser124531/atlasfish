@@ -81,7 +81,7 @@ Page {
                 visible: text !== ""
                 text: bookmarks.descriptionText
                 textFormat: Text.StyledText
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Style.detailSize()
                 color: Theme.secondaryHighlightColor
                 bottomPadding: Theme.paddingMedium
                 linkColor: Theme.highlightColor
@@ -156,7 +156,7 @@ Page {
                     visible: text !== ""
                     text: model.distance && model.type ? model.distance + " • " + model.type
                                                        : model.distance || model.type || ""
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Style.detailSize()
                     color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
                     truncationMode: TruncationMode.Fade
                 }

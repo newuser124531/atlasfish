@@ -15,7 +15,8 @@ ListItem {
     property bool compact: false
 
     width: parent.width
-    contentHeight: compact ? Theme.itemSizeSmall : Theme.itemSizeMedium
+    contentHeight: Math.max(compact ? Theme.itemSizeSmall : Theme.itemSizeMedium,
+                            rowLabel.implicitHeight + 2 * Theme.paddingSmall)
     opacity: enabled ? 1.0 : Theme.opacityLow
 
     Icon {
@@ -35,6 +36,7 @@ ListItem {
     }
 
     Label {
+        id: rowLabel
         anchors {
             left: rowIcon.right
             leftMargin: Theme.paddingLarge
@@ -43,7 +45,7 @@ ListItem {
             verticalCenter: parent.verticalCenter
         }
         text: row.text
-        font.pixelSize: row.compact ? Theme.fontSizeSmall : Theme.fontSizeMedium
+        font.pixelSize: Style.bodySize()
         truncationMode: TruncationMode.Fade
         highlighted: row.highlighted
     }

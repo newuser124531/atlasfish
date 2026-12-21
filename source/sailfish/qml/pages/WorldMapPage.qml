@@ -49,7 +49,7 @@ Page {
                 text: page.failed ? worldDownload.errorTitle
                                   : appInfo.localized("download_resources", [worldDownload.totalSize])
                 color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
-                font.pixelSize: page.failed ? Theme.fontSizeLarge : Theme.fontSizeMedium
+                font.pixelSize: page.failed ? Style.titleSize() : Style.bodySize()
             }
             PageLabel {
                 visible: page.failed

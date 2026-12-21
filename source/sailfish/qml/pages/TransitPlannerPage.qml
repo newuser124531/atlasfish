@@ -67,7 +67,7 @@ Page {
             SailNavHeader {title:appInfo.localized("cmf_ui_91")}
             Rectangle {x:Theme.horizontalPageMargin;width:parent.width-2*x;height:locations.height+2*Theme.paddingMedium;radius:Theme.paddingMedium;color:Style.card(page.dark)
                 Column {id:locations;x:Theme.paddingMedium;y:Theme.paddingMedium;width:parent.width-2*x;spacing:Theme.paddingSmall
-                    Label {width:parent.width;text:"From: "+(page.endpoints.length===2?page.endpoints[0].name||"Selected point":"");textFormat:Text.PlainText;wrapMode:Text.Wrap;color:Style.muted(page.dark);font.pixelSize:Theme.fontSizeSmall}
+                    Label {width:parent.width;text:"From: "+(page.endpoints.length===2?page.endpoints[0].name||"Selected point":"");textFormat:Text.PlainText;wrapMode:Text.Wrap;color:Style.muted(page.dark);font.pixelSize:Style.detailSize()}
                     Label {width:parent.width;text:"To: "+(page.endpoints.length===2?page.endpoints[1].name||"Selected point":"");textFormat:Text.PlainText;wrapMode:Text.Wrap;color:Style.ink(page.dark);font.bold:true}
                 }
             }
@@ -80,9 +80,9 @@ Page {
             }
             SailNavAction {anchors.horizontalCenter:parent.horizontalCenter;width:parent.width-2*Theme.horizontalPageMargin; text:planner.busy?"Cancel":"Find journeys";enabled:planner.busy||page.ready;onClicked:{if(planner.busy){showResults.stop();page.requested=false;planner.cancel()}else page.requestRoutes()}}
             BusyIndicator {anchors.horizontalCenter:parent.horizontalCenter;running:planner.busy;visible:running;size:BusyIndicatorSize.Medium}
-            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:planner.busy;wrapMode:Text.Wrap;text:planner.networkFallback?"Finding offline routes…":"Finding journeys…";color:Style.muted(page.dark);font.pixelSize:Theme.fontSizeSmall}
+            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:planner.busy;wrapMode:Text.Wrap;text:planner.networkFallback?"Finding offline routes…":"Finding journeys…";color:Style.muted(page.dark);font.pixelSize:Style.detailSize()}
             SailNavAction {anchors.horizontalCenter:parent.horizontalCenter;width:parent.width-2*Theme.horizontalPageMargin;primary:false;compact:true;text:"Use "+(page.service==="HERE"?"Transitous":"HERE");visible:page.moreOptions&&!planner.networkOffline()&&!planner.networkFallback;onClicked:page.switchService()}
-            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:!page.ready&&!planner.busy;wrapMode:Text.Wrap;color:Style.muted(page.dark);text:page.service==="HERE"?"Configure your HERE key in Settings.":"";font.pixelSize:Theme.fontSizeSmall}
+            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:!page.ready&&!planner.busy;wrapMode:Text.Wrap;color:Style.muted(page.dark);text:page.service==="HERE"?"Configure your HERE key in Settings.":"";font.pixelSize:Style.detailSize()}
             SailNavSettingItem {title:"Service settings";detail:page.service+" · Default: "+planner.preferredProvider;visible:!page.ready||page.moreOptions;onClicked:pageStack.push(Qt.resolvedUrl("ProviderSettingsPage.qml"),{planner:page.planner,advanced:true})}
             SailNavSettingItem {title:"Service options";detail:page.moreOptions?"Hide":"";onClicked:page.moreOptions=!page.moreOptions}
             SailNavSettingItem {title:appInfo.localized("cmf_ui_5");enabled:!planner.busy;onClicked:{var d=pageStack.push(Qt.resolvedUrl("TransitPreferencesPage.qml"),{planner:page.planner});d.accepted.connect(function(){page.optionsChanged=true})}}

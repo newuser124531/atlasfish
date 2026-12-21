@@ -27,8 +27,8 @@ Rectangle {
         id:cardColumn; x:Theme.paddingMedium; anchors.verticalCenter:parent.verticalCenter; width:parent.width-2*x; spacing:Theme.paddingSmall/2
         Row {
             width:parent.width; spacing:Theme.paddingSmall
-            Label { width:parent.width-timeLabel.width-parent.spacing; text:card.headline; font.weight:Font.Medium; font.pixelSize:Theme.fontSizeSmall; color:Style.ink(card.dark); truncationMode:TruncationMode.Fade; textFormat:Text.PlainText }
-            Label { id:timeLabel; width:Math.min(implicitWidth,parent.width*0.52); text:card.timing; font.pixelSize:Theme.fontSizeSmall; color:Style.muted(card.dark); truncationMode:TruncationMode.Fade; anchors.verticalCenter:parent.verticalCenter }
+            Label { width:parent.width-timeLabel.width-parent.spacing; text:card.headline; font.weight:Font.Medium; font.pixelSize:Style.bodySize(); color:Style.ink(card.dark); truncationMode:TruncationMode.Fade; textFormat:Text.PlainText }
+            Label { id:timeLabel; width:Math.min(implicitWidth,parent.width*0.52); text:card.timing; font.pixelSize:Style.detailSize(); color:Style.muted(card.dark); truncationMode:TruncationMode.Fade; anchors.verticalCenter:parent.verticalCenter }
         }
         Flow {
             width:parent.width; visible:card.badges.length>0; spacing:Theme.paddingSmall/2
@@ -39,7 +39,7 @@ Rectangle {
                     readonly property real iconSpace: badgeIcon.visible ? badgeIcon.width + Theme.paddingSmall/2 : 0
                     readonly property real durationSpace: badgeDuration.visible ? badgeDuration.width + Theme.paddingSmall/2 : 0
                     width: Math.min(cardColumn.width, badgeText.implicitWidth + 2*Theme.paddingSmall + iconSpace + durationSpace)
-                    height: Math.max(Theme.iconSizeSmall,Theme.fontSizeSmall) + Theme.paddingSmall
+                    height: Math.max(Theme.iconSizeSmall, Style.detailSize()) + Theme.paddingSmall
                     radius: Theme.paddingSmall
                     color: modelData.color || Style.card(card.dark)
                     Row {
@@ -49,7 +49,7 @@ Rectangle {
                             id:badgeText
                             text:modelData.text||""
                             color:modelData.color?Style.lineInk(modelData.color):Style.muted(card.dark)
-                            font.pixelSize:Theme.fontSizeSmall
+                            font.pixelSize:Style.detailSize()
                             truncationMode:TruncationMode.Fade
                             width:Math.max(0,Math.min(implicitWidth,badge.width-2*Theme.paddingSmall-badge.iconSpace-badge.durationSpace))
                             anchors.verticalCenter:parent.verticalCenter; textFormat:Text.PlainText
@@ -60,7 +60,7 @@ Rectangle {
                             visible:!!text
                             width:Math.min(implicitWidth,Math.max(0,cardColumn.width*0.6))
                             color:modelData.color?Style.lineInk(modelData.color):Style.muted(card.dark)
-                            font.pixelSize:Theme.fontSizeSmall
+                            font.pixelSize:Style.detailSize()
                             font.weight:Font.DemiBold
                             truncationMode:TruncationMode.Fade
                             anchors.verticalCenter:parent.verticalCenter; textFormat:Text.PlainText
@@ -69,7 +69,7 @@ Rectangle {
                 }
             }
         }
-        Label { width:parent.width; visible:!!card.subtitle; text:card.subtitle; font.pixelSize:Theme.fontSizeExtraSmall; color:Style.muted(card.dark); wrapMode:Text.Wrap; textFormat:Text.PlainText }
+        Label { width:parent.width; visible:!!card.subtitle; text:card.subtitle; font.pixelSize:Style.detailSize(); color:Style.muted(card.dark); wrapMode:Text.Wrap; textFormat:Text.PlainText }
     }
     MouseArea { anchors.fill:parent; Accessible.role:Accessible.Button; Accessible.name:card.headline+" "+card.timing; onClicked:card.chosen() }
 }

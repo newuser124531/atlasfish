@@ -67,7 +67,7 @@ Page {
                     width: parent.width
                     visible: !isNaN(modelData.date)
                     text: Format.formatDate(modelData.date, Formatter.DateMedium)
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Style.detailSize()
                     color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
                 }
             }

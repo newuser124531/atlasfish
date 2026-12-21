@@ -60,7 +60,7 @@ Page {
                     anchors.centerIn: parent
                     visible: modelData.exit > 0
                     text: modelData.exit || ""
-                    font.pixelSize: Theme.fontSizeExtraSmall
+                    font.pixelSize: Style.detailSize()
                     font.bold: true
                     color: Style.ink(page.dark)
                 }
@@ -82,7 +82,7 @@ Page {
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
                     color: Style.ink(page.dark)
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Style.bodySize()
                     font.bold: nextStep
                 }
                 Label {
@@ -90,7 +90,7 @@ Page {
                     text: nextStep && page.routing.navigation.distanceToDrivingStep
                           ? page.routing.navigation.distanceToDrivingStep : modelData.distance
                     color: Style.muted(page.dark)
-                    font.pixelSize: Theme.fontSizeExtraSmall
+                    font.pixelSize: Style.detailSize()
                 }
             }
         }

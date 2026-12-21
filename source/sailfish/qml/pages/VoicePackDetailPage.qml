@@ -41,7 +41,7 @@ Page {
                 SailNavAction { width:parent.width;visible:pack.installed;enabled:!routing.voicePackBusy;text:appInfo.localized("select");onClicked:{routing.useVoicePack(code);pageStack.pop()} }
                 SailNavAction { width:parent.width;visible:pack.installed;enabled:!routing.voicePackBusy;primary:false;text:appInfo.localized("planning_route_preview");onClicked:routing.previewVoicePack(code) }
                 SailNavAction { width:parent.width;visible:!!page.notices;primary:false;text:appInfo.localized("cmf_voice_licences");onClicked:page.showNotices=!page.showNotices }
-                Label { width:parent.width;visible:page.showNotices && !!page.notices;text:page.notices;wrapMode:Text.Wrap;textFormat:Text.PlainText;font.pixelSize:Theme.fontSizeSmall;color:Style.ink(page.dark) }
+                Label { width:parent.width;visible:page.showNotices && !!page.notices;text:page.notices;wrapMode:Text.Wrap;textFormat:Text.PlainText;font.pixelSize:Style.detailSize();color:Style.ink(page.dark) }
                 BackgroundItem {
                     width:parent.width;visible:pack.installed || pack.hasFiles;enabled:!routing.voicePackBusy;height:Theme.itemSizeMedium
                     Label { anchors.centerIn:parent;text:appInfo.localized("delete");color:Style.muted(page.dark) }

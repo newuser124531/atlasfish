@@ -101,7 +101,7 @@ Dialog {
                 }
                 PageLabel {
                     color: Theme.secondaryHighlightColor
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Style.detailSize()
                     text: "24/7\nMo-Fr 08:00-20:00; Sa 10:00-16:00\n"
                           + "Mo-Fr 09:00-13:00,14:00-18:00\nMo-Su 10:00-22:00; Tu off"
                 }

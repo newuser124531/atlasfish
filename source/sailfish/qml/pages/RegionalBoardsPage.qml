@@ -67,7 +67,7 @@ Page {
                 }
                 onCurrentIndexChanged: page.clear()
             }
-            Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; text:page.london ? "Choose a nearby stop or search by name. TfL predictions show expected arrivals; check destination and platform." : "Choose a bus line and stop."; wrapMode:Text.Wrap; color:Theme.secondaryColor; font.pixelSize:Theme.fontSizeSmall }
+            Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; text:page.london ? "Choose a nearby stop or search by name. TfL predictions show expected arrivals; check destination and platform." : "Choose a bus line and stop."; wrapMode:Text.Wrap; color:Theme.secondaryColor; font.pixelSize:Style.detailSize() }
             Column {
                 width:parent.width; visible:page.london; spacing:Theme.paddingSmall
                 TextField { id:tflKey; visible:false; width:parent.width; label:"TfL app key (optional)"; placeholderText:"Optional API key"; echoMode:TextInput.Password; enabled:!client.busy; inputMethodHints:Qt.ImhNoPredictiveText|Qt.ImhNoAutoUppercase|Qt.ImhHiddenText }
@@ -78,7 +78,7 @@ Page {
                     model:page.london?page.matches:[]
                     BackgroundItem {
                         width:parent.width; height:matchLabel.height+2*Theme.paddingMedium; enabled:!client.busy
-                        Label { id:matchLabel; x:Theme.horizontalPageMargin; anchors.verticalCenter:parent.verticalCenter; width:parent.width-2*x; text:modelData.name+(typeof modelData.distance==="number"?" · "+modelData.distance+" m":"")+(modelData.modes?"\n"+modelData.modes:""); textFormat:Text.PlainText; wrapMode:Text.Wrap; font.pixelSize:Theme.fontSizeSmall }
+                        Label { id:matchLabel; x:Theme.horizontalPageMargin; anchors.verticalCenter:parent.verticalCenter; width:parent.width-2*x; text:modelData.name+(typeof modelData.distance==="number"?" · "+modelData.distance+" m":"")+(modelData.modes?"\n"+modelData.modes:""); textFormat:Text.PlainText; wrapMode:Text.Wrap; font.pixelSize:Style.detailSize() }
                         onClicked: page.requestTfL(modelData.id,modelData.name)
                     }
                 }
@@ -97,18 +97,18 @@ Page {
             BusyIndicator { anchors.horizontalCenter:parent.horizontalCenter; running:client.busy; visible:running; size:BusyIndicatorSize.Medium }
             Button { anchors.horizontalCenter:parent.horizontalCenter; visible:client.busy; text:appInfo.localized("cancel"); onClicked:client.cancel() }
             Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; visible:(client.error!=="" && ((page.london && client.kind.indexOf("tfl-")===0) || (!page.london && client.kind==="tmb-bus")))||page.message!==""; text:client.error||page.message; wrapMode:Text.Wrap; textFormat:Text.PlainText; color:client.error!==""?Theme.errorColor:Theme.secondaryColor }
-            Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; visible:client.received>0&&page.rows.length>0; text:"Fetched "+page.fmt(client.received)+(page.now-client.received>120000?" • Old snapshot - refresh":" • Refresh manually for current information"); wrapMode:Text.Wrap; color:Theme.secondaryColor; font.pixelSize:Theme.fontSizeExtraSmall }
+            Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; visible:client.received>0&&page.rows.length>0; text:"Fetched "+page.fmt(client.received)+(page.now-client.received>120000?" • Old snapshot - refresh":" • Refresh manually for current information"); wrapMode:Text.Wrap; color:Theme.secondaryColor; font.pixelSize:Style.detailSize() }
             Repeater {
                 model:page.rows
                 Column {
                     width:parent.width; spacing:Theme.paddingSmall
                     Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; font.bold:true; textFormat:Text.PlainText; wrapMode:Text.Wrap; text:modelData.status!==undefined?modelData.line+" • "+modelData.status:page.fmt(modelData.at)+"  "+modelData.line+(modelData.direction?" → "+modelData.direction:"") }
-                    Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; textFormat:Text.PlainText; wrapMode:Text.Wrap; font.pixelSize:Theme.fontSizeSmall; color:Theme.secondaryColor; text:modelData.status!==undefined?modelData.reason:modelData.name+(modelData.platform?" • "+modelData.platform:"")+"\n"+(page.now-modelData.at>15000?"Prediction time passed":page.now-client.received>120000?"Stale snapshot":client.kind==="tmb-bus"?"Relative prediction at fetch; timestamp unconfirmed":modelData.fresh&&page.now-modelData.sourceTime<=120000?"Recent TfL prediction":"Prediction freshness unconfirmed") }
+                    Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; textFormat:Text.PlainText; wrapMode:Text.Wrap; font.pixelSize:Style.detailSize(); color:Theme.secondaryColor; text:modelData.status!==undefined?modelData.reason:modelData.name+(modelData.platform?" • "+modelData.platform:"")+"\n"+(page.now-modelData.at>15000?"Prediction time passed":page.now-client.received>120000?"Stale snapshot":client.kind==="tmb-bus"?"Relative prediction at fetch; timestamp unconfirmed":modelData.fresh&&page.now-modelData.sourceTime<=120000?"Recent TfL prediction":"Prediction freshness unconfirmed") }
                     Rectangle { width:parent.width; height:1; color:Theme.rgba(Theme.secondaryColor,0.3) }
                 }
             }
-            Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; text:page.london?"Powered by TfL Open Data. Predictions are not matched automatically to your selected journey.":"Data: Transports Metropolitans de Barcelona (TMB). "; wrapMode:Text.Wrap; color:Theme.secondaryColor; font.pixelSize:Theme.fontSizeExtraSmall }
-            Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; text:"Requests send the entered stop or station name and API credentials to the selected provider over HTTPS. Keys remain in application memory for this session only. No background requests."; wrapMode:Text.Wrap; color:Theme.secondaryColor; font.pixelSize:Theme.fontSizeExtraSmall }
+            Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; text:page.london?"Powered by TfL Open Data. Predictions are not matched automatically to your selected journey.":"Data: Transports Metropolitans de Barcelona (TMB). "; wrapMode:Text.Wrap; color:Theme.secondaryColor; font.pixelSize:Style.detailSize() }
+            Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; text:"Requests send the entered stop or station name and API credentials to the selected provider over HTTPS. Keys remain in application memory for this session only. No background requests."; wrapMode:Text.Wrap; color:Theme.secondaryColor; font.pixelSize:Style.detailSize() }
             SailNavSettingItem { title:"Optional service settings"; visible:!page.london; onClicked:pageStack.push(Qt.resolvedUrl("ProviderSettingsPage.qml"),{planner:page.mainPlanner,advanced:true}) }
             Item { width:1;height:Theme.paddingLarge }
         }

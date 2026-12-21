@@ -46,6 +46,9 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
     if len(voices) != 26 or len(voice_codes) != 26 or not voice_codes <= set(languages):
         raise ValueError('Voice choices do not match display locale codes')
     data = parse_catalogue(catalogue_file)
+    for code, text in data['cmf_swap_endpoints_label'].items():
+        if text.count('↔') != 1 or '<->' in text:
+            raise ValueError('Expected a bidirectional arrow in the route swap label: ' + code)
     storage = {k: v for k, v in data.items() if k.startswith('cmf_storage_')}
     if set(storage) != {'cmf_storage_title', 'cmf_storage_separate', 'cmf_storage_unavailable',
                        'cmf_storage_timetable_folder', 'cmf_storage_choose_folder', 'cmf_storage_summary',

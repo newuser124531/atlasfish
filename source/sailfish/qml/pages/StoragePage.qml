@@ -5,6 +5,7 @@ import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
 import "notices.js" as Toast
+import "SailNavStyle.js" as Style
 
 Page {
     allowedOrientations: Orientation.All
@@ -27,7 +28,7 @@ Page {
             }
             PageLabel {
                 text: appInfo.localized("cmf_storage_summary")
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Style.detailSize()
                 color: Theme.secondaryHighlightColor
                 bottomPadding: Theme.paddingLarge
             }
@@ -36,7 +37,7 @@ Page {
                 text: mapsStorage.currentFolder
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Style.detailSize()
                 bottomPadding: Theme.paddingMedium
             }
             DetailItem {
@@ -82,7 +83,7 @@ Page {
                     text: modelData.details
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Style.detailSize()
                     color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
                 }
             }
@@ -112,7 +113,7 @@ Page {
             text: appInfo.localized("cmf_storage_restart")
             wrapMode: Text.Wrap
             color: Theme.highlightColor
-            font.pixelSize: Theme.fontSizeLarge
+            font.pixelSize: Style.titleSize()
         }
         Button {
             anchors.horizontalCenter: parent.horizontalCenter

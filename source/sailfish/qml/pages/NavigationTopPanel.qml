@@ -78,7 +78,7 @@ Item {
                         visible: navigation.roundaboutExit > 0
                         text: navigation.roundaboutExit || ""
                         color: cardTextColor
-                        font.pixelSize: Theme.fontSizeMedium
+                        font.pixelSize: SailNavStyle.bodySize()
                         font.bold: true
                     }
                 }
@@ -87,7 +87,7 @@ Item {
                     visible: !!navigation.distanceToTurn
                     text: navigation.distanceToTurn || ""
                     color: cardTextColor
-                    font.pixelSize: Theme.fontSizeMedium
+                    font.pixelSize: SailNavStyle.titleSize()
                     font.weight: Font.Medium
                 }
             }
@@ -171,6 +171,7 @@ Item {
                         width: parent.shield ? implicitWidth : parent.width
                         text: modelData.text
                         textFormat: Text.PlainText
+                        font.pixelSize: SailNavStyle.bodySize()
                         font.bold: parent.shield
                         color: parent.shield && !parent.exit && modelData.textColor ? modelData.textColor : streetTextColor
                         truncationMode: TruncationMode.Fade

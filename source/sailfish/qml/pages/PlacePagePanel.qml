@@ -112,7 +112,7 @@ MapPanel {
                     Label {
                         width: parent.width
                         text: placePage.title
-                        font.pixelSize: Theme.fontSizeMedium
+                        font.pixelSize: Style.bodySize()
                         font.weight: Font.Medium
                         color: Theme.primaryColor
                         wrapMode: Text.Wrap
@@ -126,7 +126,7 @@ MapPanel {
                         width: parent.width
                         visible: text !== ""
                         text: placePage.secondaryTitle
-                        font.pixelSize: Theme.fontSizeSmall
+                        font.pixelSize: Style.detailSize()
                         color: Theme.secondaryColor
                         wrapMode: Text.Wrap
                     }
@@ -135,7 +135,7 @@ MapPanel {
                         width: parent.width
                         visible: text !== "" && !placePage.isTrack
                         text: placePage.subtitle
-                        font.pixelSize: Theme.fontSizeSmall
+                        font.pixelSize: Style.detailSize()
                         color: Theme.secondaryColor
                         wrapMode: Text.Wrap
                     }
@@ -143,7 +143,7 @@ MapPanel {
                         width: parent.width
                         visible: text !== ""
                         text: placePage.address
-                        font.pixelSize: Theme.fontSizeSmall
+                        font.pixelSize: Style.detailSize()
                         color: Style.muted(Theme.colorScheme===Theme.LightOnDark)
                         wrapMode: Text.Wrap
 
@@ -167,7 +167,7 @@ MapPanel {
                             Label {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: placePage.stars.toLocaleString(Qt.locale(), "f", 1)
-                                font.pixelSize: Theme.fontSizeSmall
+                                font.pixelSize: Style.detailSize()
                                 color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
                             }
                             StarRating {
@@ -177,7 +177,7 @@ MapPanel {
                             Label {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "(" + placePage.reviews.length + ")"
-                                font.pixelSize: Theme.fontSizeSmall
+                                font.pixelSize: Style.detailSize()
                                 color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
                             }
                         }
@@ -237,7 +237,7 @@ MapPanel {
                     }
                     Label {
                         text: placePage.distance
-                        font.pixelSize: Theme.fontSizeSmall
+                        font.pixelSize: Style.detailSize()
                         color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
                     }
                 }
@@ -308,7 +308,7 @@ MapPanel {
                     text: modelData
                     // The OpenStreetMap description is plain text.
                     textFormat: index === 0 ? Text.StyledText : Text.PlainText
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Style.detailSize()
                     color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
                     bottomPadding: Theme.paddingMedium
                     linkColor: Style.accent(Theme.colorScheme===Theme.LightOnDark)
@@ -389,7 +389,7 @@ MapPanel {
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
                             text: modelData.type
-                            font.pixelSize: Theme.fontSizeSmall
+                            font.pixelSize: Style.detailSize()
                             color: Style.muted(Theme.colorScheme===Theme.LightOnDark)
                             wrapMode: Text.Wrap
                         }
@@ -398,14 +398,14 @@ MapPanel {
                             visible: text !== ""
                             horizontalAlignment: Text.AlignHCenter
                             text: modelData.power
-                            font.pixelSize: Theme.fontSizeSmall
+                            font.pixelSize: Style.detailSize()
                         }
                         Label {
                             width: parent.width
                             visible: text !== ""
                             horizontalAlignment: Text.AlignHCenter
                             text: modelData.count
-                            font.pixelSize: Theme.fontSizeSmall
+                            font.pixelSize: Style.detailSize()
                         }
                     }
                 }
@@ -443,7 +443,7 @@ MapPanel {
                         width: parent.width
                         visible: text !== ""
                         text: placePage.openDescription
-                        font.pixelSize: Theme.fontSizeSmall
+                        font.pixelSize: Style.detailSize()
                         color: Style.muted(Theme.colorScheme===Theme.LightOnDark)
                     }
                     Column {
@@ -460,14 +460,14 @@ MapPanel {
                                 Label {
                                     width: parent.width * 0.4
                                     text: modelData.days
-                                    font.pixelSize: Theme.fontSizeSmall
+                                    font.pixelSize: Style.detailSize()
                                     font.bold: modelData.today
                                     truncationMode: TruncationMode.Fade
                                 }
                                 Label {
                                     width: parent.width * 0.6
                                     text: modelData.hours
-                                    font.pixelSize: Theme.fontSizeSmall
+                                    font.pixelSize: Style.detailSize()
                                     font.bold: modelData.today
                                     wrapMode: Text.Wrap
                                 }
@@ -479,7 +479,7 @@ MapPanel {
                         width: parent.width
                         visible: hoursExpanded && placePage.openTitle !== "" && placePage.openingSchedule.length === 0
                         text: placePage.openingHours.split(";").map(function(rule) { return rule.trim() }).join("\n")
-                        font.pixelSize: Theme.fontSizeSmall
+                        font.pixelSize: Style.detailSize()
                         wrapMode: Text.Wrap
                     }
                     Label {
@@ -487,7 +487,7 @@ MapPanel {
                         visible: hoursExpanded && text !== ""
                         topPadding: Theme.paddingSmall
                         text: placePage.openingHoursChecked
-                        font.pixelSize: Theme.fontSizeSmall
+                        font.pixelSize: Style.detailSize()
                         color: Style.muted(Theme.colorScheme===Theme.LightOnDark)
                     }
                 }
@@ -518,7 +518,7 @@ MapPanel {
                     visible: placePage.wikiDescription !== ""
                     text: placePage.wikiDescription
                     textFormat: Text.StyledText
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Style.detailSize()
                     maximumLineCount: wikiExpanded ? unlimitedLines : 9
                     elide: Text.ElideRight
                 }
@@ -527,7 +527,7 @@ MapPanel {
                     visible: wikiLabel.truncated || wikiExpanded
                     text: wikiExpanded ? appInfo.localized("less") : appInfo.localized("text_more_button")
                     color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Style.detailSize()
                     bottomPadding: Theme.paddingMedium
 
                     MouseArea {
@@ -621,7 +621,7 @@ MapPanel {
             PageLabel {
                 visible: text !== ""
                 text: placePage.lastChecked
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Style.detailSize()
                 color: Style.muted(Theme.colorScheme===Theme.LightOnDark)
                 topPadding: Theme.paddingMedium
                 bottomPadding: Theme.paddingLarge

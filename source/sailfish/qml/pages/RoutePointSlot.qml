@@ -42,7 +42,7 @@ ListItem {
             verticalCenter: parent.verticalCenter
         }
         font.weight: Font.Medium
-        font.pixelSize: Theme.fontSizeSmall
+        font.pixelSize: Style.detailSize()
         truncationMode: TruncationMode.Fade
         color: slot.accent || slot.highlighted ? Style.accent(Theme.colorScheme===Theme.LightOnDark)
                                                : slot.empty ? Style.muted(Theme.colorScheme===Theme.LightOnDark) : Style.ink(Theme.colorScheme===Theme.LightOnDark)

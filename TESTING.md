@@ -1,5 +1,10 @@
 # Testing
 
+## Typography
+
+- Compare menus, map and full-screen search, settings, place details and guidance at the default and increased Sailfish font sizes. Check action labels with long translations at both sizes.
+- Check that the swap controls in route planning, driving and transit all show **↔** and are announced as **Swap origin and destination**.
+
 ## Driving layout and Sailfish cover
 
 - Start guidance and check that Route overview, Stop, mute and recenter are reachable. Expand the panel to check settings, voice, recording, both endpoints and swapping. Verify the turn card takes no space while it has no instruction to show.
@@ -14,7 +19,7 @@
 
 ## Route controls
 
-- Expand a driving route with both endpoints set. Check the **Origin <-> Destination** control, the gear, and the distance shown for each alternative. Open the gear and use the pull-down to verify the ruler with the same endpoints.
+- Expand a driving route with both endpoints set. Check the **Origin ↔ Destination** control, the gear, and the distance shown for each alternative. Open the gear and use the pull-down to verify the ruler with the same endpoints.
 
 ## Search selection, compact layouts and guidance audio
 

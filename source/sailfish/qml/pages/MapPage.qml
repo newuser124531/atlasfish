@@ -632,7 +632,7 @@ Page {
                     textFormat: Text.PlainText
                     truncationMode: TruncationMode.Fade
                     color: SailNavStyle.ink(Theme.colorScheme === Theme.LightOnDark)
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: SailNavStyle.bodySize()
                 }
             }
             MouseArea {
@@ -693,7 +693,7 @@ Page {
                             id: categoryName
                             anchors.centerIn: parent
                             text: modelData.title
-                            font.pixelSize: Theme.fontSizeSmall
+                            font.pixelSize: SailNavStyle.detailSize()
                             color: SailNavStyle.ink(Theme.colorScheme === Theme.LightOnDark)
                         }
                         MouseArea {
@@ -733,7 +733,7 @@ Page {
                     onClicked:page.chooseRouteEndpoint(modelData.type)
                     Accessible.name:modelData.label+": "+page.endpointLabel(modelData.type)
                     CmfIcon {id:endpointIcon; name:modelData.icon; width:Theme.iconSizeSmallPlus; anchors.left:parent.left; anchors.verticalCenter:parent.verticalCenter}
-                    Label {anchors.left:endpointIcon.right;anchors.leftMargin:Theme.paddingMedium;anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter;text:modelData.label+": "+page.endpointLabel(modelData.type);font.pixelSize:Theme.fontSizeSmall;color:Theme.primaryColor;textFormat:Text.PlainText;truncationMode:TruncationMode.Fade}
+                    Label {anchors.left:endpointIcon.right;anchors.leftMargin:Theme.paddingMedium;anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter;text:modelData.label+": "+page.endpointLabel(modelData.type);font.pixelSize:SailNavStyle.bodySize();color:Theme.primaryColor;textFormat:Text.PlainText;truncationMode:TruncationMode.Fade}
                 }
             }
             RouteModeStrip {
@@ -943,7 +943,7 @@ Page {
                     visible: parent.counted
                     anchors.centerIn: parent
                     text: downloads.updateCount
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: SailNavStyle.detailSize()
                     font.bold: true
                 }
             }
@@ -1135,7 +1135,7 @@ Page {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: onMapDownloader.country.name || ""
-                font.pixelSize: Theme.fontSizeLarge
+                font.pixelSize: SailNavStyle.titleSize()
                 color: SailNavStyle.accent(Theme.colorScheme===Theme.LightOnDark)
                 wrapMode: Text.Wrap
             }
@@ -1215,7 +1215,7 @@ Page {
                     : appInfo.localized(page.choosingRoutePoint || page.choosingApiPoint ? "choose_on_map"
                                                                                        : "editor_add_select_location")
                 color: SailNavStyle.accent(Theme.colorScheme===Theme.LightOnDark)
-                font.pixelSize: Theme.fontSizeLarge
+                font.pixelSize: SailNavStyle.titleSize()
                 truncationMode: TruncationMode.Fade
             }
             Label {
@@ -1228,7 +1228,7 @@ Page {
                     return appInfo.localized("editor_focus_map_on_location")
                 }
                 color: positionChooser.invalidPosition ? Theme.errorColor : SailNavStyle.accent(Theme.colorScheme===Theme.LightOnDark)
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: SailNavStyle.detailSize()
                 wrapMode: Text.Wrap
             }
         }

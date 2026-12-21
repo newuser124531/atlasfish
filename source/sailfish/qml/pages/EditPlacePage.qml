@@ -136,7 +136,7 @@ Dialog {
                 textFormat: Text.StyledText
                 linkColor: Theme.highlightColor
                 onLinkActivated: Qt.openUrlExternally(link)
-                font.pixelSize: Theme.fontSizeExtraSmall
+                font.pixelSize: Style.detailSize()
                 color: Style.muted(Theme.colorScheme===Theme.LightOnDark)
                 horizontalAlignment: Text.AlignHCenter
                 bottomPadding: Theme.paddingLarge
@@ -146,7 +146,7 @@ Dialog {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 text: appInfo.localized("editor_edit_place_category_title")
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Style.detailSize()
                 color: Theme.secondaryHighlightColor
             }
             PageLabel {

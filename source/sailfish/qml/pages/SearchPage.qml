@@ -91,10 +91,10 @@ Page {
         CmfIcon { id:searchGlyph; name:"search"; width:Theme.iconSizeMedium; anchors.left:parent.left; anchors.leftMargin:Theme.paddingMedium; anchors.verticalCenter:parent.verticalCenter }
         TextInput {
             id:searchField; anchors.left:searchGlyph.right; anchors.leftMargin:Theme.paddingMedium; anchors.right:clearGlyph.left; anchors.rightMargin:Theme.paddingSmall; anchors.verticalCenter:parent.verticalCenter
-            text:search.query; font.family:Theme.fontFamily; font.pixelSize:Theme.fontSizeMedium; color:Style.ink(Theme.colorScheme===Theme.LightOnDark); selectionColor:Style.accent(Theme.colorScheme===Theme.LightOnDark); clip:true; selectByMouse:true; inputMethodHints:Qt.ImhNoPredictiveText
+            text:search.query; font.family:Theme.fontFamily; font.pixelSize:Style.bodySize(); color:Style.ink(Theme.colorScheme===Theme.LightOnDark); selectionColor:Style.accent(Theme.colorScheme===Theme.LightOnDark); clip:true; selectByMouse:true; inputMethodHints:Qt.ImhNoPredictiveText
             onTextChanged:if(search.query!==text)search.query=text
             Keys.onReturnPressed: { if(page.postcodePoint&&resultsView.count===0)page.choosePostcode();else page.showOnMap() }
-            Label { anchors.fill:parent; text:page.pickingRoute?page.routeTitle:page.pickingPersonal?appInfo.localized("cmf_ui_29"):appInfo.localized("search"); visible:!searchField.text; color:Style.muted(Theme.colorScheme===Theme.LightOnDark); font.pixelSize:Theme.fontSizeMedium; verticalAlignment:Text.AlignVCenter; truncationMode:TruncationMode.Fade }
+            Label { anchors.fill:parent; text:page.pickingRoute?page.routeTitle:page.pickingPersonal?appInfo.localized("cmf_ui_29"):appInfo.localized("search"); visible:!searchField.text; color:Style.muted(Theme.colorScheme===Theme.LightOnDark); font.pixelSize:Style.bodySize(); verticalAlignment:Text.AlignVCenter; truncationMode:TruncationMode.Fade }
         }
         Item {
             id:clearGlyph; anchors.right:parent.right; anchors.verticalCenter:parent.verticalCenter; width:Theme.itemSizeMedium; height:parent.height
@@ -131,7 +131,7 @@ Page {
             CmfIcon { id:postcodeIcon; name:"location"; anchors.left:parent.left; anchors.leftMargin:Theme.paddingSmall; anchors.verticalCenter:parent.verticalCenter }
             Column { anchors.left:postcodeIcon.right; anchors.leftMargin:Theme.paddingMedium; anchors.right:parent.right; anchors.verticalCenter:parent.verticalCenter
                 Label { width:parent.width; text:page.postcodePoint?page.postcodePoint.name:""; font.weight:Font.DemiBold; color:Style.ink(Theme.colorScheme===Theme.LightOnDark) }
-                Label { width:parent.width; text:appInfo.localized("cmf_ui_43"); font.pixelSize:Theme.fontSizeSmall; color:Style.muted(Theme.colorScheme===Theme.LightOnDark) }
+                Label { width:parent.width; text:appInfo.localized("cmf_ui_43"); font.pixelSize:Style.detailSize(); color:Style.muted(Theme.colorScheme===Theme.LightOnDark) }
             }
         }
     }
@@ -166,7 +166,7 @@ Page {
                 PageLabel {
                     visible: !parent.country.countryId
                     text: appInfo.localized("unknown_current_position")
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Style.detailSize()
                     color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
                 }
                 PositionMapButtons {
@@ -268,6 +268,7 @@ Page {
                         width: parent.width - (suggestIcon.visible ? suggestIcon.width + parent.spacing : 0)
                         text: model.name
                         textFormat: Text.StyledText
+                        font.pixelSize: Style.bodySize()
                         truncationMode: TruncationMode.Fade
                         font.italic: model.suggest
                     }

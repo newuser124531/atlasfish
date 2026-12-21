@@ -37,7 +37,7 @@ Dialog {
                 SailNavAction { width:(parent.width-parent.spacing)/2; primary:false; text:Qt.formatDate(page.chosen,"ddd d MMM"); onClicked:page.chooseDate() }
                 SailNavAction { width:(parent.width-parent.spacing)/2; primary:false; text:Qt.formatTime(page.chosen,"hh:mm"); onClicked:page.chooseTime() }
             }
-            Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; text:"Uses local time and recorded opening hours."; color:Style.muted(page.dark); font.pixelSize:Theme.fontSizeSmall; wrapMode:Text.Wrap }
+            Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; text:"Uses local time and recorded opening hours."; color:Style.muted(page.dark); font.pixelSize:Style.detailSize(); wrapMode:Text.Wrap }
             Item { width:1;height:Theme.paddingLarge }
         }
     }

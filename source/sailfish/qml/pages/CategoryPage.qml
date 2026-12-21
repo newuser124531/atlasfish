@@ -98,14 +98,14 @@ Page {
             PageLabel {
                 text: appInfo.localized("editor_category_unsuitable_text")
                 textFormat: Text.StyledText
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Style.detailSize()
                 color: Theme.secondaryHighlightColor
                 linkColor: Theme.highlightColor
                 onLinkActivated: Qt.openUrlExternally(link)
             }
             PageLabel {
                 text: appInfo.localized("osm_note_hint")
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Style.detailSize()
                 color: Theme.secondaryHighlightColor
             }
             TextArea {

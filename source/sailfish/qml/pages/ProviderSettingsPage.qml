@@ -29,7 +29,7 @@ Page {
                     SailNavAction {width:(parent.width-parent.spacing)/2;primary:false;text:"Forget key";enabled:!planner.busy&&!planner.credentialBusy;onClicked:{planner.forgetHereKey();key.text="";page.message=""}}
                 }
 
-                Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:!!planner.credentialMessage;text:planner.credentialMessage;wrapMode:Text.Wrap;color:Style.muted(page.dark);font.pixelSize:Theme.fontSizeSmall}
+                Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:!!planner.credentialMessage;text:planner.credentialMessage;wrapMode:Text.Wrap;color:Style.muted(page.dark);font.pixelSize:Style.detailSize()}
             }
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:!!page.message;wrapMode:Text.Wrap;color:Style.gold(page.dark);text:page.message}
             Item{width:1;height:Theme.paddingLarge}

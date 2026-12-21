@@ -33,7 +33,7 @@ BackgroundItem {
             id: label
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            font.pixelSize: Theme.fontSizeExtraSmall
+            font.pixelSize: Style.detailSize()
             truncationMode: TruncationMode.Fade
             highlighted: action.highlighted
         }

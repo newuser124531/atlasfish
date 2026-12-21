@@ -75,24 +75,24 @@ Page {
             }
             TextSwitch { width:parent.width;visible:page.lineFilter!=="";text:"Only "+page.lineFilter;checked:page.filterService;onCheckedChanged:page.filterService=checked }
             BusyIndicator { anchors.horizontalCenter:parent.horizontalCenter;running:client.busy;visible:running;size:BusyIndicatorSize.Medium }
-            Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:!!page.localMessage||!!client.error&&!page.offlineMode;text:page.localMessage||client.error;color:Style.gold(page.dark);wrapMode:Text.Wrap;textFormat:Text.PlainText;font.pixelSize:Theme.fontSizeSmall }
-            Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:!page.offlineMode&&client.boardUpdated>0;text:"Updated "+Qt.formatTime(new Date(client.boardUpdated),"hh:mm")+" · "+(page.now-client.boardUpdated>120000?"Old snapshot":"Refresh for new predictions");color:Style.muted(page.dark);font.pixelSize:Theme.fontSizeExtraSmall;wrapMode:Text.Wrap }
+            Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:!!page.localMessage||!!client.error&&!page.offlineMode;text:page.localMessage||client.error;color:Style.gold(page.dark);wrapMode:Text.Wrap;textFormat:Text.PlainText;font.pixelSize:Style.detailSize() }
+            Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:!page.offlineMode&&client.boardUpdated>0;text:"Updated "+Qt.formatTime(new Date(client.boardUpdated),"hh:mm")+" · "+(page.now-client.boardUpdated>120000?"Old snapshot":"Refresh for new predictions");color:Style.muted(page.dark);font.pixelSize:Style.detailSize();wrapMode:Text.Wrap }
             Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:page.attempted&&!client.busy&&!page.rows.length&&!page.localMessage&&!client.error;text:"No upcoming departures found at this location.";wrapMode:Text.Wrap;color:Style.muted(page.dark) }
             Repeater { model:page.rows
                 Rectangle { id:departureCard; x:Theme.horizontalPageMargin;width:content.width-2*x;height:departureText.height+2*Theme.paddingMedium;radius:Theme.paddingSmall;color:Style.card(page.dark)
                     Column { id:departureText;x:Theme.paddingMedium;y:Theme.paddingMedium;width:parent.width-2*x;spacing:Theme.paddingSmall/2
                         Row { width:parent.width;spacing:Theme.paddingSmall
-                            Label { width:parent.width-departureTime.width-parent.spacing;font.bold:true;wrapMode:Text.Wrap;color:Style.ink(page.dark);textFormat:Text.PlainText;font.pixelSize:Theme.fontSizeSmall;text:Summary.serviceName(modelData)+(modelData.headsign?" → "+Summary.cleanStation(modelData.headsign):"") }
-                            Label { id:departureTime;text:modelData.cancelled?"Cancelled":Logic.countdown(modelData.stop.departureEpoch,page.now);color:modelData.cancelled?Theme.errorColor:Style.gold(page.dark);font.bold:true;font.pixelSize:Theme.fontSizeSmall }
+                            Label { width:parent.width-departureTime.width-parent.spacing;font.bold:true;wrapMode:Text.Wrap;color:Style.ink(page.dark);textFormat:Text.PlainText;font.pixelSize:Style.detailSize();text:Summary.serviceName(modelData)+(modelData.headsign?" → "+Summary.cleanStation(modelData.headsign):"") }
+                            Label { id:departureTime;text:modelData.cancelled?"Cancelled":Logic.countdown(modelData.stop.departureEpoch,page.now);color:modelData.cancelled?Theme.errorColor:Style.gold(page.dark);font.bold:true;font.pixelSize:Style.detailSize() }
                         }
-                        Label { width:parent.width;wrapMode:Text.Wrap;textFormat:Text.PlainText;font.pixelSize:Theme.fontSizeExtraSmall;color:Style.muted(page.dark);text:Summary.cleanStation(modelData.stop.name)+(modelData.stop.platform?" · "+appInfo.localized("cmf_ui_platform",[String(modelData.stop.platform)]):"")+" · "+Qt.formatTime(new Date(modelData.stop.departureEpoch),"hh:mm")+" · "+(modelData.realTime&&!page.offlineMode&&page.now-client.boardUpdated<=120000?"Live at fetch":modelData.realTime&&!page.offlineMode?"Old prediction":appInfo.localized("cmf_ui_scheduled")) }
+                        Label { width:parent.width;wrapMode:Text.Wrap;textFormat:Text.PlainText;font.pixelSize:Style.detailSize();color:Style.muted(page.dark);text:Summary.cleanStation(modelData.stop.name)+(modelData.stop.platform?" · "+appInfo.localized("cmf_ui_platform",[String(modelData.stop.platform)]):"")+" · "+Qt.formatTime(new Date(modelData.stop.departureEpoch),"hh:mm")+" · "+(modelData.realTime&&!page.offlineMode&&page.now-client.boardUpdated<=120000?"Live at fetch":modelData.realTime&&!page.offlineMode?"Old prediction":appInfo.localized("cmf_ui_scheduled")) }
                     }
                     MouseArea { anchors.fill:parent;onPressAndHold:{page.localMessage=page.mainPlanner.saveFavouriteStop(modelData.stop)?"Stop saved":"Could not save this stop";page.favouriteRows=page.mainPlanner.favouriteStops()} }
                 }
             }
             SailNavSectionHeader { text:"Favourite stops";visible:page.favouriteRows.length>0 }
             Repeater { model:page.favouriteRows; SailNavSettingItem { title:modelData.name||"Saved stop";onClicked:{if(client.busy)client.cancel();page.followLocation=false;page.stop=modelData;page.filterService=false;page.fetch(0)} } }
-            Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:page.rows.length>0;text:"Hold a departure to save its stop. Times are snapshots; check service signs.";color:Style.muted(page.dark);wrapMode:Text.Wrap;font.pixelSize:Theme.fontSizeExtraSmall }
+            Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:page.rows.length>0;text:"Hold a departure to save its stop. Times are snapshots; check service signs.";color:Style.muted(page.dark);wrapMode:Text.Wrap;font.pixelSize:Style.detailSize() }
             Item { width:1;height:Theme.paddingLarge }
         }
         VerticalScrollDecorator {}

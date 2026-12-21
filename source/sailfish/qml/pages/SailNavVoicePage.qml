@@ -40,7 +40,7 @@ Page {
                 width: parent.width - 2 * x
                 wrapMode: Text.Wrap
                 color: Style.muted(page.dark)
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Style.detailSize()
                 text: routing.wantedVoiceLanguageName + " · " + (routing.voiceAvailable
                       ? (routing.voiceLanguage !== routing.wantedVoiceLanguage ? routing.voiceLanguageName + " · " : "")
                         + routing.selectedVoiceName : appInfo.localized("pref_tts_unavailable"))
@@ -64,7 +64,7 @@ Page {
             Column {
                 x:Theme.horizontalPageMargin;width:parent.width-2*x;spacing:Theme.paddingSmall
                 visible:routing.voicePackBusy || !!routing.voicePackError
-                Label { width:parent.width;wrapMode:Text.Wrap;font.pixelSize:Theme.fontSizeSmall;color:Style.ink(page.dark);text:appInfo.localized(routing.voicePackBusy ? routing.voicePackStatus : routing.voicePackError) }
+                Label { width:parent.width;wrapMode:Text.Wrap;font.pixelSize:Style.detailSize();color:Style.ink(page.dark);text:appInfo.localized(routing.voicePackBusy ? routing.voicePackStatus : routing.voicePackError) }
                 ProgressBar { width:parent.width;visible:routing.voicePackBusy;minimumValue:0;maximumValue:1;value:routing.voicePackProgress;valueText:Math.round(value*100)+"%" }
                 SailNavAction { width:parent.width;visible:routing.voicePackBusy;primary:false;text:appInfo.localized("cancel");onClicked:routing.cancelVoicePack() }
             }
@@ -83,10 +83,10 @@ Page {
                             Column {
                                 anchors.left:parent.left;anchors.leftMargin:Theme.horizontalPageMargin
                                 anchors.right:stateLabel.left;anchors.rightMargin:Theme.paddingMedium;anchors.verticalCenter:parent.verticalCenter
-                                Label { width:parent.width;text:modelData.name;color:Style.ink(page.dark);font.pixelSize:Theme.fontSizeMedium;truncationMode:TruncationMode.Fade;textFormat:Text.PlainText }
-                                Label { width:parent.width;text:modelData.voice+(!modelData.road ? " · "+appInfo.localized("cmf_voice_transit_only") : "");color:Style.muted(page.dark);font.pixelSize:Theme.fontSizeSmall;truncationMode:TruncationMode.Fade;textFormat:Text.PlainText }
+                                Label { width:parent.width;text:modelData.name;color:Style.ink(page.dark);font.pixelSize:Style.bodySize();truncationMode:TruncationMode.Fade;textFormat:Text.PlainText }
+                                Label { width:parent.width;text:modelData.voice+(!modelData.road ? " · "+appInfo.localized("cmf_voice_transit_only") : "");color:Style.muted(page.dark);font.pixelSize:Style.detailSize();truncationMode:TruncationMode.Fade;textFormat:Text.PlainText }
                             }
-                            Label { id:stateLabel;anchors.right:parent.right;anchors.rightMargin:Theme.horizontalPageMargin;anchors.verticalCenter:parent.verticalCenter;color:Style.accent(page.dark);font.pixelSize:Theme.fontSizeSmall;text:modelData.installed ? (routing.voiceLanguage===modelData.code && routing.naturalVoice ? "✓" : "›") : modelData.downloadable ? Math.ceil(modelData.bytes/1048576)+" MB  ↓" : "—" }
+                            Label { id:stateLabel;anchors.right:parent.right;anchors.rightMargin:Theme.horizontalPageMargin;anchors.verticalCenter:parent.verticalCenter;color:Style.accent(page.dark);font.pixelSize:Style.detailSize();text:modelData.installed ? (routing.voiceLanguage===modelData.code && routing.naturalVoice ? "✓" : "›") : modelData.downloadable ? Math.ceil(modelData.bytes/1048576)+" MB  ↓" : "—" }
                         }
                     }
                 }

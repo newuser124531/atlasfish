@@ -107,7 +107,7 @@ MapPanel {
     SheetHandle { id: handle; width:parent.width; expanded:panel.sheetExpanded; onResizeRequested:panel.resizeSheet(expanded) }
     Row {
         x:Theme.horizontalPageMargin; width:parent.width-2*x; height:Theme.itemSizeSmall; spacing:Theme.paddingSmall
-        Label { width:Math.max(0,parent.width-closeRoute.width-nativeOptions.width-(shareRoute.visible?shareRoute.width+parent.spacing:0)-2*parent.spacing); anchors.verticalCenter:parent.verticalCenter; text:!routing.modeSelected?appInfo.localized("cmf_choose_travel_mode"):routing.building?appInfo.localized("cmf_ui_21"):panel.onlineTransit?appInfo.localized("cmf_ui_23"):panel.routeChoices.length>1?appInfo.localized("cmf_ui_routes_count",[String(panel.routeChoices.length)]):appInfo.localized("cmf_ui_22"); font.pixelSize:Theme.fontSizeSmall; font.weight:Font.DemiBold; color:SailNavStyle.ink(Theme.colorScheme===Theme.LightOnDark); truncationMode:TruncationMode.Fade }
+        Label { width:Math.max(0,parent.width-closeRoute.width-nativeOptions.width-(shareRoute.visible?shareRoute.width+parent.spacing:0)-2*parent.spacing); anchors.verticalCenter:parent.verticalCenter; text:!routing.modeSelected?appInfo.localized("cmf_choose_travel_mode"):routing.building?appInfo.localized("cmf_ui_21"):panel.onlineTransit?appInfo.localized("cmf_ui_23"):panel.routeChoices.length>1?appInfo.localized("cmf_ui_routes_count",[String(panel.routeChoices.length)]):appInfo.localized("cmf_ui_22"); font.pixelSize:SailNavStyle.detailSize(); font.weight:Font.DemiBold; color:SailNavStyle.ink(Theme.colorScheme===Theme.LightOnDark); truncationMode:TruncationMode.Fade }
         MapButton { id:nativeOptions; size:Theme.itemSizeSmall; flat:true; source:Qt.resolvedUrl("cmf-icons/options.svg"); description:appInfo.localized("cmf_ui_5"); onClicked:pageStack.push(Qt.resolvedUrl("RoutingOptionsPage.qml"),{routing:routing}) }
         MapButton { id:shareRoute; size:Theme.itemSizeSmall; flat:true; visible:panel.hasStart&&panel.hasFinish; enabled:routing.modeSelected; source:Qt.resolvedUrl("cmf-icons/share.svg"); description:appInfo.localized("cmf_ui_50"); onClicked:panel.shareRequested() }
         MapButton { id:closeRoute; size:Theme.itemSizeSmall; flat:true; source:Qt.resolvedUrl("cmf-icons/close.svg"); description:appInfo.localized("close"); onClicked:routing.close() }
@@ -156,7 +156,7 @@ MapPanel {
                 onClicked: panel.overviewRequested()
             }
             Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:text!=="";text:routing.errorTitle;color:Theme.errorColor;wrapMode:Text.Wrap }
-            Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:text!=="";text:routing.errorMessage;color:SailNavStyle.muted(Theme.colorScheme===Theme.LightOnDark);wrapMode:Text.Wrap;font.pixelSize:Theme.fontSizeSmall }
+            Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:text!=="";text:routing.errorMessage;color:SailNavStyle.muted(Theme.colorScheme===Theme.LightOnDark);wrapMode:Text.Wrap;font.pixelSize:SailNavStyle.detailSize() }
             Row {
                 x:Theme.horizontalPageMargin;width:parent.width-2*x;spacing:Theme.paddingSmall;visible:panel.sheetExpanded||routing.optionsError
                 SailNavAction {

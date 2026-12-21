@@ -59,7 +59,7 @@ Dialog {
                     onClicked: page.routeChoice = index
                 }
             }
-            Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; visible:page.routeChoice===3; text:appInfo.localized("cmf_ui_84"); color:Style.muted(page.dark); font.pixelSize:Theme.fontSizeSmall; wrapMode:Text.Wrap }
+            Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; visible:page.routeChoice===3; text:appInfo.localized("cmf_ui_84"); color:Style.muted(page.dark); font.pixelSize:Style.detailSize(); wrapMode:Text.Wrap }
             Item { width:1; height:Theme.paddingLarge }
         }
         VerticalScrollDecorator {}

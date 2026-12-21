@@ -12,7 +12,7 @@ Page {
         Column {
             id:content;width:parent.width;spacing:Theme.paddingSmall
             SailNavHeader {title:appInfo.localized("cmf_ui_75")}
-            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;text:appInfo.localized("cmf_ui_77");color:Style.muted(Theme.colorScheme===Theme.LightOnDark);wrapMode:Text.Wrap;font.pixelSize:Theme.fontSizeSmall}
+            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;text:appInfo.localized("cmf_ui_77");color:Style.muted(Theme.colorScheme===Theme.LightOnDark);wrapMode:Text.Wrap;font.pixelSize:Style.detailSize()}
             Repeater {
                 model:[{code:"",name:appInfo.localized("cmf_ui_76")},
                     {"code":"en","name":"English"},

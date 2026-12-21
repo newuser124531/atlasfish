@@ -1,5 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import "SailNavStyle.js" as Style
 
 BackgroundItem {
     id: row
@@ -20,6 +21,7 @@ BackgroundItem {
         anchors.verticalCenter: parent.verticalCenter
         wrapMode: Text.Wrap
         textFormat: Text.PlainText
+        font.pixelSize: Style.bodySize()
         color: row.selected || row.highlighted ? Theme.highlightColor : Theme.primaryColor
     }
 

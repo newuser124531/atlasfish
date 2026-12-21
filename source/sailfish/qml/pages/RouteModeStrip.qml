@@ -7,7 +7,8 @@ Item {
     property int selected: -1
     property bool dark: Theme.colorScheme===Theme.LightOnDark
     signal picked(int mode)
-    height: Math.max(Theme.itemSizeSmall, Theme.iconSizeSmallPlus + Theme.fontSizeExtraSmall + 2 * Theme.paddingSmall)
+    height: Math.max(Theme.itemSizeSmall, Theme.iconSizeSmallPlus + labelMetrics.height + 2 * Theme.paddingSmall)
+    FontMetrics { id: labelMetrics; font.family: Theme.fontFamily; font.pixelSize: Style.detailSize() }
     Row {
         anchors.fill:parent; spacing:Theme.paddingSmall/2
         Repeater {
@@ -28,7 +29,7 @@ Item {
                 Column {
                     anchors.centerIn:parent; spacing:Theme.paddingSmall / 3
                     CmfIcon { anchors.horizontalCenter:parent.horizontalCenter; name:modelData.icon; selected:strip.selected===modelData.mode; width:Theme.iconSizeSmallPlus; height:width }
-                    Text { width:Math.max(0,modeButton.width-Theme.paddingSmall); horizontalAlignment:Text.AlignHCenter; elide:Text.ElideRight; anchors.horizontalCenter:parent.horizontalCenter; text:modelData.title; font.family:Theme.fontFamily; font.pixelSize:Theme.fontSizeExtraSmall; font.weight:strip.selected===modelData.mode?Font.Medium:Font.Normal; color:strip.selected===modelData.mode?Style.accent(strip.dark):Style.ink(strip.dark) }
+                    Text { width:Math.max(0,modeButton.width-Theme.paddingSmall); horizontalAlignment:Text.AlignHCenter; elide:Text.ElideRight; anchors.horizontalCenter:parent.horizontalCenter; text:modelData.title; font.family:Theme.fontFamily; font.pixelSize:Style.detailSize(); font.weight:strip.selected===modelData.mode?Font.Medium:Font.Normal; color:strip.selected===modelData.mode?Style.accent(strip.dark):Style.ink(strip.dark) }
                 }
                 Rectangle {
                     anchors.bottom: parent.bottom

@@ -531,7 +531,7 @@ Rectangle {
                       : appInfo.localized("cmf_ui_journeys_count",[String(panel.routes.length)])
                 font.weight: Font.DemiBold
                 color: SailNavStyle.ink(panel.dark)
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: SailNavStyle.detailSize()
                 truncationMode: TruncationMode.Fade
             }
             SailNavAction { primary:false;
@@ -569,7 +569,7 @@ Rectangle {
         Label {
             x:Theme.horizontalPageMargin; width:parent.width-2*x
             visible:panel.comparing && !!panel.journey && !!panel.journey.networkOnly
-            text:appInfo.localized("cmf_ui_24"); font.pixelSize:Theme.fontSizeSmall; color:SailNavStyle.muted(panel.dark)
+            text:appInfo.localized("cmf_ui_24"); font.pixelSize:SailNavStyle.detailSize(); color:SailNavStyle.muted(panel.dark)
         }
     }
     SilicaFlickable {
@@ -622,7 +622,7 @@ Rectangle {
                       : panel.journey.arrivalEpoch <= panel.now || panel.journey.departureEpoch <= panel.now - 5*60000 ? "Departure passed. Replan."
                       : "Start near the origin or replan."
                 color: SailNavStyle.muted(Theme.colorScheme === Theme.LightOnDark)
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: SailNavStyle.detailSize()
                 wrapMode: Text.Wrap
             }
             SailNavAction { x:Theme.horizontalPageMargin; width:parent.width-2*x; primary:false; visible:panel.comparing&&panel.sheetExpanded; text:appInfo.localized("cmf_ui_92"); onClicked:panel.timelineRequested() }
@@ -639,7 +639,7 @@ Rectangle {
                           : appInfo.localized("cmf_ui_board_at",[String(panel.leg.line||panel.leg.mode||""),panel.stopName(panel.leg.from)])
                     textFormat: Text.PlainText
                     font.bold: true
-                    font.pixelSize: Theme.fontSizeMedium
+                    font.pixelSize: SailNavStyle.bodySize()
                     wrapMode: Text.Wrap
                 }
                 Label {
@@ -648,7 +648,7 @@ Rectangle {
                     text: panel.leg ? [panel.legDuration(panel.leg),!panel.leg.walk && !panel.boarded && panel.leg.from.platform ? appInfo.localized("cmf_ui_platform",[String(panel.leg.from.platform)]) : "",!panel.leg.walk && panel.leg.headsign ? appInfo.localized("cmf_ui_towards",[panel.leg.headsign]) : ""].filter(function(x){return !!x}).join(" · ") : ""
                     textFormat: Text.PlainText
                     color: SailNavStyle.muted(panel.dark)
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: SailNavStyle.detailSize()
                     wrapMode: Text.Wrap
                 }
                 Label {
@@ -656,24 +656,24 @@ Rectangle {
                     visible: panel.sheetExpanded && !!panel.leg && !panel.leg.walk && !!text
                     text: panel.leg && !panel.journey.networkOnly ? panel.fmt(panel.leg.departureEpoch) + " – " + panel.fmt(panel.leg.arrivalEpoch) : ""
                     textFormat: Text.PlainText
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: SailNavStyle.detailSize()
                     wrapMode: Text.Wrap
                 }
-                Label { width: parent.width; visible: !!panel.leg && !!panel.leg.incidents; text: panel.leg && panel.leg.incidents ? "Provider incident: " + panel.leg.incidents : ""; textFormat: Text.PlainText; wrapMode: Text.Wrap; color: Theme.errorColor; font.pixelSize: Theme.fontSizeSmall }
+                Label { width: parent.width; visible: !!panel.leg && !!panel.leg.incidents; text: panel.leg && panel.leg.incidents ? "Provider incident: " + panel.leg.incidents : ""; textFormat: Text.PlainText; wrapMode: Text.Wrap; color: Theme.errorColor; font.pixelSize: SailNavStyle.detailSize() }
                 Label {
                     width: parent.width
                     visible: !!panel.leg && !!panel.nextStopLabel()
                     text: panel.nextStopLabel()
                     textFormat: Text.PlainText
                     color: SailNavStyle.accent(panel.dark)
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: SailNavStyle.detailSize()
                     wrapMode: Text.Wrap
                 }
                 Label {
                     width: parent.width
                     visible: !!panel.leg && !!panel.journey && !panel.journey.offline && !panel.leg.walk && !panel.boarded && panel.now > panel.leg.departureEpoch + 60000
                     text: "Planned departure has passed. Refresh or replan; do not assume the service is waiting."
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: SailNavStyle.detailSize()
                     color: Theme.errorColor
                     wrapMode: Text.Wrap
                 }
@@ -681,7 +681,7 @@ Rectangle {
                     width: parent.width
                     visible: !!panel.leg && panel.leg.cancelled
                     text: panel.journey && panel.journey.offline ? "Service was reported cancelled when saved. Confirm current conditions." : "Service cancelled according to the provider. Replan."
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: SailNavStyle.detailSize()
                     color: Theme.errorColor
                     wrapMode: Text.Wrap
                 }
@@ -689,7 +689,7 @@ Rectangle {
                     width: parent.width
                     visible: !panel.freshFix || !!panel.mapItem.transitPosition.simulated
                     text: panel.locationStatus()
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: SailNavStyle.detailSize()
                     color: SailNavStyle.muted(Theme.colorScheme === Theme.LightOnDark)
                     wrapMode: Text.Wrap
                 }
@@ -698,13 +698,13 @@ Rectangle {
                 x: Theme.horizontalPageMargin; width: parent.width-2*x
                 visible: panel.guiding && panel.sheetExpanded && !!panel.journey
                 text: panel.journey ? (panel.journey.networkOnly ? appInfo.localized("cmf_ui_24") : panel.journey.offline ? "Saved journey · check departure times" : panel.journey.localTimetable ? "Local timetable • no live updates" : (panel.journey.provider === "HERE" || panel.journey.provider === "TfL" || panel.journey.provider === "TMB") ? "Timing freshness unconfirmed" : panel.leg && !panel.leg.realTime ? "Scheduled times • check service signs" : panel.stale ? "Times may be stale • refresh or use station signs" : "Updated " + panel.fmt(panel.journey.updatedEpoch)) : ""
-                wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeSmall; color: SailNavStyle.muted(Theme.colorScheme === Theme.LightOnDark)
+                wrapMode: Text.Wrap; font.pixelSize: SailNavStyle.detailSize(); color: SailNavStyle.muted(Theme.colorScheme === Theme.LightOnDark)
             }
             Column {
                 x:Theme.horizontalPageMargin;width:parent.width-2*x;spacing:Theme.paddingSmall
                 visible:panel.guiding && panel.sheetExpanded && !panel.boarded && panel.proposedRoutes.length>0
-                Label {width:parent.width;wrapMode:Text.Wrap;color:SailNavStyle.ink(panel.dark);text:panel.proposedRoutes.length?appInfo.localized("cmf_replacement_available")+" · "+appInfo.localized("cmf_ui_minutes",[String(panel.proposedRoutes[0].minutes)]):"";font.pixelSize:Theme.fontSizeSmall}
-                Label {width:parent.width;visible:panel.proposedRoutes.length>0;text:panel.proposedRoutes.length?panel.timing(panel.proposedRoutes[0])+" · "+(panel.proposedRoutes[0].lines||""):"";wrapMode:Text.Wrap;textFormat:Text.PlainText;color:SailNavStyle.muted(panel.dark);font.pixelSize:Theme.fontSizeSmall}
+                Label {width:parent.width;wrapMode:Text.Wrap;color:SailNavStyle.ink(panel.dark);text:panel.proposedRoutes.length?appInfo.localized("cmf_replacement_available")+" · "+appInfo.localized("cmf_ui_minutes",[String(panel.proposedRoutes[0].minutes)]):"";font.pixelSize:SailNavStyle.detailSize()}
+                Label {width:parent.width;visible:panel.proposedRoutes.length>0;text:panel.proposedRoutes.length?panel.timing(panel.proposedRoutes[0])+" · "+(panel.proposedRoutes[0].lines||""):"";wrapMode:Text.Wrap;textFormat:Text.PlainText;color:SailNavStyle.muted(panel.dark);font.pixelSize:SailNavStyle.detailSize()}
                 Row {width:parent.width;spacing:Theme.paddingSmall
                     SailNavAction {width:(parent.width-parent.spacing)/2;text:appInfo.localized("cmf_accept_replacement");onClicked:panel.acceptReplacement()}
                     SailNavAction {width:(parent.width-parent.spacing)/2;primary:false;text:appInfo.localized("cmf_keep_journey");onClicked:{panel.proposedRoutes=[];panel.proposedEndpoints=[];panel.info="";panel.lastReplanAttempt=Date.now()}}
@@ -733,7 +733,7 @@ Rectangle {
                 x: Theme.horizontalPageMargin; width: parent.width-2*x
                 visible: !!panel.journey && !!panel.journey.localTimetable && panel.comparing && panel.sheetExpanded
                 text: "Offline timetable · walking times estimated."
-                color: SailNavStyle.muted(Theme.colorScheme === Theme.LightOnDark); wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeSmall
+                color: SailNavStyle.muted(Theme.colorScheme === Theme.LightOnDark); wrapMode: Text.Wrap; font.pixelSize: SailNavStyle.detailSize()
             }
             Label {
                 x: Theme.horizontalPageMargin; width: parent.width-2*x
@@ -759,7 +759,7 @@ Rectangle {
                 x: Theme.horizontalPageMargin; width: parent.width-2*x
                 visible: panel.guiding && panel.sheetExpanded && panel.keepOfflineProgress
                 text: "Offline progress saved after each leg. Resume requires confirmation."
-                color: SailNavStyle.muted(Theme.colorScheme === Theme.LightOnDark); font.pixelSize: Theme.fontSizeSmall; wrapMode: Text.Wrap
+                color: SailNavStyle.muted(Theme.colorScheme === Theme.LightOnDark); font.pixelSize: SailNavStyle.detailSize(); wrapMode: Text.Wrap
             }
             TextSwitch {
                 width: parent.width; visible: panel.comparing && !!panel.journey && !!panel.journey.offline && !panel.journey.networkOnly
@@ -786,7 +786,7 @@ Rectangle {
                 text: panel.info
                 textFormat: Text.PlainText
                 color: SailNavStyle.accent(panel.dark)
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: SailNavStyle.detailSize()
                 wrapMode: Text.Wrap
             }
             Row {
@@ -806,9 +806,9 @@ Rectangle {
                             id:summary
                             x:Theme.paddingMedium; y:Theme.paddingSmall/2; width:parent.width-2*x; spacing:Theme.paddingSmall/3
                             property var legSummary:Summary.compact(modelData,function(k,args){return appInfo.localized(k,args||[])})
-                            Label { width:parent.width; text:summary.legSummary.title; textFormat:Text.PlainText; wrapMode:Text.Wrap; font.bold:!modelData.walk; font.pixelSize:Theme.fontSizeSmall; color:SailNavStyle.ink(Theme.colorScheme===Theme.LightOnDark) }
-                            Label { width:parent.width; visible:!!text; text:summary.legSummary.detail; textFormat:Text.PlainText; wrapMode:Text.Wrap; font.pixelSize:Theme.fontSizeExtraSmall; color:Theme.primaryColor }
-                            Label { width:parent.width; visible:!!text; text:summary.legSummary.stats; textFormat:Text.PlainText; wrapMode:Text.Wrap; font.pixelSize:Theme.fontSizeExtraSmall; color:Theme.secondaryColor }
+                            Label { width:parent.width; text:summary.legSummary.title; textFormat:Text.PlainText; wrapMode:Text.Wrap; font.bold:!modelData.walk; font.pixelSize:SailNavStyle.detailSize(); color:SailNavStyle.ink(Theme.colorScheme===Theme.LightOnDark) }
+                            Label { width:parent.width; visible:!!text; text:summary.legSummary.detail; textFormat:Text.PlainText; wrapMode:Text.Wrap; font.pixelSize:SailNavStyle.detailSize(); color:Theme.primaryColor }
+                            Label { width:parent.width; visible:!!text; text:summary.legSummary.stats; textFormat:Text.PlainText; wrapMode:Text.Wrap; font.pixelSize:SailNavStyle.detailSize(); color:Theme.secondaryColor }
                         }
                     }
                 }

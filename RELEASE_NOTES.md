@@ -1,4 +1,7 @@
-# AtlasFish 0.5.4-18
+# AtlasFish 0.5.4-19
+
+Menus, map controls, buttons, search results and guidance use a shared typography
+scale based on Sailfish's text sizes.
 
 The driving panel shows speed, time, arrival and distance in less space, with
 Route overview and Stop always available during a drive. Empty turn cards
@@ -12,7 +15,7 @@ Qt 5.6 resource policy headers.
 Installed-voice prompts now request Sailfish navigation audio focus so Media can
 yield during instructions and resume when they finish.
 
-The swap control reads **Origin <-> Destination**. The driving route sheet uses
+The swap control reads **Origin ↔ Destination**. The driving route sheet uses
 the gear for route options. The ruler is in the route options pull-down menu.
 
 Selecting a search result outlines its location on the map. A speaker control

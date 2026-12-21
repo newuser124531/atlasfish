@@ -3,6 +3,7 @@
 
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import "../pages/SailNavStyle.js" as Style
 
 CoverBackground {
     id: cover
@@ -57,7 +58,7 @@ CoverBackground {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             text: "AtlasFish"
-            font.pixelSize: Theme.fontSizeExtraSmall
+            font.pixelSize: Style.detailSize()
             color: Theme.secondaryColor
         }
     }
@@ -107,7 +108,7 @@ CoverBackground {
                 default: return position.address || ""
                 }
             }
-            font.pixelSize: cover.mode === "idle" || cover.mode === "route" ? Theme.fontSizeMedium : Theme.fontSizeLarge
+            font.pixelSize: cover.mode === "idle" || cover.mode === "route" ? Style.bodySize() : Style.titleSize()
             font.bold: cover.mode === "navigation" || cover.mode === "download"
             wrapMode: Text.Wrap
             maximumLineCount: 3
@@ -128,7 +129,7 @@ CoverBackground {
                 default: return position.coordinates || ""
                 }
             }
-            font.pixelSize: Theme.fontSizeSmall
+            font.pixelSize: Style.detailSize()
             color: Theme.secondaryColor
             wrapMode: Text.Wrap
             maximumLineCount: 2
@@ -146,7 +147,7 @@ CoverBackground {
                 default: return ""
                 }
             }
-            font.pixelSize: Theme.fontSizeExtraSmall
+            font.pixelSize: Style.detailSize()
             color: Theme.secondaryHighlightColor
         }
         Rectangle {

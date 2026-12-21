@@ -32,7 +32,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: header.notchInset / 2
         spacing: Theme.paddingSmall/2
-        Label { width: parent.width; text: header.title; color: Theme.highlightColor; font.pixelSize: Theme.fontSizeLarge; font.weight: Font.Light; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignRight; textFormat: Text.PlainText }
-        Label { width: parent.width; visible: !!header.description; text: header.description; color: Style.muted(header.dark); font.pixelSize: Theme.fontSizeSmall; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignLeft; textFormat: Text.PlainText }
+        Label { width: parent.width; text: header.title; color: Theme.highlightColor; font.pixelSize: Style.titleSize(); font.weight: Font.Light; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignRight; textFormat: Text.PlainText }
+        Label { width: parent.width; visible: !!header.description; text: header.description; color: Style.muted(header.dark); font.pixelSize: Style.detailSize(); wrapMode: Text.Wrap; horizontalAlignment: Text.AlignLeft; textFormat: Text.PlainText }
     }
 }

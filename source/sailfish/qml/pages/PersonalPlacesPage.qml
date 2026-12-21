@@ -1,6 +1,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import app.atlasfish 1.0
+import "SailNavStyle.js" as Style
 
 Page {
     id: page
@@ -56,7 +57,7 @@ Page {
                 text: visible ? "Selected place: " + page.mapPoint.name : ""
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Style.detailSize()
                 color: Theme.secondaryColor
             }
 
@@ -122,7 +123,7 @@ Page {
                             Label {
                                 width: parent.width
                                 text: modelData.title
-                                font.pixelSize: Theme.fontSizeSmall
+                                font.pixelSize: Style.detailSize()
                                 color: Theme.primaryColor
                             }
                             Label {
@@ -130,7 +131,7 @@ Page {
                                 text: entry.saved ? (entry.place.name || modelData.title) : appInfo.localized("cmf_ui_34")
                                 textFormat: Text.PlainText
                                 wrapMode: Text.Wrap
-                                font.pixelSize: Theme.fontSizeExtraSmall
+                                font.pixelSize: Style.detailSize()
                                 color: Theme.secondaryColor
                             }
                         }

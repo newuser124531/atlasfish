@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4-19
+
+- Use the bidirectional arrow in the English route swap label.
+- Standardize theme-scaled headings, body text and details across menus, map controls, search, place cards and guidance.
+
 ## 0.5.4-18
 
 - Build the Sailfish navigation voice player with the C++ standard supported by Qt 5.6's resource policy headers.

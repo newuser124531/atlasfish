@@ -32,11 +32,11 @@ Page {
                     anchors.verticalCenter: parent.verticalCenter
                     text: appInfo.version
                     color: Theme.secondaryColor
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Style.detailSize()
                 }
             }
-            PageLabel { text: appInfo.localized("cmf_independent"); wrapMode: Text.Wrap; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
-            PageLabel { text: "© OpenStreetMap contributors · ODbL"; wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeSmall }
+            PageLabel { text: appInfo.localized("cmf_independent"); wrapMode: Text.Wrap; color: Theme.secondaryColor; font.pixelSize: Style.detailSize() }
+            PageLabel { text: "© OpenStreetMap contributors · ODbL"; wrapMode: Text.Wrap; font.pixelSize: Style.detailSize() }
             Separator { x: Theme.horizontalPageMargin; width: parent.width - 2 * x }
             MenuRow { compact:true; icon:"image://theme/icon-m-document"; text:appInfo.localized("cmf_licences"); onClicked:pageStack.push(Qt.resolvedUrl("HtmlPage.qml"),{title:text,file:"licences.html"}) }
             MenuRow { compact:true; icon:"image://theme/icon-m-location"; text:appInfo.localized("cmf_map_attribution"); onClicked:pageStack.push(Qt.resolvedUrl("HtmlPage.qml"),{title:text,file:"copyright.html"}) }

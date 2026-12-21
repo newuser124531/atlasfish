@@ -44,7 +44,7 @@ Page {
                                         : page.planner ? appInfo.localized("cmf_storage_timetable_folder", [page.planner.localPackDirectory()]) : ""
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Style.detailSize()
             }
             Button { anchors.horizontalCenter: parent.horizontalCenter; text: "Refresh installed packs"; onClicked: {page.packs=page.planner.localPacks();page.rows=[]} }
             Row {
@@ -52,13 +52,13 @@ Page {
                 Button { width: (parent.width-parent.spacing)/2; text: "Departures now"; enabled: page.packs.length>0; onClicked: page.fetch(0) }
                 Button { width: (parent.width-parent.spacing)/2; text: "Later (+30 min)"; enabled: page.packs.length>0; onClicked: page.fetch(Math.min(180,page.offset+30)) }
             }
-            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: page.message; wrapMode: Text.Wrap; textFormat: Text.PlainText; color: Style.muted(Theme.colorScheme===Theme.LightOnDark); font.pixelSize: Theme.fontSizeSmall }
+            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: page.message; wrapMode: Text.Wrap; textFormat: Text.PlainText; color: Style.muted(Theme.colorScheme===Theme.LightOnDark); font.pixelSize: Style.detailSize() }
             Repeater {
                 model: page.rows
                 Column {
                     x: Theme.horizontalPageMargin; width: parent.width-2*x; spacing: Theme.paddingSmall
                     Label { width: parent.width; text: Qt.formatDateTime(new Date(modelData.departureEpoch),"ddd hh:mm")+" • "+modelData.mode+" "+modelData.line; font.bold: true; wrapMode: Text.Wrap; textFormat: Text.PlainText }
-                    Label { width: parent.width; text: modelData.stop.name+(modelData.headsign?" → "+modelData.headsign:"")+(modelData.stop.platform?" • Platform "+modelData.stop.platform:""); wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeSmall; textFormat: Text.PlainText }
+                    Label { width: parent.width; text: modelData.stop.name+(modelData.headsign?" → "+modelData.headsign:"")+(modelData.stop.platform?" • Platform "+modelData.stop.platform:""); wrapMode: Text.Wrap; font.pixelSize: Style.detailSize(); textFormat: Text.PlainText }
                 }
             }
             Item { width:1; height:Theme.paddingLarge }

@@ -97,7 +97,7 @@ Item {
                         color: speedCell.cameraAlert ? SailNavStyle.contrastInk(speedCell.color)
                                : panel.locationAvailable && navigation.speedLimitExceeded ? Theme.errorColor
                                : SailNavStyle.contrastInk(panel.surfaceColor)
-                        font.pixelSize: Theme.fontSizeMedium
+                        font.pixelSize: SailNavStyle.bodySize()
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: Theme.fontSizeExtraSmall
                         elide: Text.ElideRight
@@ -115,7 +115,7 @@ Item {
                         text: (navigation.hoursLeft > 0 ? panel.measurement(navigation.hoursLeft, navigation.hourUnits) + " " : "")
                               + panel.measurement(navigation.minutesLeft, navigation.minuteUnits)
                         color: panel.timeColor
-                        font.pixelSize: Theme.fontSizeMedium
+                        font.pixelSize: SailNavStyle.bodySize()
                         font.weight: Font.Medium
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: Theme.fontSizeExtraSmall
@@ -127,7 +127,7 @@ Item {
                         visible: !!text
                         text: navigation.arrival || ""
                         color: Theme.secondaryColor
-                        font.pixelSize: Theme.fontSizeExtraSmall
+                        font.pixelSize: SailNavStyle.detailSize()
                         elide: Text.ElideRight
                     }
                 }
@@ -139,7 +139,7 @@ Item {
                     textFormat: Text.PlainText
                     text: panel.measurement(navigation.distanceLeftValue, navigation.distanceLeftUnits)
                     color: SailNavStyle.contrastInk(panel.surfaceColor)
-                    font.pixelSize: Theme.fontSizeMedium
+                    font.pixelSize: SailNavStyle.bodySize()
                     fontSizeMode: Text.HorizontalFit
                     minimumPixelSize: Theme.fontSizeExtraSmall
                     elide: Text.ElideRight

@@ -62,7 +62,7 @@ Dialog {
             PageLabel {
                 visible: text !== ""
                 text: title
-                font.pixelSize: Theme.fontSizeLarge
+                font.pixelSize: Style.titleSize()
                 color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
             }
             PageLabel {
