@@ -854,7 +854,8 @@ Rectangle {
         SailNavAction {
             x:Theme.horizontalPageMargin; width:parent.width-2*x; primary:false
             visible:panel.guiding && panel.sheetExpanded
-            text:appInfo.localized("cmf_swap_endpoints")
+            text:appInfo.localized("cmf_swap_endpoints_label")
+            Accessible.name:appInfo.localized("cmf_swap_endpoints")
             enabled:panel.endpoints.length===2
             onClicked:panel.swapRequested()
         }

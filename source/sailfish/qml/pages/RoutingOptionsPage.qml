@@ -20,6 +20,7 @@ Page {
     property bool persistentDefaults:false
     property bool optimize:false
     property bool initialized:false
+    property bool measureOnClose: false
     // The route is rebuilt once on leaving if the options of its router changed.
     property bool initialRouteOptimization
     property int initialAvoidRoads
@@ -50,7 +51,8 @@ Page {
     }
     onStatusChanged: {
         if(status===PageStatus.Deactivating&&initialized){
-            if(persistentDefaults)routing.applyOptions(initialAvoidRoads,initialRouteOptimization)
+            if (measureOnClose) routing.setRouterType(Routing.Ruler)
+            else if(persistentDefaults)routing.applyOptions(initialAvoidRoads,initialRouteOptimization)
             else routing.applyJourneyOptions(avoided,optimize)
         }
     }
@@ -63,6 +65,18 @@ Page {
     SilicaFlickable {
         anchors.fill: parent
         contentHeight: column.height
+
+        PullDownMenu {
+            visible: !page.persistentDefaults && routing.active && !routing.navigating
+                     && (!routing.modeSelected || routing.routerType !== Routing.Ruler)
+            MenuItem {
+                text: appInfo.localized("cmf_ui_85")
+                onClicked: {
+                    page.measureOnClose = true
+                    pageStack.pop()
+                }
+            }
+        }
 
         Column {
             id: column

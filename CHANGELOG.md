@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4-16
+
+- Shorten the route swap label, remove the duplicate driving options button, and move the ruler out of the route sheet.
+
 ## 0.5.4-15
 
 - Outline the exact place selected from either search-results list. The outline follows the map as it moves.

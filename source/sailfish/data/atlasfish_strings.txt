@@ -7935,6 +7935,55 @@
     ur = آغاز اور منزل کو بدلیں
     vi = Đổi điểm đi và điểm đến
 
+  [cmf_swap_endpoints_label]
+    en = Origin <-> Destination
+    ar = نقطة البداية ↔ الوجهة
+    eu = Abiapuntua ↔ Helmuga
+    bn = শুরু ↔ গন্তব্য
+    bg = Начало ↔ Дестинация
+    ca = Origen ↔ Destinació
+    zh-Hans = 起点 ↔ 终点
+    zh-Hant = 起點 ↔ 終點
+    zh-HK = 起點 ↔ 終點
+    yue = 起點 ↔ 終點
+    hr = Polazište ↔ Odredište
+    cs = Výchozí místo ↔ Cíl
+    da = Start ↔ Destination
+    nl = Vertrekpunt ↔ Bestemming
+    et = Alguspunkt ↔ Sihtkoht
+    fi = Lähtöpaikka ↔ Määränpää
+    fr = Départ ↔ Destination
+    gl = Orixe ↔ Destino
+    de = Start ↔ Ziel
+    el = Αφετηρία ↔ Προορισμός
+    he = מוצא ↔ יעד
+    hi = शुरुआती स्थान ↔ गंतव्य
+    hu = Kiindulópont ↔ Cél
+    id = Asal ↔ Tujuan
+    it = Partenza ↔ Destinazione
+    ja = 出発地 ↔ 目的地
+    ko = 출발지 ↔ 목적지
+    lv = Sākumpunkts ↔ Galamērķis
+    lt = Pradžia ↔ Kelionės tikslas
+    ms = Tempat asal ↔ Destinasi
+    nb = Start ↔ Reisemål
+    fa = مبدأ ↔ مقصد
+    pl = Początek ↔ Cel
+    pt = Origem ↔ Destino
+    ro = Origine ↔ Destinație
+    ru = Начало ↔ Пункт назначения
+    sr = Полазиште ↔ Одредиште
+    sk = Východisko ↔ Cieľ
+    sl = Izhodišče ↔ Cilj
+    es = Origen ↔ Destino
+    sw = Mwanzo ↔ Mahali pa kufika
+    sv = Start ↔ Destination
+    th = จุดเริ่มต้น ↔ จุดหมาย
+    tr = Başlangıç ↔ Varış yeri
+    uk = Початок ↔ Пункт призначення
+    ur = آغاز ↔ منزل
+    vi = Điểm đi ↔ Điểm đến
+
   [cmf_search_saved_labels]
     en = Search saved labels
     ar = البحث في أسماء الأماكن المحفوظة

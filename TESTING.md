@@ -1,5 +1,7 @@
 # Testing
 
+- Expand a driving route with both endpoints set. Check the **Origin <-> Destination** control, the gear, and the distance shown for each alternative. Open the gear and use the pull-down to verify the ruler with the same endpoints.
+
 ## Search selection, compact layouts and guidance audio
 
 - Search a category with many nearby pins. Pick a result from the list on the map and again from full-screen search. The outline should mark that particular place. Pan, zoom and tilt the map, then select another place or close the sheet. Repeat for a saved label and a postcode.

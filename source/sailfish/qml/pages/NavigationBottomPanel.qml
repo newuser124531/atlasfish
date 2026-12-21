@@ -200,7 +200,8 @@ Item {
         SailNavAction {
             x:Theme.horizontalPageMargin; width:parent.width-2*x
             visible:panel.expanded; primary:false; compact:true
-            text:appInfo.localized("cmf_swap_endpoints")
+            text:appInfo.localized("cmf_swap_endpoints_label")
+            Accessible.name:appInfo.localized("cmf_swap_endpoints")
             enabled:panel.routing.canReverse
             onClicked:panel.swapRequested()
         }

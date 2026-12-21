@@ -51,6 +51,7 @@ MapPanel {
     signal overviewRequested()
 
     readonly property bool onlineTransit: routing.modeSelected && routing.routerType === Routing.Transit
+    readonly property bool driving: routing.modeSelected && routing.routerType === Routing.Vehicle
     readonly property bool canCompare: hasStart && hasFinish && routing.points.length === 2
 
     function openOnlinePlanner() {
@@ -158,10 +159,17 @@ MapPanel {
             Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:text!=="";text:routing.errorMessage;color:SailNavStyle.muted(Theme.colorScheme===Theme.LightOnDark);wrapMode:Text.Wrap;font.pixelSize:Theme.fontSizeSmall }
             Row {
                 x:Theme.horizontalPageMargin;width:parent.width-2*x;spacing:Theme.paddingSmall;visible:panel.sheetExpanded||routing.optionsError
-                SailNavAction {width:(parent.width-parent.spacing)/2;primary:false;compact:true;text:appInfo.localized("cmf_swap_endpoints");enabled:routing.canReverse;onClicked:routing.reverseRoute()}
-                SailNavAction {width:(parent.width-parent.spacing)/2;primary:false;compact:true;text:appInfo.localized("cmf_ui_5");onClicked:pageStack.push(Qt.resolvedUrl("RoutingOptionsPage.qml"),{routing:routing})}
+                SailNavAction {
+                    width: panel.driving ? parent.width : (parent.width - parent.spacing) / 2
+                    primary: false
+                    compact: true
+                    text: appInfo.localized("cmf_swap_endpoints_label")
+                    Accessible.name: appInfo.localized("cmf_swap_endpoints")
+                    enabled: routing.canReverse
+                    onClicked: routing.reverseRoute()
+                }
+                SailNavAction {visible:!panel.driving;width:(parent.width-parent.spacing)/2;primary:false;compact:true;text:appInfo.localized("cmf_ui_5");onClicked:pageStack.push(Qt.resolvedUrl("RoutingOptionsPage.qml"),{routing:routing})}
             }
-            SailNavAction { x:Theme.horizontalPageMargin; width:parent.width-2*x; primary:false; compact:true; visible:panel.sheetExpanded && (!routing.modeSelected || routing.routerType!==Routing.Ruler); text:appInfo.localized("cmf_ui_85"); onClicked:routing.setRouterType(Routing.Ruler) }
             // Lower than on the track page, leaving room for the route points.
             ElevationChart {
                 visible:panel.sheetExpanded && !!routing.elevation && Object.keys(routing.elevation).length>0

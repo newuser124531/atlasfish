@@ -1,4 +1,7 @@
-# AtlasFish 0.5.4-15
+# AtlasFish 0.5.4-16
+
+The swap control reads **Origin <-> Destination**. The driving route sheet uses
+the gear for route options. The ruler is in the route options pull-down menu.
 
 Selecting a search result outlines its location on the map. A speaker control
 beside the location arrow toggles voice during driving, walking, cycling and

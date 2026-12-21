@@ -59,7 +59,7 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
         if any(placeholders(text) != placeholders(values['en']) for text in values.values()):
             raise ValueError('Placeholder mismatch: ' + key)
     core = {k: v for k, v in data.items() if k.startswith('cmf_') and k not in local}
-    if len(core) != 158:
+    if len(core) != 159:
         raise ValueError('Unexpected number of shared custom keys')
     for key, values in core.items():
         if set(values) != set(languages):
