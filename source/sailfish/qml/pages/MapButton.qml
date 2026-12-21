@@ -12,7 +12,7 @@ Rectangle {
     // One Android dp, for the navigation and downloader layouts that keep the Android sizes: 2.625 px at
     // 420 dpi, where the Silica pixel ratio is 1.5.
     readonly property real androidDp: Theme.pixelRatio * 2.625 / 1.5
-    property real size: Theme.itemSizeSmall * 1.04
+    property real size: Theme.itemSizeSmall
     property string source
     // The accessible name.
     property string description
@@ -30,12 +30,21 @@ Rectangle {
     radius: square ? Math.min(width / 2, Theme.paddingLarge) : width / 2
     color: flat ? "transparent" : Style.surface(Theme.colorScheme === Theme.LightOnDark)
     opacity: enabled ? 1.0 : Theme.opacityLow
+    activeFocusOnTab: enabled
+    Accessible.name: description
+    Accessible.role: Accessible.Button
+    Accessible.onPressAction: if (enabled) clicked()
+    Keys.onReturnPressed: if (enabled) clicked()
+    Keys.onEnterPressed: if (enabled) clicked()
+    Keys.onSpacePressed: if (enabled) clicked()
 
     readonly property var iconMatch: /cmf-icons\/([a-z0-9-]+)\.svg$/.exec(source)
+    readonly property real glyphSize: Math.min(Theme.iconSizeMedium, Math.max(0, size - 2 * Theme.paddingSmall))
     signal held()
     Rectangle {
         anchors.fill:parent; radius:parent.radius
-        visible:tap.pressed; color:Style.selected(Theme.colorScheme===Theme.LightOnDark)
+        visible:tap.pressed || button.activeFocus
+        color:Style.selected(Theme.colorScheme===Theme.LightOnDark)
     }
     CmfIcon {
         id: fallbackIcon
@@ -43,12 +52,12 @@ Rectangle {
         visible:!!button.iconMatch && status === Image.Ready
         name:button.iconMatch?button.iconMatch[1]:""
         selected:button.highlighted || tap.pressed
-        width:Math.min(Theme.iconSizeMedium, button.size - Theme.paddingSmall); height:width
+        width:button.glyphSize; height:width
     }
     Icon {
         anchors.centerIn:parent
         visible:!button.iconMatch || fallbackIcon.status === Image.Error
-        width:Math.min(Theme.iconSizeMedium, button.size - Theme.paddingSmall); height:width
+        width:button.glyphSize; height:width
         source:visible?button.source:""
         sourceSize:Qt.size(width,height)
         color:button.monochrome?(button.highlighted?Style.accent(Theme.colorScheme===Theme.LightOnDark):Style.ink(Theme.colorScheme===Theme.LightOnDark)):undefined
@@ -56,8 +65,6 @@ Rectangle {
     }
     MouseArea {
         id:tap; anchors.fill:parent
-        Accessible.name:button.description
-        Accessible.role:Accessible.Button
         onClicked:button.clicked()
         onPressAndHold:button.held()
     }

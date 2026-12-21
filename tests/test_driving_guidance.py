@@ -9,7 +9,7 @@ for filename, signatures in (
     ('routing.cpp', ('Routing::VoiceSelection Routing::SelectVoice(', 'void Routing::SaveRouteForRestart()',
                      'bool Routing::ResumeDrivingAtPosition()', 'void Routing::UpdateDrivingProgress()')),
     ('map_item.cpp', ('void MapItem::switchMyPositionMode()', 'void MapItem::OnMyPositionModeChanged(',
-                      'void MapItem::UpdateLocationService()',
+                      'void MapItem::UpdateLocationService()', 'void MapItem::OnApplicationStateChanged(',
                       'void MapItem::ReconnectLocation()',
                       'void MapItem::PreferSatelliteLocation()',
                       'void MapItem::OnSatelliteRequested()',
@@ -30,4 +30,4 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-driving-guidance-') as direct
                     '-I'+str(KIT/'source'),
                     str(cpp), '-o', str(binary)], check=True)
     subprocess.run([str(binary)], check=True)
-print('Driving voice fallback, route recovery, location quality, expiry and reconnect checks passed.')
+print('Driving voice fallback, map visibility, route recovery, location quality and reconnect checks passed.')

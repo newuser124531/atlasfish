@@ -81,12 +81,19 @@ struct Framework
   unsigned modeSwitches = 0;
   unsigned pendingRequests = 0;
   unsigned approximateCenters = 0;
+  unsigned backgroundTransitions = 0;
+  unsigned foregroundTransitions = 0;
+  bool rendering = true;
   bool GetCurrentPosition() const { return fixed; }
   bool IsTrackRecordingEnabled() const { return recording; }
   void OnLocationError(int) { fixed = false; }
   void SwitchMyPositionNextMode() { ++modeSwitches; }
   void StartPendingPositionMode() { ++pendingRequests; }
   void SetViewportCenter(std::pair<double, double> const &, int) { ++approximateCenters; }
+  void EnterForeground() { ++foregroundTransitions; }
+  void EnterBackground() { ++backgroundTransitions; }
+  void SetRenderingEnabled() { rendering = true; }
+  void SetRenderingDisabled(bool destroySurface) { assert(!destroySurface); rendering = false; }
   Manager & GetRoutingManager() { return manager; }
 };
 
@@ -236,6 +243,18 @@ struct QVariantMap : std::map<std::string, double>
   bool isEmpty() const { return empty(); }
 };
 
+namespace Qt
+{
+enum ApplicationState { ApplicationActive, ApplicationInactive, ApplicationHidden, ApplicationSuspended };
+}
+
+struct QWindow
+{
+  enum Visibility { Windowed, FullScreen, Minimized, Hidden };
+  Visibility mode = FullScreen;
+  Visibility visibility() const { return mode; }
+};
+
 struct MapItem
 {
   bool m_contextFactory = false;
@@ -271,6 +290,8 @@ struct MapItem
   QVariantMap m_positionInfo;
   unsigned liveFixes = 0;
   location::GpsInfo lastFix;
+  QWindow mapWindow;
+  QWindow * window() { return &mapWindow; }
   bool simulatingLocation() const { return false; }
   void transitPositionChanged() {}
   void locationLostChanged() {}
@@ -282,6 +303,8 @@ struct MapItem
   void switchMyPositionMode();
   void OnMyPositionModeChanged(location::EMyPositionMode mode);
   void UpdateLocationService();
+  void OnApplicationStateChanged(Qt::ApplicationState state);
+  void UpdatePositionInfo() {}
   void ReconnectLocation();
   void PreferSatelliteLocation();
   void OnSatelliteRequested();
@@ -350,6 +373,26 @@ int main()
   travelled = 825;
   routing.UpdateDrivingProgress();
   assert(routing.m_nextDrivingStep == 2 && routing.m_navigation["distanceToDrivingStep"] == "0.000000");
+
+  MapItem guidance;
+  guidance.m_contextFactory = true;
+  guidance.route.m_navigating = true;
+  guidance.UpdateLocationService();
+  guidance.OnApplicationStateChanged(Qt::ApplicationInactive);
+  assert(guidance.m_framework.rendering && guidance.m_locationActive && !guidance.m_inBackground);
+  assert(guidance.m_framework.backgroundTransitions == 0 && guidance.connections == 1);
+  guidance.mapWindow.mode = QWindow::Minimized;
+  guidance.OnApplicationStateChanged(Qt::ApplicationInactive);
+  guidance.OnApplicationStateChanged(Qt::ApplicationHidden);
+  assert(!guidance.m_framework.rendering && guidance.m_locationActive && guidance.route.navigating());
+  assert(guidance.m_framework.backgroundTransitions == 1 && guidance.connections == 1);
+  guidance.mapWindow.mode = QWindow::FullScreen;
+  guidance.OnApplicationStateChanged(Qt::ApplicationActive);
+  assert(guidance.m_framework.rendering && guidance.route.navigating() && guidance.connections == 1);
+  assert(guidance.m_framework.foregroundTransitions == 1);
+  guidance.route.m_navigating = false;
+  guidance.OnApplicationStateChanged(Qt::ApplicationSuspended);
+  assert(!guidance.m_locationActive && guidance.m_framework.backgroundTransitions == 2);
 
   MapItem map;
   map.m_myPositionMode = location::NotFollow;

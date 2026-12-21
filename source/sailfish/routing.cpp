@@ -891,7 +891,7 @@ void Routing::LeaveNavigation()
 std::string Routing::AppVoiceLanguage() const
 {
   std::string selected;
-  settings::Get("AtlasFishInterfaceLanguage", selected);
+  (void)settings::Get("AtlasFishInterfaceLanguage", selected);
   auto code = cmf_locale::Resolve(selected, languages::GetCurrentOrig(), languages::GetCurrentTwine());
   if (code == "zh-HK") code = "yue";
   if (code == "zh-Hant") code = "zh-Hans";

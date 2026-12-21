@@ -290,6 +290,7 @@ private:
   qreal m_leftInset = 0;
   qreal m_rightInset = 0;
   bool m_inBackground = false;
+  QMetaObject::Connection m_windowVisibilityConnection;
   bool m_locationActive = false;
   bool m_liveLocation = false;
   bool m_preciseLocation = false;

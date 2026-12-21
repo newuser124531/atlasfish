@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4-18
+
+- Build the Sailfish navigation voice player with the C++ standard supported by Qt 5.6's resource policy headers.
+- Keep guidance awake across the route overview and cover view. Keep the map rendering through temporary focus changes.
+- Keep Route overview and Stop visible in the compact driving panel. Collapse empty turn cards and space out map buttons.
+
 ## 0.5.4-17
 
 - Request Sailfish navigation audio focus for each installed-voice prompt, so Media can yield and resume around guidance.

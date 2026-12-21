@@ -1,4 +1,13 @@
-# AtlasFish 0.5.4-17
+# AtlasFish 0.5.4-18
+
+The driving panel shows speed, time, arrival and distance in less space, with
+Route overview and Stop always available during a drive. Empty turn cards
+collapse, and search shortcuts wrap on narrow screens.
+
+Guidance stays awake while the route overview is open or the app is in the
+cover view. Temporary loss of focus keeps the visible map rendering.
+The voice player now builds with the C++ standard supported by Sailfish's
+Qt 5.6 resource policy headers.
 
 Installed-voice prompts now request Sailfish navigation audio focus so Media can
 yield during instructions and resume when they finish.

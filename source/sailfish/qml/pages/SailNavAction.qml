@@ -12,7 +12,8 @@ BackgroundItem {
     property string symbol: ""
     readonly property bool dark: Theme.colorScheme === Theme.LightOnDark
     implicitWidth: Math.min(Theme.itemSizeExtraLarge * 3, caption.implicitWidth + 2 * Theme.paddingLarge)
-    height: Math.max(Theme.itemSizeSmall, caption.implicitHeight + 2 * Theme.paddingSmall)
+    implicitHeight: Math.max(Theme.itemSizeSmall, caption.implicitHeight + 2 * Theme.paddingSmall)
+    height: implicitHeight
     Accessible.name: text
     Accessible.role: Accessible.Button
     Rectangle {

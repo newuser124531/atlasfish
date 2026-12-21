@@ -1090,15 +1090,31 @@ void MapItem::OnCompassReading()
 
 void MapItem::OnWindowChanged(QQuickWindow * window)
 {
-  if (window)
+  disconnect(m_windowVisibilityConnection);
+  if (!window)
+    return;
+
+  m_windowVisibilityConnection = connect(window, &QWindow::visibilityChanged, this, [this]
+  {
+    OnApplicationStateChanged(qGuiApp->applicationState());
+  });
+  if (m_contextFactory)
+    OnApplicationStateChanged(qGuiApp->applicationState());
+  else
     CreateEngine();
 }
 
 void MapItem::OnApplicationStateChanged(Qt::ApplicationState state)
 {
-  // Sailfish keeps a minimized app running as its cover; stop drawing until it is active again.
-  bool const inBackground = state != Qt::ApplicationActive;
-  if (!m_contextFactory || inBackground == m_inBackground)
+  if (!m_contextFactory || !window())
+    return;
+
+  // System overlays can temporarily take focus while the map is still on screen.
+  // Only release the renderer once the window is actually put aside.
+  auto const visibility = window()->visibility();
+  bool const inBackground = state == Qt::ApplicationHidden || state == Qt::ApplicationSuspended ||
+                            visibility == QWindow::Hidden || visibility == QWindow::Minimized;
+  if (inBackground == m_inBackground)
     return;
 
   m_inBackground = inBackground;
@@ -1187,6 +1203,7 @@ void MapItem::CreateEngine()
   // as Android's offset of the panel height does; the default offset is too high on short landscape screens.
   m_framework.UpdateMyPositionRoutingOffset(false /* useDefault */, 0);
 
+  OnApplicationStateChanged(qGuiApp->applicationState());
   // E.g. a recording restored after a restart.
   UpdateLocationService();
   emit engineCreated();

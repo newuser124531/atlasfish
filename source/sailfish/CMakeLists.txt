@@ -220,6 +220,8 @@ target_include_directories(${PROJECT_NAME}_lib PRIVATE /usr/include/Sailfish)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(VOICE_PLAYER REQUIRED IMPORTED_TARGET libpulse-simple libresourceqt5)
 add_executable(atlasfish-voice-player voice_player.cpp)
+# libresourceqt5 pulls in Qt 5.6's QFutureInterface headers, which require a pre-C++20 dialect.
+set_target_properties(atlasfish-voice-player PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
 target_link_libraries(atlasfish-voice-player PRIVATE Qt5::Core PkgConfig::VOICE_PLAYER)
 add_dependencies(${PROJECT_NAME} atlasfish-voice-player)
 install(TARGETS atlasfish-voice-player DESTINATION bin)

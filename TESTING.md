@@ -1,5 +1,11 @@
 # Testing
 
+## Driving layout and Sailfish cover
+
+- Start guidance and check that Route overview, Stop, mute and recenter are reachable. Expand the panel to check settings, voice, recording, both endpoints and swapping. Verify the turn card takes no space while it has no instruction to show.
+- Show a system overlay during guidance, then dismiss it. Next, deliberately open the Sailfish cover and return to AtlasFish. Confirm that guidance continues and that the map is live on return. Leave the route overview open past the normal screen blanking timeout.
+- Test the guidance panel and map search shortcuts in portrait and landscape, including long translations, optional zoom buttons and keyboard activation of the map buttons.
+
 ## Navigation audio and Media
 
 - Start a track in Sailfish Media and preview an installed voice in **Settings → Voice and audio**. Check that the prompt is audible, the interruption ends with the prompt, and the track continues from the same position.

@@ -6,7 +6,6 @@ import Sailfish.Silica 1.0
 import "SailNavStyle.js" as SailNavStyle
 import "JourneyProgress.js" as Progress
 import "JourneySummary.js" as ShareText
-import Nemo.KeepAlive 1.2
 import Nemo.Notifications 1.0
 import app.atlasfish 1.0
 import "clipboard.js" as ClipboardHelper
@@ -28,6 +27,7 @@ Page {
     // For children, where "map: map" would bind to their own property.
     readonly property QtObject mapItem: map
     readonly property bool navigating: map.routing.navigating
+    readonly property bool guiding: navigating || transitPanel.guiding
     readonly property bool onlineTransit: transitPanel.visible
     readonly property bool choosingPosition: map.choosingPosition
     readonly property bool mapIsDark: {
@@ -421,16 +421,6 @@ Page {
         onEndpointRequested: page.queueRouteEndpoint(type,true)
     }
 
-    // Guidance and recording keep the device awake, including a temporary trip to the cover.
-    KeepAlive {
-        enabled: map.trackRecording || map.routing.navigating || transitPanel.guiding
-    }
-    DisplayBlanking {
-        // Don't release a running guidance session's display request during a transient focus change.
-        preventBlanking: map.routing.navigating || transitPanel.guiding || (appSettings.keepScreenOn && Qt.application.active)
-    }
-
-
     MapItem {
         id: map
         // Silica keeps landscape pages clear of the camera cutout, at the left in Landscape and the right in
@@ -594,7 +584,6 @@ Page {
         navigation: map.routing.navigation
         locationStatus: !map.locationLost ? "" : appInfo.localized(map.locationUnavailable
                          ? "current_location_unknown_error_title" : "cmf_ui_83")
-        androidDp: page.androidDp
         landscape: page.isLandscape
     }
 
@@ -997,22 +986,26 @@ Page {
                                              "stopTrackRecording")]
     }
 
-    // Declared before the navigation panel, which covers them while its menu is pulled up.
+    // Keep all category shortcuts in reach, including on narrow screens.
     Column {
         anchors {
             left: parent.left
             bottom: navigationBottomPanel.top
             margins: page.buttonMargin
         }
+        width: Math.max(navigationSearchButton.size, parent.width - 3 * page.buttonMargin
+                        - (rightButtons.visible ? positionButtons.width : 0))
         visible: page.navigating && !page.onlineTransit && !page.choosingPosition
-        spacing: page.buttonMargin
+        spacing: Theme.paddingSmall
 
         // The first tap offers categories to show on the map, the next opens search; a shown category or another
         // query is cleared.
-        Row {
-            spacing: page.buttonMargin
+        Flow {
+            width: parent.width
+            spacing: Theme.paddingSmall
 
             MapButton {
+                id: navigationSearchButton
                 // A search left from before navigation clears with a tap, so it shows the clear icon like
                 // ic_routing_search_off on Android.
                 source: quickSearch.key !== "" ? quickSearch.icon(quickSearch.key)
@@ -1055,13 +1048,12 @@ Page {
             left: parent.left
             bottom: parent.bottom
         }
-        width: page.isPortrait ? parent.width : Math.round(parent.width * 0.4)
+        width: page.isPortrait ? parent.width : Math.round(parent.width * 0.48)
         radius: page.isPortrait ? 0 : Theme.paddingLarge
         visible: page.navigating && !page.onlineTransit
         navigation: map.routing.navigation
         locationAvailable: !map.locationLost
         routing: map.routing
-        androidDp: page.androidDp
         onStopClicked: map.routing.stopNavigation()
         onSettingsClicked: page.openSailNavSettings()
         onVoiceSettingsClicked: page.openVoiceSettings()

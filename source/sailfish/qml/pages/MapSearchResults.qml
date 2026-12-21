@@ -30,9 +30,10 @@ Rectangle {
             anchors.left: parent.left
             anchors.leftMargin: Theme.paddingMedium
             anchors.right: arrow.left
+            anchors.rightMargin: Theme.paddingSmall
             anchors.verticalCenter: parent.verticalCenter
             text: appInfo.localized("cmf_map_results")
-            color: toggle.highlighted ? Theme.highlightColor : Theme.primaryColor
+            color: toggle.highlighted ? Style.accent(sheet.dark) : Theme.primaryColor
             font.pixelSize: Theme.fontSizeSmall
             truncationMode: TruncationMode.Fade
         }
@@ -69,7 +70,7 @@ Rectangle {
                 anchors.rightMargin: Theme.paddingMedium
                 anchors.verticalCenter: parent.verticalCenter
                 text: model.distance
-                color: Theme.highlightColor
+                color: Style.accent(sheet.dark)
                 font.pixelSize: Theme.fontSizeExtraSmall
             }
 

@@ -3,19 +3,17 @@
 
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import app.atlasfish 1.0
 import "SailNavStyle.js" as SailNavStyle
 
-// As on CoMaps iOS: the numbers with a menu button, which expands the panel to the actions. A swipe up
-// expands it too, a swipe down collapses it.
+// A compact readout with direct route actions and an optional row of additional controls.
 Item {
     id: panel
 
-    property var navigation
+    property var navigation: ({})
     property bool locationAvailable: true
     // MapItem.routing.
     property QtObject routing
-    // MapButton.androidDp.
-    property real androidDp
     property bool recording
     property bool expanded
     readonly property color surfaceColor: SailNavStyle.ambienceSurface(Theme.colorScheme === Theme.LightOnDark, Theme.highlightColor)
@@ -30,6 +28,12 @@ Item {
     signal swapRequested()
 
     property alias radius: background.radius
+
+    function measurement(value, unit) {
+        if (value === undefined || value === "")
+            return "—"
+        return String(value) + (unit ? "\u00a0" + unit : "")
+    }
 
     height: column.height + Theme.paddingSmall
     // Collapsed again for the next navigation.
@@ -54,101 +58,101 @@ Item {
         }
     }
 
-    // Outside the column, beside the numbers.
-    IconButton {
-        id: menuButton
-        anchors.right: parent.right
-        y: column.topPadding + (numbers.height - height) / 2
-        icon.source: panel.expanded ? "image://theme/icon-m-down" : "image://theme/icon-m-menu"
-        Accessible.name: appInfo.localized("menu")
-        onClicked: panel.expanded = !panel.expanded
-    }
-
     Column {
         id: column
         width: parent.width
-        topPadding: Theme.paddingSmall
+        topPadding: Theme.paddingSmall / 2
+        spacing: Theme.paddingSmall / 2
 
-        // As layout_nav_bottom_numbers: speed, time and distance columns of at least nav_numbers_side_min_width,
-        // with the free space split 0.5 : 1.25 : 1.25 : 0.5 around them.
-        Row {
-            id: numbers
-            readonly property real columnWidth: 90 * panel.androidDp
-            readonly property real freeWidth: Math.max(0, parent.width - menuButton.width - speedView.width
-                                                          - timeColumn.width - distanceNumber.width)
+        Item {
+            width: parent.width
+            height: Math.max(Theme.itemSizeSmall, timeReadout.height, menuButton.height)
 
-            x: freeWidth * 0.5 / 3.5
-            width: parent.width - x - menuButton.width
-            height: Math.max(Theme.itemSizeMedium, speedNumber.implicitHeight, timeColumn.implicitHeight, distanceNumber.implicitHeight)
-            spacing: freeWidth * 1.25 / 3.5
-
-            // Red over the speed limit, and red behind it over a speed camera limit.
-            Rectangle {
-                id: speedView
-                readonly property bool camAlert: panel.locationAvailable && !!navigation.speedCamLimitExceeded
-
-                width: Math.max(numbers.columnWidth, speedNumber.width + 2 * Theme.paddingSmall)
+            Row {
+                id: readouts
+                anchors {
+                    left: parent.left
+                    leftMargin: Theme.paddingSmall
+                    right: menuButton.left
+                    verticalCenter: parent.verticalCenter
+                }
+                spacing: Theme.paddingSmall / 2
+                readonly property real cellWidth: Math.max(0, (width - 2 * spacing) / 3)
                 height: parent.height
-                radius: Theme.paddingSmall
-                color: camAlert ? "#f51e30" : "transparent"
 
-                NavigationNumber {
-                    id: speedNumber
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    value: panel.locationAvailable ? navigation.speed || "" : "—"
-                    units: navigation.speedUnits || ""
-                    valueColor: speedView.camAlert ? Theme.lightPrimaryColor
-                              : panel.locationAvailable && navigation.speedLimitExceeded ? "#f51e30" : Theme.primaryColor
-                    unitsColor: speedView.camAlert ? Theme.lightPrimaryColor : Theme.secondaryColor
-                }
-            }
-            Column {
-                id: timeColumn
-                width: Math.max(numbers.columnWidth, implicitWidth)
-                anchors.verticalCenter: parent.verticalCenter
-
-                Row {
-                    anchors.horizontalCenter: parent.horizontalCenter
+                Rectangle {
+                    id: speedCell
+                    readonly property bool cameraAlert: panel.locationAvailable && !!navigation.speedCamLimitExceeded
+                    width: readouts.cellWidth
+                    height: parent.height
+                    radius: Theme.paddingSmall
+                    color: cameraAlert ? "#f51e30" : "transparent"
 
                     Label {
-                        id: hoursLabel
-                        visible: (navigation.hoursLeft || 0) > 0
-                        text: navigation.hoursLeft || ""
-                        color: panel.timeColor
-                        font.pixelSize: Theme.fontSizeLarge
-                        font.weight: Font.Medium
-                    }
-                    Label {
-                        visible: (navigation.hoursLeft || 0) > 0
-                        anchors.baseline: hoursLabel.baseline
-                        text: (navigation.hourUnits || "") + " "
-                        color: panel.timeColor
-                    }
-                    Label {
-                        id: minutesLabel
-                        text: navigation.minutesLeft !== undefined ? navigation.minutesLeft : ""
-                        color: panel.timeColor
-                        font.pixelSize: Theme.fontSizeLarge
-                        font.weight: Font.Medium
-                    }
-                    Label {
-                        anchors.baseline: minutesLabel.baseline
-                        text: navigation.minuteUnits || ""
-                        color: panel.timeColor
+                        anchors.centerIn: parent
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        textFormat: Text.PlainText
+                        text: panel.locationAvailable ? panel.measurement(navigation.speed, navigation.speedUnits) : "—"
+                        color: speedCell.cameraAlert ? SailNavStyle.contrastInk(speedCell.color)
+                               : panel.locationAvailable && navigation.speedLimitExceeded ? Theme.errorColor
+                               : SailNavStyle.contrastInk(panel.surfaceColor)
+                        font.pixelSize: Theme.fontSizeMedium
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: Theme.fontSizeExtraSmall
+                        elide: Text.ElideRight
                     }
                 }
+
+                Column {
+                    id: timeReadout
+                    width: readouts.cellWidth
+                    anchors.verticalCenter: parent.verticalCenter
+                    Label {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        textFormat: Text.PlainText
+                        text: (navigation.hoursLeft > 0 ? panel.measurement(navigation.hoursLeft, navigation.hourUnits) + " " : "")
+                              + panel.measurement(navigation.minutesLeft, navigation.minuteUnits)
+                        color: panel.timeColor
+                        font.pixelSize: Theme.fontSizeMedium
+                        font.weight: Font.Medium
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: Theme.fontSizeExtraSmall
+                        elide: Text.ElideRight
+                    }
+                    Label {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        visible: !!text
+                        text: navigation.arrival || ""
+                        color: Theme.secondaryColor
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        elide: Text.ElideRight
+                    }
+                }
+
                 Label {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: navigation.arrival || ""
-                    color: SailNavStyle.muted(Theme.colorScheme === Theme.LightOnDark)
-                    font.pixelSize: Theme.fontSizeExtraSmall
+                    width: readouts.cellWidth
+                    anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignHCenter
+                    textFormat: Text.PlainText
+                    text: panel.measurement(navigation.distanceLeftValue, navigation.distanceLeftUnits)
+                    color: SailNavStyle.contrastInk(panel.surfaceColor)
+                    font.pixelSize: Theme.fontSizeMedium
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: Theme.fontSizeExtraSmall
+                    elide: Text.ElideRight
                 }
             }
-            NavigationNumber {
-                id: distanceNumber
-                width: Math.max(numbers.columnWidth, implicitWidth)
-                value: navigation.distanceLeftValue || ""
-                units: navigation.distanceLeftUnits || ""
+
+            IconButton {
+                id: menuButton
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                icon.source: panel.expanded ? "image://theme/icon-m-down" : "image://theme/icon-m-menu"
+                Accessible.name: appInfo.localized("menu")
+                onClicked: panel.expanded = !panel.expanded
             }
         }
 
@@ -170,7 +174,9 @@ Item {
             spacing: Theme.paddingSmall
             SailNavAction {
                 id: overviewButton
-                visible: panel.routing.drivingSteps.length > 0
+                visible: panel.routing.routerType === Routing.Vehicle
+                enabled: panel.routing.drivingSteps.length > 0
+                height: Math.max(implicitHeight, stopButton.implicitHeight)
                 width: (parent.width - parent.spacing) / 2
                 compact: true
                 primary: false
@@ -178,6 +184,8 @@ Item {
                 onClicked: panel.overviewClicked()
             }
             SailNavAction {
+                id: stopButton
+                height: overviewButton.visible ? overviewButton.height : implicitHeight
                 width: overviewButton.visible ? overviewButton.width : parent.width
                 compact: true
                 primary: false

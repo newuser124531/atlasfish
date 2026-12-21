@@ -7,15 +7,11 @@ import "SailNavStyle.js" as SailNavStyle
 
 Item {
     id: panel
-    property var navigation
+    property var navigation: ({})
     property string locationStatus
-    // MapButton.androidDp, for the sizes of the Android turn card and speed limit.
-    property real androidDp
-    // As layout-land/layout_nav_top.xml, the speed limit and lanes follow the turn card in a row below the street
-    // bar, which keeps the left column short. The street bar stays right of the turn card, as in portrait.
     property bool landscape
-    // margin_half, as between the Android turn card, the turn after it, the speed limit and the lanes.
     readonly property real margin: Theme.paddingSmall
+    readonly property real turnIconSize: landscape ? Theme.iconSizeLarge : Theme.iconSizeLarge + Theme.paddingSmall
     readonly property real streetBottom: streetBar.visible ? streetBar.height : 0
     readonly property color surfaceColor: SailNavStyle.ambienceSurface(Theme.colorScheme === Theme.LightOnDark, Theme.highlightColor)
     readonly property color turnColor: surfaceColor
@@ -26,8 +22,10 @@ Item {
                                    : Math.max(turnColumn.height, speedLimit.visible ? speedLimit.y + speedLimit.height : 0,
                                               rightHeight)
     // The street and lanes bars, all that reaches the right edge; the controls there only need to clear these.
-    readonly property real rightHeight: lanesBar.visible ? lanesBar.y + lanesBar.height
-                                      : streetBottom
+    readonly property real rightHeight: locationBanner.visible ? locationBanner.height
+                                        : lanesBar.visible ? lanesBar.y + lanesBar.height : streetBottom
+    readonly property var streetParts: navigation.streetParts && navigation.streetParts.length
+        ? navigation.streetParts : navigation.street ? [{text: navigation.street}] : []
 
     Rectangle {
         id: locationBanner
@@ -52,9 +50,10 @@ Item {
         visible: !locationBanner.visible
         spacing: margin
 
-        // nav_next_turn_frame wide, with a nav_next_turn_sign arrow.
         Rectangle {
-            width: Math.max(69 * androidDp, turnContent.implicitWidth + 2 * Theme.paddingMedium)
+            id: turnCard
+            visible: !!navigation.turnIcon || !!navigation.distanceToTurn
+            width: Math.max(panel.turnIconSize, turnContent.implicitWidth) + 2 * Theme.paddingSmall
             height: turnContent.height + 2 * Theme.paddingSmall
             radius: Theme.paddingMedium
             color: panel.turnColor
@@ -62,10 +61,12 @@ Item {
             Column {
                 id: turnContent
                 anchors.centerIn: parent
+                spacing: Theme.paddingSmall / 2
 
                 Icon {
+                    visible: !!navigation.turnIcon
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: 46 * androidDp
+                    width: panel.turnIconSize
                     height: width
                     sourceSize: Qt.size(width, height)
                     source: navigation.turnIcon ? "../../icons/navigation/" + navigation.turnIcon : ""
@@ -83,6 +84,7 @@ Item {
                 }
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
+                    visible: !!navigation.distanceToTurn
                     text: navigation.distanceToTurn || ""
                     color: cardTextColor
                     font.pixelSize: Theme.fontSizeMedium
@@ -92,14 +94,14 @@ Item {
         }
         Rectangle {
             visible: !!navigation.nextTurnIcon
-            width: turnColumn.width
-            height: 28 * androidDp
+            width: turnCard.width
+            height: Theme.iconSizeSmallPlus + Theme.paddingSmall
             radius: Theme.paddingSmall
             color: panel.turnColor
 
             Icon {
                 anchors.centerIn: parent
-                width: 23 * androidDp
+                width: Theme.iconSizeSmallPlus
                 height: width
                 sourceSize: Qt.size(width, height)
                 source: navigation.nextTurnIcon ? "../../icons/navigation/" + navigation.nextTurnIcon : ""
@@ -112,19 +114,20 @@ Item {
     RoadSign {
         id: speedLimit
         visible: !locationBanner.visible && !!navigation.speedLimit
-        x: landscape ? turnColumn.width + margin : 0
-        y: landscape ? streetBottom + margin : turnColumn.height + margin
-        width: 60 * androidDp
+        x: landscape && turnColumn.height > 0 ? turnColumn.width + margin : 0
+        y: !landscape && turnColumn.height > 0 ? turnColumn.height + margin
+             : streetBottom > 0 ? streetBottom + margin : 0
+        width: panel.turnIconSize + 2 * Theme.paddingSmall
         text: navigation.speedLimit || ""
         alert: !!navigation.speedLimitExceeded
     }
 
     Rectangle {
         id: streetBar
-        visible: !locationBanner.visible && !!navigation.street
+        visible: !locationBanner.visible && streetParts.length > 0
         anchors {
             left: turnColumn.right
-            leftMargin: Theme.paddingMedium
+            leftMargin: turnColumn.height > 0 ? Theme.paddingMedium : 0
             right: parent.right
         }
         height: streetRow.height + 2 * Theme.paddingSmall
@@ -139,15 +142,16 @@ Item {
             spacing: Theme.paddingSmall
 
             Repeater {
-                model: navigation.streetParts || []
+                model: panel.streetParts
 
                 // Road numbers as filled shields; exit numbers outlined, unlike any road shield.
                 Item {
                     readonly property bool exit: !!modelData.exit
                     readonly property bool shield: !!modelData.shield || exit
 
-                    width: shield ? shieldRect.width : Math.min(partLabel.implicitWidth,
-                                                                streetBar.width - 2 * Theme.paddingMedium)
+                    width: shield ? shieldRect.width
+                                  : Math.min(partLabel.implicitWidth,
+                                             Math.max(0, streetBar.width - 2 * Theme.paddingMedium - x))
                     height: partLabel.height
 
                     Rectangle {
@@ -186,7 +190,7 @@ Item {
 
         visible: !locationBanner.visible && lanes.length > 0
         x: Math.max(minX, streetBar.x + (streetBar.width - width) / 2)
-        y: landscape ? streetBottom + margin : streetBar.visible ? streetBottom + Theme.paddingSmall : 0
+        y: streetBar.visible ? streetBottom + margin : 0
         width: lanesRow.width + 2 * Theme.paddingMedium
         height: visible ? Theme.iconSizeMedium + 2 * Theme.paddingSmall : 0
         radius: Theme.paddingMedium

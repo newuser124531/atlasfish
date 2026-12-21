@@ -75,7 +75,7 @@ CoverBackground {
 
         Icon {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: cover.mode === "navigation"
+            visible: cover.mode === "navigation" && !!navigation.turnIcon && !map.locationLost
             width: Theme.iconSizeLarge
             height: width
             sourceSize: Qt.size(width, height)
@@ -98,7 +98,9 @@ CoverBackground {
             visible: text !== ""
             text: {
                 switch (cover.mode) {
-                case "navigation": return navigation.distanceToTurn || ""
+                case "navigation": return map.locationLost
+                    ? appInfo.localized(map.locationUnavailable ? "current_location_unknown_error_title" : "cmf_ui_83")
+                    : navigation.distanceToTurn || ""
                 case "recording": return appInfo.localized("track_recording_title")
                 case "download": return Math.round(downloads.downloadingProgress * 100) + "%"
                 case "route": return routing.summary

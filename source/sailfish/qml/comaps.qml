@@ -118,9 +118,15 @@ ApplicationWindow {
         onTriggered: downloads.runAutomaticMapUpdates()
     }
 
-    // Keep the device from suspending while maps download, so a blanked screen doesn't stall them.
+    // Keep the device awake through guidance, the route overview and application cover transitions.
     KeepAlive {
-        enabled: downloads.inProgress || worldDownload.state === WorldDownload.Downloading
+        enabled: (appWindow.mapPage && (appWindow.mapPage.guiding || appWindow.mapPage.mapItem.trackRecording))
+                 || downloads.inProgress || worldDownload.state === WorldDownload.Downloading
+    }
+
+    DisplayBlanking {
+        preventBlanking: (appWindow.mapPage && appWindow.mapPage.guiding)
+                         || (appSettings.keepScreenOn && Qt.application.active)
     }
 
     // No preview, so progress updates stay silent.
