@@ -50,7 +50,7 @@ MapPanel {
     signal shareRequested()
     signal overviewRequested()
 
-    readonly property bool onlineTransit: routing.routerType === Routing.Transit
+    readonly property bool onlineTransit: routing.modeSelected && routing.routerType === Routing.Transit
     readonly property bool canCompare: hasStart && hasFinish && routing.points.length === 2
 
     function openOnlinePlanner() {
@@ -106,9 +106,9 @@ MapPanel {
     SheetHandle { id: handle; width:parent.width; expanded:panel.sheetExpanded; onResizeRequested:panel.resizeSheet(expanded) }
     Row {
         x:Theme.horizontalPageMargin; width:parent.width-2*x; height:Theme.itemSizeSmall; spacing:Theme.paddingSmall
-        Label { width:Math.max(0,parent.width-closeRoute.width-nativeOptions.width-(shareRoute.visible?shareRoute.width+parent.spacing:0)-2*parent.spacing); anchors.verticalCenter:parent.verticalCenter; text:routing.building?appInfo.localized("cmf_ui_21"):panel.onlineTransit?appInfo.localized("cmf_ui_23"):panel.routeChoices.length>1?appInfo.localized("cmf_ui_routes_count",[String(panel.routeChoices.length)]):appInfo.localized("cmf_ui_22"); font.pixelSize:Theme.fontSizeSmall; font.weight:Font.DemiBold; color:SailNavStyle.ink(Theme.colorScheme===Theme.LightOnDark); truncationMode:TruncationMode.Fade }
+        Label { width:Math.max(0,parent.width-closeRoute.width-nativeOptions.width-(shareRoute.visible?shareRoute.width+parent.spacing:0)-2*parent.spacing); anchors.verticalCenter:parent.verticalCenter; text:!routing.modeSelected?appInfo.localized("cmf_choose_travel_mode"):routing.building?appInfo.localized("cmf_ui_21"):panel.onlineTransit?appInfo.localized("cmf_ui_23"):panel.routeChoices.length>1?appInfo.localized("cmf_ui_routes_count",[String(panel.routeChoices.length)]):appInfo.localized("cmf_ui_22"); font.pixelSize:Theme.fontSizeSmall; font.weight:Font.DemiBold; color:SailNavStyle.ink(Theme.colorScheme===Theme.LightOnDark); truncationMode:TruncationMode.Fade }
         MapButton { id:nativeOptions; size:Theme.itemSizeSmall; source:Qt.resolvedUrl("cmf-icons/options.svg"); description:appInfo.localized("cmf_ui_5"); onClicked:pageStack.push(Qt.resolvedUrl("RoutingOptionsPage.qml"),{routing:routing}) }
-        MapButton { id:shareRoute; size:Theme.itemSizeSmall; visible:panel.hasStart&&panel.hasFinish; source:Qt.resolvedUrl("cmf-icons/share.svg"); description:appInfo.localized("cmf_ui_50"); onClicked:panel.shareRequested() }
+        MapButton { id:shareRoute; size:Theme.itemSizeSmall; visible:panel.hasStart&&panel.hasFinish; enabled:routing.modeSelected; source:Qt.resolvedUrl("cmf-icons/share.svg"); description:appInfo.localized("cmf_ui_50"); onClicked:panel.shareRequested() }
         MapButton { id:closeRoute; size:Theme.itemSizeSmall; source:Qt.resolvedUrl("cmf-icons/close.svg"); description:appInfo.localized("close"); onClicked:routing.close() }
     }
     SilicaFlickable {
@@ -127,7 +127,7 @@ MapPanel {
             RouteModeStrip {
                 x:Theme.horizontalPageMargin; width:parent.width-2*x; visible:!panel.sharedHeader
                 modes:[{mode:Routing.Vehicle,title:appInfo.localized("cmf_ui_1"),icon:"car"},{mode:Routing.Transit,title:appInfo.localized("cmf_ui_2"),icon:"train"},{mode:Routing.Pedestrian,title:appInfo.localized("cmf_ui_3"),icon:"walk"},{mode:Routing.Bicycle,title:appInfo.localized("cmf_ui_4"),icon:"bike"},{mode:Routing.Ruler,title:"Measure",icon:"ruler"}]
-                selected:routing.routerType; onPicked:routing.routerType=mode
+                selected:routing.modeSelected ? routing.routerType : -1; onPicked:routing.setRouterType(mode)
             }
             Column {
                 id:choiceColumn; x:Theme.horizontalPageMargin; width:parent.width-2*x; spacing:Theme.paddingSmall
@@ -160,7 +160,7 @@ MapPanel {
                 SailNavAction {width:(parent.width-parent.spacing)/2;primary:false;text:appInfo.localized("cmf_swap_endpoints");enabled:routing.canReverse;onClicked:routing.reverseRoute()}
                 SailNavAction {width:(parent.width-parent.spacing)/2;primary:false;text:appInfo.localized("cmf_ui_5");onClicked:pageStack.push(Qt.resolvedUrl("RoutingOptionsPage.qml"),{routing:routing})}
             }
-            SailNavAction { x:Theme.horizontalPageMargin; width:parent.width-2*x; primary:false; visible:panel.sheetExpanded && routing.routerType!==Routing.Ruler; text:appInfo.localized("cmf_ui_85"); onClicked:routing.routerType=Routing.Ruler }
+            SailNavAction { x:Theme.horizontalPageMargin; width:parent.width-2*x; primary:false; visible:panel.sheetExpanded && (!routing.modeSelected || routing.routerType!==Routing.Ruler); text:appInfo.localized("cmf_ui_85"); onClicked:routing.setRouterType(Routing.Ruler) }
             // Lower than on the track page, leaving room for the route points.
             ElevationChart {
                 visible:panel.sheetExpanded && !!routing.elevation && Object.keys(routing.elevation).length>0

@@ -22,7 +22,6 @@ Page {
     function save(key) { message=planner.setPersonalPlace(key,mapPoint)?"Saved privately on this device.":"Could not save this place."; refresh() }
     Component.onCompleted: refresh()
     onStatusChanged: if(status===PageStatus.Active && planner) refresh()
-    Rectangle { anchors.fill:parent; color:Style.surface(Theme.colorScheme===Theme.LightOnDark) }
     SilicaFlickable {
         anchors.fill:parent; contentHeight:content.height
         Column {

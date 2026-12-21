@@ -7,7 +7,6 @@ import "SailNavStyle.js" as Style
 
 // Items are {name, color, selected}; picked is called with the index, then the page goes back.
 Page {
-    Rectangle { anchors.fill:parent; z:-1; color:Style.surface(Theme.colorScheme===Theme.LightOnDark) }
     palette.primaryColor:Style.ink(Theme.colorScheme===Theme.LightOnDark)
     palette.secondaryColor:Style.muted(Theme.colorScheme===Theme.LightOnDark)
     palette.highlightColor:Style.accent(Theme.colorScheme===Theme.LightOnDark)

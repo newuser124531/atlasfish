@@ -14,16 +14,16 @@ Item {
             model:strip.modes
             Rectangle {
                 width:Math.max(0,(strip.width-(strip.modes.length-1)*Theme.paddingSmall/2)/Math.max(1,strip.modes.length))
-                height:strip.height; radius:Theme.paddingMedium
-                color:strip.selected===modelData.mode||tap.pressed?Style.selected(strip.dark):Style.card(strip.dark)
+                height:strip.height; radius:Theme.paddingLarge
+                color:strip.selected===modelData.mode||tap.pressed?Style.selected(strip.dark):"transparent"
                 border.width:strip.selected===modelData.mode?1:0
-                border.color:Style.accent(strip.dark)
+                border.color:Style.alpha(Theme.highlightColor, 0.55)
                 Column {
                     anchors.centerIn:parent; spacing:1
                     CmfIcon { anchors.horizontalCenter:parent.horizontalCenter; name:modelData.icon; selected:strip.selected===modelData.mode; width:Theme.iconSizeMedium; height:width }
                     Text { width:parent.parent.width-Theme.paddingSmall; horizontalAlignment:Text.AlignHCenter; elide:Text.ElideRight; anchors.horizontalCenter:parent.horizontalCenter; text:modelData.title; font.family:Theme.fontFamily; font.pixelSize:Theme.fontSizeSmall; font.weight:strip.selected===modelData.mode?Font.DemiBold:Font.Normal; color:strip.selected===modelData.mode?Style.accent(strip.dark):Style.ink(strip.dark) }
                 }
-                MouseArea { id:tap; anchors.fill:parent; Accessible.name:modelData.title; Accessible.role:Accessible.Button; onClicked:strip.picked(modelData.mode) }
+                MouseArea { id:tap; anchors.fill:parent; Accessible.name:modelData.title; Accessible.role:Accessible.RadioButton; Accessible.checked:strip.selected===modelData.mode; onClicked:strip.picked(modelData.mode) }
             }
         }
     }

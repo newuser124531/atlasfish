@@ -9,7 +9,6 @@ import "bookmarks.js" as Bookmarks
 import "navigation.js" as Navigation
 
 Dialog {
-    Rectangle { anchors.fill:parent; z:-1; color:Style.surface(Theme.colorScheme===Theme.LightOnDark) }
     palette.primaryColor:Style.ink(Theme.colorScheme===Theme.LightOnDark)
     palette.secondaryColor:Style.muted(Theme.colorScheme===Theme.LightOnDark)
     palette.highlightColor:Style.accent(Theme.colorScheme===Theme.LightOnDark)

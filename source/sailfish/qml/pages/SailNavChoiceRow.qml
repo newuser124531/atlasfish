@@ -1,0 +1,37 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+
+BackgroundItem {
+    id: row
+    property alias text: caption.text
+    property bool selected
+    Accessible.name: text
+    Accessible.role: Accessible.RadioButton
+    Accessible.checked: selected
+    width: parent.width
+    height: Math.max(Theme.itemSizeSmall, caption.implicitHeight + 2 * Theme.paddingSmall)
+
+    Label {
+        id: caption
+        anchors.left: parent.left
+        anchors.leftMargin: Theme.horizontalPageMargin
+        anchors.right: mark.left
+        anchors.rightMargin: Theme.paddingMedium
+        anchors.verticalCenter: parent.verticalCenter
+        wrapMode: Text.Wrap
+        textFormat: Text.PlainText
+        color: row.selected || row.highlighted ? Theme.highlightColor : Theme.primaryColor
+    }
+
+    Icon {
+        id: mark
+        anchors.right: parent.right
+        anchors.rightMargin: Theme.horizontalPageMargin
+        anchors.verticalCenter: parent.verticalCenter
+        width: Theme.iconSizeSmall
+        height: width
+        visible: row.selected
+        source: "image://theme/icon-s-accept"
+        color: Theme.highlightColor
+    }
+}

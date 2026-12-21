@@ -57,7 +57,10 @@ DockedPanel {
 
         Rectangle {
             anchors.fill: parent
+            radius: Theme.paddingLarge
             color: SailNavStyle.surface(Theme.colorScheme === Theme.LightOnDark)
+            border.width: 1
+            border.color: SailNavStyle.outline(Theme.colorScheme === Theme.LightOnDark)
         }
         Rectangle {
             visible:showHandle

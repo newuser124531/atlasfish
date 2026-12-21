@@ -23,7 +23,6 @@ Page {
     function nearby(){if(client.busy||!Logic.inLondon(nearbyPoint))return;clear();client.nearbyTfL(nearbyPoint.lat,nearbyPoint.lon,page.key("tfl",tflKey))}
     onStatusChanged:if(status===PageStatus.Active&&!initialSearch&&london&&Logic.inLondon(nearbyPoint)){initialSearch=true;nearbyTimer.start()}
     Timer {id:nearbyTimer;interval:200;onTriggered:page.nearby()}
-    Rectangle {anchors.fill:parent;color:Style.surface(Theme.colorScheme===Theme.LightOnDark)}
     property double now: Date.now()
     property var matches: []
     property var rows: []

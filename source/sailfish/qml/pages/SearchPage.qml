@@ -69,7 +69,6 @@ Page {
     Timer { id:postcodeDebounce; interval:700; onTriggered:page.lookupPostcode() }
     Component.onDestruction:cancelPostcode()
     Timer {id:postcodeTimeout;interval:12000;onTriggered:{page.cancelPostcode();page.postcodeMessage=""}}
-    Rectangle {anchors.fill:parent;z:-1;color:Style.surface(Theme.colorScheme===Theme.LightOnDark)}
 
     function showOnMap() {
         if (pickingPersonal || search.searching || resultsView.count===0) return
@@ -86,8 +85,10 @@ Page {
         id:searchBar
         x:Theme.horizontalPageMargin; width:parent.width-2*x
         y:page.orientation===Orientation.Portrait?(Screen.topCutout?Screen.topCutout.height:0)+Theme.paddingSmall:Theme.paddingSmall
-        height:Theme.itemSizeMedium; radius:Theme.paddingLarge; color:Style.card(Theme.colorScheme===Theme.LightOnDark)
-        CmfIcon { id:searchGlyph; name:"search"; width:Theme.iconSizeLarge; anchors.left:parent.left; anchors.leftMargin:Theme.paddingMedium; anchors.verticalCenter:parent.verticalCenter }
+        height:Theme.itemSizeSmall; radius:height / 2; color:Style.card(Theme.colorScheme===Theme.LightOnDark)
+        border.color: searchField.activeFocus ? Style.alpha(Theme.highlightColor, 0.55) : Style.outline(Theme.colorScheme===Theme.LightOnDark)
+        border.width: 1
+        CmfIcon { id:searchGlyph; name:"search"; width:Theme.iconSizeMedium; anchors.left:parent.left; anchors.leftMargin:Theme.paddingMedium; anchors.verticalCenter:parent.verticalCenter }
         TextInput {
             id:searchField; anchors.left:searchGlyph.right; anchors.leftMargin:Theme.paddingMedium; anchors.right:clearGlyph.left; anchors.rightMargin:Theme.paddingSmall; anchors.verticalCenter:parent.verticalCenter
             text:search.query; font.family:Theme.fontFamily; font.pixelSize:Theme.fontSizeMedium; color:Style.ink(Theme.colorScheme===Theme.LightOnDark); selectionColor:Style.accent(Theme.colorScheme===Theme.LightOnDark); clip:true; selectByMouse:true; inputMethodHints:Qt.ImhNoPredictiveText
@@ -97,7 +98,7 @@ Page {
         }
         Item {
             id:clearGlyph; anchors.right:parent.right; anchors.verticalCenter:parent.verticalCenter; width:Theme.itemSizeMedium; height:parent.height
-            CmfIcon { name:"close"; anchors.centerIn:parent; visible:!!searchField.text; width:Theme.iconSizeLarge }
+            CmfIcon { name:"close"; anchors.centerIn:parent; visible:!!searchField.text; width:Theme.iconSizeMedium }
             MouseArea { anchors.fill:parent; enabled:!!searchField.text; Accessible.name:appInfo.localized("cmf_ui_44"); Accessible.role:Accessible.Button; onClicked:{search.query="";searchField.forceActiveFocus()} }
         }
         Connections { target:search; onQueryChanged:if(searchField.text!==search.query)searchField.text=search.query }

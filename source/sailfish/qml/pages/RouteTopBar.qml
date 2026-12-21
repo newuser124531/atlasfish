@@ -52,7 +52,7 @@ Item {
             { value: Routing.Bicycle, icon: "ios/cycling.svg" },
             { value: Routing.Ruler, icon: "routing/ic_ruler_route.svg" }
         ]
-        selected: routing.routerType
-        onPicked: routing.routerType = value
+        selected: routing.modeSelected ? routing.routerType : -1
+        onPicked: routing.setRouterType(value)
     }
 }

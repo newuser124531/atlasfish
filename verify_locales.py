@@ -51,7 +51,8 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
                        'cmf_storage_timetable_folder', 'cmf_storage_choose_folder', 'cmf_storage_summary',
                        'cmf_storage_move', 'cmf_storage_move_error', 'cmf_storage_restart'}:
         raise ValueError('Unexpected offline storage strings')
-    local = {**storage, 'cmf_location_approximate': data['cmf_location_approximate']}
+    local = {**storage, **{key: data[key] for key in
+                          ('cmf_location_approximate', 'cmf_choose_travel_mode', 'cmf_map_results')}}
     for key, values in local.items():
         if 'en' not in values or not set(values) <= set(languages):
             raise ValueError('Missing English fallback or invalid locale: ' + key)

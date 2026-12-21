@@ -11,7 +11,6 @@ import "share.js" as Share
 
 // The main menu, in the order of the Android one. Entries that act on the map return to it first.
 Page {
-    Rectangle { anchors.fill:parent; z:-1; color:Style.surface(Theme.colorScheme===Theme.LightOnDark) }
     palette.primaryColor:Style.ink(Theme.colorScheme===Theme.LightOnDark)
     palette.secondaryColor:Style.muted(Theme.colorScheme===Theme.LightOnDark)
     palette.highlightColor:Style.accent(Theme.colorScheme===Theme.LightOnDark)

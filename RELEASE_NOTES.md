@@ -1,4 +1,11 @@
-# AtlasFish 0.5.4-13
+# AtlasFish 0.5.4-14
+
+Pages let the Sailfish Ambience show through. Map controls, journey sheets and
+pickers use Ambience colours and Silica action icons.
+
+Choose Drive, Transit, Walk or Cycle before AtlasFish calculates a new route.
+Search results on the map appear in a scrollable list above the toolbar. Tap
+the list header to collapse it while leaving the pins visible.
 
 Location startup and satellite requests run outside the interface thread.
 The map stays interactive while Sailfish's location service is slow to respond.

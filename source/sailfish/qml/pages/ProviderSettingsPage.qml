@@ -12,7 +12,6 @@ Page {
     property bool advanced:false
     property string message:""
     readonly property bool dark:Theme.colorScheme===Theme.LightOnDark
-    Rectangle {anchors.fill:parent;z:-1;color:Style.surface(page.dark)}
     SilicaFlickable {anchors.fill:parent;contentHeight:content.height;clip:true
         Column {id:content;width:parent.width;spacing:Theme.paddingMedium
             SailNavHeader {title:appInfo.localized("cmf_ui_62")}

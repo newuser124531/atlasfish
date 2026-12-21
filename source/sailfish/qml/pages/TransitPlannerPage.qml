@@ -26,7 +26,6 @@ Page {
     readonly property bool ready: !!planner && (planner.networkOffline() || (service === "HERE" ? planner.hereAllowed && planner.hasHereKey : true))
     signal routesReady(var endpoints, int mode, double epoch)
     signal nativeRouteRequested(var endpoints)
-    Rectangle { anchors.fill:parent; z:-1; color:Style.surface(page.dark) }
     NetworkFallback { id:networkSearch; planner:page.planner }
     function requestRoutes() {
         if (!planner || planner.busy || requested || endpoints.length!==2) return

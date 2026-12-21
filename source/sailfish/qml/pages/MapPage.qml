@@ -76,6 +76,7 @@ Page {
     property string apiBackUrl
     // Closing a search result's place page returns to the results; another selection or a map tap forgets it.
     property bool placeFromSearch
+    property bool mapSearchSelection
     property string searchResultTitle
     property string lastAutomaticTransit: ""
     property string transitPreferenceKey: ""
@@ -85,7 +86,7 @@ Page {
     }
     function autoTransit() {
         if (page.status!==PageStatus.Active || pageStack.busy || onlinePlanner.busy || onlineTransit || navigating || choosingPosition || map.placePage.open || map.routing.pickType>=0) return
-        if (!map.routing.active || map.routing.routerType!==Routing.Transit || !routePanel.canCompare) {
+        if (!map.routing.active || !map.routing.modeSelected || map.routing.routerType!==Routing.Transit || !routePanel.canCompare) {
             lastAutomaticTransit=""; if(transitPreferenceKey)onlinePlanner.resetPreferences(); transitPreferenceKey=""; nativeTransitFallback=false; return
         }
         var points=map.routing.transitEndpoints()
@@ -94,7 +95,7 @@ Page {
         lastAutomaticTransit=key
         page.openOnlinePlanner(points)
     }
-    Timer { interval:500; repeat:true; running:Qt.application.active && page.status===PageStatus.Active && !pageStack.busy && !page.onlineTransit && !page.navigating && !map.placePage.open && !page.choosingPosition && map.routing.pickType<0 && routePanel.canCompare && map.routing.active && map.routing.routerType===Routing.Transit; onTriggered:page.autoTransit() }
+    Timer { interval:500; repeat:true; running:Qt.application.active && page.status===PageStatus.Active && !pageStack.busy && !page.onlineTransit && !page.navigating && !map.placePage.open && !page.choosingPosition && map.routing.pickType<0 && routePanel.canCompare && map.routing.active && map.routing.modeSelected && map.routing.routerType===Routing.Transit; onTriggered:page.autoTransit() }
     property bool pendingPlaceFit:false
     Timer { id:fitPlaceTimer; interval:350; onTriggered:if(page.status===PageStatus.Active && page.pendingPlaceFit && map.placePage.open && page.placeFromSearch){page.pendingPlaceFit=false;map.fitSelectedPlace()} }
     onStatusChanged:if(status===PageStatus.Active){if(pendingPlaceFit)fitPlaceTimer.restart();if(transitPanel.comparing&&transitPanel.needsFit)fitTransitTimer.restart()}
@@ -120,12 +121,14 @@ Page {
     }
     function openSearch() {
         var searchPage = pageStack.push(Qt.resolvedUrl("SearchPage.qml"), { search: search, map: map })
-        searchPage.resultActivated.connect(function() {
-            page.searchResultTitle = ""
-            page.placeFromSearch = true
-            page.pendingPlaceFit = true
-            fitPlaceTimer.restart()
-        })
+        searchPage.resultActivated.connect(function() { page.showSearchSelection(false) })
+    }
+    function showSearchSelection(fromMap) {
+        searchResultTitle = ""
+        placeFromSearch = true
+        mapSearchSelection = fromMap
+        pendingPlaceFit = true
+        fitPlaceTimer.restart()
     }
     function endpointLabel(type) {
         if(transitPanel.comparing && transitPanel.endpoints.length===2) {
@@ -435,12 +438,14 @@ Page {
         // panel.
         focus: true
         transitGuiding: transitPanel.guiding
-        bottomWidgetsOffset: page.onlineTransit ? transitPanel.height : page.navigating ? navigationBottomPanel.height
+        bottomWidgetsOffset: mapSearchResults.visible ? page.height - mapSearchResults.y + page.buttonMargin
+                           : page.onlineTransit ? transitPanel.height : page.navigating ? navigationBottomPanel.height
                            : bottomButtons.visible ? bottomButtons.height + 2 * page.buttonMargin : 0
         topWidgetsOffset: page.topControlsBottom
         // Routes are fitted into the map above the open sheets.
         viewportTopInset: journeyContext.visible ? journeyContext.y + journeyContext.height + page.buttonMargin : 0
-        viewportBottomInset: page.onlineTransit ? transitPanel.height : page.navigating ? navigationBottomPanel.height : page.bottomPanelsSize
+        viewportBottomInset: page.onlineTransit ? transitPanel.height : page.navigating ? navigationBottomPanel.height
+                            : mapSearchResults.visible && page.isPortrait ? page.height - mapSearchResults.y : page.bottomPanelsSize
         viewportLeftInset: page.onlineTransit || page.navigating ? 0 : Math.max(routePanel.leftInset, placePagePanel.leftInset, recordingPanel.leftInset)
     }
 
@@ -659,7 +664,8 @@ Page {
                         width: categoryName.implicitWidth + 2 * Theme.paddingMedium
                         height: Theme.itemSizeSmall
                         radius: height / 2
-                        color: SailNavStyle.card(Theme.colorScheme === Theme.LightOnDark)
+                        color: categoryTap.pressed ? SailNavStyle.selected(Theme.colorScheme === Theme.LightOnDark)
+                                                   : SailNavStyle.surface(Theme.colorScheme === Theme.LightOnDark)
                         border.color: SailNavStyle.outline(Theme.colorScheme === Theme.LightOnDark)
                         border.width: 1
                         Label {
@@ -670,7 +676,10 @@ Page {
                             color: SailNavStyle.ink(Theme.colorScheme === Theme.LightOnDark)
                         }
                         MouseArea {
+                            id: categoryTap
                             anchors.fill: parent
+                            Accessible.name: modelData.title
+                            Accessible.role: Accessible.Button
                             onClicked: {
                                 if (modelData.key === "station-board") page.openNearbyDepartures()
                                 else if (modelData.key === "explore-tools") page.openExploreTools()
@@ -709,8 +718,17 @@ Page {
             RouteModeStrip {
                 width:parent.width
                 modes:[{mode:Routing.Vehicle,title:appInfo.localized("cmf_ui_1"),icon:"car"},{mode:Routing.Transit,title:appInfo.localized("cmf_ui_2"),icon:"train"},{mode:Routing.Pedestrian,title:appInfo.localized("cmf_ui_3"),icon:"walk"},{mode:Routing.Bicycle,title:appInfo.localized("cmf_ui_4"),icon:"bike"}]
-                selected:transitPanel.comparing?Routing.Transit:map.routing.routerType
-                onPicked:{if(transitPanel.comparing){if(mode!==Routing.Transit&&transitPanel.endpoints.length===2){var points=transitPanel.endpoints.slice();transitPanel.stop();search.query="";map.routing.planRoute(mode,points)}}else map.routing.routerType=mode}
+                selected:transitPanel.comparing ? Routing.Transit : map.routing.modeSelected ? map.routing.routerType : -1
+                onPicked: {
+                    if (!transitPanel.comparing) {
+                        map.routing.setRouterType(mode)
+                    } else if (mode !== Routing.Transit && transitPanel.endpoints.length === 2) {
+                        var points = transitPanel.endpoints.slice()
+                        transitPanel.stop()
+                        search.query = ""
+                        map.routing.planRoute(mode, points)
+                    }
+                }
             }
         }
         BackgroundItem {
@@ -814,6 +832,22 @@ Page {
             busy: map.myPositionMode === MapItem.PendingPosition && !map.locationUnavailable
             onClicked: map.switchMyPositionMode()
         }
+    }
+
+    MapSearchResults {
+        id: mapSearchResults
+        visible: discoveryBar.visible && search.query.trim() !== "" && resultCount > 0
+                 && height + page.topControlsBottom + 2 * page.buttonMargin < bottomButtons.y
+        anchors.left: parent.left
+        anchors.leftMargin: page.buttonMargin
+        anchors.bottom: bottomButtons.top
+        anchors.bottomMargin: page.buttonMargin
+        width: Math.max(0, Math.min(parent.width - rightButtons.width - 3 * page.buttonMargin,
+                                    Theme.itemSizeExtraLarge * 4))
+        maximumListHeight: Math.max(0, Math.min(page.height / 4,
+            bottomButtons.y - page.topControlsBottom - 3 * page.buttonMargin - Theme.itemSizeSmall))
+        searchModel: search
+        onResultPicked: if (search.activate(row)) page.showSearchSelection(true)
     }
 
     // Spread over at most about six buttons' width, inset by another margin in portrait, like map_buttons_bottom
@@ -1220,7 +1254,8 @@ Page {
             if (page.placeFromSearch) {
                 forgetSearchResult.stop()
                 page.placeFromSearch = false
-                page.openSearch()
+                if (!page.mapSearchSelection)
+                    page.openSearch()
             }
         }
     }

@@ -11,7 +11,6 @@ Dialog {
     palette.primaryColor:Style.ink(dark)
     palette.secondaryColor:Style.muted(dark)
     palette.highlightColor:Style.accent(dark)
-    Rectangle { anchors.fill:parent; z:-1; color:Style.surface(page.dark) }
     function chooseDate() {
         var d=pageStack.push(datePicker,{date:chosen})
         d.accepted.connect(function(){var v=new Date(d.date);v.setHours(chosen.getHours(),chosen.getMinutes(),0,0);chosen=v;choice=2})
@@ -28,11 +27,10 @@ Dialog {
             SailNavHeader { title:appInfo.localized("cmf_ui_40") }
             Repeater {
                 model:[appInfo.localized("cmf_ui_41"),appInfo.localized("cmf_ui_38"),appInfo.localized("cmf_ui_42")]
-                BackgroundItem { width:content.width; height:Theme.itemSizeSmall; onClicked:page.choice=index
-                    Rectangle { id:radio; x:Theme.horizontalPageMargin; anchors.verticalCenter:parent.verticalCenter; width:Theme.iconSizeMedium; height:width; radius:width/2; color:"transparent"; border.width:2; border.color:page.choice===index?Style.accent(page.dark):Style.muted(page.dark)
-                        Rectangle { anchors.centerIn:parent; width:parent.width*0.55; height:width; radius:width/2; color:Style.accent(page.dark); visible:page.choice===index }
-                    }
-                    Label { anchors.left:radio.right; anchors.leftMargin:Theme.paddingMedium; anchors.verticalCenter:parent.verticalCenter; text:modelData; color:Style.ink(page.dark); font.pixelSize:Theme.fontSizeSmall; font.weight:Font.Normal }
+                SailNavChoiceRow {
+                    text: modelData
+                    selected: page.choice === index
+                    onClicked: page.choice = index
                 }
             }
             Row { x:Theme.horizontalPageMargin; width:parent.width-2*x; spacing:Theme.paddingSmall; visible:page.choice===2

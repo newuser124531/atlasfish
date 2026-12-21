@@ -9,7 +9,6 @@ import app.atlasfish 1.0
 // The first start without the world overview maps, which the RPM doesn't bundle: the first screen of CoMaps
 // Android, see WorldDownload. The map comes once they are there.
 Page {
-    Rectangle { anchors.fill:parent; z:-1; color:Style.surface(Theme.colorScheme===Theme.LightOnDark) }
     palette.primaryColor:Style.ink(Theme.colorScheme===Theme.LightOnDark)
     palette.secondaryColor:Style.muted(Theme.colorScheme===Theme.LightOnDark)
     palette.highlightColor:Style.accent(Theme.colorScheme===Theme.LightOnDark)

@@ -12,7 +12,6 @@ Page {
     property string payload:""
     property string message:""
     allowedOrientations:Orientation.All
-    Rectangle { anchors.fill:parent; color:Style.surface(Theme.colorScheme===Theme.LightOnDark) }
     SilicaFlickable {
         anchors.fill:parent; contentHeight:content.height
         Column {

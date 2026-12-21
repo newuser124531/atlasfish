@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4-14
+
+- Follow the active Ambience across pages, sheets, controls and pickers. Use Silica icons for common actions while retaining navigation artwork.
+- Wait for a travel mode on new route drafts. Keep explicit shortcuts and saved-journey recovery.
+- Browse and select search results in a collapsible list over the map.
+
 ## 0.5.4-13
 
 - Keep the map responsive while GeoClue starts, reconnects, changes positioning methods or releases its client.

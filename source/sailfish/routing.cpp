@@ -516,7 +516,7 @@ int Routing::routerType() const
 
 void Routing::setRouterType(int type)
 {
-  if (type == routerType())
+  if (type < Vehicle || type > Ruler || (modeSelected() && type == routerType()))
     return;
   SetDrivingRecoveryPending(false);
   UseRouter(type);
@@ -538,6 +538,7 @@ void Routing::UseRouter(int type)
   auto const router = static_cast<routing::RouterType>(type);
   manager.SetRouter(router);
   manager.SetLastUsedRouter(router);
+  m_modeSelected = true;
   emit routerTypeChanged();
 }
 
@@ -783,6 +784,9 @@ void Routing::restoreSavedRoute()
   {
     if (!success || !self)
       return;
+    // Saved routes already carry the selection from their original planning session.
+    self->m_modeSelected = true;
+    emit self->routerTypeChanged();
     if (recentDrive && self->routerType() == Vehicle && self->m_framework.GetRoutingManager().GetRoutePointsCount() >= 2)
     {
       self->m_drivingRecoveryDeadline = saved + kDrivingRecoveryWindowSeconds;
@@ -1420,7 +1424,7 @@ void Routing::AddPoint(RouteMarkData && point)
 
 bool Routing::EnsureDefaultStart()
 {
-  if (!m_useDefaultStart || m_navigating || routerType() == Ruler)
+  if (!m_useDefaultStart || m_navigating || (modeSelected() && routerType() == Ruler))
     return false;
   auto & manager = m_framework.GetRoutingManager();
   auto const points = manager.GetRoutePoints();
@@ -1829,6 +1833,8 @@ void Routing::CloseRoute()
   m_useDefaultStart = true;
   m_framework.GetRoutingManager().CloseRouting(true /* removeRoutePoints */);
   m_framework.GetRoutingManager().DeleteSavedRoutePoints();
+  if (std::exchange(m_modeSelected, false))
+    emit routerTypeChanged();
   ResetAlternatives();
   m_journeyOptionsType=-1;
   m_journeyOptimize.reset();
@@ -1893,6 +1899,8 @@ QVariantList Routing::alternatives() const
 
 void Routing::Build()
 {
+  if (!modeSelected())
+    return;
   // Editing a route or changing modes resets the comparison. If Start moves the origin,
   // keep the selected route's profile for the rebuilt guidance route.
   auto const retained = m_startWhenBuilt && m_selectedAlternative >= 0 ? m_activeMask : -1;

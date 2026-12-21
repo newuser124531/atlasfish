@@ -61,7 +61,6 @@ Page {
     Timer { id:initialFetch; interval:200; onTriggered:if(Qt.application.active && page.status===PageStatus.Active && !page.attempted)page.fetch(0) }
     Component.onCompleted:{favouriteRows=mainPlanner.favouriteStops();offlineMode=false;initialFetch.start()}
     Component.onDestruction:if(client.busy)client.cancel()
-    Rectangle { anchors.fill:parent;color:Style.surface(page.dark) }
     SilicaFlickable { anchors.fill:parent; contentHeight:content.height; clip:true
         Column { id:content;width:parent.width;spacing:Theme.paddingSmall
             SailNavHeader { title:appInfo.localized("cmf_ui_57") }

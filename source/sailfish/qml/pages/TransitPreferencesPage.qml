@@ -38,7 +38,6 @@ Dialog {
         if (persistentDefaults) planner.setDefaultPreferences(values)
         else planner.setPreferences(values)
     }
-    Rectangle { anchors.fill:parent; z:-1; color:Style.surface(page.dark) }
     SilicaFlickable {
         anchors.fill:parent; contentHeight:content.height; clip:true
         Column {
@@ -54,14 +53,10 @@ Dialog {
             Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; text:appInfo.localized("cmf_ui_12"); font.bold:true; color:Style.ink(page.dark) }
             Repeater {
                 model:[appInfo.localized("cmf_ui_13"),appInfo.localized("cmf_ui_14"),appInfo.localized("cmf_ui_15"),appInfo.localized("cmf_ui_16")]
-                BackgroundItem {
-                    width:content.width; height:Theme.itemSizeSmall
-                    Accessible.name:modelData
-                    onClicked:page.routeChoice=index
-                    Rectangle { id:circle; x:Theme.horizontalPageMargin; anchors.verticalCenter:parent.verticalCenter; width:Theme.iconSizeMedium; height:width; radius:width/2; color:"transparent"; border.width:2; border.color:page.routeChoice===index?Style.accent(page.dark):Style.muted(page.dark)
-                        Rectangle { anchors.centerIn:parent; width:parent.width*0.56; height:width; radius:width/2; color:Style.accent(page.dark); visible:page.routeChoice===index }
-                    }
-                    Label { anchors.left:circle.right; anchors.leftMargin:Theme.paddingLarge; anchors.verticalCenter:parent.verticalCenter; text:modelData; color:Style.ink(page.dark); font.pixelSize:Theme.fontSizeSmall }
+                SailNavChoiceRow {
+                    text: modelData
+                    selected: page.routeChoice === index
+                    onClicked: page.routeChoice = index
                 }
             }
             Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; visible:page.routeChoice===3; text:appInfo.localized("cmf_ui_84"); color:Style.muted(page.dark); font.pixelSize:Theme.fontSizeSmall; wrapMode:Text.Wrap }

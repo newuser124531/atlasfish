@@ -1,18 +1,22 @@
 .pragma library
-// Opaque map surfaces keep controls legible over both map styles.
-function surface(dark) { return dark ? "#20252A" : "#FFFFFF" }
-function card(dark) { return dark ? "#2D343B" : "#F1F4F7" }
-function selected(dark) { return dark ? "#263E56" : "#E6EFFC" }
-function accent(dark) { return dark ? "#A9CAFF" : "#245CAB" }
-function ink(dark) { return dark ? "#F4F6F8" : "#20252A" }
-function muted(dark) { return dark ? "#BDC6CF" : "#5F6368" }
-function outline(dark) { return dark ? "#46515C" : "#DADCE0" }
-function action(dark) { return dark ? "#A9CAFF" : "#2166B9" }
-function actionInk(dark) { return dark ? "#102B50" : "#FFFFFF" }
-function gold(dark) { return accent(dark) } // Legacy selected-state token.
+.import Sailfish.Silica 1.0 as Silica
+
+// Map controls need a legible surface even over labels, roads and satellite-like detail.
+function surface(dark) { return ambienceSurface(dark, Silica.Theme.highlightColor) }
+function card(dark) { return Qt.tint(surface(dark), alpha(Silica.Theme.primaryColor, 0.075)) }
+function selected(dark) { return Qt.tint(surface(dark), alpha(Silica.Theme.highlightColor, 0.20)) }
+function accent(dark) { return ambienceInk(Silica.Theme.highlightColor, surface(dark)) }
+function ink(dark) { return Silica.Theme.primaryColor }
+function muted(dark) { return Silica.Theme.secondaryColor }
+function outline(dark) { return alpha(Silica.Theme.primaryColor, 0.20) }
+function action(dark) { return selected(dark) }
+function actionInk(dark) { return ambienceInk(Silica.Theme.highlightColor, action(dark)) }
+function gold(dark) { return accent(dark) }
+
+function alpha(color, opacity) { return Qt.rgba(color.r, color.g, color.b, opacity) }
 
 function ambienceSurface(dark, highlight) {
-    return Qt.tint(surface(dark), Qt.rgba(highlight.r, highlight.g, highlight.b, dark ? 0.13 : 0.07))
+    return Qt.tint(dark ? "#1D2023" : "#FBFAF9", alpha(highlight, dark ? 0.14 : 0.08))
 }
 
 function luminance(color) {

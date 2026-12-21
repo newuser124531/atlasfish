@@ -7,7 +7,6 @@ Page {
     palette.secondaryColor:Style.muted(Theme.colorScheme===Theme.LightOnDark)
     palette.highlightColor:Style.accent(Theme.colorScheme===Theme.LightOnDark)
     palette.secondaryHighlightColor:Style.accent(Theme.colorScheme===Theme.LightOnDark)
-    Rectangle { anchors.fill: parent; z: -1; color: Style.surface(Theme.colorScheme === Theme.LightOnDark) }
     id: page
     allowedOrientations: Orientation.All
     property string message: ""

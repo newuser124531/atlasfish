@@ -7,7 +7,6 @@ Page {
     palette.secondaryColor:Style.muted(Theme.colorScheme===Theme.LightOnDark)
     palette.highlightColor:Style.accent(Theme.colorScheme===Theme.LightOnDark)
     allowedOrientations:Orientation.All
-    Rectangle { anchors.fill:parent;z:-1;color:Style.surface(Theme.colorScheme===Theme.LightOnDark) }
     SilicaFlickable {
         anchors.fill:parent;contentHeight:content.height;clip:true
         Column {
@@ -63,13 +62,10 @@ Page {
                     {"code":"uk","name":"Українська"},
                     {"code":"ur","name":"اردو"},
                     {"code":"vi","name":"Tiếng Việt"}]
-                BackgroundItem {
-                    width:content.width;height:Theme.itemSizeMedium
-                    onClicked:appSettings.interfaceLanguage=modelData.code
-                    Rectangle {id:radio;x:Theme.horizontalPageMargin;anchors.verticalCenter:parent.verticalCenter;width:Theme.iconSizeMedium;height:width;radius:width/2;color:"transparent";border.width:2;border.color:appSettings.interfaceLanguage===modelData.code?Style.accent(Theme.colorScheme===Theme.LightOnDark):Style.muted(Theme.colorScheme===Theme.LightOnDark)
-                        Rectangle {anchors.centerIn:parent;width:parent.width*0.55;height:width;radius:width/2;visible:appSettings.interfaceLanguage===modelData.code;color:Style.accent(Theme.colorScheme===Theme.LightOnDark)}
-                    }
-                    Label {anchors.left:radio.right;anchors.leftMargin:Theme.paddingMedium;anchors.right:parent.right;anchors.rightMargin:Theme.horizontalPageMargin;anchors.verticalCenter:parent.verticalCenter;text:modelData.name;wrapMode:Text.Wrap;color:Style.ink(Theme.colorScheme===Theme.LightOnDark);font.pixelSize:Theme.fontSizeMedium}
+                SailNavChoiceRow {
+                    text: modelData.name
+                    selected: appSettings.interfaceLanguage === modelData.code
+                    onClicked: appSettings.interfaceLanguage = modelData.code
                 }
             }
         }

@@ -8,7 +8,6 @@ Page {
     palette.highlightColor: Style.accent(Theme.colorScheme===Theme.LightOnDark)
     palette.secondaryHighlightColor: Style.accent(Theme.colorScheme===Theme.LightOnDark)
 
-    Rectangle { anchors.fill: parent; z: -1; color: Style.surface(Theme.colorScheme === Theme.LightOnDark) }
     id: page
     allowedOrientations: Orientation.All
     SilicaFlickable {

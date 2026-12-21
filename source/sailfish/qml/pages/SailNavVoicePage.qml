@@ -25,7 +25,6 @@ Page {
     }
     onStatusChanged: if (status === PageStatus.Active && routing) routing.refreshVoice()
     Connections { target:Qt.application; onActiveChanged: if(Qt.application.active && page.status===PageStatus.Active && page.routing) page.routing.refreshVoice() }
-    Rectangle { anchors.fill:parent;color:Style.surface(page.dark) }
     SilicaFlickable {
         anchors.fill: parent; contentHeight: content.height
         Column {

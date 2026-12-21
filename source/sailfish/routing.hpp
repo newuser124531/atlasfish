@@ -40,6 +40,7 @@ class Routing : public QObject
   Q_OBJECT
   Q_PROPERTY(bool active READ active NOTIFY pointsChanged)
   Q_PROPERTY(int routerType READ routerType WRITE setRouterType NOTIFY routerTypeChanged)
+  Q_PROPERTY(bool modeSelected READ modeSelected NOTIFY routerTypeChanged)
   // {type, title, subtitle, isMyPosition, x, y}; type is a PointType, x and y are Mercator.
   Q_PROPERTY(QVariantList points READ points NOTIFY pointsChanged)
   Q_PROPERTY(bool building READ building NOTIFY stateChanged)
@@ -158,7 +159,8 @@ public:
 
   bool active() const;
   int routerType() const;
-  void setRouterType(int type);
+  bool modeSelected() const { return m_modeSelected; }
+  Q_INVOKABLE void setRouterType(int type);
   QVariantList points() const;
   bool building() const { return m_building; }
   QVariantList alternatives() const;
@@ -408,6 +410,7 @@ private:
   bool m_optionsError = false;
   // Explicit origins and explicit removal/reordering take precedence over the default.
   bool m_useDefaultStart = true;
+  bool m_modeSelected = false;
   bool m_waitingForPosition = false;
   int m_pickType = -1;
   int m_pickIndex = -1;

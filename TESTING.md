@@ -1,5 +1,11 @@
 # Testing
 
+## Ambience, route selection and map search
+
+- Switch between light and dark Ambiences. Check the map toolbar, place sheet, route choices, journey timeline, voice settings, favourites and language picker. Confirm that labels and map buttons remain legible on both map styles.
+- Finish a Transit plan and close it. Open a different destination, set the endpoints and confirm that no route or transit request starts until you tap a mode. Repeat with the same mode as the previous trip, with the Home and Work shortcuts, and with an active driving route restored after reopening.
+- Search by text and by a map category. Check that the compact result list scrolls, collapses and reopens without clearing the pins. Tap a result, close its details, and check that the map list returns. Repeat with saved labels, an opening-hours filter, a search suggestion and landscape orientation.
+
 ## Driving guidance on Sailfish OS
 
 - Close AtlasFish completely and reopen it with location enabled. Pan the map and open Settings immediately, then repeat when system location is temporarily unavailable. The map and settings should respond while AtlasFish waits for a fix.

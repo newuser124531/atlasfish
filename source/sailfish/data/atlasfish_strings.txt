@@ -8229,3 +8229,19 @@
     en = Close and reopen AtlasFish to move the downloads.
     es = Cierra y vuelve a abrir AtlasFish para mover las descargas.
     pt = Feche e volte a abrir o AtlasFish para mover as transferências.
+
+  [cmf_choose_travel_mode]
+    en = Choose travel mode
+    ca = Tria com vols viatjar
+    de = Verkehrsmittel wählen
+    es = Elige cómo viajar
+    fr = Choisir un mode de déplacement
+    pt = Escolher meio de transporte
+
+  [cmf_map_results]
+    en = Search results
+    ca = Resultats de la cerca
+    de = Suchergebnisse
+    es = Resultados de búsqueda
+    fr = Résultats de recherche
+    pt = Resultados da pesquisa

@@ -18,7 +18,6 @@ Page {
     palette.primaryColor:Style.ink(dark)
     palette.secondaryColor:Style.muted(dark)
     palette.highlightColor:Style.accent(dark)
-    Rectangle { anchors.fill:parent;color:Style.surface(page.dark) }
     SilicaFlickable {
         anchors.fill:parent;contentHeight:content.height
         Column {
