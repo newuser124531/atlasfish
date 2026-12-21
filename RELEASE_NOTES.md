@@ -1,4 +1,9 @@
-# AtlasFish 0.5.4-11
+# AtlasFish 0.5.4-12
+
+Tapping **My position** while AtlasFish is searching keeps the request active.
+AtlasFish asks for satellite positioning when the system's first provider supplies
+no usable fix. If a recent approximate position is available, the button can centre
+the map on it while the app continues looking for a measured fix.
 
 AtlasFish uses one device location subscription for browsing, planning and guidance.
 It requires recent measured fixes for guidance and recording, keeps monitoring while

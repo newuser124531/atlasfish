@@ -20,6 +20,7 @@
 #include <QVariantMap>
 
 #include <memory>
+#include <optional>
 #include <string>
 
 class Framework;
@@ -237,9 +238,11 @@ private:
   // Location runs for recording and guidance, and in the foreground while the position is on.
   void UpdateLocationService();
   void ReconnectLocation();
+  void PreferSatelliteLocation();
   void StopLocationService();
   void InvalidateLocation();
   void SetLocationUnavailable(bool unavailable);
+  void CenterOnApproximateLocation();
   void OnCompassReading();
   // Auto-downloads the map of the region the user is in.
   void OnCurrentCountryChanged(std::string const & countryId);
@@ -284,15 +287,18 @@ private:
   bool m_keepMapLocation = false;
   static constexpr int kLocationRetryMs = 60000;
   QTimer m_locationRetry;
+  QTimer m_locationRefine;
   QTimer m_locationExpiry;
   int m_locationRetryDelayMs = kLocationRetryMs;
   bool m_locationUnavailable = false;
   double m_lastLocationStamp = 0;
   bool m_locationErrorShown = false;
   bool m_locationLost = true;
+  qint64 m_locateDeadlineMs = 0;
   bool m_transitGuiding = false;
   QVariantMap m_transitPosition;
   QVariantMap m_planningPosition;
+  std::optional<location::GpsInfo> m_unmeasuredLocation;
   QTimer m_planningRequest;
   QVariantList m_transitRoutes;
   QVariantList m_transitProjection;

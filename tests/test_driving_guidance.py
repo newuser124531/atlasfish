@@ -8,12 +8,14 @@ methods = []
 for filename, signatures in (
     ('routing.cpp', ('Routing::VoiceSelection Routing::SelectVoice(', 'void Routing::SaveRouteForRestart()',
                      'bool Routing::ResumeDrivingAtPosition()', 'void Routing::UpdateDrivingProgress()')),
-    ('map_item.cpp', ('void MapItem::OnMyPositionModeChanged(', 'void MapItem::UpdateLocationService()',
+    ('map_item.cpp', ('void MapItem::switchMyPositionMode()', 'void MapItem::OnMyPositionModeChanged(',
+                      'void MapItem::UpdateLocationService()',
                       'void MapItem::ReconnectLocation()',
+                      'void MapItem::PreferSatelliteLocation()',
                       'void MapItem::StopLocationService()',
                       'void MapItem::InvalidateLocation()', 'void MapItem::OnLocationError(',
                       'void MapItem::SetLocationUnavailable(',
-                      'void MapItem::OnLocationUpdated(')),
+                      'void MapItem::OnLocationUpdated(', 'void MapItem::CenterOnApproximateLocation()')),
 ):
     source = (KIT/'source/sailfish'/filename).read_text()
     for signature in signatures:

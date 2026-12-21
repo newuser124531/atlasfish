@@ -68,6 +68,8 @@ int constexpr kLocationErrorRetryMs = 5000;
 int constexpr kGuidanceReconnectMs = 12000;
 int constexpr kGuidanceIntervalMs = 1000;
 int constexpr kMapIntervalMs = 3000;
+int constexpr kSatelliteRefineMs = 3500;
+int constexpr kSatelliteColdStartMs = 135000;
 
 static_assert(MapItem::Walking == static_cast<int>(MapMode::Walking));
 static_assert(MapItem::Cycling == static_cast<int>(MapMode::Cycling));
@@ -126,9 +128,12 @@ MapItem::MapItem(QQuickItem * parent)
   connect(m_routing.get(), &Routing::navigatingChanged, this, [this] { UpdateLocationService(); });
   connect(m_routing.get(), &Routing::drivingRecoveryChanged, this, [this] { UpdateLocationService(); });
   m_locationRetry.setSingleShot(true);
+  m_locationRefine.setSingleShot(true);
+  m_locationRefine.setInterval(kSatelliteRefineMs);
   m_locationExpiry.setSingleShot(true);
   m_locationExpiry.setTimerType(Qt::PreciseTimer);
   connect(&m_locationRetry, &QTimer::timeout, this, &MapItem::ReconnectLocation);
+  connect(&m_locationRefine, &QTimer::timeout, this, &MapItem::PreferSatelliteLocation);
   connect(&m_locationExpiry, &QTimer::timeout, this, &MapItem::InvalidateLocation);
   m_planningRequest.setSingleShot(true);
   connect(&m_planningRequest, &QTimer::timeout, this, &MapItem::UpdateLocationService);
@@ -158,6 +163,7 @@ MapItem::~MapItem()
   m_framework.SetUserPositionListener(nullptr);
   m_framework.GetStorage().Unsubscribe(m_storageSlot);
   m_locationRetry.stop();
+  m_locationRefine.stop();
   m_locationExpiry.stop();
   m_planningRequest.stop();
   m_locationActive = false;
@@ -384,10 +390,23 @@ void MapItem::switchMyPositionMode()
 {
   if (!m_contextFactory)
     return;
-  if (m_locationActive && m_locationUnavailable)
+
+  if (m_locationLost && !simulatingLocation())
   {
-    m_locationRetryDelayMs = kLocationRetryMs;
-    ReconnectLocation();
+    bool const retryUnavailable = m_locationActive && m_locationUnavailable;
+    if (m_myPositionMode == location::NotFollowNoPosition)
+      m_framework.StartPendingPositionMode();
+    m_keepMapLocation = true;
+    m_locateDeadlineMs = QDateTime::currentMSecsSinceEpoch() + 15000;
+    UpdateLocationService();
+    if (retryUnavailable)
+    {
+      m_locationRetryDelayMs = kLocationRetryMs;
+      ReconnectLocation();
+    }
+    CenterOnApproximateLocation();
+    if (!m_locationRefine.isActive())
+      PreferSatelliteLocation();
     return;
   }
   m_keepMapLocation = false;
@@ -475,11 +494,13 @@ void MapItem::UpdateLocationService()
   }
   else if (active && wasPrecise != precise && m_locationService)
   {
-    m_locationService->SetInterval(precise ? kGuidanceIntervalMs : kMapIntervalMs);
+    m_locationService->SetInterval(precise || m_locationLost ? kGuidanceIntervalMs : kMapIntervalMs);
   }
   else if (!active && wasActive)
   {
     m_locationRetry.stop();
+    m_locationRefine.stop();
+    m_locateDeadlineMs = 0;
     StopLocationService();
     SetLocationUnavailable(false);
   }
@@ -514,10 +535,26 @@ void MapItem::ReconnectLocation()
     StopLocationService();
   }
   m_locationService = std::make_unique<QtLocationService>(*this, "geoclue");
-  m_locationService->SetInterval(m_preciseLocation ? kGuidanceIntervalMs : kMapIntervalMs);
+  m_locationService->SetInterval(kGuidanceIntervalMs);
+  SetLocationUnavailable(false);
   m_locationRetry.start(m_locationRetryDelayMs);
+  m_locationRefine.start();
   m_locationRetryDelayMs = std::min(m_locationRetryDelayMs * 2, kLocationMaxRetryMs);
   m_locationService->Start();
+}
+
+void MapItem::PreferSatelliteLocation()
+{
+  m_locationRefine.stop();
+  if (!m_locationService || m_locationUnavailable || (!m_locationLost && !m_planningRequest.isActive()))
+    return;
+  // GeoClue can satisfy an unrestricted request with a coarse provider. Upgrade the same subscription.
+  if (m_locationService->PreferSatellite())
+  {
+    LOG(LINFO, ("Requested satellite positioning"));
+    if (m_locationRetry.remainingTime() > kLocationErrorRetryMs)
+      m_locationRetry.start(std::max(kSatelliteColdStartMs, m_locationRetry.remainingTime()));
+  }
 }
 
 void MapItem::StopLocationService()
@@ -537,6 +574,8 @@ void MapItem::InvalidateLocation()
     return;
   if (m_locationActive && m_preciseLocation && m_locationRetry.remainingTime() > kGuidanceReconnectMs)
     m_locationRetry.start(kGuidanceReconnectMs);
+  if (m_locationActive && !m_locationUnavailable)
+    m_locationRefine.start();
 
   m_keepMapLocation = m_keepMapLocation || m_myPositionMode != location::NotFollowNoPosition;
   m_transitPosition.clear();
@@ -575,6 +614,8 @@ void MapItem::OnLocationError(location::TLocationError errorCode)
   if (lostProvider)
   {
     SetLocationUnavailable(true);
+    m_locationRefine.stop();
+    m_unmeasuredLocation.reset();
     if (!m_planningPosition.isEmpty())
     {
       m_planningPosition.clear();
@@ -598,8 +639,19 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
   double const accuracy = info.m_horizontalAccuracy;
   if (!positioning::Fresh(stamp, now, positioning::kMapAgeMs) ||
       !std::isfinite(info.m_latitude) || !std::isfinite(info.m_longitude) ||
-      std::abs(info.m_latitude) > 90 || std::abs(info.m_longitude) > 180 ||
-      !positioning::Measured(accuracy, positioning::kPlanningAccuracyM))
+      std::abs(info.m_latitude) > 90 || std::abs(info.m_longitude) > 180)
+    return;
+
+  if (!std::isfinite(accuracy) || accuracy <= 0)
+  {
+    // A cached or unmeasured position can centre the map on request. Only measured fixes drive routes.
+    if (!m_locationUnavailable && (!m_unmeasuredLocation ||
+        positioning::Newer(stamp, m_unmeasuredLocation->m_timestamp * 1000.0, now)))
+      m_unmeasuredLocation = info;
+    CenterOnApproximateLocation();
+    return;
+  }
+  if (!positioning::Measured(accuracy, positioning::kPlanningAccuracyM))
     return;
 
   auto const maxAge = m_preciseLocation ? positioning::kGuidanceAgeMs : positioning::kMapAgeMs;
@@ -614,14 +666,26 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
                                     {"accuracy", accuracy}, {"received", stamp},
                                     {"simulated", false}, {"planningOnly", true}};
     if (!m_liveLocation && positioning::Measured(accuracy, positioning::kMapAccuracyM))
+    {
       m_planningRequest.start(1000);
+      m_locationRefine.stop();
+    }
     emit transitPositionChanged();
+    CenterOnApproximateLocation();
     return;
   }
 
-  if (!positioning::Newer(stamp, m_lastLocationStamp, now))
+  auto const previousAccuracy = m_transitPosition.value("accuracy").toDouble();
+  bool const refined = stamp == m_lastLocationStamp && accuracy < previousAccuracy;
+  if (!refined && !positioning::Newer(stamp, m_lastLocationStamp, now))
     return;
+  if (m_locationLost)
+    LOG(LINFO, ("Usable location fix received"));
   SetLocationUnavailable(false);
+  m_locateDeadlineMs = 0;
+  m_locationRefine.stop();
+  if (!m_preciseLocation && m_locationService)
+    m_locationService->SetInterval(kMapIntervalMs);
   m_locationRetryDelayMs = kLocationRetryMs;
   m_locationRetry.start(kLocationRetryMs);
   m_lastLocationStamp = stamp;
@@ -641,6 +705,34 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
   UpdateLocation(fix);
 }
 
+void MapItem::CenterOnApproximateLocation()
+{
+  auto const now = QDateTime::currentMSecsSinceEpoch();
+  if (now >= m_locateDeadlineMs || !m_locationLost || m_locationUnavailable || !m_liveLocation || m_preciseLocation)
+    return;
+
+  auto const measured = planningPosition();
+  if (!measured.isEmpty())
+  {
+    m_framework.SetViewportCenter(mercator::FromLatLon(measured.value("lat").toDouble(),
+                                                       measured.value("lon").toDouble()), 12);
+  }
+  else if (m_unmeasuredLocation &&
+           positioning::Fresh(m_unmeasuredLocation->m_timestamp * 1000.0, now, positioning::kMapAgeMs))
+  {
+    m_framework.SetViewportCenter(mercator::FromLatLon(m_unmeasuredLocation->m_latitude,
+                                                       m_unmeasuredLocation->m_longitude), 12);
+  }
+  else
+  {
+    return;
+  }
+
+  m_locateDeadlineMs = 0;
+  LOG(LINFO, ("Centred map on an approximate position"));
+  emit notice(Localized("cmf_location_approximate"));
+}
+
 void MapItem::setSimulatingLocation(bool simulating)
 {
   if (simulating == simulatingLocation())
@@ -651,6 +743,8 @@ void MapItem::setSimulatingLocation(bool simulating)
     m_simulatedRouteSize = 0;
     m_simulationTimer.start();
     m_locationExpiry.stop();
+    m_locateDeadlineMs = 0;
+    m_unmeasuredLocation.reset();
     m_planningRequest.stop();
     UpdateLocationService();
     SimulateLocation();
@@ -970,6 +1064,7 @@ void MapItem::OnApplicationStateChanged(Qt::ApplicationState state)
   if (inBackground)
   {
     m_planningRequest.stop();
+    m_locateDeadlineMs = 0;
     UpdatePositionInfo();
     UpdateLocationService();
     m_framework.SetRenderingDisabled(false /* destroySurface */);

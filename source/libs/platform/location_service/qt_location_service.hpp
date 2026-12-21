@@ -28,6 +28,7 @@ public:
   explicit QtLocationService(location::LocationObserver &, std::string const &);
   ~QtLocationService() override = default;
   void SetInterval(int milliseconds);
+  bool PreferSatellite();
   void Start() override;
   void Stop() override;
 

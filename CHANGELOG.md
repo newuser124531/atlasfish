@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4-12
+
+- Keep location active when the locate button is pressed while waiting. Request satellite positioning if the first provider delivers no usable fix.
+- Accept fresh fixes within the previous 100 m guidance limit and let a better fix replace a weaker one with the same timestamp. A recent approximate position can centre the map on request while guidance waits for a measured fix.
+
 ## 0.5.4-11
 
 - Share one device location subscription across map browsing, route planning, navigation and track recording. Accuracy and freshness requirements follow the active task, and guidance reconnects if usable fixes stop arriving.

@@ -6,9 +6,9 @@ namespace sailfish::positioning
 {
 inline constexpr int kClockSkewMs = 5000;
 inline constexpr int kMapAgeMs = 30000;
-inline constexpr int kGuidanceAgeMs = 15000;
+inline constexpr int kGuidanceAgeMs = 20000;
 inline constexpr int kMapAccuracyM = 100;
-inline constexpr int kGuidanceAccuracyM = 65;
+inline constexpr int kGuidanceAccuracyM = 100;
 inline constexpr int kPlanningAccuracyM = 1500;
 
 inline bool Fresh(double stamp, double now, int maxAge)

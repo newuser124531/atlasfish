@@ -23,6 +23,10 @@ location::GpsInfo ToGpsInfo(QGeoPositionInfo const & position, location::TLocati
   fix.m_longitude = coordinate.longitude();
   if (position.hasAttribute(QGeoPositionInfo::HorizontalAccuracy))
     fix.m_horizontalAccuracy = position.attribute(QGeoPositionInfo::HorizontalAccuracy);
+#if defined(OMIM_OS_SAILFISH)
+  else
+    fix.m_horizontalAccuracy = 0;  // GeoClue's cached startup position may lack an accuracy measurement.
+#endif
   if (coordinate.type() == QGeoCoordinate::Coordinate3D)
   {
     fix.m_altitude = coordinate.altitude();
@@ -54,16 +58,16 @@ location::TLocationError ToLocationError(QGeoPositionInfoSource::Error error)
 QtLocationService::QtLocationService(location::LocationObserver & observer, std::string const & sourceName)
   : LocationService(observer)
 {
-#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+#if defined(OMIM_OS_SAILFISH)
+  m_positionSource = QGeoPositionInfoSource::createDefaultSource(this);
+  if (!m_positionSource)
+    m_positionSource = QGeoPositionInfoSource::createSource(QString::fromStdString(sourceName), this);
+#elif QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
   QVariantMap params;
   params["desktopId"] = "app.comaps.comaps";
   m_positionSource = QGeoPositionInfoSource::createSource(QString::fromStdString(sourceName), params, this);
 #else
   m_positionSource = QGeoPositionInfoSource::createSource(QString::fromStdString(sourceName), this);
-#endif
-#if defined(OMIM_OS_SAILFISH)
-  if (!m_positionSource)
-    m_positionSource = QGeoPositionInfoSource::createDefaultSource(this);
 #endif
   if (!m_positionSource)
   {
@@ -90,9 +94,6 @@ void QtLocationService::OnLocationUpdate(QGeoPositionInfo const & info)
   if (!m_listening || !info.isValid())
     return;
 #if defined(OMIM_OS_SAILFISH)
-  // GpsInfo has a default accuracy. Sailfish records only measurements supplied by the device.
-  if (!info.hasAttribute(QGeoPositionInfo::HorizontalAccuracy))
-    return;
   auto constexpr source = location::EGeoClue2;
 #else
   auto const name = m_positionSource->sourceName();
@@ -133,6 +134,16 @@ void QtLocationService::SetInterval(int milliseconds)
     if (m_positionSource->updateInterval() != interval)
       m_positionSource->setUpdateInterval(interval);
   }
+}
+
+bool QtLocationService::PreferSatellite()
+{
+  auto const satellite = QGeoPositionInfoSource::SatellitePositioningMethods;
+  if (!m_positionSource || !(m_positionSource->supportedPositioningMethods() & satellite) ||
+      m_positionSource->preferredPositioningMethods() == satellite)
+    return false;
+  m_positionSource->setPreferredPositioningMethods(satellite);
+  return m_positionSource->preferredPositioningMethods() == satellite;
 }
 
 void QtLocationService::Start()

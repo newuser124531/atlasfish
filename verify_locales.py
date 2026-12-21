@@ -51,12 +51,13 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
                        'cmf_storage_timetable_folder', 'cmf_storage_choose_folder', 'cmf_storage_summary',
                        'cmf_storage_move', 'cmf_storage_move_error', 'cmf_storage_restart'}:
         raise ValueError('Unexpected offline storage strings')
-    for key, values in storage.items():
+    local = {**storage, 'cmf_location_approximate': data['cmf_location_approximate']}
+    for key, values in local.items():
         if 'en' not in values or not set(values) <= set(languages):
             raise ValueError('Missing English fallback or invalid locale: ' + key)
         if any(placeholders(text) != placeholders(values['en']) for text in values.values()):
             raise ValueError('Placeholder mismatch: ' + key)
-    core = {k: v for k, v in data.items() if k.startswith('cmf_') and k not in storage}
+    core = {k: v for k, v in data.items() if k.startswith('cmf_') and k not in local}
     if len(core) != 158:
         raise ValueError('Unexpected number of shared custom keys')
     for key, values in core.items():

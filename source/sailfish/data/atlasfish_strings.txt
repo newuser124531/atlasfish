@@ -8185,6 +8185,11 @@
     es = Almacenamiento
     pt = Armazenamento
 
+  [cmf_location_approximate]
+    en = Showing an approximate position while GPS gets a fix.
+    es = Se muestra una posición aproximada mientras se obtiene la ubicación GPS.
+    pt = A mostrar uma posição aproximada enquanto o GPS obtém a localização.
+
   [cmf_storage_separate]
     en = Separate folders
     es = Carpetas separadas
