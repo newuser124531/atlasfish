@@ -12,9 +12,10 @@ ListItem {
     property string text
     // Full color icons, such as the categories, would otherwise be tinted to a light gray glyph on a gray circle.
     property bool monochrome: true
+    property bool compact: false
 
     width: parent.width
-    contentHeight: Theme.itemSizeMedium
+    contentHeight: compact ? Theme.itemSizeSmall : Theme.itemSizeMedium
     opacity: enabled ? 1.0 : Theme.opacityLow
 
     Icon {
@@ -26,7 +27,9 @@ ListItem {
         }
         source: row.icon
         // Theme icons already have this size; SVG files would otherwise render at their nominal size.
-        sourceSize: Qt.size(Theme.iconSizeMedium, Theme.iconSizeMedium)
+        width: row.compact ? Theme.iconSizeSmallPlus : Theme.iconSizeMedium
+        height: width
+        sourceSize: Qt.size(width, height)
         color: row.monochrome ? Style.ink(Theme.colorScheme===Theme.LightOnDark) : undefined
         highlighted: row.highlighted
     }
@@ -40,6 +43,7 @@ ListItem {
             verticalCenter: parent.verticalCenter
         }
         text: row.text
+        font.pixelSize: row.compact ? Theme.fontSizeSmall : Theme.fontSizeMedium
         truncationMode: TruncationMode.Fade
         highlighted: row.highlighted
     }

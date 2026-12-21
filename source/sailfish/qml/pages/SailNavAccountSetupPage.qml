@@ -16,13 +16,12 @@ Page {
         Column {
             id: content
             width: parent.width
-            spacing: Theme.paddingMedium
+            spacing: Theme.paddingSmall
             SailNavHeader { title: "OpenStreetMap" }
-            Image { anchors.horizontalCenter: parent.horizontalCenter; width: Theme.itemSizeLarge; height: width; fillMode: Image.PreserveAspectFit; source: "../../icons/branding/atlasfish.png" }
-            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: osmAccount.loggedIn ? "Signed in as " + (osmAccount.userName || "OpenStreetMap contributor") : "Connect your own OpenStreetMap account"; textFormat: Text.PlainText; font.bold: true; color: Style.accent(Theme.colorScheme === Theme.LightOnDark); wrapMode: Text.Wrap }
+            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: osmAccount.loggedIn ? "Signed in as " + (osmAccount.userName || "OpenStreetMap contributor") : "Connect your own OpenStreetMap account"; textFormat: Text.PlainText; font.pixelSize: Theme.fontSizeSmall; font.weight: Font.Medium; color: Theme.primaryColor; wrapMode: Text.Wrap }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: "Sign in securely using OpenStreetMap. Your password is entered on the OpenStreetMap website, not in AtlasFish."; wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeSmall }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.message !== ""; text: page.message; wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeSmall }
-            SailNavAction { anchors.horizontalCenter: parent.horizontalCenter; width: parent.width-2*Theme.horizontalPageMargin; primary: false; text: osmAccount.loggedIn ? "Manage OSM account" : "Sign in to OpenStreetMap"; enabled: osmAccount.loggedIn || osmAccount.sailNavClientId !== ""; onClicked: pageStack.push(Qt.resolvedUrl("OsmAccountPage.qml")) }
+            MenuRow { compact: true; icon: "image://theme/icon-m-person"; text: osmAccount.loggedIn ? "Manage OSM account" : "Sign in to OpenStreetMap"; enabled: osmAccount.loggedIn || osmAccount.sailNavClientId !== ""; onClicked: pageStack.push(Qt.resolvedUrl("OsmAccountPage.qml")) }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: "Edits are public; saved places remain separate."; wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeExtraSmall; color: Style.muted(Theme.colorScheme===Theme.LightOnDark) }
             Item { width: 1; height: Theme.paddingLarge }
         }

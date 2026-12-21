@@ -68,6 +68,7 @@ class MapItem
   Q_PROPERTY(bool transitGuiding READ transitGuiding WRITE setTransitGuiding NOTIFY transitGuidingChanged)
   Q_PROPERTY(QVariantMap transitPosition READ transitPosition NOTIFY transitPositionChanged)
   Q_PROPERTY(QVariantMap planningPosition READ planningPosition NOTIFY transitPositionChanged)
+  Q_PROPERTY(QPointF searchSelectionPixel READ searchSelectionPixel NOTIFY searchSelectionPixelChanged)
   // For testing without GPS (the ?navsim search command): the position stays where the map was, and drives along
   // the route while navigating.
   Q_PROPERTY(
@@ -128,6 +129,10 @@ public:
   Q_INVOKABLE bool fitNativeRoute();
   Q_INVOKABLE bool fitTransitRoutes(QVariantList const & endpoints, int selected);
   Q_INVOKABLE void fitSelectedPlace();
+  Q_INVOKABLE void markSearchSelection();
+  Q_INVOKABLE bool isSearchSelection() const;
+  Q_INVOKABLE void clearSearchSelection();
+  QPointF searchSelectionPixel() const { return m_searchSelectionPixel; }
   Q_INVOKABLE QVariantMap projectTransitRoutes();
   Q_INVOKABLE void setTransitPickEnabled(bool enabled) { m_transitPickEnabled = enabled; }
   bool transitGuiding() const { return m_transitGuiding; }
@@ -203,6 +208,7 @@ signals:
   void transitGuidingChanged();
   void transitPositionChanged();
   void transitRouteTapped(int index);
+  void searchSelectionPixelChanged();
   void simulatingLocationChanged();
   void notice(QString const & message);
   // Contour lines need newer maps here.
@@ -224,6 +230,9 @@ protected:
   void touchUngrabEvent() override;
   void mouseUngrabEvent() override;
 
+private slots:
+  void OnMapFramePresented();
+
 private:
   void OnWindowChanged(QQuickWindow * window);
   void OnApplicationStateChanged(Qt::ApplicationState state);
@@ -231,6 +240,7 @@ private:
   void Resize(int width, int height);
   void UpdateWidgetLayout();
   void UpdateVisibleViewport();
+  void UpdateSearchSelectionPixel();
   void SendMouseTouch(QMouseEvent * event, df::TouchEvent::ETouchType touchType);
   // Drape needs the touches of a gesture to end it: Qt sends TouchCancel without points.
   void CancelTouch();
@@ -301,6 +311,8 @@ private:
   std::optional<location::GpsInfo> m_unmeasuredLocation;
   QTimer m_planningRequest;
   QVariantList m_transitRoutes;
+  std::optional<m2::PointD> m_searchSelection;
+  QPointF m_searchSelectionPixel{-1, -1};
   QVariantList m_transitProjection;
   std::shared_ptr<ScreenBase const> m_transitScreen;
   bool m_transitProjectionDirty = true;

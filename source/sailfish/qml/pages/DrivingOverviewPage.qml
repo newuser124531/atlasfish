@@ -9,11 +9,6 @@ Page {
     readonly property bool dark: Theme.colorScheme === Theme.LightOnDark
     allowedOrientations: Orientation.All
 
-    Rectangle {
-        anchors.fill: parent
-        color: Style.surface(page.dark)
-    }
-
     Column {
         id: header
         width: parent.width
@@ -25,6 +20,7 @@ Page {
             width: parent.width - 2 * x
             enabled: page.routing.drivingSteps.length > 0
             primary: false
+            compact: true
             text: appInfo.localized("search_show_on_map")
             onClicked: page.showOnMap()
         }
@@ -40,18 +36,21 @@ Page {
         delegate: Item {
             readonly property bool nextStep: page.routing.navigating && index === page.routing.nextDrivingStep
             width: steps.width
-            height: Math.max(Theme.itemSizeLarge, instructions.height + 2 * Theme.paddingMedium)
+            height: Math.max(Theme.itemSizeMedium, instructions.height + 2 * Theme.paddingSmall)
 
             Rectangle {
-                anchors.fill: parent
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: Math.max(2, Theme.paddingSmall / 4)
                 visible: nextStep
-                color: Style.selected(page.dark)
+                color: Theme.highlightColor
             }
             Icon {
                 id: turn
                 x: Theme.horizontalPageMargin
                 anchors.verticalCenter: parent.verticalCenter
-                width: Theme.iconSizeLarge
+                width: Theme.iconSizeMedium
                 height: width
                 sourceSize: Qt.size(width, height)
                 source: "../../icons/navigation/" + modelData.icon
@@ -75,7 +74,7 @@ Page {
                     rightMargin: Theme.horizontalPageMargin
                     verticalCenter: parent.verticalCenter
                 }
-                spacing: Theme.paddingSmall
+                spacing: Theme.paddingSmall / 2
 
                 Label {
                     width: parent.width
@@ -83,7 +82,7 @@ Page {
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
                     color: Style.ink(page.dark)
-                    font.pixelSize: Theme.fontSizeMedium
+                    font.pixelSize: Theme.fontSizeSmall
                     font.bold: nextStep
                 }
                 Label {
@@ -91,7 +90,7 @@ Page {
                     text: nextStep && page.routing.navigation.distanceToDrivingStep
                           ? page.routing.navigation.distanceToDrivingStep : modelData.distance
                     color: Style.muted(page.dark)
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pixelSize: Theme.fontSizeExtraSmall
                 }
             }
         }

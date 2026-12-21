@@ -77,7 +77,6 @@ Page {
     // Closing a search result's place page returns to the results; another selection or a map tap forgets it.
     property bool placeFromSearch
     property bool mapSearchSelection
-    property string searchResultTitle
     property string lastAutomaticTransit: ""
     property string transitPreferenceKey: ""
     property bool nativeTransitFallback: false
@@ -124,11 +123,20 @@ Page {
         searchPage.resultActivated.connect(function() { page.showSearchSelection(false) })
     }
     function showSearchSelection(fromMap) {
-        searchResultTitle = ""
+        forgetSearchResult.stop()
         placeFromSearch = true
         mapSearchSelection = fromMap
+        map.markSearchSelection()
         pendingPlaceFit = true
         fitPlaceTimer.restart()
+    }
+    function clearSearchSelection() {
+        placeFromSearch = false
+        pendingPlaceFit = false
+        map.clearSearchSelection()
+    }
+    function openVoiceSettings() {
+        pageStack.push(Qt.resolvedUrl("SailNavVoicePage.qml"), { routing: map.routing })
     }
     function endpointLabel(type) {
         if(transitPanel.comparing && transitPanel.endpoints.length===2) {
@@ -449,6 +457,32 @@ Page {
         viewportLeftInset: page.onlineTransit || page.navigating ? 0 : Math.max(routePanel.leftInset, placePagePanel.leftInset, recordingPanel.leftInset)
     }
 
+    // Keep the outline centred on the place while the map pans, zooms or tilts.
+    Item {
+        readonly property point pixel: map.searchSelectionPixel
+        visible: page.placeFromSearch && map.placePage.open && pixel.x >= 0 && pixel.y >= 0
+                 && pixel.x < map.width && pixel.y < map.height
+        width: Theme.iconSizeMedium * 1.25
+        height: width
+        x: map.x + pixel.x - width / 2
+        y: map.y + pixel.y - height / 2
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: "transparent"
+            border.width: Math.max(2, Theme.paddingSmall / 2)
+            border.color: "#FFFFFF"
+        }
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: Math.max(2, Theme.paddingSmall / 3)
+            radius: width / 2
+            color: "transparent"
+            border.width: Math.max(2, Theme.paddingSmall / 2)
+            border.color: SailNavStyle.ambienceInk(Theme.highlightColor, Qt.rgba(1, 1, 1, 1))
+        }
+    }
+
     TransitPlanner { id: onlinePlanner; Component.onCompleted: loadHereKey(false) }
     TransitMapOverlay {
         id: transitOverlay
@@ -511,17 +545,15 @@ Page {
                 return
             if (!map.placePage.open)
                 forgetSearchResult.restart()
-            else if (page.searchResultTitle === "")
-                page.searchResultTitle = map.placePage.title
-            else if (map.placePage.title !== page.searchResultTitle)
-                page.placeFromSearch = false
+            else if (!map.isSearchSelection())
+                page.clearSearchSelection()
         }
     }
     // The close button and swipe report closedByUser right after the place page closes; else it was a map tap.
     Timer {
         id: forgetSearchResult
         interval: 100
-        onTriggered: page.placeFromSearch = false
+        onTriggered: page.clearSearchSelection()
     }
     Connections {
         target: urlHandler
@@ -633,9 +665,9 @@ Page {
         Row {
             width: parent.width; spacing: Theme.paddingSmall
             visible: search.query !== ""
-            SailNavAction { primary:false; compact:true; width:(parent.width-2*parent.spacing)/3; text:appInfo.localized("search"); onClicked:page.openSearch() }
-            SailNavAction { primary:search.hoursEpoch===0; compact:true; width:(parent.width-2*parent.spacing)/3; text:(search.hoursEpoch===0?"✓ ":"")+appInfo.localized("cmf_ui_38"); onClicked:search.hoursEpoch=search.hoursEpoch===0?-1:0 }
-            SailNavAction { primary:search.hoursEpoch>0; compact:true; width:(parent.width-2*parent.spacing)/3; text:search.hoursEpoch>0?Qt.formatDateTime(new Date(search.hoursEpoch),"ddd hh:mm"):appInfo.localized("cmf_ui_39"); onClicked:{var d=pageStack.push(Qt.resolvedUrl("OpeningFilterPage.qml"),{epoch:search.hoursEpoch});d.accepted.connect(function(){search.hoursEpoch=d.selectedEpoch})} }
+            SailNavAction { primary:false; compact:true; overMap:true; width:(parent.width-2*parent.spacing)/3; text:appInfo.localized("search"); onClicked:page.openSearch() }
+            SailNavAction { primary:search.hoursEpoch===0; compact:true; overMap:true; width:(parent.width-2*parent.spacing)/3; text:(search.hoursEpoch===0?"✓ ":"")+appInfo.localized("cmf_ui_38"); onClicked:search.hoursEpoch=search.hoursEpoch===0?-1:0 }
+            SailNavAction { primary:search.hoursEpoch>0; compact:true; overMap:true; width:(parent.width-2*parent.spacing)/3; text:search.hoursEpoch>0?Qt.formatDateTime(new Date(search.hoursEpoch),"ddd hh:mm"):appInfo.localized("cmf_ui_39"); onClicked:{var d=pageStack.push(Qt.resolvedUrl("OpeningFilterPage.qml"),{epoch:search.hoursEpoch});d.accepted.connect(function(){search.hoursEpoch=d.selectedEpoch})} }
         }
         Flickable {
             width: parent.width
@@ -699,7 +731,7 @@ Page {
         z:2
         anchors { top:parent.top; topMargin:page.topInset+page.buttonMargin; left:parent.left; right:parent.right; leftMargin:page.buttonMargin; rightMargin:page.buttonMargin }
         height:journeyContextContent.height+2*Theme.paddingSmall
-        radius:Theme.paddingLarge
+        radius:Theme.paddingMedium
         color:SailNavStyle.surface(Theme.colorScheme===Theme.LightOnDark)
         border.width:1; border.color:SailNavStyle.outline(Theme.colorScheme===Theme.LightOnDark)
         Column {
@@ -711,8 +743,8 @@ Page {
                     width:journeyContextContent.width-Theme.itemSizeMedium-Theme.paddingSmall; height:Theme.itemSizeSmall
                     onClicked:page.chooseRouteEndpoint(modelData.type)
                     Accessible.name:modelData.label+": "+page.endpointLabel(modelData.type)
-                    CmfIcon {id:endpointIcon; name:modelData.icon; width:Theme.iconSizeMedium; anchors.left:parent.left; anchors.verticalCenter:parent.verticalCenter}
-                    Label {anchors.left:endpointIcon.right;anchors.leftMargin:Theme.paddingMedium;anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter;text:modelData.label+": "+page.endpointLabel(modelData.type);font.pixelSize:Theme.fontSizeMedium;color:SailNavStyle.ink(Theme.colorScheme===Theme.LightOnDark);textFormat:Text.PlainText;truncationMode:TruncationMode.Fade}
+                    CmfIcon {id:endpointIcon; name:modelData.icon; width:Theme.iconSizeSmallPlus; anchors.left:parent.left; anchors.verticalCenter:parent.verticalCenter}
+                    Label {anchors.left:endpointIcon.right;anchors.leftMargin:Theme.paddingMedium;anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter;text:modelData.label+": "+page.endpointLabel(modelData.type);font.pixelSize:Theme.fontSizeSmall;color:Theme.primaryColor;textFormat:Text.PlainText;truncationMode:TruncationMode.Fade}
                 }
             }
             RouteModeStrip {
@@ -796,6 +828,7 @@ Page {
 
         MapButton {
             id: zoomInButton
+            anchors.right: parent.right
             visible: appSettings.zoomButtons
             enabled: rightButtons.fits(zoomInButton)
             opacity: enabled ? 1.0 : 0.0
@@ -805,6 +838,7 @@ Page {
         }
         MapButton {
             id: zoomOutButton
+            anchors.right: parent.right
             visible: appSettings.zoomButtons
             enabled: rightButtons.fits(zoomOutButton)
             opacity: enabled ? 1.0 : 0.0
@@ -818,19 +852,29 @@ Page {
             width: 1
             height: Theme.paddingLarge
         }
-        // Indexed by MapItem.MyPositionMode.
-        MapButton {
-            id: myPositionButton
-            readonly property var icons: ["location", "location-off", "location", "location-follow", "location-rotate"]
-
-            enabled: rightButtons.fits(myPositionButton)
+        Row {
+            id: positionButtons
+            anchors.right: parent.right
+            spacing: Theme.paddingSmall
+            enabled: rightButtons.fits(positionButtons)
             opacity: enabled ? 1.0 : 0.0
-            description: appInfo.localized("core_my_position")
+            NavigationVoiceButton {
+                size: Theme.itemSizeSmall
+                anchors.verticalCenter: parent.verticalCenter
+                visible: appInfo.voiceSupported && (page.navigating || transitPanel.guiding)
+                routing: map.routing
+                onSettingsRequested: page.openVoiceSettings()
+            }
 
-            source: Qt.resolvedUrl("cmf-icons/" + (icons[map.myPositionMode] || "location") + ".svg")
-            highlighted: map.myPositionMode === MapItem.Follow || map.myPositionMode === MapItem.FollowAndRotate
-            busy: map.myPositionMode === MapItem.PendingPosition && !map.locationUnavailable
-            onClicked: map.switchMyPositionMode()
+            MapButton {
+                id: myPositionButton
+                readonly property var icons: ["location", "location-off", "location", "location-follow", "location-rotate"]
+                description: appInfo.localized("core_my_position")
+                source: Qt.resolvedUrl("cmf-icons/" + (icons[map.myPositionMode] || "location") + ".svg")
+                highlighted: map.myPositionMode === MapItem.Follow || map.myPositionMode === MapItem.FollowAndRotate
+                busy: map.myPositionMode === MapItem.PendingPosition && !map.locationUnavailable
+                onClicked: map.switchMyPositionMode()
+            }
         }
     }
 
@@ -1020,7 +1064,7 @@ Page {
         androidDp: page.androidDp
         onStopClicked: map.routing.stopNavigation()
         onSettingsClicked: page.openSailNavSettings()
-        onVoiceSettingsClicked: pageStack.push(Qt.resolvedUrl("SailNavVoicePage.qml"), { routing: map.routing })
+        onVoiceSettingsClicked: page.openVoiceSettings()
         onOverviewClicked: page.openDrivingOverview()
         onOriginChangeRequested: page.chooseRouteEndpoint(Routing.Start)
         onDestinationChangeRequested: page.chooseRouteEndpoint(Routing.Finish)
@@ -1253,7 +1297,7 @@ Page {
         onClosedByUser: {
             if (page.placeFromSearch) {
                 forgetSearchResult.stop()
-                page.placeFromSearch = false
+                page.clearSearchSelection()
                 if (!page.mapSearchSelection)
                     page.openSearch()
             }
@@ -1292,10 +1336,13 @@ Page {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        maximumHeight: Math.max(Theme.itemSizeLarge*2,page.height - (page.topInset + (journeyContext.visible?journeyContext.height:0) + Theme.itemSizeMedium*1.6))
+        maximumHeight: Math.max(Theme.itemSizeLarge * 2, page.height - Theme.itemSizeMedium * 1.6
+            - Math.max(page.topInset, navigationTopPanel.visible ? navigationTopPanel.y + navigationTopPanel.height : 0,
+                       journeyContext.visible ? journeyContext.y + journeyContext.height : 0))
         collapsedHeight: page.height * (page.isPortrait ? (guiding ? 0.30 : 0.36) : 0.58)
         mapItem: map
         planner: onlinePlanner
+        showVoiceControl: !positionButtons.enabled
         onOriginChangeRequested: page.chooseRouteEndpoint(Routing.Start)
         onDestinationChangeRequested: page.chooseRouteEndpoint(Routing.Finish)
         onSwapRequested: page.swapRouteEndpoints()
@@ -1325,7 +1372,7 @@ Page {
             else page.openStationBoard(stop,"","")
         }
         onTimelineRequested: pageStack.push(Qt.resolvedUrl("JourneyTimelinePage.qml"), { controller: transitPanel })
-        onVoiceRequested: pageStack.push(Qt.resolvedUrl("SailNavVoicePage.qml"), { routing: map.routing })
+        onVoiceRequested: page.openVoiceSettings()
         onShareRequested:page.shareCurrentRoute()
     }
     ShareAction {

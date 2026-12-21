@@ -263,6 +263,57 @@ void MapItem::fitSelectedPlace()
   m_framework.ShowRect(m2::RectD(p.x-delta,p.y-delta,p.x+delta,p.y+delta), -1, true, true);
 }
 
+void MapItem::markSearchSelection()
+{
+  if (!m_framework.HasPlacePageInfo())
+    return;
+  m_searchSelection = m_framework.GetCurrentPlacePageInfo().GetMercator();
+  UpdateSearchSelectionPixel();
+}
+
+bool MapItem::isSearchSelection() const
+{
+  return m_searchSelection && m_framework.HasPlacePageInfo() &&
+         *m_searchSelection == m_framework.GetCurrentPlacePageInfo().GetMercator();
+}
+
+void MapItem::clearSearchSelection()
+{
+  m_searchSelection.reset();
+  UpdateSearchSelectionPixel();
+}
+
+void MapItem::UpdateSearchSelectionPixel()
+{
+  QPointF pixel{-1, -1};
+  if (isSearchSelection())
+  {
+    auto engine = m_framework.GetDrapeEngine();
+    if (auto screen = engine ? engine->SailNavScreen() : nullptr)
+    {
+      auto const point = screen->GtoP(*m_searchSelection);
+      if (!screen->IsReverseProjection3d(point))
+      {
+        auto const projected = screen->PtoP3d(point);
+        if (std::isfinite(projected.x) && std::isfinite(projected.y))
+          pixel = {projected.x, projected.y};
+      }
+    }
+  }
+  if (m_searchSelectionPixel != pixel)
+  {
+    m_searchSelectionPixel = pixel;
+    emit searchSelectionPixelChanged();
+  }
+}
+
+void MapItem::OnMapFramePresented()
+{
+  update();
+  if (m_searchSelection)
+    UpdateSearchSelectionPixel();
+}
+
 QVariantMap MapItem::projectTransitRoutes()
 {
   auto engine = m_framework.GetDrapeEngine();
@@ -1094,7 +1145,9 @@ void MapItem::CreateEngine()
   // The screen size only changes on rotation, so the framebuffers needn't be rounded up.
   m_contextFactory = std::make_unique<qt::common::QtOGLContextFactory>(shareContext, true /* exactSize */);
   // Redraws only for new frames: drape renders on its own threads and idles when nothing changes.
-  m_contextFactory->SetPresentListener([this] { QMetaObject::invokeMethod(this, "update", Qt::QueuedConnection); });
+  m_contextFactory->SetPresentListener([this] {
+    QMetaObject::invokeMethod(this, "OnMapFramePresented", Qt::QueuedConnection);
+  });
 
   Framework::DrapeCreationParams p;
   p.m_apiVersion = dp::ApiVersion::OpenGLES3;

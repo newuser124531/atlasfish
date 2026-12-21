@@ -16,6 +16,7 @@ Rectangle {
     property int selected: 0
     property bool comparing: false
     property bool guiding: false
+    property bool showVoiceControl: false
     property bool expanded: false
     property int legIndex: 0
     property bool boarded: false
@@ -509,7 +510,7 @@ Rectangle {
         }
     }
 
-    radius: Theme.paddingLarge
+    radius: Theme.paddingMedium
     Column {
         id: header
         width: parent.width
@@ -518,10 +519,13 @@ Rectangle {
         Row {
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * x
-            height: panel.guiding ? overviewButton.height : Theme.itemSizeSmall
+            height: Math.max(Theme.itemSizeSmall, panel.guiding ? overviewButton.height : 0)
             spacing: Theme.paddingSmall
             Label {
-                width: Math.max(0,parent.width - (panel.guiding ? overviewButton.width : closeButton.width + shareButton.width + timeButton.width + preferencesButton.width + 3*parent.spacing) - parent.spacing)
+                width: Math.max(0, parent.width - (panel.guiding
+                       ? overviewButton.width + (headerVoice.visible ? headerVoice.width + parent.spacing : 0)
+                       : closeButton.width + shareButton.width + timeButton.width + preferencesButton.width + 3 * parent.spacing)
+                       - parent.spacing)
                 anchors.verticalCenter: parent.verticalCenter
                 text: panel.guiding && panel.journey ? "Leg " + (panel.legIndex + 1) + "/" + panel.journey.legs.length + (panel.journey.networkOnly ? " · Offline network" : " · Arrive " + panel.fmt(panel.journey.arrivalEpoch))
                       : appInfo.localized("cmf_ui_journeys_count",[String(panel.routes.length)])
@@ -532,7 +536,7 @@ Rectangle {
             }
             SailNavAction { primary:false;
                 id: overviewButton
-                width: Math.min(parent.width*0.45,Theme.itemSizeExtraLarge * 1.5)
+                width: Math.min(implicitWidth, parent.width * 0.32)
                 compact: true
                 anchors.verticalCenter: parent.verticalCenter
                 visible: panel.guiding
@@ -540,12 +544,21 @@ Rectangle {
                 text: appInfo.localized("cmf_ui_25")
                 onClicked: panel.toggleSheet(!panel.sheetExpanded)
             }
-            MapButton { id:timeButton; size:Theme.itemSizeSmall; visible:panel.comparing; source:Qt.resolvedUrl("cmf-icons/clock.svg"); description:appInfo.localized("cmf_ui_26"); enabled:!panel.planner.busy; onClicked:panel.scheduleRequested(panel.endpoints) }
-            MapButton { id:preferencesButton; size:Theme.itemSizeSmall; visible:panel.comparing; source:Qt.resolvedUrl("cmf-icons/options.svg"); description:appInfo.localized("cmf_ui_5"); enabled:!panel.planner.busy; onClicked:panel.preferencesRequested() }
-            MapButton { id:shareButton; size:Theme.itemSizeSmall; visible:panel.comparing; source:Qt.resolvedUrl("cmf-icons/share.svg"); description:appInfo.localized("cmf_ui_51"); onClicked:panel.shareRequested() }
+            NavigationVoiceButton {
+                id: headerVoice
+                size: Theme.itemSizeSmall
+                flat: true
+                visible: appInfo.voiceSupported && panel.guiding && panel.showVoiceControl
+                routing: panel.mapItem ? panel.mapItem.routing : null
+                onSettingsRequested: panel.voiceRequested()
+            }
+            MapButton { id:timeButton; size:Theme.itemSizeSmall; flat:true; visible:panel.comparing; source:Qt.resolvedUrl("cmf-icons/clock.svg"); description:appInfo.localized("cmf_ui_26"); enabled:!panel.planner.busy; onClicked:panel.scheduleRequested(panel.endpoints) }
+            MapButton { id:preferencesButton; size:Theme.itemSizeSmall; flat:true; visible:panel.comparing; source:Qt.resolvedUrl("cmf-icons/options.svg"); description:appInfo.localized("cmf_ui_5"); enabled:!panel.planner.busy; onClicked:panel.preferencesRequested() }
+            MapButton { id:shareButton; size:Theme.itemSizeSmall; flat:true; visible:panel.comparing; source:Qt.resolvedUrl("cmf-icons/share.svg"); description:appInfo.localized("cmf_ui_51"); onClicked:panel.shareRequested() }
             MapButton {
                 id: closeButton
                 size:Theme.itemSizeSmall
+                flat: true
                 anchors.verticalCenter: parent.verticalCenter
                 source:Qt.resolvedUrl("cmf-icons/close.svg")
                 description:appInfo.localized("cmf_ui_88")
@@ -786,22 +799,21 @@ Rectangle {
                 visible: panel.guiding && panel.sheetExpanded && !!panel.journey; spacing: Theme.paddingSmall
                 Repeater {
                     model: panel.guiding && panel.sheetExpanded && panel.journey ? panel.journey.legs.slice(panel.legIndex) : []
-                    Rectangle {
-                        width: parent.width; height: summary.height + 2*Theme.paddingSmall; radius:Theme.paddingSmall
-                        color: SailNavStyle.card(Theme.colorScheme===Theme.LightOnDark)
-                        Rectangle { anchors.left:parent.left; width:4; height:parent.height; color:modelData.walk?SailNavStyle.muted(Theme.colorScheme===Theme.LightOnDark):(modelData.color||SailNavStyle.gold(Theme.colorScheme===Theme.LightOnDark)) }
+                    Item {
+                        width: parent.width; height: summary.height + Theme.paddingSmall
+                        Rectangle { anchors.left:parent.left; width:Math.max(2,Theme.paddingSmall/4); height:parent.height; radius:width/2; color:modelData.walk?Theme.secondaryColor:(modelData.color||Theme.highlightColor) }
                         Column {
                             id:summary
-                            x:Theme.paddingMedium; y:Theme.paddingSmall; width:parent.width-2*x; spacing:Theme.paddingSmall/2
+                            x:Theme.paddingMedium; y:Theme.paddingSmall/2; width:parent.width-2*x; spacing:Theme.paddingSmall/3
                             property var legSummary:Summary.compact(modelData,function(k,args){return appInfo.localized(k,args||[])})
                             Label { width:parent.width; text:summary.legSummary.title; textFormat:Text.PlainText; wrapMode:Text.Wrap; font.bold:!modelData.walk; font.pixelSize:Theme.fontSizeSmall; color:SailNavStyle.ink(Theme.colorScheme===Theme.LightOnDark) }
-                            Label { width:parent.width; visible:!!text; text:summary.legSummary.detail; textFormat:Text.PlainText; wrapMode:Text.Wrap; font.pixelSize:Theme.fontSizeSmall; color:SailNavStyle.ink(Theme.colorScheme===Theme.LightOnDark) }
-                            Label { width:parent.width; visible:!!text; text:summary.legSummary.stats; textFormat:Text.PlainText; wrapMode:Text.Wrap; font.pixelSize:Theme.fontSizeSmall; color:SailNavStyle.muted(Theme.colorScheme===Theme.LightOnDark) }
+                            Label { width:parent.width; visible:!!text; text:summary.legSummary.detail; textFormat:Text.PlainText; wrapMode:Text.Wrap; font.pixelSize:Theme.fontSizeExtraSmall; color:Theme.primaryColor }
+                            Label { width:parent.width; visible:!!text; text:summary.legSummary.stats; textFormat:Text.PlainText; wrapMode:Text.Wrap; font.pixelSize:Theme.fontSizeExtraSmall; color:Theme.secondaryColor }
                         }
                     }
                 }
                 Row { width:parent.width; spacing:Theme.paddingSmall
-                    SailNavAction { primary:false; width:(parent.width-parent.spacing)/2; text:"Repeat voice"; enabled:panel.mapItem.routing.voiceEnabled; onClicked:panel.mapItem.routing.repeatGuidance() }
+                    SailNavAction { primary:false; compact:true; width:(parent.width-parent.spacing)/2; text:"Repeat voice"; enabled:panel.mapItem.routing.voiceEnabled; onClicked:panel.mapItem.routing.repeatGuidance() }
                 }
             }
         }
@@ -831,7 +843,7 @@ Rectangle {
             x: Theme.horizontalPageMargin; width:parent.width-2*x;spacing:Theme.paddingSmall
             visible:panel.guiding && !!panel.leg
             SailNavAction { primary:true; width: (parent.width-parent.spacing)/2; text: panel.leg && panel.leg.walk ? "Reached stop" : panel.boarded ? "I've got off" : "I've boarded"; enabled: !!panel.leg && (panel.leg.walk || panel.boarded || !panel.leg.cancelled || (panel.journey.offline && panel.offlineConfirmed)); onClicked: panel.leg.walk || panel.boarded ? panel.advance() : panel.board() }
-            SailNavAction { destructive: true; width: (parent.width-parent.spacing)/2; text: appInfo.localized("cmf_ui_89"); onClicked: panel.stop() }
+            SailNavAction { destructive: true; primary:false; width: (parent.width-parent.spacing)/2; text: appInfo.localized("cmf_ui_89"); onClicked: panel.stop() }
         }
         Row {
             x:Theme.horizontalPageMargin; width:parent.width-2*x; spacing:Theme.paddingSmall

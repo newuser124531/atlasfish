@@ -31,7 +31,7 @@ Item {
 
     property alias radius: background.radius
 
-    height: column.height + Theme.paddingMedium
+    height: column.height + Theme.paddingSmall
     // Collapsed again for the next navigation.
     onVisibleChanged: expanded = false
 
@@ -67,7 +67,7 @@ Item {
     Column {
         id: column
         width: parent.width
-        topPadding: Theme.paddingMedium
+        topPadding: Theme.paddingSmall
 
         // As layout_nav_bottom_numbers: speed, time and distance columns of at least nav_numbers_side_min_width,
         // with the free space split 0.5 : 1.25 : 1.25 : 0.5 around them.
@@ -79,7 +79,7 @@ Item {
 
             x: freeWidth * 0.5 / 3.5
             width: parent.width - x - menuButton.width
-            height: Theme.itemSizeLarge
+            height: Math.max(Theme.itemSizeMedium, speedNumber.implicitHeight, timeColumn.implicitHeight, distanceNumber.implicitHeight)
             spacing: freeWidth * 1.25 / 3.5
 
             // Red over the speed limit, and red behind it over a speed camera limit.
@@ -115,8 +115,8 @@ Item {
                         visible: (navigation.hoursLeft || 0) > 0
                         text: navigation.hoursLeft || ""
                         color: panel.timeColor
-                        font.pixelSize: Theme.fontSizeExtraLarge
-                        font.bold: true
+                        font.pixelSize: Theme.fontSizeLarge
+                        font.weight: Font.Medium
                     }
                     Label {
                         visible: (navigation.hoursLeft || 0) > 0
@@ -128,8 +128,8 @@ Item {
                         id: minutesLabel
                         text: navigation.minutesLeft !== undefined ? navigation.minutesLeft : ""
                         color: panel.timeColor
-                        font.pixelSize: Theme.fontSizeExtraLarge
-                        font.bold: true
+                        font.pixelSize: Theme.fontSizeLarge
+                        font.weight: Font.Medium
                     }
                     Label {
                         anchors.baseline: minutesLabel.baseline
@@ -141,6 +141,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: navigation.arrival || ""
                     color: SailNavStyle.muted(Theme.colorScheme === Theme.LightOnDark)
+                    font.pixelSize: Theme.fontSizeExtraSmall
                 }
             }
             NavigationNumber {
@@ -167,15 +168,20 @@ Item {
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * x
             spacing: Theme.paddingSmall
-            Button {
+            SailNavAction {
                 id: overviewButton
                 visible: panel.routing.drivingSteps.length > 0
                 width: (parent.width - parent.spacing) / 2
+                compact: true
+                primary: false
                 text: appInfo.localized("cmf_driving_overview")
                 onClicked: panel.overviewClicked()
             }
-            Button {
+            SailNavAction {
                 width: overviewButton.visible ? overviewButton.width : parent.width
+                compact: true
+                primary: false
+                destructive: true
                 text: appInfo.localized("navigation_stop_button")
                 onClicked: panel.stopClicked()
             }
@@ -186,14 +192,14 @@ Item {
             width:parent.width-2*x
             spacing:Theme.paddingSmall
             visible:panel.expanded
-            SailNavAction { width:(parent.width-parent.spacing)/2; primary:false; text:appInfo.localized("change_start_location"); onClicked:panel.originChangeRequested() }
-            SailNavAction { width:(parent.width-parent.spacing)/2; primary:false; text:appInfo.localized("change_destination"); onClicked:panel.destinationChangeRequested() }
+            SailNavAction { width:(parent.width-parent.spacing)/2; primary:false; compact:true; text:appInfo.localized("change_start_location"); onClicked:panel.originChangeRequested() }
+            SailNavAction { width:(parent.width-parent.spacing)/2; primary:false; compact:true; text:appInfo.localized("change_destination"); onClicked:panel.destinationChangeRequested() }
         }
 
         // The actions, from the right as on iOS.
         SailNavAction {
             x:Theme.horizontalPageMargin; width:parent.width-2*x
-            visible:panel.expanded; primary:false
+            visible:panel.expanded; primary:false; compact:true
             text:appInfo.localized("cmf_swap_endpoints")
             enabled:panel.routing.canReverse
             onClicked:panel.swapRequested()
@@ -202,24 +208,15 @@ Item {
             visible: panel.expanded
             anchors.right: parent.right
             anchors.rightMargin: Theme.horizontalPageMargin
-            height: Theme.itemSizeLarge
+            height: Theme.itemSizeSmall
             spacing: Theme.paddingLarge
 
-            // Without a voice it leads to the voice settings, which tell how to get one.
-            IconButton {
-                visible: appInfo.voiceSupported
+            NavigationVoiceButton {
+                routing: panel.routing
+                flat: true
+                size: Theme.itemSizeSmall
                 anchors.verticalCenter: parent.verticalCenter
-                icon.source: panel.routing.voiceAvailable && panel.routing.voiceEnabled ? "image://theme/icon-m-speaker-on"
-                                                                                        : "image://theme/icon-m-speaker-mute"
-                Accessible.name: !panel.routing.voiceAvailable ? appInfo.localized("pref_tts_enable_title")
-                               : panel.routing.voiceEnabled ? appInfo.localized("navigation_mute_voice")
-                               : appInfo.localized("navigation_unmute_voice")
-                onClicked: {
-                    if (panel.routing.voiceAvailable)
-                        panel.routing.voiceEnabled = !panel.routing.voiceEnabled
-                    else
-                        panel.voiceSettingsClicked()
-                }
+                onSettingsRequested: panel.voiceSettingsClicked()
             }
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter

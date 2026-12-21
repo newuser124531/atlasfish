@@ -1,4 +1,13 @@
-# AtlasFish 0.5.4-14
+# AtlasFish 0.5.4-15
+
+Selecting a search result outlines its location on the map. A speaker control
+beside the location arrow toggles voice during driving, walking, cycling and
+transit guidance. If the transit sheet covers the map controls, use the speaker
+in its header.
+
+Home and Work each have four small route shortcuts and an edit menu with the
+address, current location, map picker and clear actions. Route sheets, navigation,
+About and account pages use more compact controls and Ambience colours.
 
 Pages let the Sailfish Ambience show through. Map controls, journey sheets and
 pickers use Ambience colours and Silica action icons.

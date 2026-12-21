@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4-15
+
+- Outline the exact place selected from either search-results list. The outline follows the map as it moves.
+- Add a speaker toggle beside the location arrow during road and transit guidance.
+- Use compact Home and Work shortcuts, native edit menus, flatter route and guidance controls, and simpler About and account pages.
+
 ## 0.5.4-14
 
 - Follow the active Ambience across pages, sheets, controls and pickers. Use Silica icons for common actions while retaining navigation artwork.

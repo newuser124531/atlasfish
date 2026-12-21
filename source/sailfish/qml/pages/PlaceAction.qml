@@ -11,17 +11,20 @@ BackgroundItem {
     property string icon
     property alias text: label.text
 
-    height: Theme.itemSizeMedium
+    height: Math.max(Theme.itemSizeSmall, iconColumn.implicitHeight + 2 * Theme.paddingSmall)
     opacity: enabled ? 1.0 : Theme.opacityLow
 
     Column {
+        id: iconColumn
         anchors.centerIn: parent
         width: parent.width
 
         Icon {
             anchors.horizontalCenter: parent.horizontalCenter
             source: action.icon
-            sourceSize: Qt.size(Theme.iconSizeMedium, Theme.iconSizeMedium)
+            width: Theme.iconSizeSmallPlus
+            height: width
+            sourceSize: Qt.size(width, height)
             // The route icons are single color bitmaps.
             color: Style.ink(Theme.colorScheme===Theme.LightOnDark)
             highlighted: action.highlighted
@@ -30,7 +33,7 @@ BackgroundItem {
             id: label
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            font.pixelSize: Theme.fontSizeSmall
+            font.pixelSize: Theme.fontSizeExtraSmall
             truncationMode: TruncationMode.Fade
             highlighted: action.highlighted
         }

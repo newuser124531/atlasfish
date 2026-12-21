@@ -1,5 +1,12 @@
 # Testing
 
+## Search selection, compact layouts and guidance audio
+
+- Search a category with many nearby pins. Pick a result from the list on the map and again from full-screen search. The outline should mark that particular place. Pan, zoom and tilt the map, then select another place or close the sheet. Repeat for a saved label and a postcode.
+- Open Home & Work. Check all four travel shortcuts for each saved location and use the edit menu to change an address, choose current location, choose on the map and clear a saved place. If you enter from a selected place, check that the menu also offers saving it.
+- Test light and dark Ambiences on route alternatives, route overview, About and account setup. Repeat in landscape and confirm that all route-editing, attribution and account actions remain reachable.
+- While parked or as a passenger, start road guidance and a transit journey. Toggle the speaker beside the location arrow on and off and confirm that muting stops speech. Expand transit details until the map controls are covered and check the speaker in the sheet header. With no voice installed, check that the speaker opens voice settings.
+
 ## Ambience, route selection and map search
 
 - Switch between light and dark Ambiences. Check the map toolbar, place sheet, route choices, journey timeline, voice settings, favourites and language picker. Confirm that labels and map buttons remain legible on both map styles.

@@ -21,15 +21,14 @@ Rectangle {
     property bool monochrome: true
     // A rounded square instead of a circle, for the buttons along the bottom edge.
     property bool square
+    property bool flat
     property alias busy: busyIndicator.running
     signal clicked()
 
     width: size
     height: size
     radius: square ? Math.min(width / 2, Theme.paddingLarge) : width / 2
-    color: Style.ambienceSurface(Theme.colorScheme === Theme.LightOnDark, Theme.highlightColor)
-    border.width: 1
-    border.color: Style.outline(Theme.colorScheme === Theme.LightOnDark)
+    color: flat ? "transparent" : Style.surface(Theme.colorScheme === Theme.LightOnDark)
     opacity: enabled ? 1.0 : Theme.opacityLow
 
     readonly property var iconMatch: /cmf-icons\/([a-z0-9-]+)\.svg$/.exec(source)
@@ -44,12 +43,12 @@ Rectangle {
         visible:!!button.iconMatch && status === Image.Ready
         name:button.iconMatch?button.iconMatch[1]:""
         selected:button.highlighted || tap.pressed
-        width:Theme.iconSizeMedium; height:width
+        width:Math.min(Theme.iconSizeMedium, button.size - Theme.paddingSmall); height:width
     }
     Icon {
         anchors.centerIn:parent
         visible:!button.iconMatch || fallbackIcon.status === Image.Error
-        width:Theme.iconSizeMedium; height:width
+        width:Math.min(Theme.iconSizeMedium, button.size - Theme.paddingSmall); height:width
         source:visible?button.source:""
         sourceSize:Qt.size(width,height)
         color:button.monochrome?(button.highlighted?Style.accent(Theme.colorScheme===Theme.LightOnDark):Style.ink(Theme.colorScheme===Theme.LightOnDark)):undefined

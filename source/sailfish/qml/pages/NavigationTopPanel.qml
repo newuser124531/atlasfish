@@ -15,11 +15,11 @@ Item {
     // bar, which keeps the left column short. The street bar stays right of the turn card, as in portrait.
     property bool landscape
     // margin_half, as between the Android turn card, the turn after it, the speed limit and the lanes.
-    readonly property real margin: 8 * androidDp
+    readonly property real margin: Theme.paddingSmall
     readonly property real streetBottom: streetBar.visible ? streetBar.height : 0
     readonly property color surfaceColor: SailNavStyle.ambienceSurface(Theme.colorScheme === Theme.LightOnDark, Theme.highlightColor)
-    readonly property color turnColor: Qt.rgba(Theme.highlightColor.r, Theme.highlightColor.g, Theme.highlightColor.b, 1)
-    readonly property color cardTextColor: SailNavStyle.contrastInk(turnColor)
+    readonly property color turnColor: surfaceColor
+    readonly property color cardTextColor: SailNavStyle.ambienceInk(Theme.highlightColor, turnColor)
     readonly property color streetTextColor: SailNavStyle.contrastInk(surfaceColor)
 
     height: locationBanner.visible ? locationBanner.height
@@ -54,8 +54,8 @@ Item {
 
         // nav_next_turn_frame wide, with a nav_next_turn_sign arrow.
         Rectangle {
-            width: 88 * androidDp
-            height: turnContent.height + 2 * Theme.paddingMedium
+            width: Math.max(69 * androidDp, turnContent.implicitWidth + 2 * Theme.paddingMedium)
+            height: turnContent.height + 2 * Theme.paddingSmall
             radius: Theme.paddingMedium
             color: panel.turnColor
 
@@ -65,7 +65,7 @@ Item {
 
                 Icon {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: 64 * androidDp
+                    width: 46 * androidDp
                     height: width
                     sourceSize: Qt.size(width, height)
                     source: navigation.turnIcon ? "../../icons/navigation/" + navigation.turnIcon : ""
@@ -85,21 +85,21 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: navigation.distanceToTurn || ""
                     color: cardTextColor
-                    font.pixelSize: Theme.fontSizeLarge
-                    font.bold: true
+                    font.pixelSize: Theme.fontSizeMedium
+                    font.weight: Font.Medium
                 }
             }
         }
         Rectangle {
             visible: !!navigation.nextTurnIcon
-            width: 88 * androidDp
-            height: 32 * androidDp
+            width: turnColumn.width
+            height: 28 * androidDp
             radius: Theme.paddingSmall
             color: panel.turnColor
 
             Icon {
                 anchors.centerIn: parent
-                width: 28 * androidDp
+                width: 23 * androidDp
                 height: width
                 sourceSize: Qt.size(width, height)
                 source: navigation.nextTurnIcon ? "../../icons/navigation/" + navigation.nextTurnIcon : ""
@@ -127,7 +127,7 @@ Item {
             leftMargin: Theme.paddingMedium
             right: parent.right
         }
-        height: streetRow.height + 2 * Theme.paddingMedium
+        height: streetRow.height + 2 * Theme.paddingSmall
         radius: Theme.paddingMedium
         color: panel.surfaceColor
         clip: true

@@ -7,21 +7,28 @@ Item {
     property int selected: -1
     property bool dark: Theme.colorScheme===Theme.LightOnDark
     signal picked(int mode)
-    height: Theme.itemSizeMedium
+    height: Math.max(Theme.itemSizeSmall, Theme.iconSizeSmallPlus + Theme.fontSizeExtraSmall + 2 * Theme.paddingSmall)
     Row {
         anchors.fill:parent; spacing:Theme.paddingSmall/2
         Repeater {
             model:strip.modes
             Rectangle {
                 width:Math.max(0,(strip.width-(strip.modes.length-1)*Theme.paddingSmall/2)/Math.max(1,strip.modes.length))
-                height:strip.height; radius:Theme.paddingLarge
-                color:strip.selected===modelData.mode||tap.pressed?Style.selected(strip.dark):"transparent"
-                border.width:strip.selected===modelData.mode?1:0
-                border.color:Style.alpha(Theme.highlightColor, 0.55)
+                height:strip.height; radius:Theme.paddingMedium
+                color:tap.pressed ? Style.selected(strip.dark) : "transparent"
                 Column {
                     anchors.centerIn:parent; spacing:1
-                    CmfIcon { anchors.horizontalCenter:parent.horizontalCenter; name:modelData.icon; selected:strip.selected===modelData.mode; width:Theme.iconSizeMedium; height:width }
-                    Text { width:parent.parent.width-Theme.paddingSmall; horizontalAlignment:Text.AlignHCenter; elide:Text.ElideRight; anchors.horizontalCenter:parent.horizontalCenter; text:modelData.title; font.family:Theme.fontFamily; font.pixelSize:Theme.fontSizeSmall; font.weight:strip.selected===modelData.mode?Font.DemiBold:Font.Normal; color:strip.selected===modelData.mode?Style.accent(strip.dark):Style.ink(strip.dark) }
+                    CmfIcon { anchors.horizontalCenter:parent.horizontalCenter; name:modelData.icon; selected:strip.selected===modelData.mode; width:Theme.iconSizeSmallPlus; height:width }
+                    Text { width:parent.parent.width-Theme.paddingSmall; horizontalAlignment:Text.AlignHCenter; elide:Text.ElideRight; anchors.horizontalCenter:parent.horizontalCenter; text:modelData.title; font.family:Theme.fontFamily; font.pixelSize:Theme.fontSizeExtraSmall; font.weight:strip.selected===modelData.mode?Font.Medium:Font.Normal; color:strip.selected===modelData.mode?Style.accent(strip.dark):Style.ink(strip.dark) }
+                }
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: strip.selected === modelData.mode
+                    width: Theme.iconSizeSmall
+                    height: Math.max(2, Theme.paddingSmall / 5)
+                    radius: height / 2
+                    color: Theme.highlightColor
                 }
                 MouseArea { id:tap; anchors.fill:parent; Accessible.name:modelData.title; Accessible.role:Accessible.RadioButton; Accessible.checked:strip.selected===modelData.mode; onClicked:strip.picked(modelData.mode) }
             }

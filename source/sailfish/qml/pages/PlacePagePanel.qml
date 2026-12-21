@@ -90,7 +90,8 @@ MapPanel {
             Item {
                 id: headerItem
                 width: parent.width
-                height: header.height + Theme.paddingLarge
+                height: Math.max(header.y + header.height, closeButton.y + closeButton.height,
+                                 direction.visible ? direction.y + direction.height : 0) + Theme.paddingSmall
 
                 // Under the buttons, which come later.
                 MouseArea {
@@ -101,7 +102,7 @@ MapPanel {
 
                 Column {
                     id: header
-                    y: Theme.paddingLarge
+                    y: Theme.paddingMedium
                     anchors {
                         left: parent.left
                         leftMargin: Theme.horizontalPageMargin
@@ -111,8 +112,9 @@ MapPanel {
                     Label {
                         width: parent.width
                         text: placePage.title
-                        font.pixelSize: Theme.fontSizeLarge
-                        color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
+                        font.pixelSize: Theme.fontSizeMedium
+                        font.weight: Font.Medium
+                        color: Theme.primaryColor
                         wrapMode: Text.Wrap
 
                         MouseArea {
@@ -124,7 +126,8 @@ MapPanel {
                         width: parent.width
                         visible: text !== ""
                         text: placePage.secondaryTitle
-                        color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
+                        font.pixelSize: Theme.fontSizeSmall
+                        color: Theme.secondaryColor
                         wrapMode: Text.Wrap
                     }
                     // Tracks show their statistics instead.
@@ -133,7 +136,7 @@ MapPanel {
                         visible: text !== "" && !placePage.isTrack
                         text: placePage.subtitle
                         font.pixelSize: Theme.fontSizeSmall
-                        color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
+                        color: Theme.secondaryColor
                         wrapMode: Text.Wrap
                     }
                     Label {
@@ -182,6 +185,8 @@ MapPanel {
                 }
                 MapButton {
                     id: shareButton
+                    size: Theme.itemSizeSmall
+                    flat: true
                     anchors {
                         right: closeButton.left
                         top: closeButton.top
@@ -200,6 +205,8 @@ MapPanel {
                 }
                 IconButton {
                     id: closeButton
+                    width: Theme.itemSizeSmall
+                    height: width
                     anchors {
                         right: parent.right
                         rightMargin: Theme.paddingMedium

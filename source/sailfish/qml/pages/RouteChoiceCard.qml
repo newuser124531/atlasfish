@@ -10,16 +10,24 @@ Rectangle {
     property var badges: []
     property bool dark: Theme.colorScheme===Theme.LightOnDark
     signal chosen()
-    height: cardColumn.height+2*Theme.paddingSmall
-    radius: Theme.paddingMedium
-    color: selected?Style.selected(dark):Style.surface(dark)
-    border.color: selected?Style.accent(dark):Style.outline(dark)
-    border.width: selected?2:1
+    height: Math.max(Theme.itemSizeSmall, cardColumn.height + 2 * Theme.paddingSmall)
+    radius: Theme.paddingSmall
+    color: selected ? Style.alpha(Theme.highlightColor, 0.12) : "transparent"
+    Rectangle {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.margins: Theme.paddingSmall
+        width: Math.max(2, Theme.paddingSmall / 4)
+        radius: width / 2
+        visible: card.selected
+        color: Theme.highlightColor
+    }
     Column {
-        id:cardColumn; x:Theme.paddingMedium; y:Theme.paddingSmall; width:parent.width-2*x; spacing:Theme.paddingSmall
+        id:cardColumn; x:Theme.paddingMedium; anchors.verticalCenter:parent.verticalCenter; width:parent.width-2*x; spacing:Theme.paddingSmall/2
         Row {
             width:parent.width; spacing:Theme.paddingSmall
-            Label { width:parent.width-timeLabel.width-parent.spacing; text:card.headline; font.weight:Font.DemiBold; font.pixelSize:Theme.fontSizeMedium; color:Style.ink(card.dark); truncationMode:TruncationMode.Fade; textFormat:Text.PlainText }
+            Label { width:parent.width-timeLabel.width-parent.spacing; text:card.headline; font.weight:Font.Medium; font.pixelSize:Theme.fontSizeSmall; color:Style.ink(card.dark); truncationMode:TruncationMode.Fade; textFormat:Text.PlainText }
             Label { id:timeLabel; width:Math.min(implicitWidth,parent.width*0.52); text:card.timing; font.pixelSize:Theme.fontSizeSmall; color:Style.muted(card.dark); truncationMode:TruncationMode.Fade; anchors.verticalCenter:parent.verticalCenter }
         }
         Flow {
@@ -61,7 +69,7 @@ Rectangle {
                 }
             }
         }
-        Label { width:parent.width; visible:!!card.subtitle; text:card.subtitle; font.pixelSize:Theme.fontSizeSmall; color:Style.muted(card.dark); wrapMode:Text.Wrap; textFormat:Text.PlainText }
+        Label { width:parent.width; visible:!!card.subtitle; text:card.subtitle; font.pixelSize:Theme.fontSizeExtraSmall; color:Style.muted(card.dark); wrapMode:Text.Wrap; textFormat:Text.PlainText }
     }
     MouseArea { anchors.fill:parent; Accessible.role:Accessible.Button; Accessible.name:card.headline+" "+card.timing; onClicked:card.chosen() }
 }
