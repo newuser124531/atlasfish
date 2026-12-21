@@ -1,5 +1,7 @@
 #pragma once
 
+#include "sailfish/voice_player_status.hpp"
+
 #include <QFileInfo>
 #include <QObject>
 #include <QProcess>
@@ -41,6 +43,11 @@ public:
   bool Speak(QStringList const & texts, int volume, QString const & code, QStringList const & modelArgs, std::function<void()> failed)
   {
     if (!Available(code) || texts.isEmpty() || modelArgs.isEmpty()) return false;
+    if (volume == 0)
+    {
+      Stop();
+      return true;
+    }
     QString text = texts.join(QStringLiteral(". ")).simplified().left(480);
     if (text.isEmpty()) return true;
     // Treat text as one argument, never as options or a shell command.
@@ -77,11 +84,24 @@ public:
       {
         if (generation != m_generation) return;
         m_process = nullptr;
+        // Audio focus can be unavailable during a call. Keep the voice selected
+        // and try again on the next prompt.
+        if (status == QProcess::NormalExit && code == static_cast<int>(VoicePlayerStatus::AudioUnavailable))
+        {
+          qWarning("AtlasFish navigation audio unavailable for this prompt");
+          return;
+        }
         if (code || status != QProcess::NormalExit) fail();
       });
       audio->start(Player(), QStringList{wav, QString::number(volume)});
-      QTimer::singleShot(30000, this, [this, generation, audio, fail]
-      { if (generation == m_generation && m_process == audio) fail(); });
+      QTimer::singleShot(30000, this, [this, generation, audio]
+      {
+        if (generation == m_generation && m_process == audio)
+        {
+          qWarning("AtlasFish navigation audio timed out");
+          Stop();
+        }
+      });
     });
     QStringList args{QStringLiteral("--num-threads=2")};
     args += modelArgs;

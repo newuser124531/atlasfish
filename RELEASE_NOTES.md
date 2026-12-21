@@ -1,4 +1,7 @@
-# AtlasFish 0.5.4-16
+# AtlasFish 0.5.4-17
+
+Installed-voice prompts now request Sailfish navigation audio focus so Media can
+yield during instructions and resume when they finish.
 
 The swap control reads **Origin <-> Destination**. The driving route sheet uses
 the gear for route options. The ruler is in the route options pull-down menu.

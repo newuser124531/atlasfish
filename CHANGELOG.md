@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4-17
+
+- Request Sailfish navigation audio focus for each installed-voice prompt, so Media can yield and resume around guidance.
+- Keep the selected voice available when audio focus is temporarily denied.
+
 ## 0.5.4-16
 
 - Shorten the route swap label, remove the duplicate driving options button, and move the ruler out of the route sheet.

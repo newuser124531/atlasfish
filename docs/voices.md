@@ -14,6 +14,9 @@ independently. Installed models synthesise speech locally. If a matching voice
 is unavailable, road guidance can fall back to installed English. Where no road
 voice is available, visual turn instructions continue.
 
+AtlasFish uses Sailfish navigation audio focus for each installed-voice prompt.
+Sailfish manages the interruption and resumption of supported media players.
+
 ## Voice catalogue
 
 The catalogue describes supported download candidates and their upstream sources.

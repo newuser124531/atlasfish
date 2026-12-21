@@ -50,7 +50,7 @@ zypper --non-interactive install --no-recommends \
   'pkgconfig(Qt5Core)' 'pkgconfig(Qt5DBus)' 'pkgconfig(Qt5Network)' \
   'pkgconfig(Qt5Gui)' 'pkgconfig(Qt5Qml)' 'pkgconfig(Qt5Quick)' \
   'pkgconfig(Qt5Sensors)' 'pkgconfig(Qt5Positioning)' \
-  'pkgconfig(libpulse-simple)' 'pkgconfig(libarchive)' 'pkgconfig(libcurl)' \
+  'pkgconfig(libpulse-simple)' 'pkgconfig(libresourceqt5)' 'pkgconfig(libarchive)' 'pkgconfig(libcurl)' \
   'pkgconfig(openssl)' 'pkgconfig(zlib)' 'pkgconfig(libpng)' 'pkgconfig(glesv2)'
 python3 -m pip install --disable-pip-version-check --no-cache-dir \
   --prefix /work/build-tools cmake==3.31.10 ninja==1.13.2
@@ -66,7 +66,7 @@ python3 kit/tests/test_offline_storage.py
 echo "Compiling the Sailfish ARM64 RPM."
 bash kit/build.sh /work
 
-package_name=atlasfish-0.5.4-16.aarch64.rpm
+package_name=atlasfish-0.5.4-17.aarch64.rpm
 shopt -s nullglob
 packages=(packaging-0.5.4-*/"$package_name")
 test "${#packages[@]}" -eq 1
@@ -74,5 +74,5 @@ install -m 0644 "${packages[0]}" "output/$package_name"
 (cd output && sha256sum "$package_name" > "$package_name.sha256")
 CONTAINER
 
-test -s "$build_dir/output/atlasfish-0.5.4-16.aarch64.rpm"
-printf 'Built %s/output/atlasfish-0.5.4-16.aarch64.rpm\n' "$build_dir"
+test -s "$build_dir/output/atlasfish-0.5.4-17.aarch64.rpm"
+printf 'Built %s/output/atlasfish-0.5.4-17.aarch64.rpm\n' "$build_dir"

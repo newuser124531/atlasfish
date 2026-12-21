@@ -23,7 +23,7 @@ zypper --non-interactive install --no-recommends \
   'pkgconfig(Qt5Core)' 'pkgconfig(Qt5DBus)' 'pkgconfig(Qt5Network)' \
   'pkgconfig(Qt5Gui)' 'pkgconfig(Qt5Qml)' 'pkgconfig(Qt5Quick)' \
   'pkgconfig(Qt5Sensors)' 'pkgconfig(Qt5Positioning)' \
-  'pkgconfig(libpulse-simple)' 'pkgconfig(libarchive)' 'pkgconfig(libcurl)' \
+  'pkgconfig(libpulse-simple)' 'pkgconfig(libresourceqt5)' 'pkgconfig(libarchive)' 'pkgconfig(libcurl)' \
   'pkgconfig(openssl)' 'pkgconfig(zlib)' 'pkgconfig(libpng)' 'pkgconfig(glesv2)'
 python3 -m pip install --disable-pip-version-check --no-cache-dir \
   --prefix "$WORK/build-tools" cmake==3.31.10 ninja==1.13.2
@@ -59,7 +59,7 @@ python3 - "$KIT" "$OUTPUT" "${3:-}" <<'PY'
 from pathlib import Path
 import hashlib,json,shutil,subprocess,sys,tempfile
 work=Path('/work');kit,out=map(Path,sys.argv[1:3])
-name='atlasfish-0.5.4-16.aarch64.rpm'
+name='atlasfish-0.5.4-17.aarch64.rpm'
 if sys.argv[3]:
     package=Path(sys.argv[3])
 else:

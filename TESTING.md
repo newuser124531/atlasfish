@@ -1,5 +1,13 @@
 # Testing
 
+## Navigation audio and Media
+
+- Start a track in Sailfish Media and preview an installed voice in **Settings → Voice and audio**. Check that the prompt is audible, the interruption ends with the prompt, and the track continues from the same position.
+- While parked or as a passenger, repeat during guidance and mute midway through a prompt. Check that Media resumes and that the next prompt plays after unmuting. Repeat with a Bluetooth audio connection.
+- Check that a call can still take priority. After the call, the next prompt should play with the same selected voice.
+
+## Route controls
+
 - Expand a driving route with both endpoints set. Check the **Origin <-> Destination** control, the gear, and the distance shown for each alternative. Open the gear and use the pull-down to verify the ruler with the same endpoints.
 
 ## Search selection, compact layouts and guidance audio
