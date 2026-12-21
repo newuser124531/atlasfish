@@ -50,6 +50,8 @@ set(SRC
   helpers.cpp
   helpers.hpp
   location_policy.hpp
+  location_worker.cpp
+  location_worker.hpp
   map_item.cpp
   map_item.hpp
   maps_storage.cpp

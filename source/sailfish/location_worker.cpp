@@ -1,0 +1,180 @@
+// Modified by AtlasFish contributors (2026).
+// Based on CoMaps and its native Sailfish port; see docs/provenance.md.
+
+#include "sailfish/location_worker.hpp"
+
+#include "platform/location_service/qt_location_service.hpp"
+
+#include <QMetaType>
+#include <QThread>
+
+#include <atomic>
+#include <memory>
+
+Q_DECLARE_METATYPE(location::GpsInfo)
+Q_DECLARE_METATYPE(location::TLocationError)
+
+namespace sailfish
+{
+class LocationWorker final : public QObject, public location::LocationObserver
+{
+  Q_OBJECT
+
+public:
+  ~LocationWorker() override { ResetProvider(); }
+
+  // The controller can invalidate queued or in-flight work without waiting for GeoClue.
+  quint64 NextGeneration() { return ++m_requestedGeneration; }
+
+  void Restart(quint64 generation, int interval)
+  {
+    if (generation != m_requestedGeneration)
+      return;
+    ResetProvider();
+    if (generation != m_requestedGeneration)
+      return;
+    m_provider = std::make_unique<QtLocationService>(*this, "geoclue");
+    if (generation != m_requestedGeneration)
+      return;
+    m_generation = generation;
+    m_provider->SetInterval(interval);
+    if (generation == m_requestedGeneration)
+      m_provider->Start();
+  }
+
+  void Stop(quint64 generation)
+  {
+    if (generation == m_requestedGeneration)
+      ResetProvider();
+  }
+
+  void SetInterval(quint64 generation, int interval)
+  {
+    if (IsCurrent(generation))
+      m_provider->SetInterval(interval);
+  }
+
+  void PreferSatellite(quint64 generation)
+  {
+    if (IsCurrent(generation) && m_provider->PreferSatellite())
+      emit satelliteRequested(generation);
+  }
+
+  void Shutdown()
+  {
+    ResetProvider();
+    QThread::currentThread()->quit();
+  }
+
+signals:
+  void positionUpdated(quint64 generation, location::GpsInfo const & info);
+  void errorOccurred(quint64 generation, location::TLocationError error);
+  void satelliteRequested(quint64 generation);
+
+private:
+  bool IsCurrent(quint64 generation) const
+  {
+    return m_provider && generation == m_generation && generation == m_requestedGeneration;
+  }
+
+  void ResetProvider()
+  {
+    if (m_provider)
+      m_provider->Stop();
+    m_provider.reset();
+  }
+
+  void OnLocationError(location::TLocationError error) override
+  {
+    if (IsCurrent(m_generation))
+      emit errorOccurred(m_generation, error);
+  }
+
+  void OnLocationUpdated(location::GpsInfo const & info) override
+  {
+    if (IsCurrent(m_generation))
+      emit positionUpdated(m_generation, info);
+  }
+
+  std::unique_ptr<QtLocationService> m_provider;
+  std::atomic<quint64> m_requestedGeneration{0};
+  quint64 m_generation = 0;
+};
+
+SailfishLocationService::~SailfishLocationService()
+{
+  if (!m_worker)
+    return;
+  m_worker->NextGeneration();
+  // The worker releases the provider before quitting so its teardown cannot block the GUI.
+  emit shutdownRequested();
+}
+
+void SailfishLocationService::StartWorker()
+{
+  qRegisterMetaType<location::GpsInfo>("location::GpsInfo");
+  qRegisterMetaType<location::TLocationError>("location::TLocationError");
+  auto * thread = new QThread;
+  thread->setObjectName(QStringLiteral("AtlasFish location"));
+  m_worker = new LocationWorker;
+  m_worker->moveToThread(thread);
+  connect(thread, &QThread::finished, m_worker, &QObject::deleteLater);
+  connect(thread, &QThread::finished, thread, &QObject::deleteLater);
+
+  // GeoClue can wait for D-Bus while creating, starting, or reconfiguring its client.
+  connect(this, &SailfishLocationService::restartRequested, m_worker, &LocationWorker::Restart, Qt::QueuedConnection);
+  connect(this, &SailfishLocationService::stopRequested, m_worker, &LocationWorker::Stop, Qt::QueuedConnection);
+  connect(this, &SailfishLocationService::intervalChanged, m_worker, &LocationWorker::SetInterval, Qt::QueuedConnection);
+  connect(this, &SailfishLocationService::satellitePreferenceChanged, m_worker, &LocationWorker::PreferSatellite,
+          Qt::QueuedConnection);
+  connect(this, &SailfishLocationService::shutdownRequested, m_worker, &LocationWorker::Shutdown, Qt::QueuedConnection);
+  connect(m_worker, &LocationWorker::positionUpdated, this, [this](quint64 generation, location::GpsInfo const & info) {
+    if (IsCurrent(generation))
+      emit positionUpdated(info);
+  }, Qt::QueuedConnection);
+  connect(m_worker, &LocationWorker::errorOccurred, this, [this](quint64 generation, location::TLocationError error) {
+    if (IsCurrent(generation))
+      emit errorOccurred(error);
+  }, Qt::QueuedConnection);
+  connect(m_worker, &LocationWorker::satelliteRequested, this, [this](quint64 generation) {
+    if (IsCurrent(generation))
+      emit satelliteRequested();
+  }, Qt::QueuedConnection);
+  thread->start();
+}
+
+void SailfishLocationService::Restart(int interval)
+{
+  if (!m_worker)
+    StartWorker();
+  m_active = true;
+  m_interval = interval;
+  m_generation = m_worker->NextGeneration();
+  emit restartRequested(m_generation, interval);
+}
+
+void SailfishLocationService::Stop()
+{
+  if (!m_active)
+    return;
+  m_active = false;
+  m_generation = m_worker->NextGeneration();
+  emit stopRequested(m_generation);
+}
+
+void SailfishLocationService::SetInterval(int interval)
+{
+  if (!m_active || interval == m_interval)
+    return;
+  m_interval = interval;
+  emit intervalChanged(m_generation, interval);
+}
+
+void SailfishLocationService::PreferSatellite()
+{
+  if (m_active)
+    emit satellitePreferenceChanged(m_generation);
+}
+}  // namespace sailfish
+
+#include "location_worker.moc"

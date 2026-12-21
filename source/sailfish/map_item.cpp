@@ -10,6 +10,7 @@
 #include "sailfish/framework_access.hpp"
 #include "sailfish/helpers.hpp"
 #include "sailfish/location_policy.hpp"
+#include "sailfish/location_worker.hpp"
 #include "sailfish/place_page.hpp"
 #include "sailfish/routing.hpp"
 
@@ -26,7 +27,6 @@
 #include "storage/storage.hpp"
 #include "storage/storage_helpers.hpp"
 
-#include "platform/location_service/qt_location_service.hpp"
 #include "platform/platform.hpp"
 #include "platform/settings.hpp"
 
@@ -113,6 +113,7 @@ private:
 MapItem::MapItem(QQuickItem * parent)
   : QQuickItem(parent)
   , m_framework(GetFramework())
+  , m_locationService(std::make_unique<SailfishLocationService>())
   , m_placePage(std::make_unique<PlacePage>(m_framework))
   , m_routing(std::make_unique<Routing>(m_framework))
   , m_compass(new QCompass(this))
@@ -132,6 +133,9 @@ MapItem::MapItem(QQuickItem * parent)
   m_locationRefine.setInterval(kSatelliteRefineMs);
   m_locationExpiry.setSingleShot(true);
   m_locationExpiry.setTimerType(Qt::PreciseTimer);
+  connect(m_locationService.get(), &SailfishLocationService::positionUpdated, this, &MapItem::OnLocationUpdated);
+  connect(m_locationService.get(), &SailfishLocationService::errorOccurred, this, &MapItem::OnLocationError);
+  connect(m_locationService.get(), &SailfishLocationService::satelliteRequested, this, &MapItem::OnSatelliteRequested);
   connect(&m_locationRetry, &QTimer::timeout, this, &MapItem::ReconnectLocation);
   connect(&m_locationRefine, &QTimer::timeout, this, &MapItem::PreferSatelliteLocation);
   connect(&m_locationExpiry, &QTimer::timeout, this, &MapItem::InvalidateLocation);
@@ -167,8 +171,7 @@ MapItem::~MapItem()
   m_locationExpiry.stop();
   m_planningRequest.stop();
   m_locationActive = false;
-  if (m_locationService)
-    m_locationService->Stop();
+  m_locationService.reset();
   if (!m_contextFactory)
     return;
 
@@ -492,7 +495,7 @@ void MapItem::UpdateLocationService()
     m_locationRetryDelayMs = kLocationRetryMs;
     ReconnectLocation();
   }
-  else if (active && wasPrecise != precise && m_locationService)
+  else if (active && wasPrecise != precise)
   {
     m_locationService->SetInterval(precise || m_locationLost ? kGuidanceIntervalMs : kMapIntervalMs);
   }
@@ -501,7 +504,7 @@ void MapItem::UpdateLocationService()
     m_locationRetry.stop();
     m_locationRefine.stop();
     m_locateDeadlineMs = 0;
-    StopLocationService();
+    m_locationService->Stop();
     SetLocationUnavailable(false);
   }
 
@@ -529,42 +532,30 @@ void MapItem::ReconnectLocation()
   if (!m_locationActive)
     return;
 
-  if (m_locationService)
-  {
+  if (m_locationService->IsActive())
     LOG(LINFO, ("Reconnecting location provider"));
-    StopLocationService();
-  }
-  m_locationService = std::make_unique<QtLocationService>(*this, "geoclue");
-  m_locationService->SetInterval(kGuidanceIntervalMs);
   SetLocationUnavailable(false);
   m_locationRetry.start(m_locationRetryDelayMs);
   m_locationRefine.start();
   m_locationRetryDelayMs = std::min(m_locationRetryDelayMs * 2, kLocationMaxRetryMs);
-  m_locationService->Start();
+  m_locationService->Restart(kGuidanceIntervalMs);
 }
 
 void MapItem::PreferSatelliteLocation()
 {
   m_locationRefine.stop();
-  if (!m_locationService || m_locationUnavailable || (!m_locationLost && !m_planningRequest.isActive()))
+  if (m_locationUnavailable || (!m_locationLost && !m_planningRequest.isActive()))
     return;
-  // GeoClue can satisfy an unrestricted request with a coarse provider. Upgrade the same subscription.
-  if (m_locationService->PreferSatellite())
-  {
-    LOG(LINFO, ("Requested satellite positioning"));
-    if (m_locationRetry.remainingTime() > kLocationErrorRetryMs)
-      m_locationRetry.start(std::max(kSatelliteColdStartMs, m_locationRetry.remainingTime()));
-  }
+  m_locationService->PreferSatellite();
 }
 
-void MapItem::StopLocationService()
+void MapItem::OnSatelliteRequested()
 {
-  if (auto * service = m_locationService.release())
-  {
-    service->Stop();
-    // Route and recording callbacks can stop the provider while it is emitting a Qt signal.
-    service->deleteLater();
-  }
+  if (!m_locationActive || m_locationUnavailable || (!m_locationLost && !m_planningRequest.isActive()))
+    return;
+  LOG(LINFO, ("Requested satellite positioning"));
+  if (m_locationRetry.remainingTime() > kLocationErrorRetryMs)
+    m_locationRetry.start(std::max(kSatelliteColdStartMs, m_locationRetry.remainingTime()));
 }
 
 void MapItem::InvalidateLocation()
@@ -684,7 +675,7 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
   SetLocationUnavailable(false);
   m_locateDeadlineMs = 0;
   m_locationRefine.stop();
-  if (!m_preciseLocation && m_locationService)
+  if (!m_preciseLocation)
     m_locationService->SetInterval(kMapIntervalMs);
   m_locationRetryDelayMs = kLocationRetryMs;
   m_locationRetry.start(kLocationRetryMs);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4-13
+
+- Keep the map responsive while GeoClue starts, reconnects, changes positioning methods or releases its client.
+- Discard fixes and errors from an ended or replaced positioning session.
+
 ## 0.5.4-12
 
 - Keep location active when the locate button is pressed while waiting. Request satellite positioning if the first provider delivers no usable fix.

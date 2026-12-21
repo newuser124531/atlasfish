@@ -12,7 +12,7 @@ for filename, signatures in (
                       'void MapItem::UpdateLocationService()',
                       'void MapItem::ReconnectLocation()',
                       'void MapItem::PreferSatelliteLocation()',
-                      'void MapItem::StopLocationService()',
+                      'void MapItem::OnSatelliteRequested()',
                       'void MapItem::InvalidateLocation()', 'void MapItem::OnLocationError(',
                       'void MapItem::SetLocationUnavailable(',
                       'void MapItem::OnLocationUpdated(', 'void MapItem::CenterOnApproximateLocation()')),

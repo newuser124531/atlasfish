@@ -2,6 +2,7 @@
 
 ## Driving guidance on Sailfish OS
 
+- Close AtlasFish completely and reopen it with location enabled. Pan the map and open Settings immediately, then repeat when system location is temporarily unavailable. The map and settings should respond while AtlasFish waits for a fix.
 - Set a short driving route with several manoeuvres. Open **Route overview** before starting and again during guidance. Check the ordered instructions, roundabout exits, next-turn highlight and **Show on map**.
 - While parked or as a passenger, check street names and exit numbers in both light and dark themes. During guidance, leave the phone untouched past its usual blanking timeout, then go to Home and return. Check that guidance continues.
 - Start driving guidance, close AtlasFish from the app overview, and reopen it. Leave the location button untouched. Check that a live location appears and guidance to the saved destination resumes. Repeat outdoors after reopening with poor reception and waiting for the fix to return.
@@ -14,8 +15,9 @@
 - Switch between light and dark Ambiences with different highlight colours. Check map controls, street names, the next turn, arrival time and Settings in portrait and landscape.
 - On an upgrade from separate folders, select a common folder in **Settings → Storage** and restart. In airplane mode, open a downloaded map, play a downloaded voice and open an offline timetable. Move the same files to microSD and back to phone storage. With the card removed, check that a move is refused and restart with the card reinserted to recover access.
 
-Location has a single owner in `MapItem`. `QtLocationService` adapts Qt Positioning
-fixes, and `location_policy.hpp` defines the limits for accepting them. Map browsing
+Location has a single controller in `MapItem`. A Qt worker owns the provider and delivers
+fixes to the map after checking that the requesting session is still active.
+`location_policy.hpp` defines the limits for accepting fixes. Map browsing
 requests a lower update frequency after acquiring a fix. Guidance, recovery and
 recording request one-second updates where supported. If the combined provider
 does not deliver a usable fix, the same Qt subscription requests satellite

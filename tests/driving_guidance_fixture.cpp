@@ -185,19 +185,23 @@ struct Timer
   void stop() { remaining = -1; }
 };
 
-struct MapItem;
-
-struct QtLocationService
+struct SailfishLocationService
 {
-  QtLocationService(MapItem & item, char const *);
-  int starts = 0;
+  unsigned & connections;
   int interval = 0;
+  bool active = false;
   bool satellites = false;
-  bool PreferSatellite() { return !std::exchange(satellites, true); }
+  bool IsActive() const { return active; }
+  void PreferSatellite() { satellites = true; }
   void SetInterval(int milliseconds) { interval = milliseconds; }
-  void Start() { ++starts; }
-  void Stop() {}
-  void deleteLater() { delete this; }
+  void Restart(int milliseconds)
+  {
+    ++connections;
+    interval = milliseconds;
+    active = true;
+    satellites = false;
+  }
+  void Stop() { active = false; }
 };
 
 struct Compass
@@ -256,14 +260,15 @@ struct MapItem
   Timer m_locationRefine;
   Timer m_locationExpiry;
   Timer m_planningRequest;
-  std::unique_ptr<QtLocationService> m_locationService;
+  unsigned connections = 0;
+  SailfishLocationService locationService{connections};
+  SailfishLocationService * m_locationService = &locationService;
   Compass compass;
   Compass * m_compass = &compass;
   QVariantMap m_transitPosition;
   QVariantMap m_planningPosition;
   std::optional<location::GpsInfo> m_unmeasuredLocation;
   QVariantMap m_positionInfo;
-  unsigned connections = 0;
   unsigned liveFixes = 0;
   location::GpsInfo lastFix;
   bool simulatingLocation() const { return false; }
@@ -279,7 +284,7 @@ struct MapItem
   void UpdateLocationService();
   void ReconnectLocation();
   void PreferSatelliteLocation();
-  void StopLocationService();
+  void OnSatelliteRequested();
   void InvalidateLocation();
   void SetLocationUnavailable(bool unavailable);
   void CenterOnApproximateLocation();
@@ -295,8 +300,6 @@ struct MapItem
     m_framework.fixed = true;
   }
 };
-
-QtLocationService::QtLocationService(MapItem & item, char const *) { ++item.connections; }
 
 @PRODUCTION_METHODS@
 
@@ -354,7 +357,7 @@ int main()
   assert(!map.m_locationActive && !map.m_locationRetry.isActive());
   map.m_contextFactory = true;
   map.UpdateLocationService();
-  assert(map.m_locationActive && map.connections == 1 && map.m_locationService->starts == 1);
+  assert(map.m_locationActive && map.connections == 1 && map.m_locationService->IsActive());
   assert(map.m_locationService->interval == kGuidanceIntervalMs);
   map.OnLocationError(location::EGPSIsOff);
   assert(map.m_locationUnavailable && map.m_locationRetry.remainingTime() == kLocationErrorRetryMs);
@@ -470,6 +473,8 @@ int main()
   assert(acquisition.m_framework.approximateCenters == 1 && acquisition.liveFixes == 0 && acquisition.m_locationLost);
   acquisition.PreferSatelliteLocation();
   assert(acquisition.connections == 1 && acquisition.m_locationService->satellites);
+  assert(acquisition.m_locationRetry.remainingTime() == acquisition.kLocationRetryMs);
+  acquisition.OnSatelliteRequested();
   assert(acquisition.m_locationRetry.remainingTime() == kSatelliteColdStartMs);
   acquisition.switchMyPositionMode();
   assert(acquisition.connections == 1 && acquisition.m_framework.modeSwitches == 0);

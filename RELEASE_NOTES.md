@@ -1,4 +1,7 @@
-# AtlasFish 0.5.4-12
+# AtlasFish 0.5.4-13
+
+Location startup and satellite requests run outside the interface thread.
+The map stays interactive while Sailfish's location service is slow to respond.
 
 Tapping **My position** while AtlasFish is searching keeps the request active.
 AtlasFish asks for satellite positioning when the system's first provider supplies

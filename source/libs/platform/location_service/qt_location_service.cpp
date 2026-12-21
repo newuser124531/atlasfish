@@ -59,9 +59,9 @@ QtLocationService::QtLocationService(location::LocationObserver & observer, std:
   : LocationService(observer)
 {
 #if defined(OMIM_OS_SAILFISH)
-  m_positionSource = QGeoPositionInfoSource::createDefaultSource(this);
+  m_positionSource = QGeoPositionInfoSource::createSource(QString::fromStdString(sourceName), this);
   if (!m_positionSource)
-    m_positionSource = QGeoPositionInfoSource::createSource(QString::fromStdString(sourceName), this);
+    m_positionSource = QGeoPositionInfoSource::createDefaultSource(this);
 #elif QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
   QVariantMap params;
   params["desktopId"] = "app.comaps.comaps";

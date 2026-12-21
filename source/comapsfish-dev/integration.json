@@ -7,7 +7,7 @@
     "native_port_commit": "cf7624006685c2c9bd6c94937939e7267a477c10",
     "target": "SailfishOS-5.1.0.11-aarch64",
     "application_version": "0.5.4",
-    "source_status": "0.5.4-12 location acquisition and recovery; device validation recorded separately"
+    "source_status": "0.5.4-13 location provider runs outside the interface thread; device validation recorded separately"
   },
   "files": [
     {
@@ -253,6 +253,14 @@
     {
       "file": "voice_player.cpp",
       "method": "application module"
+    },
+    {
+      "file": "location_worker.cpp",
+      "method": "application module"
+    },
+    {
+      "file": "location_worker.hpp",
+      "method": "application module"
     }
   ],
   "conflicts": [],
@@ -264,8 +272,8 @@
     "sailfish/icons/172x172/comapsfish.png": "642294bf5db5fc446c33519a3e33a1a46f12d539ff0d3e1ae19c67943de7d888",
     "sailfish/icons/86x86/comapsfish.png": "69529e592c55931e859133c1322188b67b46f02a3da808f1f12dae6cfc645a68",
     "sailfish/icons/branding/comapsfish.png": "7af28c3049ebb0cbe7ee6847a2a34dc8f17c256288da5b0eb6d7249d0d8cd618",
-    "sailfish/map_item.cpp": "cfe9eb54b845957816b520bd5ee62c93588932954a77723898aaf7acb3fabe34",
-    "sailfish/map_item.hpp": "2d655435857e8c6793f5300bd02eb390d7a903aa498287139a27fa84eca36229",
+    "sailfish/map_item.cpp": "caf361e4b5ba2efca36431e63e6cefe0ce80516635c6f0f8f10c5c51ea29abcd",
+    "sailfish/map_item.hpp": "abdc8a310c3b200bf65202862d63d4cb0967964e403d38cf75b24e6504b69e2c",
     "sailfish/neural_voice.hpp": "fd61afe8cffd9974c092a44fc8786adf757506c8444fecd9edd28bc86be12a68",
     "sailfish/osm_account.cpp": "a145f8b674ef88ae7bd72d5853ee6c61d772c8dac30e111f405224e75c29a136",
     "sailfish/osm_account.hpp": "c700417fb0c049353d9a39df381654cc3bb878473df1df3aec43a9ef1156613a",
@@ -320,7 +328,7 @@
     "sailfish/transit_planner.hpp": "e0d5f0420b067cf84b55536d1b1ac59ffcd8435a66cf7f00dfeb8f0901607f4e",
     "sailfish/voice_player.cpp": "16f4cb9c5e3c6811c7809f90a20e6d0139beb5c895b6da43fa8c38a1ca5a9038",
     "sailfish/route_order.hpp": "a179d8da537ea59745492df7d81e96f0a242ec0e36f9f5d9f02a3befaa355cf8",
-    "sailfish/CMakeLists.txt": "b79518f903029aa1b0ed751155fc1d404d164393b680fc556582c9eafc2e97ab",
+    "sailfish/CMakeLists.txt": "6b4f2c323e32ca6505a641cbf21f2f27303e0852e2b3c53a61b58f01215b82e8",
     "sailfish/app.cpp": "28bf9b9ba307c85e5e9ba8dad79ed09a3b31301c7bdb9ae9e9059d1c52b48810",
     "sailfish/comaps.desktop.in": "b623dd50f8d50d3065ccf360bdd6514e21c0dceb79a67c623275653b218645b3",
     "sailfish/url_handler.cpp": "b23ad53e1c4021ad6607305cd080571fecc448077a5066c898c85b2e5cc54b5c",
@@ -643,19 +651,21 @@
     "sailfish/icons/108x108/atlasfish.png": "cae732c03761eef0e7649396e912e65a0a66f4d528970b0f917e89cc7d1cb0c5",
     "sailfish/icons/128x128/atlasfish.png": "3d73feff2d24a846f09396180cc30da112b9aeac387a2a86de0bb704bfdb0f98",
     "sailfish/icons/172x172/atlasfish.png": "52495a4c6f1a8e8b189ac8d400e35bcab68bbf73da2d611e8c832170e400f42a",
-    "atlasfish-dev/atlasfish.spec": "281b9d229729537d812767ed86ad9bd88a83159a8bd4e2012087aa649ea041e1",
+    "atlasfish-dev/atlasfish.spec": "15e5cfebaaaad5621e9d90d390940cecc342008321e22d17d32edf68b5d118d0",
     "atlasfish-dev/dependency-pins.json": "e2fdc99f160c65f4d6246fdbfe63474183b373921dc3af185b3b68fd4f44469b",
     "sailfish/countries_model.cpp": "87567ea341f64189f9607cc43c5c7848f7b1b03029d48110d078250ca47a9804",
     "sailfish/countries_model.hpp": "b9d5f6f3d3207c2ab221a097bf6d4c60793ee22581bf9700ab44608cf6a2b450",
     "private.h": "08e63202a15840a5302ef36b0a2f509139f36840e61e7594ad6835e8051cfbf7",
     "sailfish/data/types_strings.txt": "fdbcdbd3062b896360f0ff4596b2799323dde40e2eceb306ae41b38b41d5ec76",
     "sailfish/qml/pages/DrivingOverviewPage.qml": "8a23e71f924e2e218f9518236c155e64bb34f50ca19ab38ff144e703edcd3800",
-    "libs/platform/location_service/qt_location_service.cpp": "70ada16367aa5f760e9dccafd3f9bea4013541df178c7fb501a520a4c755187b",
+    "libs/platform/location_service/qt_location_service.cpp": "58033f575fd6368e99e1fd0ff58b7fb61f7ae2660f14b79242d517508ddf8960",
     "sailfish/maps_storage.hpp": "cc7b93aa607df9da88af5245e5a0adfef7816268853eeabb2d7270c91e1421d6",
     "sailfish/offline_storage.cpp": "86adeb50836d0a44bbe9f31c65bb76eb5b896097943637130b8ca112e84c3e7b",
     "sailfish/offline_storage.hpp": "6a7b88beeadf1e91f4889ad16cad22078be85969b6503086bc49489de9663b0c",
     "libs/platform/location_service/qt_location_service.hpp": "559d703f2bd44dc9a981d0de3e021e9cdb45059119395ac99f3ff6fb73cf7758",
-    "sailfish/location_policy.hpp": "45996cc1f49f93ba87f20e1b24fadfbcb44dfd9d6ae1e23d731fa3501c429d72"
+    "sailfish/location_policy.hpp": "45996cc1f49f93ba87f20e1b24fadfbcb44dfd9d6ae1e23d731fa3501c429d72",
+    "sailfish/location_worker.cpp": "a654e67586d7e9619d7beb48b3b4e4b82dfe98c85ae94e5c34a8b7260de45ed9",
+    "sailfish/location_worker.hpp": "035240d2404a39ee75b30929c1bbb1921fd0326989f8a3d5f7e176c310e24e16"
   },
   "native_validation": "not run",
   "upgrade": {

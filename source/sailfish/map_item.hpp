@@ -25,13 +25,13 @@
 
 class Framework;
 class QCompass;
-class QtLocationService;
 class ScreenBase;
 
 namespace sailfish
 {
 class PlacePage;
 class Routing;
+class SailfishLocationService;
 
 // Hosts the drape engine inside Qt Quick. Drape renders into offscreen framebuffers in
 // contexts shared through QOpenGLContext::globalShareContext(); the item shows the last
@@ -239,7 +239,7 @@ private:
   void UpdateLocationService();
   void ReconnectLocation();
   void PreferSatelliteLocation();
-  void StopLocationService();
+  void OnSatelliteRequested();
   void InvalidateLocation();
   void SetLocationUnavailable(bool unavailable);
   void CenterOnApproximateLocation();
@@ -263,7 +263,7 @@ private:
   Framework & m_framework;
   std::unique_ptr<qt::common::QtOGLContextFactory> m_contextFactory;
   std::unique_ptr<gui::Skin> m_skin;
-  std::unique_ptr<QtLocationService> m_locationService;
+  std::unique_ptr<SailfishLocationService> m_locationService;
   std::unique_ptr<PlacePage> m_placePage;
   std::unique_ptr<Routing> m_routing;
   bool m_choosingPosition = false;
