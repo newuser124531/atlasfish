@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 #include "sailfish/location_policy.hpp"
+#include "sailfish/area_guidance.hpp"
 namespace positioning = sailfish::positioning;
 #define emit
 using std::size_t;
@@ -203,6 +204,8 @@ struct Routing {
   unsigned cancelled = 0, live = 0;
   void cancelGuidance() { ++cancelled; m_lastGuidance.clear(); }
   void SuspendGuidance();
+  void UpdateAreaGuidance() {}
+  sailfish::area::Tracker m_areaTracker;
   void ShowPlannedNavigation();
   QVariantMap MakeNavigation(routing::FollowingInfo const &, double) {
     return {{"turnIcon", "straight"}, {"arrival", "12:00"}, {"speed", 30.0}, {"distanceToDrivingStep", "20 m"}};

@@ -137,7 +137,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignHCenter
                     textFormat: Text.PlainText
-                    text: panel.measurement(navigation.distanceLeftValue, navigation.distanceLeftUnits)
+                    text: navigation.areaRemaining || panel.measurement(navigation.distanceLeftValue, navigation.distanceLeftUnits)
                     color: SailNavStyle.contrastInk(panel.surfaceColor)
                     font.pixelSize: SailNavStyle.bodySize()
                     fontSizeMode: Text.HorizontalFit

@@ -11,7 +11,12 @@ CoverBackground {
     property Item mapPage
     readonly property QtObject map: mapPage ? mapPage.mapItem : null
     readonly property QtObject routing: map ? map.routing : null
-    readonly property bool turnReady: !!map && !map.locationLost && map.transitPosition.accuracy <= 100
+    readonly property bool turnReady: !!map && !map.locationLost && !routing.navigation.planned
+                                      && map.transitPosition.accuracy <= 100
+    readonly property var areaStep: routing && routing.navigation.planned && !map.locationUnavailable
+        ? routing.drivingSteps[routing.navigation.areaStep !== undefined
+                               ? routing.navigation.areaStep : Math.max(0, routing.nextDrivingStep)] || ({})
+        : ({})
     readonly property var navigation: routing && turnReady ? routing.navigation : ({})
     readonly property var position: map ? map.positionInfo : ({})
     readonly property string mode: !map ? "idle"
@@ -121,7 +126,8 @@ CoverBackground {
             visible: text !== ""
             text: {
                 switch (cover.mode) {
-                case "navigation": return navigation.street || ""
+                case "navigation": return areaStep.destination ? appInfo.localized("destination")
+                        : areaStep.instruction || areaStep.street || navigation.street || ""
                 case "recording": return map.recordingSummary
                 case "download": return downloads.downloadingName
                 case "route":

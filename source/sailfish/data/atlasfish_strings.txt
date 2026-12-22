@@ -8299,3 +8299,19 @@
     es = Resultados de búsqueda
     fr = Résultats de recherche
     pt = Resultados da pesquisa
+
+  [cmf_repeat_turn]
+    en = Repeat direction
+    es = Repetir indicación
+    pt = Repetir indicação
+    ca = Repeteix la indicació
+    fr = Répéter la consigne
+    de = Anweisung wiederholen
+
+  [cmf_review_turn]
+    en = Select a step to review it. The route stays unchanged.
+    es = Selecciona un paso para revisarlo sin cambiar la ruta.
+    pt = Selecione uma indicação para a rever sem alterar o percurso.
+    ca = Tria un pas per revisar-lo sense canviar la ruta.
+    fr = Sélectionnez une étape pour la revoir sans modifier l’itinéraire.
+    de = Wähle eine Anweisung zum Überprüfen. Die Route bleibt unverändert.

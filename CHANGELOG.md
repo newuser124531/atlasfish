@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.4-28
+
+- Read the first planned direction aloud when starting with an approximate position and voice enabled.
+- Use fresh network observations with up to 350 m reported uncertainty for approximate directions on unambiguous stretches of the route.
+- Allow review and replay of steps while precise positioning is unavailable. Browsing leaves automatic progress unchanged.
+- Keep arrival, road matching, rerouting and recording on the precise location path.
+
 ## 0.5.4-27
 
 - Start a journey from an estimate less than five minutes old with reported uncertainty of 350 m or better.

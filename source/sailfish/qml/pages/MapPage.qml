@@ -622,7 +622,7 @@ Page {
                          : map.transitPosition.accuracy > 100 ? appInfo.localized("cmf_location_approximate_label")
                          : navigation.planned ? appInfo.localized("cmf_ui_83") : ""
         plannedSteps: map.routing.drivingSteps
-        plannedIndex: map.routing.nextDrivingStep
+        routing: map.routing
         landscape: page.isLandscape
     }
 

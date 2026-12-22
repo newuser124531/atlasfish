@@ -21,7 +21,9 @@ Location availability and accuracy depend on Sailfish OS and the device. Without
 a usable position, choose a route origin manually. Existing manual endpoints
 remain editable when a position becomes available. The planned steps shown
 during acquisition use the estimated start. They can change when a fresh
-position arrives. A network estimate cannot establish satellite reception.
+position arrives. Approximate directions may lag several turns near closely
+spaced streets or parallel sections. Repeated estimates alone cannot
+establish movement or satellite reception.
 
 ## Languages and voices
 

@@ -41,11 +41,12 @@
 
 - Close AtlasFish completely and reopen it with location enabled. Pan the map and open Settings immediately, then repeat when system location is temporarily unavailable. The map and settings should respond while AtlasFish waits for a fix.
 - With a 241 m estimate aged 48–70 seconds and no live fix, select a destination and a mode from **My position**. Tap **Start journey**. Check for the route, planned manoeuvres, **Route overview** and **Stop** immediately. Check portrait and landscape in Drive, Walk and Cycle. The speed and arrival clock should be blank or show a dash.
-- Replay the same timestamp for five minutes. Confirm no step advances, no directions play and no track points are added. A new journey must wait once that estimate expires. Repeat with a 351 m estimate and with permission revoked.
+- With voice enabled, check that the first direction plays once as a preview. Use Back, Repeat and Next in the banner, then select an instruction in **Route overview**. Mute and repeat. Check that the selected step stays independent of route progress.
+- Replay the same timestamp for five minutes. Confirm no automatic step changes, repeated announcements or track points. A new journey must wait once that estimate expires. Repeat with a 351 m estimate and with permission revoked.
 - Supply a fresh 9 m position. Check that guidance switches on automatically with the chosen route options and stops. Repeat with loss of precision during the rebuild, with **Stop** during the rebuild, and with the app in the background. A cancelled journey must stay closed.
 - During live guidance allow the fix to expire. Confirm the last confirmed step stays visible, voice pauses, then a new precise observation restarts live updates.
 - Begin a route before a position arrives. Verify that **Try again** refreshes the request and **Choose on map** accepts a fixed origin. A missing fix alone must never trigger the message about enabling location services.
-- With a fresh reading of 241 m uncertainty, start a journey. Check the accuracy circle and route overview. Verify that turn prompts, automatic route progress and track recording wait for a fix of 100 m or better. Confirm that the first precise reading rebuilds the route once and enables guidance with no further tap.
+- With fresh readings of 241 m uncertainty, verify the approximate distance updates on an unambiguous stretch. Pass a turn and check for the next instruction once two readings show forward movement beyond the uncertainty area. Repeat at a junction, near a return leg and with stationary data. Ambiguous readings must hold the current instruction. Confirm that no automatic arrival, reroute or track point is generated. The first precise reading should rebuild once and enable normal guidance without another tap.
 - Set a short driving route with several manoeuvres. Open **Route overview** before starting and again during guidance. Check the ordered instructions, roundabout exits, next-turn highlight and **Show on map**.
 - While parked or as a passenger, check street names and exit numbers in both light and dark themes. During guidance, leave the phone untouched past its usual blanking timeout, then go to Home and return. Check that guidance continues.
 - Start driving guidance, close AtlasFish from the app overview, and reopen it. Leave the location button untouched. Check that a live location appears and guidance to the saved destination resumes. Repeat outdoors after reopening with poor reception and waiting for the fix to return.
@@ -88,8 +89,11 @@ with up to 10 km reported uncertainty. **My position** can centre on the preview
 The map can follow a local position within 350 m for up to 30 seconds.
 During a route this limit is 20 seconds. A cached estimate within 350 m
 and less than five minutes old can also start a journey with planned steps.
-Route matching, automatic turn prompts and recording need a reading less
-than 20 seconds old with reported accuracy of 100 m or better. Planning can
+Approximate updates require fresh observations with reported accuracy of
+350 m or better and an unambiguous part of the planned route. Run
+`python3 tests/test_area_guidance.py` for the network and voice scenarios.
+Native route matching, arrival and recording need a reading less than
+20 seconds old with reported accuracy of 100 m or better. Planning can
 also use a position within 1.5 km up to five minutes old. Expiry and provider recovery use separate timers
 so a provider supplying only coarse fixes cannot keep old guidance active.
 

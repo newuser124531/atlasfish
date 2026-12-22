@@ -7,8 +7,8 @@ namespace sailfish::positioning
 inline constexpr int kClockSkewMs = 5000;
 inline constexpr int kMapAgeMs = 30000;
 inline constexpr int kGuidanceAgeMs = 20000;
-// A local network reading can follow the map and start a journey. It
-// cannot advance turns or record a track until street-level fixes arrive.
+// Network readings can support approximate turn guidance. Only a precise
+// fix may enter the native road matcher or the track recorder.
 inline constexpr int kMapAccuracyM = 350;
 inline constexpr int kGuidanceAccuracyM = 100;
 inline constexpr int kPlanningAccuracyM = 1500;

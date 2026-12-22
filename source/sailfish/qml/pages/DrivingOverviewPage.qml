@@ -6,6 +6,11 @@ Page {
     id: page
     property QtObject routing
     signal showOnMap()
+    readonly property var nav: routing ? routing.navigation : ({})
+    readonly property bool approximate: !!routing && routing.navigating && !!nav.planned
+    readonly property int currentStep: nav.reviewStep !== undefined ? nav.reviewStep
+                                       : nav.areaStep !== undefined ? nav.areaStep
+                                       : routing ? routing.nextDrivingStep : -1
     readonly property bool dark: Theme.colorScheme === Theme.LightOnDark
     allowedOrientations: Orientation.All
 
@@ -18,8 +23,8 @@ Page {
         Label {
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * x
-            visible: page.routing.navigating && !!page.routing.navigation.planned
-            text: appInfo.localized("cmf_ui_83")
+            visible: page.approximate
+            text: appInfo.localized("cmf_review_turn")
             font.pixelSize: Style.detailSize()
             color: Style.muted(page.dark)
             wrapMode: Text.Wrap
@@ -43,7 +48,15 @@ Page {
         currentIndex: -1
 
         delegate: Item {
-            readonly property bool nextStep: page.routing.navigating && index === page.routing.nextDrivingStep
+            readonly property bool nextStep: page.routing.navigating && index === page.currentStep
+            Accessible.role: page.approximate ? Accessible.Button : Accessible.StaticText
+            Accessible.name: instructionsText.text
+            Accessible.onPressAction: if (page.approximate) page.routing.reviewTurn(index)
+            MouseArea {
+                anchors.fill: parent
+                enabled: page.approximate
+                onClicked: page.routing.reviewTurn(index)
+            }
             width: steps.width
             height: Math.max(Theme.itemSizeMedium, instructions.height + 2 * Theme.paddingSmall)
 
@@ -87,7 +100,9 @@ Page {
 
                 Label {
                     width: parent.width
-                    text: modelData.instruction || modelData.street
+                    id: instructionsText
+                    text: page.approximate && modelData.destination ? appInfo.localized("destination")
+                          : modelData.instruction || modelData.street
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
                     color: Style.ink(page.dark)
@@ -96,8 +111,9 @@ Page {
                 }
                 Label {
                     width: parent.width
-                    text: nextStep && page.routing.navigation.distanceToDrivingStep
-                          ? page.routing.navigation.distanceToDrivingStep : modelData.distance
+                    text: nextStep && page.nav.reviewStep === undefined
+                          ? page.nav.areaDistance || page.nav.distanceToDrivingStep || modelData.distance
+                          : modelData.distance
                     color: Style.muted(page.dark)
                     font.pixelSize: Style.detailSize()
                 }
@@ -107,7 +123,7 @@ Page {
     }
 
     onStatusChanged: {
-        if (status === PageStatus.Active && routing.nextDrivingStep >= 0 && routing.nextDrivingStep < steps.count)
-            steps.positionViewAtIndex(routing.nextDrivingStep, ListView.Beginning)
+        if (status === PageStatus.Active && currentStep >= 0 && currentStep < steps.count)
+            steps.positionViewAtIndex(currentStep, ListView.Beginning)
     }
 }

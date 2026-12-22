@@ -937,6 +937,7 @@ void Routing::LeaveNavigation()
 {
   m_navigating = false;
   m_aligning = false;
+  m_areaTracker = {};
   m_startedFromArea = false;
   settings::Set(kDrivingRecoveryTime, int64_t{0});
   m_navigation.clear();
@@ -1085,6 +1086,8 @@ void Routing::setVoiceEnabled(bool enabled)
   else
     m_neuralVoice->Reset();
   UpdateVoiceLocale();
+  if (enabled && m_navigating && m_navigation.value("planned").toBool())
+    repeatGuidance();
 }
 
 QString Routing::voiceLanguage() const
@@ -1362,6 +1365,7 @@ void Routing::FinishAreaStart()
     ShowPlannedNavigation();
     return;
   }
+  cancelGuidance();
   m_startedFromArea = false;
   m_framework.GetRoutingManager().FollowRoute();
   UpdateVoiceLocale();
@@ -1378,6 +1382,9 @@ void Routing::SuspendGuidance()
   m_navigation.remove("speed");
   m_navigation.remove("arrival");
   m_navigation.remove("distanceToDrivingStep");
+  m_navigation.remove("areaDistance");
+  m_navigation.remove("areaRemaining");
+  m_areaTracker = {};
   m_navigation["planned"] = true;
   emit navigationChanged();
 }
@@ -1394,9 +1401,16 @@ void Routing::UpdateNavigation(double speedMps)
     return;
   UpdateDarkOutside();
   if (!HasStreetPosition())
+  {
     ShowPlannedNavigation();
+    UpdateAreaGuidance();
+  }
   else if (!RefreshAreaStart() && !m_startedFromArea)
+  {
+    if (m_navigation.value("planned").toBool())
+      cancelGuidance();
     UpdateLiveNavigation(speedMps);
+  }
 }
 
 void Routing::ShowPlannedNavigation()
@@ -1414,6 +1428,128 @@ void Routing::ShowPlannedNavigation()
   }
   if (!m_navigation.value("planned").toBool())
     SuspendGuidance();
+}
+
+int Routing::AreaStep() const
+{
+  return m_navigation.value("areaStep", std::max(0, m_nextDrivingStep)).toInt();
+}
+
+void Routing::UpdateAreaGuidance()
+{
+  if (m_drivingSteps.isEmpty() || m_building || m_aligning)
+    return;
+  auto const fix = m_routeOrigin();
+  auto const stamp = fix.value("received").toDouble();
+  auto const accuracy = fix.value("accuracy").toDouble();
+  auto const now = QDateTime::currentMSecsSinceEpoch();
+  if (!positioning::CanStartFromEstimate(stamp, accuracy, now))
+    return;
+
+  // Speak the initial instruction once, even when the network supplied
+  // only a cached start. The announced prefix distinguishes a route preview.
+  if (m_startedFromArea && !m_navigation.contains("areaStep"))
+  {
+    m_navigation["areaStep"] = 0;
+    SpeakAreaStep(0, false);
+    emit navigationChanged();
+  }
+  if (!m_guidancePositionReady() || fix.value("planningOnly").toBool() ||
+      !positioning::Fresh(stamp, now, positioning::kGuidanceAgeMs) ||
+      accuracy <= positioning::kGuidanceAccuracyM)
+    return;
+
+  auto const & manager = m_framework.GetRoutingManager();
+  if (!manager.IsRouteValid())
+    return;
+  auto const & path = manager.GetRoutePolyline();
+  if (!path.IsValid())
+    return;
+  auto const lat = fix.value("lat").toDouble();
+  auto const centre = mercator::FromLatLon(lat, fix.value("lon").toDouble());
+  double const scale = mercator::Bounds::kMetersInDegree * std::cos(lat * 0.017453292519943295);
+  auto const match = area::Locate(path.GetPolyline().GetPoints(), path.GetSegDistanceMeters(),
+                                  m_drivingStepEnds, centre, scale, accuracy);
+  int const current = AreaStep();
+  double const maxSpeed = routerType() == Pedestrian ? 4.0 : routerType() == Bicycle ? 25.0 : 70.0;
+  bool const moving = m_areaTracker.Observe(match, stamp, now, accuracy, current, maxSpeed);
+  if (!match || match->step < current || (match->step != current && !moving))
+  {
+    m_navigation.remove("areaRemaining");
+    if (m_navigation.remove("areaDistance"))
+      emit navigationChanged();
+    return;
+  }
+
+  // This cursor is independent of route matching, stop completion and recording.
+  // Never claim arrival, give a last-second command or infer a new road here.
+  if (match->step > current)
+  {
+    m_navigation["areaStep"] = match->step;
+    m_navigation.remove("reviewStep");
+    SpeakAreaStep(match->step, true);
+  }
+  auto const estimate = [](double distance)
+  {
+    auto const rounded = std::max(100.0, std::round(distance / 100.0) * 100.0);
+    return QStringLiteral("≈ ") + ToQString(platform::Distance::CreateFormatted(rounded).ToString());
+  };
+  m_navigation["areaDistance"] = estimate(match->remaining);
+  m_navigation["areaRemaining"] = estimate(path.GetSegDistanceMeters().back() - match->along);
+  emit navigationChanged();
+}
+
+void Routing::SpeakAreaStep(int index, bool moving)
+{
+  if (!m_navigating || m_aligning || !m_navigation.value("planned").toBool() ||
+      index < 0 || index >= m_drivingSteps.size() || !voiceEnabled() || !roadVoiceAvailable())
+    return;
+  auto const row = m_drivingSteps.at(index).toMap();
+  auto const language = voiceLanguage();
+  QString prompt;
+  if (row.value("destination").toBool())
+  {
+    // The engine's final text says that the user has arrived.
+    prompt = voiceText(QStringLiteral("cmf_to_placeholder"), {});
+    if (prompt.isEmpty()) prompt = Localized("destination");
+  }
+  else if (language == m_stepLocale)
+  {
+    prompt = row.value("instruction").toString();
+  }
+  else
+  {
+    // The voice and interface can use different languages. Translate once per route.
+    if (language != m_spokenStepLocale)
+    {
+      m_spokenSteps.clear();
+      auto const steps = m_framework.GetRoutingManager().GetRouteTurnsForDisplay(language.toStdString());
+      for (auto const & step : steps)
+        m_spokenSteps.append(ToQString(step.m_textualInstruction));
+      m_spokenStepLocale = language;
+    }
+    prompt = m_spokenSteps.value(index);
+  }
+  if (prompt.isEmpty()) prompt = row.value("street").toString();
+  if (prompt.isEmpty()) return;
+  QString prefix;
+  if (moving) prefix = voiceText(QStringLiteral("cmf_location_approximate_label"), {});
+  if (prefix.isEmpty()) prefix = voiceText(QStringLiteral("cmf_driving_overview"), {});
+  if (prefix.isEmpty()) prefix = Localized("cmf_driving_overview");
+  SpeakGuidance({prefix + QStringLiteral(". ") + prompt});
+}
+
+void Routing::reviewTurn(int index)
+{
+  if (!m_navigating || m_aligning || !m_navigation.value("planned").toBool() ||
+      index < 0 || index >= m_drivingSteps.size())
+    return;
+  if (index == AreaStep())
+    m_navigation.remove("reviewStep");
+  else
+    m_navigation["reviewStep"] = index;
+  emit navigationChanged();
+  SpeakAreaStep(index, false);
 }
 
 void Routing::UpdateLiveNavigation(double speedMps)
@@ -1730,7 +1866,13 @@ bool Routing::routeToSavedPlace(int type, QVariantMap const & point)
 
 void Routing::repeatGuidance()
 {
-  if (!m_startedFromArea && HasStreetPosition() && voiceEnabled() && !m_lastGuidance.isEmpty()) SpeakGuidance(m_lastGuidance);
+  if (m_navigating && m_navigation.value("planned").toBool())
+  {
+    SpeakAreaStep(m_navigation.value("reviewStep", AreaStep()).toInt(), false);
+    return;
+  }
+  if (voiceEnabled() && !m_lastGuidance.isEmpty() && (!m_navigating || HasStreetPosition()))
+    SpeakGuidance(m_lastGuidance);
 }
 
 void Routing::planRoute(int routerType, QVariantList const & points)
@@ -2022,6 +2164,9 @@ void Routing::ClearResult()
   m_transitSteps.clear();
   m_drivingSteps.clear();
   m_drivingStepEnds.clear();
+  m_areaTracker = {};
+  m_spokenSteps.clear();
+  m_spokenStepLocale.clear();
   m_nextDrivingStep = -1;
   m_missingMaps.clear();
   m_elevation.clear();
@@ -2387,6 +2532,7 @@ void Routing::LoadDrivingSteps()
   auto locale = AppVoiceLanguage();
   if (VoiceLanguageName(locale).isEmpty())
     locale = "en";
+  m_stepLocale = QString::fromStdString(locale);
   auto const steps = m_framework.GetRoutingManager().GetRouteTurnsForDisplay(locale);
   m_drivingStepEnds.reserve(steps.size());
   double distance = 0.0;
@@ -2394,7 +2540,10 @@ void Routing::LoadDrivingSteps()
   {
     distance += step.m_distMeters;
     m_drivingStepEnds.push_back(distance);
+    bool const destination = step.m_turn == routing::turns::CarDirection::ReachedYourDestination ||
+                             step.m_pedestrianTurn == routing::turns::PedestrianDirection::ReachedYourDestination;
     m_drivingSteps.append(QVariantMap{{"instruction", ToQString(step.m_textualInstruction)},
+                                      {"destination", destination},
                                       {"street", ToQString(step.m_toStreetName)},
                                       {"icon", routerType() == Pedestrian ? TurnIcon(step.m_pedestrianTurn)
                                                                             : TurnIcon(step.m_turn)},

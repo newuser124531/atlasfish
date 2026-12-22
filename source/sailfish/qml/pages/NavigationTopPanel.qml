@@ -10,7 +10,11 @@ Item {
     property var navigation: ({})
     property string locationStatus
     property var plannedSteps: []
-    property int plannedIndex: -1
+    property QtObject routing
+    readonly property int guidedIndex: navigation.areaStep !== undefined ? navigation.areaStep
+                                      : Math.max(0, routing ? routing.nextDrivingStep : 0)
+    readonly property bool reviewing: navigation.reviewStep !== undefined
+    readonly property int plannedIndex: reviewing ? navigation.reviewStep : guidedIndex
     property bool landscape
     readonly property real margin: Theme.paddingSmall
     readonly property real turnIconSize: landscape ? Theme.iconSizeLarge : Theme.iconSizeLarge + Theme.paddingSmall
@@ -43,20 +47,58 @@ Item {
             anchors.centerIn: parent
             width: parent.width - 2 * Theme.paddingMedium
             spacing: Theme.paddingSmall
-            Label {
+            Item {
                 width: parent.width
-                text: appInfo.localized("cmf_driving_overview") + " · " + panel.locationStatus
-                font.pixelSize: SailNavStyle.detailSize()
-                color: panel.cardTextColor
-                wrapMode: Text.WordWrap
-                textFormat: Text.PlainText
+                height: Math.max(statusText.implicitHeight, controls.visible ? controls.height : 0)
+                Label {
+                    id: statusText
+                    width: parent.width - (controls.visible ? controls.width + Theme.paddingSmall : 0)
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: (panel.reviewing || !navigation.areaDistance
+                           ? appInfo.localized("cmf_driving_overview") : navigation.areaDistance)
+                          + " · " + panel.locationStatus
+                    font.pixelSize: SailNavStyle.detailSize()
+                    color: panel.cardTextColor
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                }
+                Row {
+                    id: controls
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !!navigation.planned && panel.plannedSteps.length > 0
+                    MapButton {
+                        flat: true
+                        source: "image://theme/icon-m-back"
+                        description: appInfo.localized("back")
+                        enabled: panel.plannedIndex > 0
+                        onClicked: panel.routing.reviewTurn(panel.plannedIndex - 1)
+                    }
+                    MapButton {
+                        flat: true
+                        source: "image://theme/icon-m-speaker-on"
+                        description: appInfo.localized("cmf_repeat_turn")
+                        enabled: panel.routing && panel.routing.voiceEnabled
+                        onClicked: panel.routing.repeatGuidance()
+                    }
+                    MapButton {
+                        flat: true
+                        source: "image://theme/icon-m-forward"
+                        description: appInfo.localized("next_button")
+                        enabled: panel.plannedIndex + 1 < panel.plannedSteps.length
+                        onClicked: panel.routing.reviewTurn(panel.plannedIndex + 1)
+                    }
+                }
             }
             Repeater {
                 model: locationBanner.visible ? (panel.landscape ? 1 : 2) : 0
                 delegate: Row {
                     readonly property int stepIndex: Math.max(0, panel.plannedIndex) + index
                     readonly property var step: panel.plannedSteps[stepIndex] || ({})
-                    readonly property string instruction: step.instruction || step.street ||
+                    readonly property string instruction: step.destination ? appInfo.localized("destination")
+                        : step.instruction || step.street ||
                         (index === 0 ? (navigation.street || "") : "")
                     readonly property string arrow: step.icon ||
                         (index === 0 ? (navigation.turnIcon || "") : "")
@@ -82,7 +124,9 @@ Item {
                     Label {
                         width: Math.max(0, parent.width - Theme.iconSizeSmallPlus - parent.spacing)
                         anchors.verticalCenter: parent.verticalCenter
-                        text: parent.instruction
+                        text: (parent.stepIndex < panel.plannedSteps.length
+                               ? (parent.stepIndex + 1) + "/" + panel.plannedSteps.length + "  " : "")
+                              + parent.instruction
                         textFormat: Text.PlainText
                         font.pixelSize: index === 0 ? SailNavStyle.bodySize() : SailNavStyle.detailSize()
                         color: panel.streetTextColor

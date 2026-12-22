@@ -7,6 +7,7 @@
 
 #ifndef Q_MOC_RUN
 #include "geometry/point2d.hpp"
+#include "sailfish/area_guidance.hpp"
 #include <functional>
 #endif
 
@@ -230,6 +231,7 @@ public:
   // Replaces the route with points as {lat, lon, name}, from start to finish.
   Q_INVOKABLE bool routeToSavedPlace(int type, QVariantMap const & point);
   Q_INVOKABLE void repeatGuidance();
+  Q_INVOKABLE void reviewTurn(int index);
   Q_INVOKABLE void planRoute(int routerType, QVariantList const & points);
   // Snapshot of a two-point journey, using the current fix for My Position.
   Q_INVOKABLE QVariantList transitEndpoints() const;
@@ -353,6 +355,9 @@ private:
   bool HasStreetPosition() const;
   void FinishAreaStart();
   void ShowPlannedNavigation();
+  void UpdateAreaGuidance();
+  void SpeakAreaStep(int index, bool moving);
+  int AreaStep() const;
   void UpdateLiveNavigation(double speedMps);
   void PickPoint(RouteMarkData && point);
   void OnPointsChanged();
@@ -452,6 +457,12 @@ private:
   QVariantList m_drivingSteps;
   std::vector<double> m_drivingStepEnds;
   int m_nextDrivingStep = -1;
+#ifndef Q_MOC_RUN
+  area::Tracker m_areaTracker;
+#endif
+  QString m_stepLocale;
+  QString m_spokenStepLocale;
+  QStringList m_spokenSteps;
   QString m_errorTitle;
   QString m_errorMessage;
   QStringList m_missingMaps;
