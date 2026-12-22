@@ -50,8 +50,11 @@ QtLocationService::~QtLocationService()
 void QtLocationService::Start()
 {
   AssertWorkerThread();
+  m_started = true;
   auto const serial = ++starts;
   assert(startPermission.tryAcquire(1, 5000));
+  if (m_satellite)
+    m_observer.OnLocationError(location::EUnknown);
   m_observer.OnLocationUpdated({serial});
 }
 
@@ -61,6 +64,8 @@ void QtLocationService::SetInterval(int) { AssertWorkerThread(); }
 bool QtLocationService::PreferSatellite()
 {
   AssertWorkerThread();
+  assert(!m_started);
+  m_satellite = true;
   ++satelliteRequests;
   assert(satellitePermission.tryAcquire(1, 5000));
   return true;
@@ -72,6 +77,7 @@ int main(int argc, char ** argv)
   auto service = std::make_unique<sailfish::SailfishLocationService>();
   int delivered = 0;
   int lastSerial = 0;
+  int errors = 0;
   bool satelliteDelivered = false;
   QObject::connect(service.get(), &sailfish::SailfishLocationService::positionUpdated, &app,
                    [&](location::GpsInfo const & info) {
@@ -81,6 +87,8 @@ int main(int argc, char ** argv)
   });
   QObject::connect(service.get(), &sailfish::SailfishLocationService::satelliteRequested, &app,
                    [&] { satelliteDelivered = true; });
+  QObject::connect(service.get(), &sailfish::SailfishLocationService::errorOccurred, &app,
+                   [&](location::TLocationError) { ++errors; });
 
   service->Restart(1000);
   WaitFor([] { return starts == 1; });
@@ -98,12 +106,26 @@ int main(int argc, char ** argv)
 
   service->PreferSatellite();
   WaitFor([] { return satelliteRequests == 1; });
+  assert(destroyed == 1);
+  satellitePermission.release();
+  WaitFor([] { return starts == 3; });
+  startPermission.release();
+  WaitFor([&] { return satelliteDelivered && delivered == 2; });
+  assert(lastSerial == 3 && errors == 0 && destroyed == 1);
+
+  service->Restart(1000);
+  WaitFor([] { return starts == 4; });
+  startPermission.release();
+  WaitFor([&] { return delivered == 3; });
+  satelliteDelivered = false;
+  service->PreferSatellite();
+  WaitFor([] { return satelliteRequests == 2; });
   timerRan = false;
   QTimer::singleShot(0, [&] { timerRan = true; });
   WaitFor([&] { return timerRan; });
   service.reset();
   satellitePermission.release();
-  WaitFor([] { return destroyed == 2; });
+  WaitFor([] { return destroyed == 5; });
   QCoreApplication::processEvents();
   assert(!satelliteDelivered);
 }

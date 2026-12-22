@@ -37,6 +37,7 @@ public:
     if (generation != m_requestedGeneration)
       return;
     m_generation = generation;
+    m_interval = interval;
     m_provider->SetInterval(interval);
     if (generation == m_requestedGeneration)
       m_provider->Start();
@@ -50,13 +51,30 @@ public:
 
   void SetInterval(quint64 generation, int interval)
   {
-    if (IsCurrent(generation))
-      m_provider->SetInterval(interval);
+    if (!IsCurrent(generation))
+      return;
+    m_interval = interval;
+    m_provider->SetInterval(interval);
+    if (m_satellite)
+      m_satellite->SetInterval(interval);
   }
 
   void PreferSatellite(quint64 generation)
   {
-    if (IsCurrent(generation) && m_provider->PreferSatellite())
+    if (!IsCurrent(generation) || m_satellite)
+      return;
+
+    // Changing the preferred methods on a running GeoClue source tears down its client.
+    // Keep the combined source running so assisted fixes can arrive during a GNSS cold start.
+    auto provider = std::make_unique<QtLocationService>(m_satelliteObserver, "geoclue");
+    if (!provider->PreferSatellite() || !IsCurrent(generation))
+      return;
+    provider->SetInterval(m_interval);
+    if (!IsCurrent(generation))
+      return;
+    m_satellite = std::move(provider);
+    m_satellite->Start();
+    if (IsCurrent(generation))
       emit satelliteRequested(generation);
   }
 
@@ -72,6 +90,18 @@ signals:
   void satelliteRequested(quint64 generation);
 
 private:
+  class SatelliteObserver final : public location::LocationObserver
+  {
+  public:
+    explicit SatelliteObserver(LocationWorker & worker) : m_worker(worker) {}
+    void OnLocationUpdated(location::GpsInfo const & info) override { m_worker.OnLocationUpdated(info); }
+    // Only the main source reports availability. A GNSS-specific error leaves that source running.
+    void OnLocationError(location::TLocationError) override {}
+
+  private:
+    LocationWorker & m_worker;
+  };
+
   bool IsCurrent(quint64 generation) const
   {
     return m_provider && generation == m_generation && generation == m_requestedGeneration;
@@ -79,6 +109,9 @@ private:
 
   void ResetProvider()
   {
+    if (m_satellite)
+      m_satellite->Stop();
+    m_satellite.reset();
     if (m_provider)
       m_provider->Stop();
     m_provider.reset();
@@ -96,9 +129,12 @@ private:
       emit positionUpdated(m_generation, info);
   }
 
+  SatelliteObserver m_satelliteObserver{*this};
   std::unique_ptr<QtLocationService> m_provider;
+  std::unique_ptr<QtLocationService> m_satellite;
   std::atomic<quint64> m_requestedGeneration{0};
   quint64 m_generation = 0;
+  int m_interval = 0;
 };
 
 SailfishLocationService::~SailfishLocationService()

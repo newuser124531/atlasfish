@@ -133,12 +133,15 @@ MapItem::MapItem(QQuickItem * parent)
   m_locationRefine.setInterval(kSatelliteRefineMs);
   m_locationExpiry.setSingleShot(true);
   m_locationExpiry.setTimerType(Qt::PreciseTimer);
+  m_approximateExpiry.setSingleShot(true);
+  m_approximateExpiry.setTimerType(Qt::PreciseTimer);
   connect(m_locationService.get(), &SailfishLocationService::positionUpdated, this, &MapItem::OnLocationUpdated);
   connect(m_locationService.get(), &SailfishLocationService::errorOccurred, this, &MapItem::OnLocationError);
   connect(m_locationService.get(), &SailfishLocationService::satelliteRequested, this, &MapItem::OnSatelliteRequested);
   connect(&m_locationRetry, &QTimer::timeout, this, &MapItem::ReconnectLocation);
   connect(&m_locationRefine, &QTimer::timeout, this, &MapItem::PreferSatelliteLocation);
   connect(&m_locationExpiry, &QTimer::timeout, this, &MapItem::InvalidateLocation);
+  connect(&m_approximateExpiry, &QTimer::timeout, this, &MapItem::ClearApproximateLocation);
   m_planningRequest.setSingleShot(true);
   connect(&m_planningRequest, &QTimer::timeout, this, &MapItem::UpdateLocationService);
 
@@ -285,21 +288,7 @@ void MapItem::clearSearchSelection()
 
 void MapItem::UpdateSearchSelectionPixel()
 {
-  QPointF pixel{-1, -1};
-  if (isSearchSelection())
-  {
-    auto engine = m_framework.GetDrapeEngine();
-    if (auto screen = engine ? engine->SailNavScreen() : nullptr)
-    {
-      auto const point = screen->GtoP(*m_searchSelection);
-      if (!screen->IsReverseProjection3d(point))
-      {
-        auto const projected = screen->PtoP3d(point);
-        if (std::isfinite(projected.x) && std::isfinite(projected.y))
-          pixel = {projected.x, projected.y};
-      }
-    }
-  }
+  auto const pixel = isSearchSelection() ? ProjectMapPoint(*m_searchSelection) : QPointF{-1, -1};
   if (m_searchSelectionPixel != pixel)
   {
     m_searchSelectionPixel = pixel;
@@ -307,11 +296,29 @@ void MapItem::UpdateSearchSelectionPixel()
   }
 }
 
+QPointF MapItem::ProjectMapPoint(m2::PointD const & mercator) const
+{
+  auto engine = m_framework.GetDrapeEngine();
+  if (auto screen = engine ? engine->SailNavScreen() : nullptr)
+  {
+    auto const point = screen->GtoP(mercator);
+    if (!screen->IsReverseProjection3d(point))
+    {
+      auto const projected = screen->PtoP3d(point);
+      if (std::isfinite(projected.x) && std::isfinite(projected.y))
+        return {projected.x, projected.y};
+    }
+  }
+  return {-1, -1};
+}
+
 void MapItem::OnMapFramePresented()
 {
   update();
   if (m_searchSelection)
     UpdateSearchSelectionPixel();
+  if (m_approximateLocation)
+    UpdateApproximatePositionPixel();
 }
 
 QVariantMap MapItem::projectTransitRoutes()
@@ -516,11 +523,16 @@ void MapItem::OnMyPositionModeChanged(location::EMyPositionMode mode)
 {
   bool const changed = mode != m_myPositionMode;
   m_myPositionMode = mode;
-  if (mode != location::NotFollowNoPosition)
-    m_keepMapLocation = false;
+  if (mode == location::PendingPosition)
+    m_keepMapLocation = true;
   else if (m_keepMapLocation)
-    // The renderer persisted its no-position mode after signal loss. Keep location enabled on the next launch.
-    settings::Set("LastLocationStateMode", location::PendingPosition);
+  {
+    if (mode == location::NotFollowNoPosition)
+      // Retain an outstanding request when the renderer times out without a fix.
+      settings::Set("LastLocationStateMode", location::PendingPosition);
+    else
+      m_keepMapLocation = false;
+  }
   UpdateLocationService();
   if (changed)
     emit myPositionModeChanged();
@@ -555,6 +567,7 @@ void MapItem::UpdateLocationService()
     m_locationRetry.stop();
     m_locationRefine.stop();
     m_locateDeadlineMs = 0;
+    ClearApproximateLocation();
     m_locationService->Stop();
     SetLocationUnavailable(false);
   }
@@ -657,7 +670,7 @@ void MapItem::OnLocationError(location::TLocationError errorCode)
   {
     SetLocationUnavailable(true);
     m_locationRefine.stop();
-    m_unmeasuredLocation.reset();
+    ClearApproximateLocation();
     if (!m_planningPosition.isEmpty())
     {
       m_planningPosition.clear();
@@ -686,11 +699,7 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
 
   if (!std::isfinite(accuracy) || accuracy <= 0)
   {
-    // A cached or unmeasured position can centre the map on request. Only measured fixes drive routes.
-    if (!m_locationUnavailable && (!m_unmeasuredLocation ||
-        positioning::Newer(stamp, m_unmeasuredLocation->m_timestamp * 1000.0, now)))
-      m_unmeasuredLocation = info;
-    CenterOnApproximateLocation();
+    ShowApproximateLocation(info, now);
     return;
   }
   if (!positioning::Measured(accuracy, positioning::kPlanningAccuracyM))
@@ -713,7 +722,7 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
       m_locationRefine.stop();
     }
     emit transitPositionChanged();
-    CenterOnApproximateLocation();
+    ShowApproximateLocation(info, now);
     return;
   }
 
@@ -724,6 +733,7 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
   if (m_locationLost)
     LOG(LINFO, ("Usable location fix received"));
   SetLocationUnavailable(false);
+  ClearApproximateLocation();
   m_locateDeadlineMs = 0;
   m_locationRefine.stop();
   if (!m_preciseLocation)
@@ -747,29 +757,63 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
   UpdateLocation(fix);
 }
 
-void MapItem::CenterOnApproximateLocation()
+void MapItem::ShowApproximateLocation(location::GpsInfo const & info, double now)
 {
-  auto const now = QDateTime::currentMSecsSinceEpoch();
-  if (now >= m_locateDeadlineMs || !m_locationLost || m_locationUnavailable || !m_liveLocation || m_preciseLocation)
+  // This position is only painted on the map. Guidance and recording keep their own freshness and accuracy checks.
+  if (!m_locationLost || m_locationUnavailable || !m_liveLocation || m_inBackground)
     return;
 
-  auto const measured = planningPosition();
-  if (!measured.isEmpty())
+  auto const stamp = info.m_timestamp * 1000.0;
+  if (m_approximateLocation)
   {
-    m_framework.SetViewportCenter(mercator::FromLatLon(measured.value("lat").toDouble(),
-                                                       measured.value("lon").toDouble()), 12);
-  }
-  else if (m_unmeasuredLocation &&
-           positioning::Fresh(m_unmeasuredLocation->m_timestamp * 1000.0, now, positioning::kMapAgeMs))
-  {
-    m_framework.SetViewportCenter(mercator::FromLatLon(m_unmeasuredLocation->m_latitude,
-                                                       m_unmeasuredLocation->m_longitude), 12);
+    auto const previous = m_approximateLocation->m_timestamp * 1000.0;
+    auto const previousAccuracy = m_approximateLocation->m_horizontalAccuracy;
+    auto const accuracy = info.m_horizontalAccuracy;
+    bool const refined = stamp == previous && positioning::Measured(accuracy, positioning::kPlanningAccuracyM) &&
+        (!positioning::Measured(previousAccuracy, positioning::kPlanningAccuracyM) || accuracy < previousAccuracy);
+    if (!positioning::Newer(stamp, previous, now) && !refined)
+      return;
   }
   else
   {
-    return;
+    LOG(LINFO, ("Approximate location fix received"));
   }
 
+  m_approximateLocation = info;
+  m_approximateExpiry.start(static_cast<int>(std::ceil(positioning::kMapAgeMs - std::max(0.0, now - stamp))));
+  UpdateApproximatePositionPixel();
+  CenterOnApproximateLocation();
+}
+
+void MapItem::ClearApproximateLocation()
+{
+  m_approximateExpiry.stop();
+  m_approximateLocation.reset();
+  UpdateApproximatePositionPixel();
+}
+
+void MapItem::UpdateApproximatePositionPixel()
+{
+  QPointF const pixel = m_approximateLocation ?
+      ProjectMapPoint(mercator::FromLatLon(m_approximateLocation->m_latitude, m_approximateLocation->m_longitude)) :
+      QPointF{-1, -1};
+  if (m_approximatePositionPixel != pixel)
+  {
+    m_approximatePositionPixel = pixel;
+    emit approximatePositionPixelChanged();
+  }
+}
+
+void MapItem::CenterOnApproximateLocation()
+{
+  auto const now = QDateTime::currentMSecsSinceEpoch();
+  if (now >= m_locateDeadlineMs || !m_approximateLocation || !m_locationLost || m_locationUnavailable ||
+      !m_liveLocation || m_preciseLocation ||
+      !positioning::Fresh(m_approximateLocation->m_timestamp * 1000.0, now, positioning::kMapAgeMs))
+    return;
+
+  m_framework.SetViewportCenter(mercator::FromLatLon(m_approximateLocation->m_latitude,
+                                                     m_approximateLocation->m_longitude), 12);
   m_locateDeadlineMs = 0;
   LOG(LINFO, ("Centred map on an approximate position"));
   emit notice(Localized("cmf_location_approximate"));
@@ -786,7 +830,7 @@ void MapItem::setSimulatingLocation(bool simulating)
     m_simulationTimer.start();
     m_locationExpiry.stop();
     m_locateDeadlineMs = 0;
-    m_unmeasuredLocation.reset();
+    ClearApproximateLocation();
     m_planningRequest.stop();
     UpdateLocationService();
     SimulateLocation();
@@ -1123,6 +1167,7 @@ void MapItem::OnApplicationStateChanged(Qt::ApplicationState state)
   {
     m_planningRequest.stop();
     m_locateDeadlineMs = 0;
+    ClearApproximateLocation();
     UpdatePositionInfo();
     UpdateLocationService();
     m_framework.SetRenderingDisabled(false /* destroySurface */);

@@ -42,19 +42,22 @@ struct Framework
   bool open = true;
   bool HasPlacePageInfo() const { return open; }
   Place const & GetCurrentPlacePageInfo() const { return place; }
-  Engine * GetDrapeEngine() { return &engine; }
+  Engine const * GetDrapeEngine() const { return &engine; }
 };
 
 struct MapItem
 {
   Framework m_framework;
   std::optional<m2::PointD> m_searchSelection;
+  std::optional<m2::PointD> m_approximateLocation;
   QPointF m_searchSelectionPixel{-1, -1};
   int changes = 0;
   void markSearchSelection();
   bool isSearchSelection() const;
   void clearSearchSelection();
   void UpdateSearchSelectionPixel();
+  QPointF ProjectMapPoint(m2::PointD const & mercator) const;
+  void UpdateApproximatePositionPixel() {}
   void OnMapFramePresented();
   void searchSelectionPixelChanged() { ++changes; }
   void update() {}

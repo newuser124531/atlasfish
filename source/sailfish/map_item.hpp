@@ -69,6 +69,7 @@ class MapItem
   Q_PROPERTY(QVariantMap transitPosition READ transitPosition NOTIFY transitPositionChanged)
   Q_PROPERTY(QVariantMap planningPosition READ planningPosition NOTIFY transitPositionChanged)
   Q_PROPERTY(QPointF searchSelectionPixel READ searchSelectionPixel NOTIFY searchSelectionPixelChanged)
+  Q_PROPERTY(QPointF approximatePositionPixel READ approximatePositionPixel NOTIFY approximatePositionPixelChanged)
   // For testing without GPS (the ?navsim search command): the position stays where the map was, and drives along
   // the route while navigating.
   Q_PROPERTY(
@@ -133,6 +134,7 @@ public:
   Q_INVOKABLE bool isSearchSelection() const;
   Q_INVOKABLE void clearSearchSelection();
   QPointF searchSelectionPixel() const { return m_searchSelectionPixel; }
+  QPointF approximatePositionPixel() const { return m_approximatePositionPixel; }
   Q_INVOKABLE QVariantMap projectTransitRoutes();
   Q_INVOKABLE void setTransitPickEnabled(bool enabled) { m_transitPickEnabled = enabled; }
   bool transitGuiding() const { return m_transitGuiding; }
@@ -209,6 +211,7 @@ signals:
   void transitPositionChanged();
   void transitRouteTapped(int index);
   void searchSelectionPixelChanged();
+  void approximatePositionPixelChanged();
   void simulatingLocationChanged();
   void notice(QString const & message);
   // Contour lines need newer maps here.
@@ -241,6 +244,7 @@ private:
   void UpdateWidgetLayout();
   void UpdateVisibleViewport();
   void UpdateSearchSelectionPixel();
+  QPointF ProjectMapPoint(m2::PointD const & mercator) const;
   void SendMouseTouch(QMouseEvent * event, df::TouchEvent::ETouchType touchType);
   // Drape needs the touches of a gesture to end it: Qt sends TouchCancel without points.
   void CancelTouch();
@@ -252,6 +256,9 @@ private:
   void OnSatelliteRequested();
   void InvalidateLocation();
   void SetLocationUnavailable(bool unavailable);
+  void ShowApproximateLocation(location::GpsInfo const & info, double now);
+  void ClearApproximateLocation();
+  void UpdateApproximatePositionPixel();
   void CenterOnApproximateLocation();
   void OnCompassReading();
   // Auto-downloads the map of the region the user is in.
@@ -300,6 +307,7 @@ private:
   QTimer m_locationRetry;
   QTimer m_locationRefine;
   QTimer m_locationExpiry;
+  QTimer m_approximateExpiry;
   int m_locationRetryDelayMs = kLocationRetryMs;
   bool m_locationUnavailable = false;
   double m_lastLocationStamp = 0;
@@ -309,7 +317,8 @@ private:
   bool m_transitGuiding = false;
   QVariantMap m_transitPosition;
   QVariantMap m_planningPosition;
-  std::optional<location::GpsInfo> m_unmeasuredLocation;
+  std::optional<location::GpsInfo> m_approximateLocation;
+  QPointF m_approximatePositionPixel{-1, -1};
   QTimer m_planningRequest;
   QVariantList m_transitRoutes;
   std::optional<m2::PointD> m_searchSelection;

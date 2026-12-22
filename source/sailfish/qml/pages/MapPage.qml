@@ -447,6 +447,29 @@ Page {
         viewportLeftInset: page.onlineTransit || page.navigating ? 0 : Math.max(routePanel.leftInset, placePagePanel.leftInset, recordingPanel.leftInset)
     }
 
+    // The navigation arrow appears only after a measured fix.
+    Rectangle {
+        readonly property point pixel: map.approximatePositionPixel
+        visible: map.locationLost && !map.locationUnavailable && pixel.x >= 0 && pixel.y >= 0
+                 && pixel.x < map.width && pixel.y < map.height
+        width: Theme.iconSizeSmall
+        height: width
+        x: map.x + pixel.x - width / 2
+        y: map.y + pixel.y - height / 2
+        radius: width / 2
+        color: Qt.rgba(0.1, 0.36, 0.66, 0.25)
+        Accessible.name: appInfo.localized("cmf_location_approximate")
+        Rectangle {
+            anchors.centerIn: parent
+            width: parent.width / 2
+            height: width
+            radius: width / 2
+            color: "#2468A6"
+            border.width: Math.max(1, Theme.paddingSmall / 4)
+            border.color: "#FFFFFF"
+        }
+    }
+
     // Keep the outline centred on the place while the map pans, zooms or tilts.
     Item {
         readonly property point pixel: map.searchSelectionPixel

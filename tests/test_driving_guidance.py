@@ -15,7 +15,8 @@ for filename, signatures in (
                       'void MapItem::OnSatelliteRequested()',
                       'void MapItem::InvalidateLocation()', 'void MapItem::OnLocationError(',
                       'void MapItem::SetLocationUnavailable(',
-                      'void MapItem::OnLocationUpdated(', 'void MapItem::CenterOnApproximateLocation()')),
+                      'void MapItem::OnLocationUpdated(', 'void MapItem::ShowApproximateLocation(',
+                      'void MapItem::ClearApproximateLocation()', 'void MapItem::CenterOnApproximateLocation()')),
 ):
     source = (KIT/'source/sailfish'/filename).read_text()
     for signature in signatures:

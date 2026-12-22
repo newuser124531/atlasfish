@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4-20
+
+- Keep the combined Sailfish location source running while requesting a satellite fix. Keep listening when the map times out waiting for a position.
+- Show fresh approximate positions on the map while waiting for a measured fix. Navigation and recording retain their accuracy requirements.
+
 ## 0.5.4-19
 
 - Use the bidirectional arrow in the English route swap label.

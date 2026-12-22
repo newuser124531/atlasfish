@@ -59,7 +59,7 @@ python3 - "$KIT" "$OUTPUT" "${3:-}" <<'PY'
 from pathlib import Path
 import hashlib,json,shutil,subprocess,sys,tempfile
 work=Path('/work');kit,out=map(Path,sys.argv[1:3])
-name='atlasfish-0.5.4-19.aarch64.rpm'
+name='atlasfish-0.5.4-20.aarch64.rpm'
 if sys.argv[3]:
     package=Path(sys.argv[3])
 else:
@@ -71,9 +71,12 @@ with tempfile.TemporaryDirectory(prefix='voice-install-smoke-',dir=work) as smok
     subprocess.run(['python3',str(kit/'ci/check-voice-install.py'),'--stage',str(package/'stage'),
                     '--work',str(Path(smoke)/'work'),'--report',str(out/'voice-install-smoke.json')],check=True)
 subprocess.run(['python3',str(kit/'review-updated.py'),'--online','--rpm',str(package/name)],check=True)
-subprocess.run(['python3',str(kit/'collect_review.py'),'--rpm',str(package/name),
-                '--output',str(package/'atlasfish-0.5.4-release-review.zip')],check=True)
-for report in (name,'atlasfish-0.5.4-release-review.zip','final-rpm-headers.json',
+with tempfile.TemporaryDirectory(prefix='release-review-',dir=out) as temporary:
+    review=Path(temporary)/'atlasfish-0.5.4-release-review.zip'
+    subprocess.run(['python3',str(kit/'collect_review.py'),'--rpm',str(package/name),
+                    '--output',str(review)],check=True)
+    review.replace(out/review.name)
+for report in (name,'final-rpm-headers.json',
                'final-rpm-privacy.json','dependency-security.json','updated-advisories.json'):
     shutil.copyfile(package/report,out/report)
 checksum=hashlib.sha256((out/name).read_bytes()).hexdigest()

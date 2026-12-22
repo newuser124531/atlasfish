@@ -42,6 +42,7 @@
 - Start driving guidance, close AtlasFish from the app overview, and reopen it. Leave the location button untouched. Check that a live location appears and guidance to the saved destination resumes. Repeat outdoors after reopening with poor reception and waiting for the fix to return.
 - While parked outdoors, start guidance and switch off location in the Sailfish settings. Check that the live speed and turn instructions give way to a location status. Switch location on and return to AtlasFish. Check that the position and guidance resume for the same destination.
 - Restart the app with location enabled and open the map without starting a route. Check that the position arrives without pressing the location button. Start a track recording, go to Home, and check that recording continues once a live position is available.
+- On Sailfish OS 5.2.0.23, open AtlasFish with a recent position and poor GNSS reception. Check for the approximate dot while a more accurate fix is pending. Tap **My position** to centre on it, then move outdoors and check that the dot gives way to the navigation marker without restarting the app.
 - With a fresh install and no voice packs, check that a driving route starts and shows turn instructions. Open **Settings → Voice and audio**, download and preview English Cori, then select another installed road voice. Check that fallback to English requires Cori to be installed and that mute suppresses prompts.
 - Test acquisition outdoors from a cold start, and repeat before and after a loss of signal while guiding. Compare time to the first usable fix on the same phone and ensure that an approximate network position never drives a turn prompt or a track point.
 - Tap **My position** twice while the location indicator is searching. Check that the request stays active and that the map centres on a usable fix. Repeat after temporarily disabling system location and reopening the app with location re-enabled.
@@ -54,9 +55,9 @@ fixes to the map after checking that the requesting session is still active.
 `location_policy.hpp` defines the limits for accepting fixes. Map browsing
 requests a lower update frequency after acquiring a fix. Guidance, recovery and
 recording request one-second updates where supported. If the combined provider
-does not deliver a usable fix, the same Qt subscription requests satellite
-positioning and allows a cold start. A fresh approximate position can centre the
-map on explicit request. Route guidance and track recording still require a fresh
+does not deliver a usable fix, the worker requests satellite positioning through
+a second Qt source alongside the combined one. A fresh approximate position
+appears on the map and can be centred with **My position**. Route guidance and track recording still require a fresh
 position with measured accuracy. Expiry and provider recovery use separate timers
 so a provider supplying only coarse fixes cannot keep old guidance active.
 

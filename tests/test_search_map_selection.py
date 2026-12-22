@@ -9,7 +9,7 @@ source = (KIT / 'source/sailfish/map_item.cpp').read_text()
 methods = []
 for signature in ('void MapItem::markSearchSelection()', 'bool MapItem::isSearchSelection()',
                   'void MapItem::clearSearchSelection()', 'void MapItem::UpdateSearchSelectionPixel()',
-                  'void MapItem::OnMapFramePresented()'):
+                  'QPointF MapItem::ProjectMapPoint(', 'void MapItem::OnMapFramePresented()'):
     start = source.index(signature)
     methods.append(source[start:source.index('\n}\n', start) + 3])
 fixture = (KIT / 'tests/search_map_selection_fixture.cpp').read_text()

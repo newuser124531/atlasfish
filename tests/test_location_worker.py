@@ -40,6 +40,8 @@ public:
   bool PreferSatellite();
 private:
   location::LocationObserver & m_observer;
+  bool m_started = false;
+  bool m_satellite = false;
 };
 ''')
     moc_header = root / 'moc_location_worker.cpp'
@@ -61,4 +63,4 @@ private:
                     str(moc_header), str(KIT / 'tests' / 'location_worker_fixture.cpp'),
                     *libs, '-o', str(binary)], check=True)
     subprocess.run([str(binary)], check=True, timeout=20)
-print('Qt event loop, location reconnect and shutdown passed with a blocked provider.')
+print('Independent GNSS refinement, Qt responsiveness, reconnect and shutdown checks passed.')
