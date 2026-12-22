@@ -82,7 +82,7 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
     if len(core) != 159:
         raise ValueError(f'Expected 159 shared custom keys, found {len(core)}')
     reviews = {k: v for k, v in data.items() if k.startswith('rv_')}
-    if len(reviews) != 30 or any(set(v) != set(languages) for v in reviews.values()):
+    if len(reviews) != 31 or any(set(v) != set(languages) for v in reviews.values()):
         raise ValueError('Incomplete review translations')
     extra = {k: v for k, v in data.items() if not k.startswith(('cmf_', 'rv_'))}
     if len(extra) != 110 or any(set(v) != {'sw','ur'} for v in extra.values()):

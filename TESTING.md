@@ -1,5 +1,13 @@
 # Testing
 
+## Search filters
+
+- In portrait, select Restaurant. Verify the active category and the single row of Search, Open at… and Rating. Switch categories and clear the query. The highlight should follow the query.
+- Open the hours picker with no filter. Check that Open now is selected. Cancel and verify that results are unchanged. Reopen, accept and set Rating to 4+.
+- Tap Search to see the full list. Check the query and both filters. Choose a specific date and time. Return with Map and verify the time label and rating. Expand the map results panel separately.
+- Clear hours with Any time and Done. Verify that 4+ stays active. Clear the rating and check that saved labels are available again.
+- Repeat with a large font and a longer translation. If the row overflows, scroll to the last pill, rotate to landscape and check that all controls remain reachable in both views.
+
 ## Native reviews
 
 Run `python3 tests/test_mangrove.py`, `python3 tests/test_saved_search.py` and `python3 tests/test_locales.py` in the configured Qt development environment. The numeric reader fixture checks multi-byte string references, unrounded thresholds, reuse across repeated reads and isolation between maps. The search fixture checks immediate filtering, stale callbacks, updated scores and cache clearing. The reviews test compiles the actual store and controller with simulated secret, browser, signer and review services. It does not write to a public dataset. The [Jolla checklist](docs/mangrove.md#jolla-acceptance-checklist) covers UI, privacy, browser return and cross-device checks.

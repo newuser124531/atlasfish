@@ -58,7 +58,7 @@ cmake -S source -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PRE
 if command -v qmllint >/dev/null 2>&1; then
   echo 'Checking QML with SDK qmllint (syntax and import diagnostics):'
   qmllint "$WORK/source/sailfish/qml/comaps.qml"
-  for qml in DiagnosticsPage.qml ExploreToolsPage.qml MenuPage.qml ProviderSettingsPage.qml DrivingOverviewPage.qml InterfaceLanguagePage.qml MapButton.qml MapPage.qml MapSearchResults.qml MapsPage.qml NavigationBottomPanel.qml NavigationTopPanel.qml NavigationVoiceButton.qml OfflineBoardsPage.qml OnlineTransitPanel.qml PersonalPlacesPage.qml RoutePanel.qml SailNavAboutPage.qml SailNavChoiceRow.qml SailNavSettingsPage.qml SailNavVoicePage.qml SearchPage.qml SettingsPage.qml StoragePage.qml ReviewsPage.qml ReviewRow.qml ReviewEditor.qml ReviewDelete.qml ReviewLabel.qml ReviewMode.qml ReviewStatus.qml RatingFilter.qml MyReviewsPage.qml; do
+  for qml in DiagnosticsPage.qml ExploreToolsPage.qml MenuPage.qml ProviderSettingsPage.qml DrivingOverviewPage.qml InterfaceLanguagePage.qml MapButton.qml MapPage.qml MapSearchResults.qml MapsPage.qml NavigationBottomPanel.qml NavigationTopPanel.qml NavigationVoiceButton.qml OfflineBoardsPage.qml OnlineTransitPanel.qml PersonalPlacesPage.qml RoutePanel.qml SailNavAboutPage.qml SailNavChoiceRow.qml SailNavSettingsPage.qml SailNavVoicePage.qml SearchPage.qml SettingsPage.qml StoragePage.qml ReviewsPage.qml ReviewRow.qml ReviewEditor.qml ReviewDelete.qml ReviewLabel.qml ReviewMode.qml ReviewStatus.qml SailNavPill.qml SearchFilterBar.qml OpeningFilterPage.qml RatingFilter.qml MyReviewsPage.qml; do
     qmllint "$WORK/source/sailfish/qml/pages/$qml"
   done
 fi

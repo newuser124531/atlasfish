@@ -25,16 +25,16 @@ See [route planning](routing.md) for endpoint defaults and swapping.
 
 ## Search the map and opening hours
 
-Tap **Where to?** or a category chip such as **Restaurant** on the map. Enter
-your query and select a result to open its place card. Use **Map** to view the
-results on the map. The [illustrated guide](user-guide.md#search-and-opening-hours)
-shows the list and map views.
+Tap **Where to?** or a category such as **Restaurant** on the map. Scroll
+sideways to see more categories. The highlighted category follows the current
+search. Tap **Search** to open the full list or **Map** to return to the map.
+The smaller results panel on the map can still be expanded independently.
 
-**Open now** filters results using recorded opening hours. **Open at…** opens a
-dialog with **Any time**, **Open now** and **Open at specific time**. For a
-specific time, choose the date and local time, then accept with **Done**.
-The filter button displays the selected day/time. Choose **Any time** to clear it.
-Recorded hours can be incomplete or outdated; check the place before travelling.
+The same hours and rating filters are available in both views. With no hours
+filter, **Open at…** suggests **Open now**. Select **Open at a specific time**
+to set a date and local time. Choose **Done** to apply a choice or **Cancel**
+to keep the existing filter. Tap the active hours pill and choose **Any time**
+then **Done** to clear it. Recorded hours can be incomplete or outdated.
 
 ## Home and Work shortcuts
 

@@ -690,26 +690,34 @@ Page {
             }
         }
 
-        Row {
-            width: parent.width; spacing: Theme.paddingSmall
-            visible: search.query !== ""
-            SailNavAction { primary:false; compact:true; overMap:true; width:(parent.width-3*parent.spacing-amount.width)/3; text:appInfo.localized("search"); onClicked:page.openSearch() }
-            SailNavAction { primary:search.hoursEpoch===0; compact:true; overMap:true; width:(parent.width-3*parent.spacing-amount.width)/3; text:(search.hoursEpoch===0?"✓ ":"")+appInfo.localized("cmf_ui_38"); onClicked:search.hoursEpoch=search.hoursEpoch===0?-1:0 }
-            SailNavAction { primary:search.hoursEpoch>0; compact:true; overMap:true; width:(parent.width-3*parent.spacing-amount.width)/3; text:search.hoursEpoch>0?Qt.formatDateTime(new Date(search.hoursEpoch),"ddd hh:mm"):appInfo.localized("cmf_ui_39"); onClicked:{var d=pageStack.push(Qt.resolvedUrl("OpeningFilterPage.qml"),{epoch:search.hoursEpoch});d.accepted.connect(function(){search.hoursEpoch=d.selectedEpoch})} }
-            RatingFilter {
-                id: amount
-                sourceModel: search
-                width: Math.max(Theme.itemSizeSmall, parent.width * 0.18)
-                overMap: true
-            }
-        }
-        Flickable {
+        SearchFilterBar {
             width: parent.width
-            height: Theme.itemSizeSmall
+            visible: search.query !== ""
+            sourceModel: search
+            mapMode: true
+            onSwitchView: page.openSearch()
+        }
+
+        Flickable {
+            id: categoryStrip
+            width: parent.width
+            height: categoryRow.height
             contentWidth: categoryRow.width
             contentHeight: height
             flickableDirection: Flickable.HorizontalFlick
+            boundsBehavior: Flickable.StopAtBounds
             clip: true
+
+            // CoMaps completes a category query with a space. Compare the search
+            // synonym, since the displayed name can be in a different language.
+            readonly property string activeKey: {
+                if (!search || !search.query || search.query.slice(-1) !== " ") return ""
+                var categories = search.categories()
+                for (var i = 0; i < categories.length; ++i)
+                    if (search.query === categories[i].name + " ") return categories[i].key
+                return ""
+            }
+
             Row {
                 id: categoryRow
                 spacing: Theme.paddingSmall
@@ -726,32 +734,16 @@ Page {
                         { key: "category_parking", title: appInfo.localized("category_parking") },
                         { key: "category_tourism", title: appInfo.localized("type.tourism") }
                     ]
-                    Rectangle {
-                        width: categoryName.implicitWidth + 2 * Theme.paddingMedium
-                        height: Theme.itemSizeSmall
-                        radius: height / 2
-                        color: categoryTap.pressed ? SailNavStyle.selected(Theme.colorScheme === Theme.LightOnDark)
-                                                   : SailNavStyle.surface(Theme.colorScheme === Theme.LightOnDark)
-                        border.color: SailNavStyle.outline(Theme.colorScheme === Theme.LightOnDark)
-                        border.width: 1
-                        Label {
-                            id: categoryName
-                            anchors.centerIn: parent
-                            text: modelData.title
-                            font.pixelSize: SailNavStyle.detailSize()
-                            color: SailNavStyle.ink(Theme.colorScheme === Theme.LightOnDark)
-                        }
-                        MouseArea {
-                            id: categoryTap
-                            anchors.fill: parent
-                            Accessible.name: modelData.title
-                            Accessible.role: Accessible.Button
-                            onClicked: {
-                                if (modelData.key === "station-board") page.openNearbyDepartures()
-                                else if (modelData.key === "explore-tools") page.openExploreTools()
-                                else if (modelData.key === "personal") page.openPersonalPlaces()
-                                else page.exploreCategory(modelData.key)
-                            }
+                    SailNavPill {
+                        text: modelData.title
+                        subtle: true
+                        selected: categoryStrip.activeKey === modelData.key
+                        Accessible.checked: selected
+                        onClicked: {
+                            if (modelData.key === "station-board") page.openNearbyDepartures()
+                            else if (modelData.key === "explore-tools") page.openExploreTools()
+                            else if (modelData.key === "personal") page.openPersonalPlaces()
+                            else page.exploreCategory(modelData.key)
                         }
                     }
                 }

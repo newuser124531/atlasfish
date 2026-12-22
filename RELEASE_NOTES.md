@@ -1,8 +1,10 @@
-# AtlasFish 0.6.0-3 · local test build
+# AtlasFish 0.6.0-4 · local test build
+
+The map and full-screen results share a single row of pills. Tap **Search** for the list or **Map** to return. **Open at…** suggests **Open now** and also offers a specific date and time. Tap **Done** to apply your choice or choose **Any time** to clear it. The selected category is highlighted on the map.
 
 **Clear review cache** is now under **About AtlasFish → Diagnostics**. The action keeps downloaded maps and drafts. Review preferences and **My reviews** stay in Settings.
 
-Search shows ratings and review counts from downloaded maps and cached reviews. Tap the star to combine a minimum rating with opening hours. Tap a place's rating to read its reviews.
+Search shows ratings and review counts from downloaded maps and cached reviews. Tap **Rating** to combine a minimum rating with opening hours. Tap a place's rating to read its reviews.
 
 The list and map now reuse results immediately while a local search finds more matches. Search skips review text and author names and reuses exact scores across queries.
 

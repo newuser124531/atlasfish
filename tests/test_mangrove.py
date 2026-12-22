@@ -62,5 +62,17 @@ assert 'm_hasCachedRating' in model and 'm_hasCachedRating' in (src/'libs/map/se
 for page in ['SearchPage','MapSearchResults']:
     assert 'model.ratingLabel' in (sf/('qml/pages/'+page+'.qml')).read_text()
 for page in ['SearchPage','MapPage']:
-    assert 'RatingFilter {' in (sf/('qml/pages/'+page+'.qml')).read_text()
+    view = (sf/('qml/pages/'+page+'.qml')).read_text()
+    assert view.count('SearchFilterBar {') == 1 and 'OpeningFilterPage.qml' not in view
+bar = (sf/'qml/pages/SearchFilterBar.qml').read_text()
+assert bar.count('RatingFilter {') == 1 and bar.count('OpeningFilterPage.qml') == 1
+assert 'sourceModel: bar.sourceModel' in bar
+assert 'onSwitchView: page.openSearch()' in (sf/'qml/pages/MapPage.qml').read_text()
+assert 'onSwitchView: page.showOnMap()' in (sf/'qml/pages/SearchPage.qml').read_text()
+pill = (sf/'qml/pages/SailNavPill.qml').read_text()
+hours = (sf/'qml/pages/OpeningFilterPage.qml').read_text()
+assert 'Text.NoWrap' in pill and 'maximumLineCount: 1' in pill
+assert 'Flickable.HorizontalFlick' in bar and 'dialog.accepted.connect' in bar
+assert 'property string choice: epoch > 0 ? "specific" : "now"' in hours
+assert 'choice === "now" ? 0 : choice === "specific" ? chosen.getTime() : -1' in hours
 print('Native review state, mocked signer, publication, map and OSM boundaries passed.')

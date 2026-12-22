@@ -111,6 +111,13 @@ Page {
         id: showMapButton
         anchors.top:searchBar.bottom; anchors.horizontalCenter:parent.horizontalCenter
         width:parent.width-2*Theme.horizontalPageMargin; spacing:Theme.paddingSmall
+        SearchFilterBar {
+            width: parent.width
+            visible: !page.pickingPersonal && search.query !== ""
+            sourceModel: page.search
+            canShowMap: page.canShowMap
+            onSwitchView: page.showOnMap()
+        }
         TextSwitch {
             width:parent.width
             text:appInfo.localized("cmf_search_saved_labels")
@@ -123,18 +130,6 @@ Page {
             width:parent.width; spacing:Theme.paddingSmall; visible:page.pickingRoute
             SailNavAction {width:(parent.width-parent.spacing)/2;primary:false;compact:true;text:appInfo.localized("cmf_ui_35");onClicked:page.currentLocationPicked()}
             SailNavAction {width:(parent.width-parent.spacing)/2;primary:false;compact:true;text:appInfo.localized("cmf_ui_36");onClicked:{page.mapPickRequested();pageStack.pop()}}
-        }
-        Row {
-            width:parent.width; spacing:Theme.paddingSmall; visible:!page.pickingPersonal && search.query!==""
-            SailNavAction { width:(parent.width-3*parent.spacing-amount.width)/3; compact:true; primary:search.hoursEpoch===0; text:(search.hoursEpoch===0?"✓ ":"")+appInfo.localized("cmf_ui_38"); onClicked:search.hoursEpoch=search.hoursEpoch===0?-1:0 }
-            SailNavAction { width:(parent.width-3*parent.spacing-amount.width)/3; compact:true; primary:search.hoursEpoch>0; text:search.hoursEpoch>0?Qt.formatDateTime(new Date(search.hoursEpoch),"ddd hh:mm"):appInfo.localized("cmf_ui_39"); onClicked:{var d=pageStack.push(Qt.resolvedUrl("OpeningFilterPage.qml"),{epoch:search.hoursEpoch});d.accepted.connect(function(){search.hoursEpoch=d.selectedEpoch})} }
-            SailNavAction { width:(parent.width-3*parent.spacing-amount.width)/3; compact:true; primary:false; enabled:page.canShowMap; text:appInfo.localized("cmf_ui_96"); onClicked:page.showOnMap() }
-            RatingFilter {
-                id: amount
-                sourceModel: search
-                width: Math.max(Theme.itemSizeSmall, parent.width * 0.18)
-                overMap: false
-            }
         }
         BackgroundItem { width:parent.width; height:Theme.itemSizeMedium; visible:!!page.postcodePoint&&search.minimumStars===0&&search.hoursEpoch<0&&!page.hasExactPostcode(); onClicked:page.choosePostcode()
             CmfIcon { id:postcodeIcon; name:"location"; anchors.left:parent.left; anchors.leftMargin:Theme.paddingSmall; anchors.verticalCenter:parent.verticalCenter }

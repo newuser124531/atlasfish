@@ -56,14 +56,17 @@ need their respective service and a connection. See [known issues](../KNOWN_ISSU
 
 ## Search and opening hours
 
-Enter a place or category. The list shows place names, categories and available
-address information. Choose **Map** to display the results geographically, then
-tap a place to open its card.
+Enter a place or select a category. Tap **Search** on the map to open the
+full list. **Map** returns to the map with the same filters. Tap a result to
+open its place card. For longer labels, scroll the row of pills sideways.
 
-Use **Open now** for places recorded as open now, or **Open at…** to choose a
-date and local time. In the opening-hours dialog, select **Open at specific
-time**, set the date and time, and accept with **Done**. **Any time** clears the
-filter. Recorded hours can be incomplete or outdated.
+By default, places can appear regardless of their hours. Tap **Open at…** and
+confirm **Open now** with **Done**, or select **Open at a specific time** and
+set the local date and time. Tap the active time to change it. **Any time**
+followed by **Done** clears the filter. **Cancel** keeps the previous choice.
+Recorded hours can be incomplete or outdated.
+
+The screenshots below show the earlier button layout.
 
 | Search list | Choose a time | Filtered results |
 |---|---|---|
@@ -76,7 +79,7 @@ priority and hidden lists.
 
 ## Find and write reviews
 
-Tap **☆** beside the opening-hours controls and choose **2+**, **3+**, **4+** or **5**. Choose **Any rating** to clear it. A result shown as **4.6 ★ (37)** has 37 reviews. A rounded 4.0 can fall below the 4+ threshold. Saved labels have no verified ratings and reappear when rating and hours filters are cleared.
+Tap the **Rating** pill beside the hours filter and choose **2+**, **3+**, **4+** or **5**. Choose **Any rating** to clear it. A result shown as **4.6 ★ (37)** has 37 reviews. A rounded 4.0 can fall below the 4+ threshold. Saved labels have no verified ratings and reappear when rating and hours filters are cleared.
 
 Tap the rating on a place card to read reviews, newest first. **Copy text** copies the opinion. **Write a review** opens the editor even when no one has reviewed the place yet. Choose a star rating to publish. The written review and public name are optional. Leave the name blank if you do not want one shown. Published reviews are reusable by other apps.
 

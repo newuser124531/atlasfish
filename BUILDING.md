@@ -26,9 +26,9 @@ repository. `source-manifest.json` checks every distributed managed file.
 `verify_source.py` also checks those files in a prepared build tree and refuses
 local modifications. Use a separate development tree for changes in progress.
 
-## Local 0.6.0-3 candidate
+## Local 0.6.0-4 candidate
 
-Extract the source ZIP into a new directory under `~/Developer`. Run `bash ci/build-local.sh` from the extracted project. The parent directory receives `build/output/atlasfish-0.6.0-3.aarch64.rpm`, the checksum and the release review archive. The script verifies the distributed files, reuses a copy of a compatible verified build when available, or prepares the pinned checkout in the existing image. Network access is required for SDK repositories, missing dependencies and validation. The official 5.2.0.15 hotfix index is disabled in the disposable container. The script never uploads the build.
+Extract the source ZIP into a new directory under `~/Developer`. Run `bash ci/build-local.sh` from the extracted project. The parent directory receives `build/output/atlasfish-0.6.0-4.aarch64.rpm`, the checksum and the release review archive. The script verifies the distributed files, reuses a copy of a compatible verified build when available, or prepares the pinned checkout in the existing image. Network access is required for SDK repositories, missing dependencies and validation. The official 5.2.0.15 hotfix index is disabled in the disposable container. The script never uploads the build.
 
 Follow [signer registration](docs/mangrove.md) before compiling a signing build. The public UUID in `ATLASFISH_MANGROVE_CLIENT_ID` is optional for offline reviews, live reading and drafts. Use a fresh extraction when changing it.
 

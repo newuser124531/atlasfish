@@ -1,13 +1,14 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 
-SailNavAction {
+SailNavPill {
     id: button
     property var sourceModel
-    compact: true
-    primary: sourceModel.minimumStars > 0
-    text: primary ? sourceModel.minimumStars + (sourceModel.minimumStars < 5 ? "+ ★" : " ★") : "☆"
-    Accessible.name: appInfo.localized("rv_any") + " · " + text
+    readonly property int minimum: sourceModel ? sourceModel.minimumStars : 0
+    selected: minimum > 0
+    iconSource: "image://theme/icon-m-favorite" + (selected ? "-selected" : "")
+    text: selected ? minimum + (minimum < 5 ? "+" : "") : appInfo.localized("rv_rating")
+    Accessible.name: appInfo.localized("rv_rating") + " · " + (selected ? text : appInfo.localized("rv_any"))
     onClicked: pageStack.push(picker)
     Component {
         id: picker
@@ -19,7 +20,7 @@ SailNavAction {
                 Column {
                     id: choices
                     width: parent.width
-                    SailNavHeader { title: appInfo.localized("rv_reviews") }
+                    SailNavHeader { title: appInfo.localized("rv_rating") }
                     Repeater {
                         model: [0, 2, 3, 4, 5]
                         SailNavChoiceRow {

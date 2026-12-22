@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.6.0-3 · in testing
+## 0.6.0-4 · in testing
+
+- Keep Search and Map in the first position in a single row of filters. Scroll sideways for longer labels.
+- Combine the opening-hours choices under Open at… and suggest Open now when no time is set. Only Done applies a change.
+- Highlight the selected category and use smaller category pills with the same touch area.
+
+## 0.6.0-3
 
 - Move Clear review cache to About AtlasFish → Diagnostics. Reviews and My reviews remain in Settings.
 

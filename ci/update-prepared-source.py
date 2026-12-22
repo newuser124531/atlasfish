@@ -7,6 +7,7 @@ import sys
 
 
 MANIFESTS = (
+    ('0.6.0-3', '090c0f590f619c93556072a000b3a5f0bbfe0cc5e7e2e00127c28c2b0452a376'),
     ('0.6.0-2', '5569375c6df0edb5fdaece63bdf006f9dbc4bc6a774a5ed350423c996c211388'),
     ('0.6.0-1', 'b743730954e270393f702ba508d6fe48f4f0e1c0f17f53daef80bf8bcb8ea6cf'),
     ('0.5.4-30', '9037eb9755bab1ab45fd26c50a6f10e83b2b4df23ce84b14078e9c7ac54afcf5'),
