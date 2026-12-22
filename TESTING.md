@@ -37,6 +37,7 @@
 ## Driving guidance on Sailfish OS
 
 - Close AtlasFish completely and reopen it with location enabled. Pan the map and open Settings immediately, then repeat when system location is temporarily unavailable. The map and settings should respond while AtlasFish waits for a fix.
+- With a recent neighbourhood estimate and no precise fix, choose a destination and a travel mode from **My position**. Check that the estimate shows as a dot and the route preview is available. Select **Start journey**, confirm that the route stays visible, then wait for a live fix and check that guidance starts automatically. Repeat while cancelling the pending start and editing the origin.
 - Set a short driving route with several manoeuvres. Open **Route overview** before starting and again during guidance. Check the ordered instructions, roundabout exits, next-turn highlight and **Show on map**.
 - While parked or as a passenger, check street names and exit numbers in both light and dark themes. During guidance, leave the phone untouched past its usual blanking timeout, then go to Home and return. Check that guidance continues.
 - Start driving guidance, close AtlasFish from the app overview, and reopen it. Leave the location button untouched. Check that a live location appears and guidance to the saved destination resumes. Repeat outdoors after reopening with poor reception and waiting for the fix to return.

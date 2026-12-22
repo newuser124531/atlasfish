@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <cstdint>
 #include <iostream>
 #include <map>
 #include <optional>
@@ -12,6 +13,23 @@
 using std::size_t;
 
 struct Position { double x=0, y=0; };
+namespace m2 { using PointD = Position; }
+namespace routing {
+int GetLastUsedRouter() { return 0; }
+struct RouterDelegate { static constexpr uint32_t kNoTimeout = 0; };
+}
+namespace settings { void Set(char const *, int64_t) {} }
+constexpr char kDrivingRecoveryTime[] = "";
+constexpr int kDrivingRecoveryWindowSeconds = 600;
+template <class T> T LoadSetting(char const *, T fallback) { return fallback; }
+constexpr char kVoiceEnabledSetting[] = "";
+struct QDateTime { static int64_t currentMSecsSinceEpoch() { return 100000; } };
+template <class T> struct QPointer {
+  T * pointer;
+  explicit QPointer(T * p) : pointer(p) {}
+  explicit operator bool() const { return pointer != nullptr; }
+  T * operator->() const { return pointer; }
+};
 enum class RouteMarkType { Start, Intermediate, Finish };
 struct RouteMarkData {
   RouteMarkType m_pointType=RouteMarkType::Start;
@@ -35,6 +53,7 @@ struct Value {
 struct QVariantMap {
   std::map<std::string,Value> values;
   QVariantMap()=default;
+  bool isEmpty() const { return values.empty(); }
   QVariantMap(std::initializer_list<std::pair<std::string const,Value>> v):values(v) {}
   Value value(char const *key) const { auto p=values.find(key);return p==values.end()?Value{}:p->second; }
   Value operator[](char const *key) const { return value(key); }
@@ -46,6 +65,31 @@ struct QVariantList {
   InputPoint operator[](int i) const { return values.at(static_cast<size_t>(i)); }
 };
 namespace mercator { Position FromLatLon(double lat,double lon) { return {lat,lon}; } }
+
+namespace storage { struct CountriesSet {}; }
+enum class RouterResultCode { NoCurrentPosition };
+struct CoreRouteOrigin {
+  struct Mark {
+    std::optional<Position> point;
+    bool HasPosition() const { return point.has_value(); }
+    Position GetPivot() const { return *point; }
+  };
+  struct Bookmarks {
+    Mark mark;
+    Mark const & MyPositionMark() const { return mark; }
+  } bookmarks;
+  Bookmarks * m_bmManager = &bookmarks;
+  bool noPosition = false;
+  void CallRouteBuilded(RouterResultCode code, storage::CountriesSet)
+  {
+    assert(code == RouterResultCode::NoCurrentPosition);
+    noPosition = true;
+  }
+  void Resolve(std::vector<RouteMarkData> & routePoints, std::optional<Position> const & planningPosition)
+  {
+@CORE_RESOLVE_MY_POSITION@
+  }
+};
 
 struct Manager {
   std::vector<RouteMarkData> points;
@@ -75,6 +119,11 @@ struct Manager {
     for(size_t i=0;i<points.size();++i)
       points[i].m_pointType=i==0?RouteMarkType::Start:i+1==points.size()?RouteMarkType::Finish:RouteMarkType::Intermediate;
   }
+  unsigned followed = 0;
+  std::optional<Position> lastEstimate;
+  void FollowRoute() { ++followed; }
+  void SetRouter(int) {}
+  void BuildRoute(uint32_t, std::optional<Position> origin) { lastEstimate = origin; }
   void CloseRouting(bool remove) { if(remove)points.clear(); }
   void DeleteSavedRoutePoints() {}
   bool HasSavedRoutePoints() const { return !savedPoints.empty(); }
@@ -110,6 +159,16 @@ struct Routing {
   Framework m_framework;
   @DEFAULT_START_MEMBER@
   bool m_navigating=false,m_waitingForPosition=false,m_startWhenBuilt=false,m_building=false;
+  bool m_waitingToStart=false,m_routeUsesEstimate=false,m_modeSelected=true,m_built=true,m_buildCancelled=false;
+  bool guidanceReady=true;
+  int m_savedNextStop=-1, m_darkOutsideCheckMs=0;
+  int64_t m_drivingRecoveryDeadline=0;
+  QVariantMap estimate;
+  QVariantMap m_routeOrigin() const { return estimate; }
+  bool m_guidancePositionReady() const { return guidanceReady; }
+  struct Timer { void start(int) {} void stop() {} } m_alternativeWatchdog;
+  struct Voice { void Reset() {} void Refresh() {} } voice;
+  Voice * m_voice=&voice, * m_neuralVoice=&voice;
   int mode=Vehicle,builds=0,pointSignals=0,m_journeyOptionsType=-1,m_resultGeneration=0;
   std::optional<bool> m_journeyOptimize;
   std::vector<std::string> m_lastGuidance;
@@ -117,7 +176,27 @@ struct Routing {
   int replacements=0;
   bool active() const { return !m_framework.manager.points.empty(); }
   int routerType() const { return mode; }
-  void UseRouter(int type) { mode=type; }
+  void UseRouter(int type) { mode=type; m_modeSelected=true; }
+  bool modeSelected() const { return m_modeSelected; }
+  bool disclaimerAccepted() const { return true; }
+  void SetDrivingRecoveryPending(bool) {}
+  bool ResumeDrivingAtPosition() { return false; }
+  void routerTypeChanged() {}
+  void waitingToStartChanged() {}
+  void ClearElevationActivePoint() {}
+  void SaveRouteForRestart() {}
+  void UpdateVoiceLocale() {}
+  void UpdateNavigationStyle() {}
+  void navigatingChanged() {}
+  void navigationChanged() {}
+  void UpdateNavigation(double) {}
+  std::optional<m2::PointD> CurrentRouteOrigin() const;
+  bool HasGuidancePosition() const;
+  void SetWaitingToStart(bool waiting);
+  bool canStart() const;
+  void start();
+  void BuildCurrent(bool candidate);
+  void OnPlanningPositionAvailable();
   bool journeyOptimization() const { return false; }
   void Build() { ++builds; }
   void pointsChanged() { ++pointSignals; }
@@ -172,6 +251,56 @@ void currentStart(Routing const &r,double x=51) {
 QVariantMap named(double lat,double lon) { return {{"lat",lat},{"lon",lon},{"name","chosen place"}}; }
 
 int main() {
+  {
+    CoreRouteOrigin core;
+    std::vector<RouteMarkData> points{point(RouteMarkType::Start, 0, true), point(RouteMarkType::Finish, 10)};
+    core.Resolve(points, std::nullopt);
+    assert(core.noPosition);
+    core.noPosition = false;
+    core.Resolve(points, Position{40, 2});
+    assert(!core.noPosition && points.front().m_isMyPosition && points.front().m_position.x == 40);
+    core.bookmarks.mark.point = Position{41, 2};
+    core.Resolve(points, Position{40, 2});
+    assert(points.front().m_position.x == 41 && points.back().m_position.x == 10);
+  }
+  // A local estimate can build My Position without setting a live engine fix.
+  {
+    Routing r;
+    finish(r);
+    assert(r.m_framework.manager.points.size() == 1);
+    r.estimate = named(40, 2);
+    r.OnPlanningPositionAvailable();
+    currentStart(r, 40);
+    r.BuildCurrent(false);
+    assert(r.m_routeUsesEstimate && !r.m_framework.GetCurrentPosition());
+    assert(r.m_framework.manager.lastEstimate && r.m_framework.manager.lastEstimate->x == 40);
+
+    r.m_building = false;
+    r.start();
+    assert(r.m_waitingToStart && !r.m_navigating && r.m_built);
+    fix(r, 41);
+    r.guidanceReady = false;
+    r.OnPositionFound();
+    assert(r.m_waitingToStart && !r.m_navigating && r.m_framework.manager.followed == 0);
+    r.guidanceReady = true;
+    r.OnPositionFound();
+    assert(!r.m_waitingToStart && r.m_startWhenBuilt && r.m_framework.manager.followed == 0);
+    r.BuildCurrent(false);
+    assert(!r.m_routeUsesEstimate && !r.m_framework.manager.lastEstimate);
+    r.m_building = false;
+    r.start();
+    assert(r.m_navigating && r.m_framework.manager.followed == 1);
+  }
+  {
+    Routing r;
+    r.AddPoint(point(RouteMarkType::Start, 33));
+    finish(r);
+    r.estimate = named(40, 2);
+    r.OnPlanningPositionAvailable();
+    r.BuildCurrent(false);
+    assert(!r.m_routeUsesEstimate && !r.m_framework.manager.lastEstimate);
+    assert(r.m_framework.manager.points.front().m_position.x == 33);
+  }
   for(bool navigating:{false,true}) {
     Routing r;fix(r);finish(r);r.m_navigating=navigating;
     r.routeFromPlace();

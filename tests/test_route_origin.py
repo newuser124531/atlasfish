@@ -13,7 +13,14 @@ signatures = [
     'void Routing::routeToPlace()',
     'bool Routing::TakePlacePoint(RouteMarkData & point)',
     'bool Routing::EnsureDefaultStart()',
+    'std::optional<m2::PointD> Routing::CurrentRouteOrigin() const',
     'void Routing::OnPositionFound()',
+    'void Routing::OnPlanningPositionAvailable()',
+    'void Routing::SetWaitingToStart(bool waiting)',
+    'bool Routing::HasGuidancePosition() const',
+    'bool Routing::canStart() const',
+    'void Routing::start()',
+    'void Routing::BuildCurrent(bool candidate)',
     'void Routing::OnPointsChanged()',
     'void Routing::AddPoint(RouteMarkData && point)',
     'void Routing::setRouterType(int type)',
@@ -38,6 +45,11 @@ assert member, 'Expected routing default member is missing'
 fixture = (KIT / 'tests/route_origin_fixture.cpp').read_text()
 fixture = fixture.replace('@DEFAULT_START_MEMBER@', member.group(0))
 fixture = fixture.replace('@REAL_ROUTING_METHODS@', '\n\n'.join(methods))
+core = (KIT / 'source/libs/map/routing_manager.cpp').read_text()
+build = core.index('void RoutingManager::BuildRoute(')
+begin = core.index('  // Update my position.', build)
+end = core.index('  // Check for equal points.', begin)
+fixture = fixture.replace('@CORE_RESOLVE_MY_POSITION@', core[begin:end])
 with tempfile.TemporaryDirectory(prefix='atlasfish-route-origin-') as tmp:
     root = pathlib.Path(tmp)
     cpp = root / 'route-origin.cpp'

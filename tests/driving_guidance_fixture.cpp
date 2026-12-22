@@ -150,6 +150,8 @@ struct Routing
   int64_t m_drivingRecoveryDeadline = 120;
   bool m_startWhenBuilt = false;
   bool m_navigating = false;
+  bool m_waitingToStart = false;
+  unsigned planningFixes = 0;
   bool m_built = false;
   int64_t m_drivingSavedAt = 0;
   unsigned builds = 0;
@@ -161,6 +163,9 @@ struct Routing
   QString wantedVoiceLanguage() const { return preferred; }
   bool preferNaturalVoice() const { return preferNatural; }
   bool navigating() const { return m_navigating; }
+  bool waitingToStart() const { return m_waitingToStart; }
+  bool HasGuidancePosition() const { return m_framework.fixed; }
+  void OnPlanningPositionAvailable() { ++planningFixes; }
   int routerType() const { return Vehicle; }
   bool active() const { return m_framework.manager.points > 0; }
   bool drivingRecoveryPending() const { return m_resumeDriving; }
@@ -247,6 +252,7 @@ struct QVariantMap : std::map<std::string, double>
   {
     double number;
     double toDouble() const { return number; }
+    bool toBool() const { return number != 0; }
   };
   Variant value(std::string const & key) const
   {
@@ -316,7 +322,9 @@ struct MapItem
   void positionInfoChanged() {}
   void myPositionModeChanged() {}
   void notice(QString const &) {}
-  QVariantMap planningPosition() const { return m_planningPosition; }
+  QVariantMap planningPosition() const;
+  QVariantMap routePlanningPosition() const;
+  bool GuidancePositionReady() const;
   void switchMyPositionMode();
   void OnMyPositionModeChanged(location::EMyPositionMode mode);
   void UpdateLocationService();
@@ -607,6 +615,9 @@ int main()
   assert(preview.ApproximateLocation() && !preview.m_locationUnavailable);
   assert(preview.m_approximatePositionLabel.find("cmf_location_last_known_label") == 0);
   assert(preview.m_locationLost && preview.m_planningPosition.isEmpty() && preview.liveFixes == 0);
+  assert(preview.routePlanningPosition().value("planningOnly").toBool());
+  assert(!preview.GuidancePositionReady() && preview.route.planningFixes == 1);
+  assert(preview.m_approximatePositionLabel == "cmf_location_last_known_label");
   preview.switchMyPositionMode();
   assert(preview.m_framework.approximateCenters == 1);
 
@@ -619,7 +630,8 @@ int main()
   sample.m_timestamp = 383;
   preview.OnLocationUpdated(sample);
   assert(preview.ApproximateLocation()->m_horizontalAccuracy == 9000);
-  assert(preview.m_approximatePositionLabel.find("cmf_location_approximate_label") == 0);
+  assert(preview.routePlanningPosition().isEmpty());
+  assert(preview.m_approximatePositionLabel == "cmf_location_approximate_label");
   assert(preview.m_locationLost && preview.m_planningPosition.isEmpty() && preview.liveFixes == 0);
   QDateTime::now = 413000;
   preview.RefreshApproximateLocation();

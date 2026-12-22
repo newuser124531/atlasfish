@@ -117,7 +117,8 @@ MapItem::MapItem(QQuickItem * parent)
   , m_framework(GetFramework())
   , m_locationService(std::make_unique<SailfishLocationService>())
   , m_placePage(std::make_unique<PlacePage>(m_framework))
-  , m_routing(std::make_unique<Routing>(m_framework))
+  , m_routing(std::make_unique<Routing>(m_framework, [this] { return routePlanningPosition(); },
+                                        [this] { return GuidancePositionReady(); }))
   , m_compass(new QCompass(this))
 {
   m_compass->setSkipDuplicates(true);
@@ -130,6 +131,7 @@ MapItem::MapItem(QQuickItem * parent)
   connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, &MapItem::OnApplicationStateChanged);
   connect(m_routing.get(), &Routing::navigatingChanged, this, [this] { UpdateLocationService(); });
   connect(m_routing.get(), &Routing::drivingRecoveryChanged, this, [this] { UpdateLocationService(); });
+  connect(m_routing.get(), &Routing::waitingToStartChanged, this, [this] { UpdateLocationService(); });
   m_locationRetry.setSingleShot(true);
   m_locationExpiry.setSingleShot(true);
   m_locationExpiry.setTimerType(Qt::PreciseTimer);
@@ -408,6 +410,23 @@ QVariantMap MapItem::planningPosition() const
   return secondary ? m_planningPosition : QVariantMap();
 }
 
+QVariantMap MapItem::routePlanningPosition() const
+{
+  if (simulatingLocation() || m_locationUnavailable)
+    return {};
+  auto const current = planningPosition();
+  if (!current.isEmpty())
+    return current;
+
+  // A recent neighbourhood estimate is enough to draw a route for review.
+  auto const * preview = ApproximateLocation();
+  if (!preview || !positioning::Measured(preview->m_horizontalAccuracy, positioning::kPlanningAccuracyM) ||
+      !positioning::Fresh(preview->m_timestamp * 1000.0, QDateTime::currentMSecsSinceEpoch(),
+                          positioning::kLastKnownAgeMs))
+    return {};
+  return {{"lat", preview->m_latitude}, {"lon", preview->m_longitude}, {"planningOnly", true}};
+}
+
 void MapItem::requestSailNavLocation()
 {
   if (m_inBackground || simulatingLocation() || m_liveLocation || m_planningRequest.isActive() ||
@@ -541,13 +560,20 @@ void MapItem::OnMyPositionModeChanged(location::EMyPositionMode mode)
     emit myPositionModeChanged();
 }
 
+bool MapItem::GuidancePositionReady() const
+{
+  return simulatingLocation() || (!m_locationLost &&
+      positioning::Fresh(m_lastLocationStamp, QDateTime::currentMSecsSinceEpoch(), positioning::kGuidanceAgeMs) &&
+      positioning::Measured(m_transitPosition.value("accuracy").toDouble(), positioning::kGuidanceAccuracyM));
+}
+
 void MapItem::UpdateLocationService()
 {
   if (!m_contextFactory)
     return;
 
   bool const precise = !simulatingLocation() &&
-      (m_framework.IsTrackRecordingEnabled() || m_routing->navigating() || m_transitGuiding ||
+      (m_framework.IsTrackRecordingEnabled() || m_routing->navigating() || m_routing->waitingToStart() || m_transitGuiding ||
        (!m_inBackground && m_routing->drivingRecoveryPending()));
   bool const wasPrecise = std::exchange(m_preciseLocation, precise);
   bool const mapLocationWanted = m_keepMapLocation || m_myPositionMode != location::NotFollowNoPosition;
@@ -579,13 +605,11 @@ void MapItem::UpdateLocationService()
 
   if (precise && !wasPrecise && !m_locationLost)
   {
-    auto const now = QDateTime::currentMSecsSinceEpoch();
-    if (!positioning::Fresh(m_lastLocationStamp, now, positioning::kGuidanceAgeMs) ||
-        !positioning::Measured(m_transitPosition.value("accuracy").toDouble(), positioning::kGuidanceAccuracyM))
+    if (!GuidancePositionReady())
       InvalidateLocation();
     else
     {
-      auto const age = std::max(0.0, now - m_lastLocationStamp);
+      auto const age = std::max(0.0, QDateTime::currentMSecsSinceEpoch() - m_lastLocationStamp);
       m_locationExpiry.start(static_cast<int>(std::ceil(positioning::kGuidanceAgeMs - age)));
     }
   }
@@ -683,6 +707,8 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
       !positioning::Measured(accuracy, positioning::kPlanningAccuracyM))
   {
     ShowApproximateLocation(info, now);
+    if (positioning::Measured(accuracy, positioning::kPlanningAccuracyM))
+      m_routing->OnPlanningPositionAvailable();
     return;
   }
 
@@ -706,6 +732,7 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
     }
     emit transitPositionChanged();
     ShowApproximateLocation(info, now);
+    m_routing->OnPlanningPositionAvailable();
     return;
   }
 
@@ -797,11 +824,6 @@ void MapItem::RefreshApproximateLocation()
     auto const lifetime = cached ? positioning::kLastKnownAgeMs : positioning::kMapAgeMs;
     m_approximateExpiry.start(static_cast<int>(std::ceil(lifetime - std::max(0.0, now - stamp))));
     label = Localized(cached ? "cmf_location_last_known_label" : "cmf_location_approximate_label");
-    if (positioning::Measured(preview->m_horizontalAccuracy, positioning::kCoarsePreviewAccuracyM))
-    {
-      label += QStringLiteral(" · ±");
-      label += ToQString(platform::Distance::CreateFormatted(preview->m_horizontalAccuracy).ToString());
-    }
   }
   else
   {

@@ -7,6 +7,7 @@
 
 #ifndef Q_MOC_RUN
 #include "geometry/point2d.hpp"
+#include <functional>
 #endif
 
 #include <QObject>
@@ -72,6 +73,7 @@ class Routing : public QObject
   Q_PROPERTY(bool routeOptimization READ routeOptimization WRITE setRouteOptimization NOTIFY optionsChanged)
   Q_PROPERTY(bool canReverse READ canReverse NOTIFY stateChanged)
   Q_PROPERTY(bool canStart READ canStart NOTIFY stateChanged)
+  Q_PROPERTY(bool waitingToStart READ waitingToStart NOTIFY waitingToStartChanged)
   Q_PROPERTY(bool startIsMyPosition READ startIsMyPosition NOTIFY pointsChanged)
   Q_PROPERTY(bool disclaimerAccepted READ disclaimerAccepted NOTIFY disclaimerChanged)
   Q_PROPERTY(bool canAddStop READ canAddStop NOTIFY pointsChanged)
@@ -154,7 +156,10 @@ public:
   };
   Q_ENUM(Road)
 
-  explicit Routing(Framework & framework, QObject * parent = nullptr);
+#ifndef Q_MOC_RUN
+  explicit Routing(Framework & framework, std::function<QVariantMap()> routeOrigin,
+                   std::function<bool()> guidancePositionReady, QObject * parent = nullptr);
+#endif
   ~Routing() override;
 
   bool active() const;
@@ -191,6 +196,7 @@ public:
   void setRouteOptimization(bool enabled);
   bool canReverse() const;
   bool canStart() const;
+  bool waitingToStart() const { return m_waitingToStart; }
   bool startIsMyPosition() const;
   bool disclaimerAccepted() const;
   bool canAddStop() const;
@@ -209,12 +215,14 @@ public:
   void UpdateNavigation(double speedMps);
   // Rebuilds a route that failed for lack of a position.
   void OnPositionFound();
+  void OnPlanningPositionAvailable();
 
   // Use the place shown in the place page.
   Q_INVOKABLE void routeFromPlace();
   Q_INVOKABLE void routeToPlace();
   Q_INVOKABLE void addStopFromPlace();
   Q_INVOKABLE void setStartToMyPosition();
+  Q_INVOKABLE void cancelPendingStart() { SetWaitingToStart(false); }
   // Replaces the route with points as {lat, lon, name}, from start to finish.
   Q_INVOKABLE bool routeToSavedPlace(int type, QVariantMap const & point);
   Q_INVOKABLE void repeatGuidance();
@@ -304,6 +312,7 @@ signals:
   void pointsChanged();
   void routerTypeChanged();
   void stateChanged();
+  void waitingToStartChanged();
   void optionsChanged();
   void navigatingChanged();
   void drivingRecoveryChanged();
@@ -334,6 +343,9 @@ private:
   // A finish without a start defaults to the current position when available.
   void AddPoint(RouteMarkData && point);
   bool EnsureDefaultStart();
+  std::optional<m2::PointD> CurrentRouteOrigin() const;
+  void SetWaitingToStart(bool waiting);
+  bool HasGuidancePosition() const;
   void PickPoint(RouteMarkData && point);
   void OnPointsChanged();
   bool ReorderWaypoints(bool reverse);
@@ -389,6 +401,10 @@ private:
   std::string WantedVoiceLanguage() const;
 
   Framework & m_framework;
+#ifndef Q_MOC_RUN
+  std::function<QVariantMap()> m_routeOrigin;
+  std::function<bool()> m_guidancePositionReady;
+#endif
   // Bounded, sequential profile variants. Never offer a route which the core did not build.
   int m_journeyOptionsType = -1;
   int m_journeyOptionsMask = 0;
@@ -412,6 +428,8 @@ private:
   bool m_useDefaultStart = true;
   bool m_modeSelected = false;
   bool m_waitingForPosition = false;
+  bool m_waitingToStart = false;
+  bool m_routeUsesEstimate = false;
   int m_pickType = -1;
   int m_pickIndex = -1;
   QString m_summary;

@@ -173,8 +173,19 @@ Page {
         }
         picker.pointPicked.connect(function(point){commit(point)})
         picker.currentLocationPicked.connect(function(){
-            var fix=map.transitPosition
-            if(!Progress.freshFix(fix,Date.now(),100)||fix.simulated){map.requestSailNavLocation();Toast.showLong(appInfo.localized("cmf_ui_83"));return}
+            var fix=map.routePlanningPosition()
+            if(!Progress.validPoint(fix)) {
+                map.requestSailNavLocation()
+                if(type===Routing.Start) {
+                    prepare()
+                    map.routing.cancelPick()
+                    map.routing.setStartToMyPosition()
+                    pageStack.pop()
+                } else {
+                    Toast.showLong(appInfo.localized("cmf_ui_83"))
+                }
+                return
+            }
             if(commit({lat:fix.lat,lon:fix.lon,name:appInfo.localized("core_my_position"),myPosition:type===Routing.Start}))pageStack.pop()
         })
         picker.mapPickRequested.connect(function(){page.pendingEndpointCommit=commit;page.choosingRoutePoint=true;map.startChoosingPosition(false)})
@@ -468,26 +479,6 @@ Page {
             color: "#2468A6"
             border.width: Math.max(1, Theme.paddingSmall / 4)
             border.color: "#FFFFFF"
-        }
-    }
-    Rectangle {
-        visible: approximateMarker.visible && map.approximatePositionLabel.length > 0
-        width: Math.min(previewLabel.implicitWidth + 2 * Theme.paddingSmall, page.width)
-        height: previewLabel.implicitHeight + Theme.paddingSmall
-        x: Math.max(0, Math.min(page.width - width, approximateMarker.x + (approximateMarker.width - width) / 2))
-        y: approximateMarker.y + approximateMarker.height + height <= page.height
-           ? approximateMarker.y + approximateMarker.height : approximateMarker.y - height
-        radius: Theme.paddingSmall
-        color: SailNavStyle.surface(Theme.colorScheme === Theme.LightOnDark)
-        Label {
-            id: previewLabel
-            anchors.centerIn: parent
-            width: parent.width - 2 * Theme.paddingSmall
-            text: map.approximatePositionLabel
-            textFormat: Text.PlainText
-            horizontalAlignment: Text.AlignHCenter
-            truncationMode: TruncationMode.Fade
-            font.pixelSize: SailNavStyle.detailSize()
         }
     }
 

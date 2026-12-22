@@ -7,7 +7,7 @@
     "native_port_commit": "cf7624006685c2c9bd6c94937939e7267a477c10",
     "target": "SailfishOS-5.1.0.11-aarch64",
     "application_version": "0.5.4",
-    "source_status": "0.5.4-23 independent Sailfish location acquisition with Qt 5.6 moc compatibility"
+    "source_status": "0.5.4-24 route planning with a recent position estimate"
   },
   "files": [
     {
@@ -285,6 +285,14 @@
     {
       "file": "NavigationVoiceButton.qml",
       "method": "application module"
+    },
+    {
+      "file": "libs/map/routing_manager.cpp",
+      "method": "routing engine planning position patch"
+    },
+    {
+      "file": "libs/map/routing_manager.hpp",
+      "method": "routing engine planning position patch"
     }
   ],
   "conflicts": [],
@@ -296,8 +304,8 @@
     "sailfish/icons/172x172/comapsfish.png": "642294bf5db5fc446c33519a3e33a1a46f12d539ff0d3e1ae19c67943de7d888",
     "sailfish/icons/86x86/comapsfish.png": "69529e592c55931e859133c1322188b67b46f02a3da808f1f12dae6cfc645a68",
     "sailfish/icons/branding/comapsfish.png": "7af28c3049ebb0cbe7ee6847a2a34dc8f17c256288da5b0eb6d7249d0d8cd618",
-    "sailfish/map_item.cpp": "587128d4c240bc5cd5e03fffc3fac2e39804db771fdbf446473e714d859acb0d",
-    "sailfish/map_item.hpp": "49fd2868dd8cc855d94aa9f30d1cd005baa9bacf8843a617f400eb472515e79c",
+    "sailfish/map_item.cpp": "7a8e9dd9c7e4fb37d891efe51d4044fc79d394711309baaec3736cd80958c0d0",
+    "sailfish/map_item.hpp": "6f3bd9b5f2b7ebafddc813c22e27ed7122e716fa1705de6d684b1396fa9606f9",
     "sailfish/neural_voice.hpp": "25a7c72a72e58a8c3c3127c65650800130a6097963152f6089d8e5b375cf910d",
     "sailfish/osm_account.cpp": "a145f8b674ef88ae7bd72d5853ee6c61d772c8dac30e111f405224e75c29a136",
     "sailfish/osm_account.hpp": "c700417fb0c049353d9a39df381654cc3bb878473df1df3aec43a9ef1156613a",
@@ -308,7 +316,7 @@
     "sailfish/qml/pages/JourneyProgress.js": "06da5936ea9ed95c1f9d59bc5f61f5910dc72be45c4426c1a61d6b814fd5663d",
     "sailfish/qml/pages/JourneySummary.js": "a332774b6f31c67f75d31477e30eb5311298c038b98d2c0df6f53356a1c3eee7",
     "sailfish/qml/pages/JourneyTimelinePage.qml": "6eaf4da4d6e41031d5cea4818d92911467411250852d135de6f1c9ba16c0e7cd",
-    "sailfish/qml/pages/MapPage.qml": "621b5ac08f4d33f735981fb85917d3541606e11384d2351e9f80d97783cc5b36",
+    "sailfish/qml/pages/MapPage.qml": "d1ca3d65abc3d8593e69637f3698d790c09dedd4673c5ab2527d264b92142d55",
     "sailfish/qml/pages/MapPanel.qml": "b7cbba2f1c7b2e894265a9a2358b7aaef966e25fc33b31d90840dc626a7f5303",
     "sailfish/qml/pages/NavigationBottomPanel.qml": "5eb2f8c200864e53f0aee159ad11cb9c83f822a350dc24d425fe760d2d0a46af",
     "sailfish/qml/pages/NavigationTopPanel.qml": "56c84d29ced0c591383c04aab8f13ed7173ad6b73de786dee8372ea6b49409a2",
@@ -324,7 +332,7 @@
     "sailfish/qml/pages/RegionalBoardsPage.qml": "2abb06b429ba860c7a608e7cff70e1fb63fd1b756c59e4f62e62618e298064f4",
     "sailfish/qml/pages/RegionalTransitData.js": "90f0d40d26ce69b905c3eccee9679bf33cec8510c3ea39f0e338c7f845c56294",
     "sailfish/qml/pages/RemainingRoute.js": "b6b5c9cbf15cad7c6c1a6af25e6018ea3345fb60253eb70981eac0330925db07",
-    "sailfish/qml/pages/RoutePanel.qml": "9d200a0557dd0fa72305b64f5aa1cda190850e4fda7e956e0f86aee062f3a76e",
+    "sailfish/qml/pages/RoutePanel.qml": "025cba5381d2437cab60b35da9a1e1e2c16bc818f32493467cae7d7c0ef457ac",
     "sailfish/qml/pages/RoutingOptionsPage.qml": "046f783fd44df8c4c4ad27b9969b777df959083ef2e14154e61c155b3d0ff95e",
     "sailfish/qml/pages/SailNavAboutPage.qml": "391c44ff6b33fdc9e081070d69d8b2598c301b7aba6802f5e7d007ee7ddfda71",
     "sailfish/qml/pages/SailNavAccountSetupPage.qml": "e21a492142d62b9c778454384dd50bf4cb2270e918ca88c746d5e29096201ec6",
@@ -346,8 +354,8 @@
     "sailfish/qml/pages/VoiceHelpPage.qml": "3c016e518fca611c2dbaeca88f2dc8e98cb4fc1dd33be4a7bd4b556439f2d9b3",
     "sailfish/regional_transit.cpp": "407734adba7dc0f122bf3711d4850062116c25b81fcd4ef34876b555d129c749",
     "sailfish/regional_transit.hpp": "63263cb1ce864b29f895f574d13212564fcd3bdec5099a2a2957170bffa75b00",
-    "sailfish/routing.cpp": "62112eaffe1a2c2b8c437067ac4c3955fc49bc02b87215cdbe8b82bd7ce138ef",
-    "sailfish/routing.hpp": "751d99431114220a8b188458a9a800aad4959869b93f2504c28eecf0749a9a6b",
+    "sailfish/routing.cpp": "3ec5e6d08667c6f8bfd1bd778ed501043c8d1b8aba1885ffe92da366bd09e377",
+    "sailfish/routing.hpp": "75d08232cad39dee87cd6f990e3a5c3d701d9c1c7ff7ead6f1b51ae571cedb22",
     "sailfish/transit_planner.cpp": "fc2f5267a042b1e5addfe7c4631d70d72a4c13542130453bfdc714d8dc365e4c",
     "sailfish/transit_planner.hpp": "e0d5f0420b067cf84b55536d1b1ac59ffcd8435a66cf7f00dfeb8f0901607f4e",
     "sailfish/voice_player.cpp": "0b4d00eaf9f48fd4fa6c9ab67f5799be118e47fff2686b91ec5e6639104b4646",
@@ -675,7 +683,7 @@
     "sailfish/icons/108x108/atlasfish.png": "cae732c03761eef0e7649396e912e65a0a66f4d528970b0f917e89cc7d1cb0c5",
     "sailfish/icons/128x128/atlasfish.png": "3d73feff2d24a846f09396180cc30da112b9aeac387a2a86de0bb704bfdb0f98",
     "sailfish/icons/172x172/atlasfish.png": "52495a4c6f1a8e8b189ac8d400e35bcab68bbf73da2d611e8c832170e400f42a",
-    "atlasfish-dev/atlasfish.spec": "5b79fc1798caced5b2d83c7c32cd4a9cc29e4148d4137c96c8b2a36c430d758c",
+    "atlasfish-dev/atlasfish.spec": "6e598063fe1ff1bb3f13502aadef76ea75c9062ce6260ae156982a5b0d2fdee8",
     "atlasfish-dev/dependency-pins.json": "e2fdc99f160c65f4d6246fdbfe63474183b373921dc3af185b3b68fd4f44469b",
     "sailfish/countries_model.cpp": "87567ea341f64189f9607cc43c5c7848f7b1b03029d48110d078250ca47a9804",
     "sailfish/countries_model.hpp": "b9d5f6f3d3207c2ab221a097bf6d4c60793ee22581bf9700ab44608cf6a2b450",
@@ -695,7 +703,9 @@
     "sailfish/qml/pages/MapSearchResults.qml": "28fdf9802efac3f87b0f0af0eda011b1a1b2d69fb02bbc0701dd0e1536d320a0",
     "sailfish/qml/pages/SailNavChoiceRow.qml": "9b10c2eb162281de24ce097da934b9c9e89caf18fe2cfe7297c6b9a7ea118e61",
     "sailfish/qml/pages/NavigationVoiceButton.qml": "f5ccccf090e9092742d11058d7c12d4a7b10444358e45e10935b285e34fcf95f",
-    "sailfish/voice_player_status.hpp": "2303c8424907d7b07af0962767c9401f212fcc2f0597e698d822deea4b455091"
+    "sailfish/voice_player_status.hpp": "2303c8424907d7b07af0962767c9401f212fcc2f0597e698d822deea4b455091",
+    "libs/map/routing_manager.cpp": "b7894b04ac58cc2b4d74ff9550648548d058692bceeaa992ecdcffba156c8f3b",
+    "libs/map/routing_manager.hpp": "c7159e291c56111f73a5c558708c16d778cd49671068a4bf029a710ff9a70523"
   },
   "native_validation": "not run",
   "upgrade": {

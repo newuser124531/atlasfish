@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4-24
+
+- Use a recent neighbourhood position for route planning when a live fix is still being acquired.
+- Keep the route visible after Start and begin live guidance automatically when a usable position arrives.
+- Remove the text and distance from the approximate position marker.
+
 ## 0.5.4-23
 
 - Start Sailfish location acquisition when the map opens, including when it restores with no position.

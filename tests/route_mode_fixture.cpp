@@ -39,6 +39,7 @@ struct Routing
   Framework m_framework;
   bool m_modeSelected = false;
   bool m_startWhenBuilt = false;
+  bool waitingToStart = false;
   bool m_navigating = false;
   int m_selectedAlternative = -1;
   int m_activeMask = 0;
@@ -56,6 +57,7 @@ struct Routing
   void Build();
   void BuildCurrent(bool) { ++builds; }
   void SetDrivingRecoveryPending(bool) {}
+  void SetWaitingToStart(bool waiting) { waitingToStart = waiting; }
   bool EnsureDefaultStart() { return false; }
   void ResetAlternatives() {}
   void pointsChanged() {}
@@ -77,8 +79,9 @@ int main()
   assert(draft.modeSelected() && draft.builds == 1 && draft.modeChanges == 1);
   draft.setRouterType(Routing::Transit);
   assert(draft.builds == 1);
+  draft.waitingToStart = true;
   draft.setRouterType(Routing::Bicycle);
-  assert(draft.routerType() == Routing::Bicycle && draft.builds == 2);
+  assert(draft.routerType() == Routing::Bicycle && draft.builds == 2 && !draft.waitingToStart);
 
   Routing directRequest;
   directRequest.UseRouter(Routing::Vehicle);

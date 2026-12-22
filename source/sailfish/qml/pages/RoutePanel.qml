@@ -155,6 +155,15 @@ MapPanel {
                 text: appInfo.localized("cmf_driving_overview")
                 onClicked: panel.overviewRequested()
             }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                visible: routing.waitingToStart
+                text: appInfo.localized("cmf_ui_83")
+                color: SailNavStyle.muted(Theme.colorScheme === Theme.LightOnDark)
+                wrapMode: Text.Wrap
+                font.pixelSize: SailNavStyle.detailSize()
+            }
             Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:text!=="";text:routing.errorTitle;color:Theme.errorColor;wrapMode:Text.Wrap }
             Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:text!=="";text:routing.errorMessage;color:SailNavStyle.muted(Theme.colorScheme===Theme.LightOnDark);wrapMode:Text.Wrap;font.pixelSize:SailNavStyle.detailSize() }
             Row {
@@ -370,11 +379,14 @@ MapPanel {
         SailNavAction {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(0, bottomBar.width - x)
-            enabled: panel.onlineTransit ? panel.canCompare : routing.canStart
-            text: panel.onlineTransit ? appInfo.localized("cmf_ui_20") : appInfo.localized("cmf_ui_18")
+            enabled: panel.onlineTransit ? panel.canCompare : routing.canStart || routing.waitingToStart
+            text: panel.onlineTransit ? appInfo.localized("cmf_ui_20")
+                : appInfo.localized(routing.waitingToStart ? "cancel" : "cmf_ui_18")
             onClicked: {
                 if (panel.onlineTransit)
                     panel.openOnlinePlanner()
+                else if (routing.waitingToStart)
+                    routing.cancelPendingStart()
                 else
                     panel.startNavigation()
             }

@@ -47,7 +47,7 @@ for test in test_http_identity.py test_privacy_audit.py test_release_evidence.py
   test_review_collection.py test_rpm_headers.py test_verify_source.py \
   test_voice_runtime_help.py test_voice_pack_extract.py test_dependency_upgrade.py test_package_permissions.py \
   test_saved_search.py test_map_updates.py test_map_resources.py test_driving_guidance.py test_location_worker.py \
-  test_offline_storage.py test_route_mode.py test_search_map_selection.py; do
+  test_offline_storage.py test_route_origin.py test_route_mode.py test_search_map_selection.py; do
   python3 "tests/$test"
 done
 if [[ $# -eq 3 ]]; then
@@ -59,7 +59,7 @@ python3 - "$KIT" "$OUTPUT" "${3:-}" <<'PY'
 from pathlib import Path
 import hashlib,json,shutil,subprocess,sys,tempfile
 work=Path('/work');kit,out=map(Path,sys.argv[1:3])
-name='atlasfish-0.5.4-23.aarch64.rpm'
+name='atlasfish-0.5.4-24.aarch64.rpm'
 if sys.argv[3]:
     package=Path(sys.argv[3])
 else:
