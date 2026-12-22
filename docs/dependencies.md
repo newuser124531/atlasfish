@@ -35,6 +35,10 @@ additional system dependencies. The bundled speech runtime needs its own review.
 
 Run `python3 review-updated.py --online --rpm PACKAGE` from the matching source kit to query the
 pinned revisions. Results are kept in `updated-advisories.json` beside the package.
+The release check requires a result for each of the four linked revisions.
+Missing results, mismatched revisions and reported advisories stop publication
+for review. This check covers the listed pins only.
+
 The 12 December 2026 query returned five matches for the 2.11.0 release
 revision and no matches for the selected security revision. The replacement is
 an upstream commit after the release, not a separately tagged Expat release.

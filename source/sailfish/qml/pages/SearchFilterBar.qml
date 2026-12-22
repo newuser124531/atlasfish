@@ -34,7 +34,8 @@ Flickable {
             id: mode
             width: implicitWidth + bar.extra
             enabled: bar.mapMode || bar.canShowMap
-            iconSource: bar.mapMode ? "image://theme/icon-m-list" : "image://theme/icon-m-location"
+            // Silica names its bulleted list glyph “events”. The icon shows the destination view.
+            iconSource: bar.mapMode ? "image://theme/icon-m-events" : "image://theme/icon-m-location"
             text: appInfo.localized(bar.mapMode ? "list" : "cmf_ui_96")
             Accessible.name: bar.mapMode ? text : appInfo.localized("search_show_on_map")
             onClicked: bar.switchView()

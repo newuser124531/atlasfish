@@ -588,7 +588,7 @@ MapPanel {
             MenuRow {
                 visible: !!mangrove.subject && !mangrove.rows.length
                 compact: true
-                icon: "image://theme/icon-m-list"
+                icon: "image://theme/icon-m-events"
                 text: appInfo.localized("rv_reviews")
                 onClicked: pageStack.push(Qt.resolvedUrl("ReviewsPage.qml"))
             }

@@ -4,9 +4,13 @@
 
 - In portrait, select Restaurant. Verify the active category and the single row of List, Open at… and Rating. Switch categories and clear the query. The highlight should follow the query.
 - Open the hours picker with no filter. Check that Open now is selected. Cancel and verify that results are unchanged. Reopen, accept and set Rating to 4+.
-- Tap List beside the list icon. Check that the first pill now reads Map and that the query and both filters are unchanged. Choose a specific date and time. Return with Map and verify the time label and rating. Expand the map results panel separately.
+- Check the list glyph, clock and star in light and dark ambiences. Verify the list glyph also appears on **Reviews** when a reviewable place has no loaded reviews.
+- Tap List beside the list icon. Check that the first pill shows a pin and reads Map and that the query and both filters are unchanged. Choose a specific date and time. Return with Map and verify the time label and rating. Expand the map results panel separately.
 - Clear hours with Any time and Done. Verify that 4+ stays active. Clear the rating and check that saved labels are available again.
 - Repeat with a large font and a longer translation. If the row overflows, scroll to the last pill, rotate to landscape and check that all controls remain reachable in both views.
+
+Run `python3 tests/test_mangrove.py` for the view switching and theme URL
+checks. Confirm actual glyph rendering on Sailfish OS.
 
 ## Native reviews
 

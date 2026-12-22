@@ -1,8 +1,8 @@
 # Speech source materials
 
-The 0.5.4 release provides the original speech-related source archives in
-`atlasfish-0.5.4-speech-sources.zip`. Download this companion from the same release
-as the RPM. `SOURCES.json` records the upstream URLs, exact archive hashes and
+AtlasFish 0.6.0 reuses the speech runtime from 0.5.4. Download its
+[corresponding sources](https://github.com/newuser124531/atlasfish/releases/download/v0.5.4/atlasfish-0.5.4-speech-sources.zip).
+[SOURCES.json](../third-party/speech/SOURCES.json) records the upstream URLs, exact archive hashes and
 sizes; original notices are included under `notices/` and in the repository.
 
 ## Recorded inputs

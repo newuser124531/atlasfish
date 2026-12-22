@@ -7,7 +7,7 @@ developer="$HOME/Developer"
 work=$(cd "$kit/.." && pwd)
 build="$work/build"
 image=sha256:3238a8434d0c678a3865ea38f2e55c78cca1d86e8deb9a07c0603cb314787008
-rpm=atlasfish-0.6.0-6.aarch64.rpm
+rpm=atlasfish-0.6.0-7.aarch64.rpm
 if [[ -n "${ATLASFISH_MANGROVE_CLIENT_ID:-}" && ! "$ATLASFISH_MANGROVE_CLIENT_ID" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
   echo 'Expected the public client UUID from the Open Reviews Association.' >&2
   exit 1

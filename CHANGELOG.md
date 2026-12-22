@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.6.0-6 · in testing
+## 0.6.0-7 · prerelease
+
+- Restore the missing icons on the **List** search control and the **Reviews** shortcut using the Sailfish theme. The **Map** control retains its pin.
+- Check the search and review icon names during the build. Verify RPM evidence and the uploaded assets before publishing a prerelease.
+
+## 0.6.0-6
 
 - Include the registered Mangrove client and offer consent-based sign-in with the OpenStreetMap editor. Keep an independent review login available.
 - Verify the existing editor account before linking, protect saved sessions with Sailfish Secrets and disconnect linked reviews on editor sign-out. Preserve drafts through cancelled, failed and expired logins.

@@ -63,12 +63,16 @@ for page in ('ReviewEditor','MyReviewsPage','OsmAccountPage'):
     assert 'ReviewLoginPage.qml' in (sf/('qml/pages/'+page+'.qml')).read_text()
 for page in (sf/'qml').rglob('*.qml'):
     contents = page.read_text()
+    # An unresolved theme URL still reserves space in the pill.
+    assert 'image://theme/icon-m-list"' not in contents, page
     assert 'id_token' not in contents and 'session_token' not in contents
     if page.name != 'ReviewLoginPage.qml':
         assert 'osmAccount.loginWithReviews()' not in contents
 assert 'write_api write_notes' in (sf/'osm_account.cpp').read_text()
 assert 'uploadChanges()' in (sf/'osm_account.cpp').read_text()
-assert 'reviewApp' not in (sf/'qml/pages/PlacePagePanel.qml').read_text()
+place_panel = (sf/'qml/pages/PlacePagePanel.qml').read_text()
+assert 'reviewApp' not in place_panel
+assert 'icon: "image://theme/icon-m-events"' in place_panel
 assert 'GetReviewEditorUrl' not in (sf/'place_page.cpp').read_text()
 assert 'info.IsMyPosition()' in (sf/'place_page.cpp').read_text()
 assert 'info.IsBookmark()' in (sf/'place_page.cpp').read_text()
@@ -88,7 +92,8 @@ bar = (sf/'qml/pages/SearchFilterBar.qml').read_text()
 assert bar.count('RatingFilter {') == 1 and bar.count('OpeningFilterPage.qml') == 1
 assert 'sourceModel: bar.sourceModel' in bar
 assert 'bar.mapMode ? "list" : "cmf_ui_96"' in bar
-assert 'bar.mapMode ? "image://theme/icon-m-list" : "image://theme/icon-m-location"' in bar
+assert 'bar.mapMode ? "image://theme/icon-m-events" : "image://theme/icon-m-location"' in bar
+assert 'Accessible.name: bar.mapMode ? text : appInfo.localized("search_show_on_map")' in bar
 assert 'onSwitchView: page.openSearch()' in (sf/'qml/pages/MapPage.qml').read_text()
 assert 'onSwitchView: page.showOnMap()' in (sf/'qml/pages/SearchPage.qml').read_text()
 pill = (sf/'qml/pages/SailNavPill.qml').read_text()

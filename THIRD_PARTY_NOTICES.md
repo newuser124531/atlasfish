@@ -17,6 +17,14 @@ application's About/licences page. OpenStreetMap data is credited separately in
 the application. Expat, FreeType and HarfBuzz notice files are installed with the
 package; their exact revisions are recorded in [dependency maintenance](docs/dependencies.md).
 
+## Sailfish theme icons
+
+Silica supplies the [platform icons](https://sailfishos.org/develop/docs/jolla-ambient/)
+at runtime. AtlasFish refers to them by name, including `icon-m-events` for
+**List** and **Reviews**, and `icon-m-location` for **Map**. These theme assets
+remain on the device under their original terms. The source kit and RPM
+contain no copies of these two icons.
+
 ## Launcher artwork
 
 The revised launcher background uses Jolla's Sailfish Apps icon template under
@@ -43,13 +51,13 @@ speech component.
 
 Original notices and model metadata are retained in [third-party/speech](third-party/speech).
 Source-relative links in copied notices refer to files in their original source
-archives. The release includes `atlasfish-0.5.4-speech-sources.zip` alongside the RPM. It
+archives. The [speech source archive](https://github.com/newuser124531/atlasfish/releases/download/v0.5.4/atlasfish-0.5.4-speech-sources.zip)
+accompanies the unchanged runtime used in 0.5.4 and 0.6.0. It
 contains the recorded engine, phonemizer, eSpeak and ONNX Runtime source archives,
 additional dependency sources, build instructions, source URLs and checksums.
 See [speech source directions](docs/speech-sources.md) and
 [SOURCES.json](third-party/speech/SOURCES.json).
 
-These accompanying materials apply to the unchanged, device-tested 0.5.4 RPM.
-Future builds also install the collected speech notices and show them in About.
+The build installs the collected speech notices for the in-app licences page.
 Optional voice packs can have different licences; inspect each pack's model card
 and licence before redistribution.

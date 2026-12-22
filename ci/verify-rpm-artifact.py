@@ -10,12 +10,26 @@ def read_json(path):
     return json.loads(path.read_text())
 
 
+def check_advisories(linked, advisory):
+    """Require an explicit result for each linked pin, including FreeType's dlg."""
+    for group, count in (('components', 3), ('nested_gitlinks', 1)):
+        commits = {item['commit'] for item in linked[group]}
+        rows = advisory[group]
+        if len(commits) != count or len(rows) != count or {item['commit'] for item in rows} != commits:
+            raise ValueError('Incomplete dependency advisory coverage: ' + group)
+        for row in rows:
+            if row['returned_advisories'] != []:
+                raise ValueError('Review dependency advisories for ' + row['commit'] +
+                                 ' in updated-advisories.json before publishing')
+
+
 def verify(root, voice_lock):
-    rpm = root/'atlasfish-0.6.0-6.aarch64.rpm'
+    rpm = root/'atlasfish-0.6.0-7.aarch64.rpm'
     digest = hashlib.sha256(rpm.read_bytes()).hexdigest()
     if (root/(rpm.name+'.sha256')).read_text().strip() != digest+'  '+rpm.name:
         raise ValueError('RPM checksum does not match its sidecar')
 
+    reports = {}
     for name in ('final-rpm-headers.json', 'final-rpm-privacy.json', 'dependency-security.json',
                  'updated-advisories.json'):
         report = read_json(root/name)
@@ -23,8 +37,11 @@ def verify(root, voice_lock):
             raise ValueError('Report checksum does not match the RPM: ' + name)
         if name.startswith('final-rpm') and report['findings']:
             raise ValueError('Unresolved RPM finding: ' + name)
-        if name == 'dependency-security.json' and report['smoke'] != 'passed':
-            raise ValueError('Dependency smoke test failed')
+        reports[name] = report
+    linked = reports['dependency-security.json']
+    if linked['smoke'] != 'passed':
+        raise ValueError('Dependency smoke test failed')
+    check_advisories(linked, reports['updated-advisories.json'])
 
     voices = read_json(root/'voice-install-smoke.json')['voices']
     if {row['code'] for row in voices} != {'en', 'pt', 'es', 'ja', 'ko'}:

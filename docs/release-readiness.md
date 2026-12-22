@@ -28,8 +28,9 @@ branch head and reviewed source manifest before creating a version tag.
 Prepare a draft release with the RPM, its SHA-256 file and a source kit exported
 from the tagged tree. Include the required third-party source and notices for all
 bundled components, including `docs/provenance.md` and `docs/provenance.tsv`.
-Verify the downloaded bytes, names and sizes of every asset
-before publishing the draft and selecting it as the latest release.
+Compare every uploaded file with the local copy before publishing. For a test
+build, use a numeric version tag and the GitHub prerelease flag. Keep the
+existing stable release marked as latest.
 
 Use a new version for a corrected package. Do not replace existing release assets
 or move an existing tag. Future commits and releases accumulate normally in the

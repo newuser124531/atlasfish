@@ -56,9 +56,10 @@ need their respective service and a connection. See [known issues](../KNOWN_ISSU
 
 ## Search and opening hours
 
-Enter a place or select a category. Tap **List** on the map to open the
-full results. **Map** returns to the map with the same filters. Tap a result to
-open its place card. For longer labels, scroll the row of pills sideways.
+Enter a place or select a category. Tap **List** beside the bulleted list
+icon to see full-screen results. Tap **Map** beside the pin to return with
+the same filters. Tap a result to open its place card. For longer labels,
+scroll the row of pills sideways.
 
 By default, places can appear regardless of their hours. Tap **Open at…** and
 confirm **Open now** with **Done**, or select **Open at a specific time** and
@@ -66,7 +67,7 @@ set the local date and time. Tap the active time to change it. **Any time**
 followed by **Done** clears the filter. **Cancel** keeps the previous choice.
 Recorded hours can be incomplete or outdated.
 
-The screenshots below show the earlier button layout.
+The screenshots below show the earlier layout. Updated search images are pending.
 
 | Search list | Choose a time | Filtered results |
 |---|---|---|

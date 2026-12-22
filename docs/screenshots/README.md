@@ -1,5 +1,7 @@
 # AtlasFish screenshot gallery
 
+The gallery shows an earlier interface. Updated 0.6.0 screenshots are pending.
+
 These 34 screenshots are flattened, metadata-free PNG copies. Open an image to inspect its original resolution. Private saved
 values, coordinate rows and location-relative distances/bearings are covered with
 solid opaque boxes. Images retain their original dimensions and unchanged pixels

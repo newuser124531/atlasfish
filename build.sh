@@ -58,7 +58,7 @@ cmake -S source -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PRE
 if command -v qmllint >/dev/null 2>&1; then
   echo 'Checking QML with SDK qmllint (syntax and import diagnostics):'
   qmllint "$WORK/source/sailfish/qml/comaps.qml"
-  for qml in DiagnosticsPage.qml ExploreToolsPage.qml MenuPage.qml ProviderSettingsPage.qml DrivingOverviewPage.qml InterfaceLanguagePage.qml MapButton.qml MapPage.qml MapSearchResults.qml MapsPage.qml NavigationBottomPanel.qml NavigationTopPanel.qml NavigationVoiceButton.qml OfflineBoardsPage.qml OnlineTransitPanel.qml PersonalPlacesPage.qml RoutePanel.qml SailNavAboutPage.qml SailNavChoiceRow.qml SailNavSettingsPage.qml SailNavVoicePage.qml SearchPage.qml SettingsPage.qml StoragePage.qml ReviewsPage.qml ReviewRow.qml ReviewEditor.qml ReviewDelete.qml ReviewLabel.qml ReviewMode.qml ReviewStatus.qml SailNavPill.qml ReviewLoginPage.qml OsmAccountPage.qml SearchFilterBar.qml OpeningFilterPage.qml RatingFilter.qml MyReviewsPage.qml; do
+  for qml in DiagnosticsPage.qml ExploreToolsPage.qml MenuPage.qml ProviderSettingsPage.qml DrivingOverviewPage.qml InterfaceLanguagePage.qml MapButton.qml MapPage.qml MapSearchResults.qml PlacePagePanel.qml MapsPage.qml NavigationBottomPanel.qml NavigationTopPanel.qml NavigationVoiceButton.qml OfflineBoardsPage.qml OnlineTransitPanel.qml PersonalPlacesPage.qml RoutePanel.qml SailNavAboutPage.qml SailNavChoiceRow.qml SailNavSettingsPage.qml SailNavVoicePage.qml SearchPage.qml SettingsPage.qml StoragePage.qml ReviewsPage.qml ReviewRow.qml ReviewEditor.qml ReviewDelete.qml ReviewLabel.qml ReviewMode.qml ReviewStatus.qml SailNavPill.qml ReviewLoginPage.qml OsmAccountPage.qml SearchFilterBar.qml OpeningFilterPage.qml RatingFilter.qml MyReviewsPage.qml; do
     qmllint "$WORK/source/sailfish/qml/pages/$qml"
   done
 fi
@@ -76,6 +76,10 @@ for line in 'Name=AtlasFish' 'Icon=atlasfish' 'Exec=atlasfish' 'OrganizationName
 done
 test -f stage/usr/share/atlasfish/lib/libatlasfish.so
 test -f stage/usr/share/atlasfish/qml/atlasfish.qml
+# A cached build must install both updated views, even when the native binary is unchanged.
+for page in SearchFilterBar.qml PlacePagePanel.qml; do
+  cmp "$KIT/source/sailfish/qml/pages/$page" "stage/usr/share/atlasfish/qml/pages/$page"
+done
 for size in 86 108 128 172; do cmp "$WORK/source/sailfish/icons/${size}x${size}/atlasfish.png" "stage/usr/share/icons/hicolor/${size}x${size}/apps/atlasfish.png"; done
 for name in atlasfish.svg atlasfish-wordmark.svg atlasfish.png atlasfish-wordmark.png; do cmp "$WORK/source/sailfish/icons/branding/$name" "stage/usr/share/atlasfish/icons/branding/$name"; done
 if grep -R -nE 'app\.comapsfish|comapsfish://|/usr/(bin|share)/comapsfish|icons/branding/comapsfish' stage/usr/share/atlasfish/qml; then echo "Legacy runtime identity found in staged QML" >&2; exit 1; fi

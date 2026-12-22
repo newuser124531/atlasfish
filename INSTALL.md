@@ -3,12 +3,21 @@
 AtlasFish packages target ARM64 Sailfish OS devices. Download the RPM and its
 matching SHA-256 file from the [releases page](https://github.com/newuser124531/atlasfish/releases).
 
-## Install a package
+## Update with Harpoon
 
-Verify the download before transferring it to the phone:
+1. Open AtlasFish in Harpoon. To add it, use the [GitHub repository](https://github.com/newuser124531/atlasfish).
+2. For test builds, enable **Include prereleases** in AtlasFish’s Harpoon settings.
+3. Select **Check now**, confirm the version and ARM64 package, then tap **Update**.
+
+The 0.6.0-7 prerelease uses tag `v0.6.0-7` and package
+`atlasfish-0.6.0-7.aarch64.rpm`. The stable channel stays separate.
+
+## Install a package manually
+
+For example, verify the 0.6.0-7 prerelease with both files in one directory.
 
 ```bash
-shasum -a 256 -c atlasfish-0.5.4-1.aarch64.rpm.sha256
+shasum -a 256 -c atlasfish-0.6.0-7.aarch64.rpm.sha256
 ```
 
 Open the RPM on the phone and follow Sailfish OS's installation prompts.
