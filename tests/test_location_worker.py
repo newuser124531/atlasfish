@@ -44,6 +44,8 @@ private:
   bool m_satellite = false;
 };
 ''')
+    (root / 'base').mkdir()
+    (root / 'base' / 'logging.hpp').write_text('#define LOG(level, arguments) do {} while (false)\n')
     (root / 'sailfish').mkdir()
     gnss = root / 'sailfish' / 'gnss_location_source.hpp'
     gnss.write_text('''#pragma once
@@ -84,4 +86,4 @@ signals:
                     str(moc_header), str(moc_gnss), str(KIT / 'tests' / 'location_worker_fixture.cpp'),
                     *libs, '-o', str(binary)], check=True)
     subprocess.run([str(binary)], check=True, timeout=20)
-print('GNSS continuity, Qt fallback, responsiveness and shutdown checks passed.')
+print('Independent GNSS acquisition, coalesced Qt startup, fallback and shutdown checks passed.')

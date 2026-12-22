@@ -255,8 +255,6 @@ private:
   // Location runs for recording and guidance, and in the foreground while the position is on.
   void UpdateLocationService();
   void ReconnectLocation();
-  void PreferSatelliteLocation();
-  void OnSatelliteRequested();
   void InvalidateLocation();
   void SetLocationUnavailable(bool unavailable);
   void ShowApproximateLocation(location::GpsInfo const & info, double now);
@@ -310,7 +308,6 @@ private:
   bool m_keepMapLocation = false;
   static constexpr int kLocationRetryMs = 60000;
   QTimer m_locationRetry;
-  QTimer m_locationRefine;
   QTimer m_locationExpiry;
   QTimer m_locationGrace;
   QTimer m_approximateExpiry;

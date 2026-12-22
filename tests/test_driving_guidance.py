@@ -11,8 +11,6 @@ for filename, signatures in (
     ('map_item.cpp', ('void MapItem::switchMyPositionMode()', 'void MapItem::OnMyPositionModeChanged(',
                       'void MapItem::UpdateLocationService()', 'void MapItem::OnApplicationStateChanged(',
                       'void MapItem::ReconnectLocation()',
-                      'void MapItem::PreferSatelliteLocation()',
-                      'void MapItem::OnSatelliteRequested()',
                       'void MapItem::InvalidateLocation()', 'void MapItem::OnLocationError(',
                       'void MapItem::SetLocationUnavailable(',
                       'void MapItem::OnLocationUpdated(', 'void MapItem::ShowApproximateLocation(',

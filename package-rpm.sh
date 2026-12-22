@@ -14,7 +14,7 @@ MARKERS=$4
 KIT=$(cd "$(dirname "$0")" && pwd)
 export PATH="$WORK/build-tools/bin:$PATH"
 cd "$PKG"
-p="$PWD/rpmbuild/RPMS/aarch64/atlasfish-0.5.4-22.aarch64.rpm"
+p="$PWD/rpmbuild/RPMS/aarch64/atlasfish-0.5.4-23.aarch64.rpm"
 if [[ $# -eq 4 ]]; then
   python3 "$KIT/package_permissions.py" "$PWD/stage"
   python3 "$KIT/privacy_audit.py" "$PWD/stage" --mode stage --markers-file "$MARKERS" --fail-hard > payload-privacy.json
@@ -65,6 +65,6 @@ cp "$WORK/http-identity-054-$STAMP.json" http-identity.json
 cp "$WORK/sdk-packages-054-$STAMP.txt" sdk-packages.txt
 cp "$WORK/cdn-audit-054-$STAMP.txt" cdn-audit.txt
 find stage -type f | sort > staged-files.txt
-cp "$p" atlasfish-0.5.4-22.aarch64.rpm
+cp "$p" atlasfish-0.5.4-23.aarch64.rpm
 
 printf 'Build output: %s\n' "$PKG"

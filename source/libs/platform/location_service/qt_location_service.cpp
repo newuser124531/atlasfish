@@ -161,6 +161,7 @@ void QtLocationService::Start()
   // GeoClue 1 can time out immediately when requestUpdate() is used during a cold start.
   m_clientIsActive = true;
 #if defined(OMIM_OS_SAILFISH)
+  LOG(LINFO, ("Starting Sailfish Qt positioning"));
   // Give the map a chance to show a recent cached fix before GeoClue completes its D-Bus setup.
   OnLocationUpdate(m_positionSource->lastKnownPosition(
       m_positionSource->preferredPositioningMethods() == QGeoPositionInfoSource::SatellitePositioningMethods));

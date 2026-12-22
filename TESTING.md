@@ -50,14 +50,14 @@
 - Switch between light and dark Ambiences with different highlight colours. Check map controls, street names, the next turn, arrival time and Settings in portrait and landscape.
 - On an upgrade from separate folders, select a common folder in **Settings → Storage** and restart. In airplane mode, open a downloaded map, play a downloaded voice and open an offline timetable. Move the same files to microSD and back to phone storage. With the card removed, check that a move is refused and restart with the card reinserted to recover access.
 
-Location has a single controller in `MapItem`. A Qt worker owns the sources and delivers
-fixes to the map after checking that the requesting session is still active.
+Location has a single controller in `MapItem`. The combined Qt source and Sailfish
+GNSS run on separate workers and deliver fixes to the map while their session
+is active. The map starts both on open even when it restores with no position.
 `location_policy.hpp` defines the limits for accepting fixes. Map browsing
 requests a lower update frequency after acquiring a fix. Guidance, recovery and
-recording request one-second updates where supported. When guidance needs a
-precise fix or combined acquisition takes too long, the worker subscribes to
-Sailfish's GNSS provider. That subscription stays open across combined source
-reconnects. If the direct provider is unavailable, the worker uses a Qt satellite
+recording request one-second updates where supported. The GNSS subscription stays
+open across combined source reconnects. A pending Qt startup completes before
+another restart can be queued. If the direct provider is unavailable, the worker uses a Qt satellite
 source alongside the combined one. For display, the map can show a
 local last known position up to five minutes old, or a fresh coarse estimate
 with up to 10 km reported uncertainty. **My position** can centre on the preview.

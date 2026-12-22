@@ -90,6 +90,7 @@ bool sailfish::GnssLocationSource::Start()
   if (!nativeSupported)
     return false;
   ++nativeStarts;
+  emit positionUpdated({100});
   return true;
 }
 
@@ -97,7 +98,7 @@ void sailfish::GnssLocationSource::EnsureReference()
 {
   AssertWorkerThread();
   ++referencesChecked;
-  emit positionUpdated({100});
+  emit positionUpdated({101});
 }
 
 int main(int argc, char ** argv)
@@ -107,69 +108,53 @@ int main(int argc, char ** argv)
   int delivered = 0;
   int lastSerial = 0;
   int errors = 0;
-  bool satelliteDelivered = false;
   QObject::connect(service.get(), &sailfish::SailfishLocationService::positionUpdated, &app,
                    [&](location::GpsInfo const & info) {
     assert(QThread::currentThread() == app.thread());
     ++delivered;
     lastSerial = info.serial;
   });
-  QObject::connect(service.get(), &sailfish::SailfishLocationService::satelliteRequested, &app,
-                   [&] { satelliteDelivered = true; });
   QObject::connect(service.get(), &sailfish::SailfishLocationService::errorOccurred, &app,
                    [&](location::TLocationError) { ++errors; });
 
+  // Even when the combined Qt startup blocks, GNSS starts and can deliver a fix.
+  nativeSupported = true;
   service->Restart(1000);
-  WaitFor([] { return starts == 1; });
-  bool timerRan = false;
-  QTimer::singleShot(0, [&] { timerRan = true; });
-  WaitFor([&] { return timerRan; });
-
+  WaitFor([&] { return starts == 1 && delivered == 1; });
+  assert(lastSerial == 100 && nativeStarts == 1);
   service->Restart(3000);
-  startPermission.release();
-  WaitFor([] { return starts == 2; });
-  assert(delivered == 0);
-  startPermission.release();
-  WaitFor([&] { return delivered == 1; });
-  assert(lastSerial == 2);
+  WaitFor([&] { return delivered == 2; });
+  assert(lastSerial == 101 && starts == 1 && destroyed == 0);
 
-  service->PreferSatellite();
-  WaitFor([] { return satelliteRequests == 1; });
-  assert(destroyed == 1);
-  satellitePermission.release();
-  WaitFor([] { return starts == 3; });
-  startPermission.release();
-  WaitFor([&] { return satelliteDelivered && delivered == 2; });
-  assert(lastSerial == 3 && errors == 0 && destroyed == 1);
-
-  service->Restart(1000);
-  WaitFor([] { return starts == 4; });
+  // A retry during startup must neither discard the first Qt fix nor queue another startup.
   startPermission.release();
   WaitFor([&] { return delivered == 3; });
-  assert(satelliteRequests == 1 && destroyed == 2);
-
-  service->Stop();
-  WaitFor([] { return destroyed == 4; });
-  nativeSupported = true;
-  satelliteDelivered = false;
-  service->Restart(1000, true);
-  WaitFor([] { return starts == 5; });
-  assert(nativeStarts == 1 && nativeReleased == 0 && satelliteRequests == 1);
-  WaitFor([&] { return satelliteDelivered; });
-
-  // Recover the combined source while keeping GNSS subscribed. It can still deliver a fix.
-  service->Restart(1000, true);
-  startPermission.release();
-  WaitFor([] { return starts == 6; });
-  WaitFor([&] { return delivered == 4; });
-  assert(lastSerial == 100 && referencesChecked == 1 && nativeStarts == 1 && nativeReleased == 0);
-
-  timerRan = false;
-  QTimer::singleShot(0, [&] { timerRan = true; });
-  WaitFor([&] { return timerRan; });
-  service.reset();
-  startPermission.release();
-  WaitFor([] { return destroyed == 6 && nativeReleased == 1; });
+  assert(lastSerial == 1 && starts == 1);
+  WaitFor([] { return referencesChecked == 1; });
   QCoreApplication::processEvents();
-  assert(delivered == 4 && errors == 0);
+
+  service->Restart(1000);
+  WaitFor([&] { return starts == 2 && delivered == 4; });
+  assert(lastSerial == 101 && nativeStarts == 1 && nativeReleased == 0);
+  service->Stop();
+  WaitFor([] { return nativeReleased == 1; });
+  startPermission.release();
+  WaitFor([] { return destroyed == 2; });
+  QCoreApplication::processEvents();
+  assert(delivered == 4);
+
+  // Keep the Qt satellite fallback when the native provider is unavailable.
+  nativeSupported = false;
+  service->Restart(1000);
+  WaitFor([] { return starts == 3; });
+  startPermission.release();
+  WaitFor([] { return satelliteRequests == 1; });
+  satellitePermission.release();
+  WaitFor([] { return starts == 4; });
+  startPermission.release();
+  WaitFor([&] { return delivered == 6; });
+  assert(lastSerial == 4 && errors == 0);
+
+  service.reset();
+  WaitFor([] { return destroyed == 4; });
 }

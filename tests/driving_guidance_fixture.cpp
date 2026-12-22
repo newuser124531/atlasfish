@@ -212,12 +212,12 @@ struct SailfishLocationService
   bool IsActive() const { return active; }
   void PreferSatellite() { satellites = true; }
   void SetInterval(int milliseconds) { interval = milliseconds; }
-  void Restart(int milliseconds, bool requestSatellite = false)
+  void Restart(int milliseconds)
   {
     ++connections;
     interval = milliseconds;
     active = true;
-    satellites = satellites || requestSatellite;
+    satellites = true;
   }
   void Stop() { active = false; }
 };
@@ -228,7 +228,8 @@ struct Compass
   void stop() {}
 };
 
-constexpr int kLocationMaxRetryMs = 180000;
+constexpr int kLocationInitialRetryMs = 8000;
+constexpr int kLocationMaxRetryMs = 60000;
 constexpr int kLocationErrorRetryMs = 5000;
 constexpr int kGuidanceReconnectMs = 12000;
 constexpr int kGuidanceIntervalMs = 1000;
@@ -289,7 +290,6 @@ struct MapItem
   double m_lastLocationStamp = 0;
   location::EMyPositionMode m_myPositionMode = location::NotFollowNoPosition;
   Timer m_locationRetry;
-  Timer m_locationRefine;
   Timer m_locationExpiry;
   Timer m_locationGrace;
   Timer m_approximateExpiry;
@@ -323,8 +323,6 @@ struct MapItem
   void OnApplicationStateChanged(Qt::ApplicationState state);
   void UpdatePositionInfo() {}
   void ReconnectLocation();
-  void PreferSatelliteLocation();
-  void OnSatelliteRequested();
   void InvalidateLocation();
   void SetLocationUnavailable(bool unavailable);
   void ShowApproximateLocation(location::GpsInfo const & info, double now);
@@ -428,9 +426,9 @@ int main()
   map.OnLocationError(location::EGPSIsOff);
   assert(map.m_locationUnavailable && map.m_locationRetry.remainingTime() == kLocationErrorRetryMs);
   map.ReconnectLocation();
-  assert(map.connections == 2 && map.m_locationRetry.remainingTime() == 120000);
+  assert(map.connections == 2 && map.m_locationRetry.remainingTime() == 16000);
   map.OnLocationError(location::EUnknown);
-  assert(map.m_locationRetry.remainingTime() == 120000);
+  assert(map.m_locationRetry.remainingTime() == 16000);
 
   location::GpsInfo sample;
   sample.m_timestamp = -300;
@@ -451,14 +449,13 @@ int main()
   sample.m_horizontalAccuracy = 800;
   map.OnLocationUpdated(sample);
   assert(map.m_locationLost && map.m_planningPosition.value("accuracy").toDouble() == 800);
-  assert(!map.m_locationUnavailable && map.m_locationRetry.remainingTime() == 120000);
+  assert(!map.m_locationUnavailable && map.m_locationRetry.remainingTime() == 16000);
   sample.m_timestamp = 97;
   sample.m_horizontalAccuracy = 15;
   sample.m_speed = std::numeric_limits<double>::infinity();
   map.OnLocationUpdated(sample);
   assert(!map.m_locationLost && map.liveFixes == 1 && map.lastFix.m_speed == -1);
   assert(!map.ApproximateLocation() && !map.m_approximateExpiry.isActive());
-  assert(map.m_locationService->interval == kMapIntervalMs && !map.m_locationRefine.isActive());
   assert(map.m_locationExpiry.remainingTime() == 27000);
   map.OnLocationUpdated(sample);
   sample.m_timestamp = 96.9;
@@ -500,7 +497,7 @@ int main()
   sample.m_timestamp = 99;
   sample.m_horizontalAccuracy = 250;
   map.OnLocationUpdated(sample);
-  assert(map.m_locationLost && map.liveFixes == 1 && map.m_locationRetry.remainingTime() == 180000);
+  assert(map.m_locationLost && map.liveFixes == 1 && map.m_locationRetry.remainingTime() == 32000);
   sample.m_horizontalAccuracy = 80;
   map.OnLocationUpdated(sample);
   assert(map.liveFixes == 2 && !map.m_locationLost && map.m_locationExpiry.remainingTime() == 19000);
@@ -532,7 +529,6 @@ int main()
   assert(acquisition.m_keepMapLocation && acquisition.m_locationActive && acquisition.connections == 1);
   acquisition.switchMyPositionMode();
   assert(acquisition.m_locationActive && acquisition.m_framework.modeSwitches == 0);
-  assert(!acquisition.m_locationRefine.isActive() && acquisition.m_locationService->satellites);
   sample.m_horizontalAccuracy = 0;
   sample.m_timestamp = 60;
   acquisition.OnLocationUpdated(sample);
@@ -547,11 +543,9 @@ int main()
   sample.m_horizontalAccuracy = 0;
   acquisition.OnLocationUpdated(sample);
   assert(acquisition.ApproximateLocation()->m_horizontalAccuracy == 450);
-  acquisition.PreferSatelliteLocation();
   assert(acquisition.connections == 1 && acquisition.m_locationService->satellites);
-  assert(acquisition.m_locationRetry.remainingTime() == acquisition.kLocationRetryMs);
-  acquisition.OnSatelliteRequested();
-  assert(acquisition.m_locationRetry.remainingTime() == kSatelliteColdStartMs);
+  assert(acquisition.m_locationRetry.remainingTime() == kLocationInitialRetryMs);
+  assert(acquisition.m_locationService->satellites);
   acquisition.switchMyPositionMode();
   assert(acquisition.connections == 1 && acquisition.m_framework.modeSwitches == 0);
   sample.m_horizontalAccuracy = 80;
@@ -561,6 +555,15 @@ int main()
   sample.m_horizontalAccuracy = 12;
   acquisition.OnLocationUpdated(sample);
   assert(acquisition.liveFixes == 2 && acquisition.lastFix.m_horizontalAccuracy == 12);
+
+  MapItem unopened;
+  unopened.switchMyPositionMode();
+  assert(unopened.m_keepMapLocation && unopened.m_locateDeadlineMs > QDateTime::now);
+  assert(!unopened.m_locationActive);
+  unopened.m_contextFactory = true;
+  unopened.UpdateLocationService();
+  assert(unopened.m_locationActive && unopened.m_locationService->satellites);
+  assert(unopened.m_locationRetry.remainingTime() == kLocationInitialRetryMs);
 
   MapItem disabled;
   disabled.m_contextFactory = true;
@@ -600,6 +603,8 @@ int main()
   sample.m_horizontalAccuracy = 241;
   preview.OnLocationUpdated(sample);
   assert(preview.ApproximateLocation()->m_horizontalAccuracy == 241);
+  preview.OnLocationError(location::ENotSupported);
+  assert(preview.ApproximateLocation() && !preview.m_locationUnavailable);
   assert(preview.m_approximatePositionLabel.find("cmf_location_last_known_label") == 0);
   assert(preview.m_locationLost && preview.m_planningPosition.isEmpty() && preview.liveFixes == 0);
   preview.switchMyPositionMode();

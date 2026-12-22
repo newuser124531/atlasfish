@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4-23
+
+- Start Sailfish location acquisition when the map opens, including when it restores with no position.
+- Run the GNSS subscription independently of Qt's combined location startup, and preserve it while the combined source recovers.
+- Retry a missing combined source sooner and keep map estimates visible through a failure of that source.
+
 ## 0.5.4-22
 
 - Request Sailfish GNSS as soon as guidance or recording needs a precise position, and keep that request active while the combined location provider reconnects.
