@@ -1,8 +1,9 @@
 """Run the actual approximate guidance and speech decisions with Qt 5 values."""
 from pathlib import Path
-import shlex
 import subprocess
 import tempfile
+
+from qt_sdk import qt_flags
 
 kit = Path(__file__).resolve().parents[1]
 src = (kit / 'source/sailfish/routing.cpp').read_text()
@@ -13,7 +14,7 @@ for method in ('int Routing::AreaStep()', 'void Routing::UpdateAreaGuidance()',
     start = src.index(method)
     body.append(src[start:src.index('\n}\n', start)+3])
 fixture = (kit / 'tests/area_guidance_fixture.cpp').read_text()
-flags = shlex.split(subprocess.check_output(['pkg-config', '--cflags', '--libs', 'Qt5Core'], text=True))
+flags = qt_flags('Qt5Core')
 with tempfile.TemporaryDirectory(prefix='atlasfish-area-') as tmp:
     binary = Path(tmp)/'area'
     cpp = binary.with_suffix('.cpp')

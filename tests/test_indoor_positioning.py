@@ -1,9 +1,10 @@
 """Compile the production Qt radio and fix selection code without starting a system lookup."""
 from pathlib import Path
 import os
-import shlex
 import subprocess
 import tempfile
+
+from qt_sdk import qt_flags
 
 root = Path(__file__).resolve().parents[1]
 src = root / 'source'
@@ -23,8 +24,7 @@ struct GpsInfo {
 ''')
     output = work / 'moc_indoor.cpp'
     subprocess.run([moc, str(src / 'sailfish/indoor_positioning.hpp'), '-o', str(output)], check=True)
-    flags = shlex.split(subprocess.check_output(
-        ['pkg-config', '--cflags', '--libs', 'Qt5Network', 'Qt5DBus'], text=True))
+    flags = qt_flags('Qt5Network', 'Qt5DBus')
     binary = work / 'indoor'
     subprocess.run(['c++', '-std=c++17', '-fPIC', '-Wall', '-Wextra',
                     '-I'+name, '-I'+str(src), str(src / 'sailfish/indoor_positioning.cpp'),

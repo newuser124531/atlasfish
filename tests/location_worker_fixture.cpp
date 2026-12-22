@@ -4,6 +4,7 @@
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
+#include <QEvent>
 #include <QDateTime>
 #include <QSemaphore>
 #include <QThread>
@@ -16,6 +17,7 @@ namespace
 {
 QSemaphore startPermission;
 QSemaphore satellitePermission;
+std::atomic<int> workerThreads{0};
 std::atomic<int> starts{0}, netStarts{0}, netEnds{0};
 std::atomic<bool> netPosition{false};
 std::atomic<bool> failRefresh{false};
@@ -30,7 +32,15 @@ std::atomic<bool> replayCache{false};
 
 void AssertWorkerThread()
 {
-  assert(QThread::currentThread() != QCoreApplication::instance()->thread());
+  auto * thread = QThread::currentThread();
+  assert(thread != QCoreApplication::instance()->thread());
+  thread_local bool tracked = false;
+  if (!tracked)
+  {
+    tracked = true;
+    ++workerThreads;
+    QObject::connect(thread, &QObject::destroyed, [] { --workerThreads; });
+  }
 }
 
 template <typename Predicate> void WaitFor(Predicate ready)
@@ -202,7 +212,9 @@ int main(int argc, char ** argv)
   assert(lastSerial == 4 && errors == 1);
 
   service->PreferSatellite();
-  WaitFor([] { return refreshes == 5; });
+  // Both the explicit request and the unavailable GNSS reply refresh the
+  // combined and satellite clients. Wait for both pairs before stopping.
+  WaitFor([] { return refreshes == 7; });
   assert(starts == 4 && satelliteRequests == 1);
   service->Stop();
   WaitFor([] { return destroyed == 4; });
@@ -216,7 +228,7 @@ int main(int argc, char ** argv)
   WaitFor([] { return starts == 5 && nativeStarts == 2; });
   service->PreferSatellite();
   WaitFor([] { return starts == 6 && satelliteRequests == 2; });
-  assert(refreshes == 6);
+  assert(refreshes == 8);
   service.reset();
   WaitFor([] { return destroyed == 6 && nativeReleased == 2; });
 
@@ -273,4 +285,14 @@ int main(int argc, char ** argv)
   indoor->Stop();
   startPermission.release();
   WaitFor([] { return netEnds == 6 && destroyed == 11; });
+
+  // Service teardown is asynchronous. Let Qt dispose of the threads while
+  // the test application and its event dispatcher are still alive.
+  indoor.reset();
+  cached.reset();
+  map.reset();
+  WaitFor([] {
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    return workerThreads == 0;
+  });
 }

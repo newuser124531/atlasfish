@@ -2,9 +2,10 @@
 
 import os
 from pathlib import Path
-import shlex
 import subprocess
 import tempfile
+
+from qt_sdk import qt_flags
 
 KIT = Path(__file__).resolve().parents[1]
 SOURCE = KIT / 'source'
@@ -83,20 +84,11 @@ signals:
     assert 'AtlasFishMocMustNotReadNativeDependencies' not in preprocessed
     subprocess.run([*worker_moc, '-o', str(root / 'location_worker.moc')], check=True)
     subprocess.run([moc, '-I'+str(root), str(gnss), '-o', str(moc_gnss)], check=True)
-    flags = iter(shlex.split(subprocess.check_output(['pkg-config', '--cflags', 'Qt5Core'], text=True)))
-    cflags = []
-    for flag in flags:
-        if flag == '-I':
-            cflags.extend(['-isystem', next(flags)])
-        elif flag.startswith('-I'):
-            cflags.extend(['-isystem', flag[2:]])
-        else:
-            cflags.append(flag)
-    libs = shlex.split(subprocess.check_output(['pkg-config', '--libs', 'Qt5Core'], text=True))
+    flags = qt_flags('Qt5Core')
     binary = root / 'test'
     subprocess.run(['c++', '-std=c++17', '-fPIC', '-pthread', '-Wall', '-Wextra', '-Werror',
-                    '-I'+str(root), '-I'+str(SOURCE), *cflags, str(WORKER.with_suffix('.cpp')),
+                    '-I'+str(root), '-I'+str(SOURCE), str(WORKER.with_suffix('.cpp')),
                     str(moc_header), str(moc_gnss), str(KIT / 'tests' / 'location_worker_fixture.cpp'),
-                    *libs, '-o', str(binary)], check=True)
+                    *flags, '-o', str(binary)], check=True)
     subprocess.run([str(binary)], check=True, timeout=20)
 print('Independent GNSS acquisition, coalesced Qt startup, fallback and shutdown checks passed.')

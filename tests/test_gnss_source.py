@@ -1,9 +1,10 @@
 """Run the actual native source on a private session bus with a simulated provider."""
 from pathlib import Path
 import os
-import shlex
 import subprocess
 import tempfile
+
+from qt_sdk import qt_flags
 
 root = Path(__file__).resolve().parents[1]
 src = root / "source"
@@ -26,8 +27,7 @@ struct GpsInfo {
     (work / "base/logging.hpp").write_text("#define LOG(level, message) do {} while (false)\n")
     output = work / "moc_gnss.cpp"
     subprocess.run([moc, str(src / "sailfish/gnss_location_source.hpp"), "-o", str(output)], check=True)
-    flags = shlex.split(subprocess.check_output(
-        ["pkg-config", "--cflags", "--libs", "Qt5DBus"], text=True))
+    flags = qt_flags('Qt5DBus')
     binary = work / "gnss"
     subprocess.run(["c++", "-std=c++17", "-fPIC", "-Wall", "-Wextra",
                     "-I"+str(work), "-I"+str(src), str(src / "sailfish/gnss_location_source.cpp"),
