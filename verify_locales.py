@@ -54,16 +54,24 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
                        'cmf_storage_timetable_folder', 'cmf_storage_choose_folder', 'cmf_storage_summary',
                        'cmf_storage_move', 'cmf_storage_move_error', 'cmf_storage_restart'}:
         raise ValueError('Unexpected offline storage strings')
-    local = {**storage, **{key: data[key] for key in
-                          ('cmf_location_approximate_label', 'cmf_location_last_known_label', 'cmf_choose_travel_mode', 'cmf_map_results')}}
-    for key, values in local.items():
-        if 'en' not in values or not set(values) <= set(languages):
-            raise ValueError('Missing English fallback or invalid locale: ' + key)
+    # Only explicitly listed features may use the English fallback. Require
+    # their existing translations even when a new language is added.
+    basic = set(storage) | {'cmf_location_approximate_label', 'cmf_location_last_known_label'}
+    navigation = {'cmf_choose_travel_mode', 'cmf_map_results', 'cmf_repeat_turn', 'cmf_review_turn'}
+    local = basic | navigation
+    for key in sorted(local):
+        required = {'en', 'es', 'pt'}
+        if key in navigation:
+            required.update(('ca', 'de', 'fr'))
+        values = data.get(key, {})
+        missing = required.difference(values)
+        if missing:
+            raise ValueError('Missing translations for ' + key + ': ' + ', '.join(sorted(missing)))
+        if not set(values) <= set(languages):
+            raise ValueError('Invalid locale: ' + key)
         if any(placeholders(text) != placeholders(values['en']) for text in values.values()):
             raise ValueError('Placeholder mismatch: ' + key)
     core = {k: v for k, v in data.items() if k.startswith('cmf_') and k not in local}
-    if len(core) != 159:
-        raise ValueError('Unexpected number of shared custom keys')
     for key, values in core.items():
         if set(values) != set(languages):
             raise ValueError('Incomplete translations: ' + key)
@@ -71,10 +79,13 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
         for code, text in values.items():
             if placeholders(text) != reference:
                 raise ValueError('Placeholder mismatch: ' + key + '/' + code)
+    if len(core) != 159:
+        raise ValueError(f'Expected 159 shared custom keys, found {len(core)}')
     extra = {k: v for k, v in data.items() if not k.startswith('cmf_')}
     if len(extra) != 110 or any(set(v) != {'sw','ur'} for v in extra.values()):
         raise ValueError('Inherited override catalogue is incomplete')
     print(f'47 display locales; {len(core)} shared keys; all 26 voice codes match display choices.')
+    print(f'{len(local)} feature labels verified with English fallback.')
     print(f'{len(core)*len(languages)} shared translation entries; {len(extra)*2} inherited Swahili/Urdu overrides.')
     return rows, data
 

@@ -73,7 +73,13 @@ Keep the selector, locale list, allowlist, shared text catalogues and voice code
 in sync. Preserve `%@`, positional placeholders and plural behaviour. Validate
 text fit, shaping and right-to-left layout on the device.
 
-`verify_locales.py` checks the staged selector/catalogues and voice-code set.
+Run `python3 tests/test_locales.py` before compiling. It checks all 159 shared
+labels in 47 languages. The storage and location labels require English,
+Spanish and Portuguese. Travel mode, map results, repeat direction and turn
+review also require Catalan, German and French. The app uses English for
+missing translations of these feature labels.
+
+`verify_locales.py` repeats the checks on the staged selector and catalogues.
 `locale-report.txt` records the result used by publication checks.
 [localisation-audit.json](localisation-audit.json) is a working inventory of
 literal strings for translation review.

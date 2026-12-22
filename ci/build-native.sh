@@ -16,6 +16,7 @@ case "$#" in
 esac
 export PATH="$WORK/build-tools/bin:$PATH"
 test "$(uname -m)" = aarch64
+python3 "$KIT/tests/test_locales.py"
 zypper --gpg-auto-import-keys --non-interactive refresh
 zypper --non-interactive install --no-recommends \
   gcc-c++ make git python3-pip rpm-build binutils icu \

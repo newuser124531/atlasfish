@@ -44,6 +44,7 @@ if [ "$ATLASFISH_RELEASE_CHECKS" = 1 ]; then
   exec bash /work/kit/ci/build-native.sh /work/kit /work/output
 fi
 
+python3 kit/tests/test_locales.py
 echo "Installing build dependencies in the disposable container."
 zypper --gpg-auto-import-keys --non-interactive refresh
 zypper --non-interactive install --no-recommends \
