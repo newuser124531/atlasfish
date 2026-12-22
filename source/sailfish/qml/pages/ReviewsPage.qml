@@ -34,7 +34,7 @@ Page {
                 }
                 ReviewLabel {
                     secondary: true
-                    text: "Mangrove" + (mangrove.updated ? " · " + Qt.formatDateTime(new Date(mangrove.updated * 1000), Qt.DefaultLocaleShortDate) : "")
+                    text: "Mangrove · " + appInfo.localized(mangrove.sourceKey) + (mangrove.updated ? " · " + Qt.formatDateTime(new Date(mangrove.updated * 1000), Qt.DefaultLocaleShortDate) : "")
                 }
                 SailNavAction {
                     visible: !!mangrove.subject
@@ -46,7 +46,7 @@ Page {
                     visible: !!mangrove.subject
                     width: parent.width
                     primary: false
-                    enabled: mangrove.automatic && !mangrove.loading && !mangrove.busy
+                    enabled: mangrove.automatic && mangrove.online && !mangrove.loading && !mangrove.busy
                     text: appInfo.localized(mangrove.automatic ? "rv_refresh" : "rv_offline")
                     onClicked: mangrove.refresh()
                 }

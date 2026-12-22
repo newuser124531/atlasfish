@@ -72,10 +72,10 @@ Place parse(QString const & sub)
   return {name, lat, lon, radius};
 }
 
-QString key(Place const & p)
+quint64 locationKey(double lat, double lon)
 {
-  // Exact search-cache key. An ambiguous nearby branch must not inherit a score.
-  return QString::number(p.lat, 'f', 6) + ',' + QString::number(p.lon, 'f', 6) + '?' + textKey(p.name);
+  // The public geo URI uses six decimal places. Preserve both signed coordinates.
+  return (quint64(quint32(qRound64(lat * 1e6))) << 32) | quint32(qRound64(lon * 1e6));
 }
 
 bool matches(Place const & a, Place const & b)
@@ -250,19 +250,23 @@ bool Store::replace(QString const & sub, QVariantList const & rows, qint64 now,
   QVariantMap record{{"time", now}, {"rows", rows}};
   if (!confirmation.isEmpty()) record["pending"] = confirmation;
   copy[sub] = record;
-  // Evict in one pass. Do not reserialize the entire cache for each victim.
-  QList<QString> order = copy.keys();
-  order.removeAll(sub);
-  std::sort(order.begin(), order.end(), [&copy](QString const & a, QString const & b) {
-    return timeOf(copy.value(a)) < timeOf(copy.value(b));
-  });
-  int bytes = encode(copy).size();
-  for (auto const & name : order)
+  // Most updates need only one serialization. Sort and evict only when over budget.
+  auto data = encode(copy);
+  if (copy.size() > 96 || data.size() > kCacheBytes)
   {
-    if (copy.size() <= 96 && bytes <= kCacheBytes) break;
-    bytes -= encode({{name,copy.take(name)}}).size() - 1;
+    auto order = copy.keys();
+    order.removeAll(sub);
+    std::sort(order.begin(), order.end(), [&copy](QString const & a, QString const & b) {
+      return timeOf(copy.value(a)) < timeOf(copy.value(b));
+    });
+    int bytes = data.size();
+    for (auto const & name : order)
+    {
+      if (copy.size() <= 96 && bytes <= kCacheBytes) break;
+      bytes -= encode({{name,copy.take(name)}}).size() - 1;
+    }
+    data = encode(copy);
   }
-  auto const data = encode(copy);
   if (data.size() > kCacheBytes || !write(m_root + "cache.json", data)) return false;
   m_cache = copy;
   return true;
@@ -285,7 +289,7 @@ Index Store::ratings() const
   for (auto i = m_cache.begin(); i != m_cache.end(); ++i)
   {
     auto p = parse(i.key());
-    if (p.valid()) result.insert(key(p), summary(i.value().toMap().value("rows").toList()));
+    if (p.valid()) result[locationKey(p.lat, p.lon)].insert(textKey(p.name), summary(i.value().toMap().value("rows").toList()));
   }
   return result;
 }

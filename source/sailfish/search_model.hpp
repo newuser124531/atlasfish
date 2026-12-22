@@ -15,6 +15,7 @@
 #include <string>
 
 class Framework;
+namespace reviews { class Loader; }
 
 // Qt 5.6 moc can't parse the search headers, so the results are kept behind a pointer.
 namespace search
@@ -106,6 +107,8 @@ signals:
 
 private:
   void Run();
+  void Refilter();
+  bool ApplyCurrentRatings(search::Results & results, bool notify = false);
   search::Results const & VisibleResults() const;
   bool MatchesHours(int rawRow) const;
   void RebuildFilteredResults();
@@ -121,6 +124,8 @@ private:
   std::string m_linkLocale;
   std::unique_ptr<search::Results> m_results;
   std::unique_ptr<search::Results> m_filteredResults;
+  std::unique_ptr<search::Results> m_unfiltered;
+  std::shared_ptr<reviews::Loader> m_reviewLoader;
   QVariantList m_savedResults;
   bool m_includeSavedPlaces = true;
   int m_minimumStars = 0;
@@ -128,6 +133,7 @@ private:
   uint64_t m_timestamp = 0;
   // Waits for a pause in typing, as on Android.
   QTimer m_runTimer;
+  bool m_filterPending = false;
   bool m_searching = false;
   QColor m_highlightColor;
 };

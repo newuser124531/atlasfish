@@ -21,6 +21,8 @@ class ReviewController : public QObject
   Q_PROPERTY(QString message READ message NOTIFY changed)
   Q_PROPERTY(double updated READ updated NOTIFY changed)
   Q_PROPERTY(bool automatic READ automatic WRITE setAutomatic NOTIFY changed)
+  Q_PROPERTY(bool online READ online NOTIFY changed)
+  Q_PROPERTY(QString sourceKey READ sourceKey NOTIFY changed)
   Q_PROPERTY(bool busy READ busy NOTIFY changed)
   Q_PROPERTY(bool loading READ loading NOTIFY changed)
   Q_PROPERTY(bool waiting READ waiting NOTIFY changed)
@@ -44,6 +46,8 @@ public:
   QString message() const { return m_message; }
   double updated() const { return m_updated; }
   bool automatic() const { return m_auto; }
+  bool online() const { return m_online; }
+  QString sourceKey() const { return m_live ? "rv_live" : m_updated ? "rv_cached" : "rv_map"; }
   bool busy() const { return m_busy; }
   bool loading() const { return m_loading; }
   bool waiting() const { return !m_state.isEmpty(); }
@@ -77,6 +81,9 @@ private:
   void authenticate(QString const & token, QString const & expectedDid, bool restoring);
   void expire();
   void present();
+  void cancelRead();
+  void updateNetwork();
+  void scheduleRefresh();
   void status(QString const & key);
   void fail(QString const & key);
   void indexChanged();
@@ -87,12 +94,13 @@ private:
   review::Index m_index;
   QString m_subject, m_title, m_message, m_state, m_token, m_account, m_did;
   QVariantList m_offline, m_rows, m_published;
-  QTimer m_loginDeadline;
+  QTimer m_loginDeadline, m_networkCheck, m_refreshTimer;
   QElapsedTimer m_clock;
   qint64 m_nextRequest = 0, m_nextAuto = 0;
   double m_updated = 0, m_stars = 0;
   bool m_reauthenticate = false;
-  bool m_auto = false, m_busy = false, m_loading = false, m_saved = false;
+  bool m_online = false, m_live = false;
+  bool m_auto = true, m_busy = false, m_loading = false, m_saved = false;
   quint64 m_generation = 0;
 };
 }

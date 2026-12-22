@@ -187,6 +187,7 @@ bool SearchAPI::SearchEverywhere(EverywhereSearchParams params)
   p.m_position = m_delegate.GetCurrentPosition();
   SetViewportIfPossible(p);  // Search request will be delayed if viewport is not available.
   p.m_maxNumResults = SearchParams::kDefaultNumResultsEverywhere;
+  p.m_hasCachedRating = std::move(params.m_hasCachedRating);
   p.m_acceptResult = std::move(params.m_acceptResult);
   p.m_suggestsEnabled = true;
   p.m_needAddress = true;

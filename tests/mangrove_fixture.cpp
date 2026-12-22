@@ -38,7 +38,11 @@ struct Service : Services
   QString state, user = alice;
   QByteArray vault;
   int posts = 0, signs = 0, reads = 0, responseCode = 200, signCode = 200;
-  bool hold = false;
+  bool hold = false, connected = true;
+  int cancelled = 0;
+  bool online() const override { return connected; }
+  void cancelRead() override { ++cancelled; }
+  void setOnline(bool value) { connected = value; networkChanged(); }
   Reply held;
   QJsonArray rows;
   QJsonObject payload;
@@ -136,6 +140,51 @@ int main(int argc, char **argv)
     assert(storage.save({{"subject",other},{"opinion","second"}}));
     assert(storage.clear());
   }
+  {
+    QTemporaryDir temp;
+    Service * net = new Service;
+    net->connected = false;
+    net->rows = {original};
+    ReviewController test(net, temp.path());
+    int changes = 0;
+    QObject::connect(&test, &ReviewController::ratingsChanged, [&] { ++changes; });
+    assert(test.automatic() && !test.online());
+    test.select(sub,place.name,{QVariantMap{{"stars",3.0}}});
+    test.refresh();
+    test.login();
+    spin(430);
+    assert(!test.loading() && net->reads==0 && test.message().isEmpty() && !test.waiting());
+    assert(test.sourceKey()=="rv_map" && test.stars()==3);
+    net->setOnline(true);
+    spin(430);
+    assert(net->reads==1 && test.sourceKey()=="rv_live" && test.stars()==4 && changes==1);
+    test.refresh();
+    spin(430);
+    assert(net->reads==2 && changes==1);
+    net->setOnline(false);
+    assert(test.sourceKey()=="rv_cached" && test.stars()==4 && test.automatic());
+    net->setOnline(true);
+    spin(430);
+    assert(net->reads==2); // fresh snapshot
+    net->hold=true;
+    test.select(other,"Cafe Blue",{});
+    spin(430);
+    assert(test.loading());
+    net->setOnline(false);
+    assert(net->cancelled==1 && !test.loading());
+    net->held(200,response({makeRow(other,sig)}));
+    assert(test.rows().isEmpty() && changes==1);
+    net->setOnline(true);
+    spin(430);
+    assert(net->reads==4 && test.loading());
+    net->held(0,{});
+    assert(!test.loading() && test.message().isEmpty() && test.sourceKey()=="rv_map");
+    test.setAutomatic(false);
+    net->setOnline(false);
+    net->setOnline(true);
+    spin(430);
+    assert(net->reads==4 && !test.automatic());
+  }
   Service * s=new Service;
   ReviewController c(s, dir.path());
   assert(c.drafts().size()==2 && c.editor(sub)["opinion"]=="first");
@@ -147,6 +196,7 @@ int main(int argc, char **argv)
   assert(c.save(sub,4,"<a>plain</a>",""));
   s->hold=true;
   c.setAutomatic(true);
+  spin(430);
   assert(c.loading());
   c.select(other,"Cafe Blue",{});
   s->held(200,response({original}));

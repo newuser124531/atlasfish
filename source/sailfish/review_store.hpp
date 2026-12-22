@@ -20,10 +20,12 @@ struct Summary
 {
   double stars = 0;
   int count = 0;
+  bool operator==(Summary const & other) const { return stars == other.stars && count == other.count; }
 };
-using Index = QHash<QString, Summary>;
+// Index by coordinates first, so most misses require no name conversion or normalization.
+using Index = QHash<quint64, QHash<QString, Summary>>;
 Place parse(QString const & sub);
-QString key(Place const & place);
+quint64 locationKey(double lat, double lon);
 bool matches(Place const & a, Place const & b);
 QString textKey(QString const & s);
 bool signature(QString const & value);

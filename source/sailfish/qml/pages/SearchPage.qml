@@ -70,8 +70,11 @@ Page {
     Component.onDestruction:cancelPostcode()
     Timer {id:postcodeTimeout;interval:12000;onTriggered:{page.cancelPostcode();page.postcodeMessage=""}}
 
+    // Rated rows already satisfy the active filter as the worker fills the list.
+    readonly property bool canShowMap: !pickingPersonal && resultsView.count > 0 &&
+                                       !!search && (!search.searching || search.minimumStars > 0)
     function showOnMap() {
-        if (pickingPersonal || search.searching || resultsView.count===0) return
+        if (!canShowMap) return
         search.showOnMap()
         pageStack.pop()
     }
@@ -125,7 +128,7 @@ Page {
             width:parent.width; spacing:Theme.paddingSmall; visible:!page.pickingPersonal && search.query!==""
             SailNavAction { width:(parent.width-3*parent.spacing-amount.width)/3; compact:true; primary:search.hoursEpoch===0; text:(search.hoursEpoch===0?"✓ ":"")+appInfo.localized("cmf_ui_38"); onClicked:search.hoursEpoch=search.hoursEpoch===0?-1:0 }
             SailNavAction { width:(parent.width-3*parent.spacing-amount.width)/3; compact:true; primary:search.hoursEpoch>0; text:search.hoursEpoch>0?Qt.formatDateTime(new Date(search.hoursEpoch),"ddd hh:mm"):appInfo.localized("cmf_ui_39"); onClicked:{var d=pageStack.push(Qt.resolvedUrl("OpeningFilterPage.qml"),{epoch:search.hoursEpoch});d.accepted.connect(function(){search.hoursEpoch=d.selectedEpoch})} }
-            SailNavAction { width:(parent.width-3*parent.spacing-amount.width)/3; compact:true; primary:false; enabled:resultsView.count>0&&!search.searching; text:appInfo.localized("cmf_ui_96"); onClicked:page.showOnMap() }
+            SailNavAction { width:(parent.width-3*parent.spacing-amount.width)/3; compact:true; primary:false; enabled:page.canShowMap; text:appInfo.localized("cmf_ui_96"); onClicked:page.showOnMap() }
             RatingFilter {
                 id: amount
                 sourceModel: search

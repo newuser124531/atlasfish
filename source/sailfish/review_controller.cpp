@@ -48,8 +48,16 @@ ReviewController::ReviewController(Services * services, QString const & dir)
   services->setParent(this);
   setObjectName("atlasfishReviews");
   m_clock.start();
-  m_auto = QSettings().value(kAuto, false).toBool();
+  m_auto = QSettings().value(kAuto, true).toBool();
   m_saved = QSettings().value(kSaved, false).toBool();
+  m_online = services->online();
+  services->networkChanged = [this] { updateNetwork(); };
+  m_networkCheck.setInterval(15000);
+  connect(&m_networkCheck, &QTimer::timeout, this, &ReviewController::updateNetwork);
+  m_refreshTimer.setSingleShot(true);
+  connect(&m_refreshTimer, &QTimer::timeout, this, [this] {
+    if (m_clock.elapsed() >= m_nextAuto && !m_loading) refresh();
+  });
   m_loginDeadline.setSingleShot(true);
   connect(&m_loginDeadline, &QTimer::timeout, this, &ReviewController::cancel);
 }
@@ -67,16 +75,55 @@ void ReviewController::fail(QString const & key)
   m_busy = m_loading = false;
   status(key);
 }
+// Invalidate the job before aborting. Qt can emit finished() synchronously.
+// User-initiated writes and account actions are never replayed on reconnection.
+void ReviewController::cancelRead()
+{
+  ++m_generation;
+  m_refreshTimer.stop();
+  if (!m_loading) return;
+  m_loading = false;
+  m_services->cancelRead();
+}
+void ReviewController::updateNetwork()
+{
+  bool const online = m_services->online();
+  if (online == m_online) return;
+  m_online = online;
+  if (!online)
+  {
+    cancelRead();
+    m_live = false;
+  }
+  scheduleRefresh();
+  emit changed();
+}
+void ReviewController::scheduleRefresh()
+{
+  m_refreshTimer.stop();
+  m_networkCheck.stop();
+  if (!m_auto || m_subject.isEmpty()) return;
+  if (!m_online)
+  {
+    // Local checks only, also covering devices with no connectivity change signals.
+    m_networkCheck.start();
+    return;
+  }
+  if (!Store::fresh(m_store.snapshot(m_subject), now()))
+    m_refreshTimer.start(static_cast<int>(qMax<qint64>(350, m_nextAuto - m_clock.elapsed())));
+}
 void ReviewController::setAutomatic(bool enabled)
 {
-  if (m_busy || enabled == m_auto) return;
+  if (m_busy) return;
   QSettings().setValue(kAuto, enabled);
+  if (enabled == m_auto) return;
+  cancelRead();
   m_auto = enabled;
-  ++m_generation;
-  m_loading = false;
+  m_live = false;
   if (!enabled) cancel();
+  m_online = m_services->online();
+  scheduleRefresh();
   status({});
-  if (enabled && !m_subject.isEmpty()) refresh();
 }
 void ReviewController::present()
 {
@@ -90,8 +137,9 @@ void ReviewController::select(QString const & sub, QString const & name, QVarian
   bool different = sub != m_subject;
   if (different)
   {
-    ++m_generation;
-    m_loading = false;
+    cancelRead();
+    m_live = false;
+    m_online = m_services->online();
     if (!m_busy) m_message.clear();
   }
   m_subject = sub;
@@ -99,22 +147,20 @@ void ReviewController::select(QString const & sub, QString const & name, QVarian
   m_offline = offline;
   present();
   emit changed();
-  if (!different || !m_auto || m_busy || sub.isEmpty() || Store::fresh(m_store.snapshot(sub), now())) return;
-  auto const generation = m_generation;
-  QTimer::singleShot(350, this, [this, generation] {
-    if (generation == m_generation && m_auto && !m_busy && !m_loading && !waiting()) refresh();
-  });
+  if (different) scheduleRefresh();
 }
 void ReviewController::indexChanged()
 {
-  m_index = m_store.ratings();
+  auto const ratings = m_store.ratings();
+  if (ratings == m_index) return;
+  m_index = ratings;
   emit ratingsChanged();
 }
 void ReviewController::clearCache()
 {
   if (m_busy) return;
-  ++m_generation;
-  m_loading = false;
+  cancelRead();
+  m_live = false;
   if (!m_store.clear()) return status("disk_error");
   m_published.clear();
   present();
@@ -126,9 +172,9 @@ void ReviewController::login()
 {
   if (m_busy || waiting() || !m_did.isEmpty()) return;
   if (!m_auto) return status("rv_enable");
+  if (!m_online) return;
   // A late background refresh must not clear the busy flag during sign-in.
-  ++m_generation;
-  m_loading = false;
+  cancelRead();
   if (m_saved)
   {
     m_busy = true;
@@ -177,6 +223,7 @@ void ReviewController::callback(QString const & link)
 }
 void ReviewController::authenticate(QString const & token, QString const & expected, bool restoring)
 {
+  if (!m_online) return fail("rv_failed");
   if (token.isEmpty() || token.size() > 4096 || !identity(expected)) return fail("rv_failed");
   m_busy = true;
   status({});
@@ -219,10 +266,9 @@ void ReviewController::expire()
 void ReviewController::logout()
 {
   if (m_busy) return;
-  ++m_generation;
-  m_loading = false;
+  cancelRead();
   cancel();
-  if (m_auto && !m_token.isEmpty())
+  if (m_auto && m_online && !m_token.isEmpty())
     m_services->request(Call::Revoke, json({{"session_token",m_token}}), [](int, QByteArray const &){});
   expire();
 }
@@ -284,6 +330,7 @@ void ReviewController::publish(QString const & sub)
   auto draft = m_store.draft(sub);
   if (draft.isEmpty() || draft.value("stars").toDouble() < 1) return status("rv_stars");
   if (!m_auto) return status("rv_enable");
+  if (!m_online) return;
   if (m_did.isEmpty()) return login(); // Never publish as a side effect of a callback.
   if (!draft.value("did").toString().isEmpty() && draft.value("did") != m_did) return status("rv_other");
   if (draft.value("did").toString().isEmpty())
@@ -301,7 +348,7 @@ void ReviewController::remove(QString const & sub, QString const & root)
 }
 void ReviewController::refresh()
 {
-  if (m_auto && !m_busy && !waiting() && !m_subject.isEmpty()) beginRead(m_subject, {});
+  if (m_auto && m_online && !m_loading && !m_busy && !waiting() && !m_subject.isEmpty()) beginRead(m_subject, {});
 }
 void ReviewController::refreshMine()
 {
@@ -311,7 +358,9 @@ void ReviewController::refreshMine()
 void ReviewController::beginRead(QString const & sub, QString const & did, QVariantMap const & draft, bool deleting)
 {
   if (!m_auto) return status("rv_enable");
+  if (!m_online) return;
   if (m_clock.elapsed() < m_nextAuto) return status("rv_failed");
+  cancelRead();
   auto job = std::make_shared<Fetch>();
   job->sub = sub;
   job->did = did;
@@ -327,6 +376,7 @@ void ReviewController::page(std::shared_ptr<Fetch> const & job)
 {
   bool const passive = job->did.isEmpty() && job->draft.isEmpty();
   if (passive && job->generation != m_generation) return;
+  if (!m_online) return fail(passive ? "" : "rv_failed");
   auto delay = m_nextRequest - m_clock.elapsed();
   if (delay > 0)
   {
@@ -340,6 +390,15 @@ void ReviewController::page(std::shared_ptr<Fetch> const & job)
           "&offset=" + QByteArray::number(job->offset);
   m_services->request(Call::Reviews, data, [this, job, passive](int code, QByteArray const & bytes) {
     if (passive && job->generation != m_generation) return;
+    if (passive && !code)
+    {
+      // A link may have no Internet access. Retain local data and back off.
+      m_live = false;
+      m_loading = false;
+      updateNetwork();
+      if (m_online) m_refreshTimer.start(60000);
+      return status({});
+    }
     if (code == 429) m_nextAuto = m_clock.elapsed() + 60000;
     if (code == 413 && job->limit > 5) { job->limit /= 2; return page(job); }
     int count = 0;
@@ -355,6 +414,7 @@ void ReviewController::page(std::shared_ptr<Fetch> const & job)
     else
     {
       if (!m_store.replace(job->sub, rows, now())) return fail("disk_error");
+      m_live = m_online;
       present();
       indexChanged();
     }
@@ -365,6 +425,7 @@ void ReviewController::page(std::shared_ptr<Fetch> const & job)
 // Always check the complete server snapshot first. This also covers a lost POST response.
 void ReviewController::write(std::shared_ptr<Fetch> const & job, QVariantList const & rows)
 {
+  if (!m_online) return fail("rv_failed");
   auto const existing = findOwn(rows, m_did, job->sub);
   auto const root = existing.value("root").toString();
   auto const previous = job->draft.value("root").toString();
@@ -408,6 +469,7 @@ void ReviewController::write(std::shared_ptr<Fetch> const & job, QVariantList co
       auto sig = result.value("signature").toString();
       if (code != 200 || result.value("did").toString() != m_did || !signature(sig) ||
           jwt.count('.') != 2 || !jwt.endsWith("." + sig.toLatin1())) return fail("rv_failed");
+      if (!m_online) return fail("rv_failed");
       m_services->request(Call::Submit, jwt, [this, job, rows, root, sig](int statusCode, QByteArray const &) {
         if (statusCode != 200) return fail("rv_failed");
         auto row = job->draft;
@@ -439,6 +501,7 @@ void ReviewController::finish(std::shared_ptr<Fetch> const & job, QVariantList c
     cleared = saved && m_store.discard(job->sub);
   if (job->sub == m_subject)
   {
+    m_live = m_online && saved;
     m_rows = fresh;
     m_updated = now();
     m_stars = summary(fresh).stars;

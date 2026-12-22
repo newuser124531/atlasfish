@@ -2,7 +2,7 @@
 
 ## Native reviews
 
-Run `python3 tests/test_mangrove.py`, `python3 tests/test_saved_search.py` and `python3 tests/test_locales.py` in the configured Qt development environment. The reviews test compiles the actual store and controller with simulated secret, browser, signer and review services. It does not write to a public dataset. The [Jolla checklist](docs/mangrove.md#jolla-acceptance-checklist) covers UI, privacy, browser return and cross-device checks.
+Run `python3 tests/test_mangrove.py`, `python3 tests/test_saved_search.py` and `python3 tests/test_locales.py` in the configured Qt development environment. The numeric reader fixture checks multi-byte string references, unrounded thresholds, reuse across repeated reads and isolation between maps. The search fixture checks immediate filtering, stale callbacks, updated scores and cache clearing. The reviews test compiles the actual store and controller with simulated secret, browser, signer and review services. It does not write to a public dataset. The [Jolla checklist](docs/mangrove.md#jolla-acceptance-checklist) covers UI, privacy, browser return and cross-device checks.
 
 ## Typography
 

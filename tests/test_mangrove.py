@@ -25,6 +25,20 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-reviews-') as name:
                     str(sf/'review_store.cpp'),str(sf/'review_controller.cpp'),str(output),
                     str(kit/'tests/mangrove_fixture.cpp'),*qt_flags('Qt5Core'),'-o',str(binary)],check=True)
     subprocess.run([str(binary)],cwd=name,check=True,timeout=35)
+    indexer = src/'libs/indexer'
+    reader = (indexer/'reviews_serdes.hpp').read_text()
+    loader = (indexer/'reviews_loader.cpp').read_text()
+    fixture = (kit/'tests/ratings_fixture.cpp').read_text()
+    first = reader.index('struct RatingStats')
+    fixture = fixture.replace('@RATING_STATS@',reader[first:reader.index('class Deserializer',first)])
+    first = reader.index('while (source.Size() > 0)',first)
+    fixture = fixture.replace('@DECODE_ROWS@',reader[first:reader.index('\n    }',first)])
+    first = loader.index('RatingStats Loader::GetRatingStats')
+    fixture = fixture.replace('@GET_RATING_STATS@',loader[first:loader.index('\n}',first)+2])
+    unit = work/'ratings.cpp'
+    unit.write_text(fixture)
+    subprocess.run(['c++','-std=c++20','-Wall','-Wextra','-Werror',str(unit),'-o',str(work/'ratings')],check=True)
+    subprocess.run([str(work/'ratings')],check=True)
 for file in sf.glob('review_*.cpp'):
     body = file.read_text()
     for banned in ['qDebug(', 'LOG(', 'ignoreSslErrors', 'qWarning(', 'OsmAccount', 'GetCurrentPosition']:
@@ -40,6 +54,11 @@ assert 'info.IsMyPosition()' in (sf/'place_page.cpp').read_text()
 assert 'info.IsBookmark()' in (sf/'place_page.cpp').read_text()
 ranker = (src/'libs/search/ranker.cpp').read_text()
 assert ranker.index('!m_params.m_acceptResult(result)') < ranker.index('if (m_emitter.AddResult(std::move(result)))')
+assert ranker.index('!m_params.m_acceptResult(result)') < ranker.index('CompleteResult(rankerResult, result, m_params')
+assert ranker.index('!hasCachedRating(center)') < ranker.index('m_ranker.GetBestMatchName(*ft, name)')
+model = (sf/'search_model.cpp').read_text()
+assert 'loader->GetRatingStats(' in model and 'GetReviews(' not in model
+assert 'm_hasCachedRating' in model and 'm_hasCachedRating' in (src/'libs/map/search_api.cpp').read_text()
 for page in ['SearchPage','MapSearchResults']:
     assert 'model.ratingLabel' in (sf/('qml/pages/'+page+'.qml')).read_text()
 for page in ['SearchPage','MapPage']:

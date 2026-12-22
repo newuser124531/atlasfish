@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.6.0-1 · in testing
+## 0.6.0-2 · in testing
+
+- Use Automatic for reviews unless you have already chosen a mode. Fall back to saved reviews without a connection and show the source on the reviews page.
+- Apply rating changes to the current results immediately, then look for more matches on the search worker. Read only the numbers needed for the average, reuse them across searches and skip unrated candidates early.
+- Update affected ratings in the list and on the map when a selected place refreshes. Searching never requests reviews from the network.
+
+## 0.6.0-1
 
 - Read native Mangrove reviews from downloaded maps. Opt in to automatic refresh for the selected place, or clear the public cache without losing drafts.
 - Show stars and counts in full-screen and map search. Combine the minimum score and opening hours before the result limit, and keep hotel classification separate.

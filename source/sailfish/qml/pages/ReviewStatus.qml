@@ -7,11 +7,12 @@ Column {
     BusyIndicator {
         anchors.horizontalCenter: parent.horizontalCenter
         size: BusyIndicatorSize.Small
-        running: mangrove.busy || mangrove.loading
+        running: mangrove.busy
         visible: running
     }
     ReviewLabel {
-        text: mangrove.message ? appInfo.localized(mangrove.message) : ""
+        text: mangrove.message ? appInfo.localized(mangrove.message) :
+              mangrove.automatic && !mangrove.online ? appInfo.localized("rv_disconnected") : ""
         color: Theme.highlightColor
     }
     SailNavAction {

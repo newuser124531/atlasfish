@@ -7,7 +7,7 @@ Dialog {
     property string targetSubject
     property bool draft: false
     allowedOrientations: Orientation.All
-    canAccept: !mangrove.busy && (draft || (mangrove.did && record.did === mangrove.did))
+    canAccept: !mangrove.busy && (draft || (mangrove.automatic && mangrove.online && mangrove.did && record.did === mangrove.did))
     onAccepted: {
         if (draft) mangrove.discard(record.subject)
         else mangrove.remove(targetSubject, record.root)

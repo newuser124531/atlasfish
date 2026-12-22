@@ -7,6 +7,7 @@ import sys
 
 
 MANIFESTS = (
+    ('0.6.0-1', 'b743730954e270393f702ba508d6fe48f4f0e1c0f17f53daef80bf8bcb8ea6cf'),
     ('0.5.4-30', '9037eb9755bab1ab45fd26c50a6f10e83b2b4df23ce84b14078e9c7ac54afcf5'),
     ('0.5.4-29', 'd079512a58c680a20d896dfbb85f7a24e63b238df3455f2c7e9752fefd4afafd'),
     ('0.5.4-28', 'fe19f3da21b76efcaa9972902930c655803efaa02f819f326b00a87c5fad420f'),
@@ -22,6 +23,9 @@ MANIFESTS = (
 )
 
 PINNED_UPSTREAM = {
+    'libs/indexer/reviews_loader.cpp': '83f965e5f92d5c98d00d1eb22cbf9ebcf441cbe9d40e23cbd28da64c3595c2a1',
+    'libs/indexer/reviews_loader.hpp': 'c4a964c5da5452bca3a98d74a4f0fbf4272ef1682c84113bb49c83662017344c',
+    'libs/indexer/reviews_serdes.hpp': 'f3cdeb37fdd34a1eb92e59acfcb128ec2ba6f6613ae3f12446554c4a1bb45984',
     'libs/map/everywhere_search_params.hpp': 'a86c75be8f5d64c0875c6bc698b0ea7333b8f75a5583bffb3df9e9aa7f8e78bb',
     'libs/map/search_api.cpp': '764533d5a7102a4ed2fecf6399644950851d87dc17f4702f842c4422ab6b270c',
     'libs/search/intermediate_result.cpp': 'e10dd048c46d5d4bddc2b9c113c37840cffbfc53df3b7c1592c8ecfcabf78677',
@@ -52,7 +56,7 @@ def find_workspace(developer):
                 candidates.append((version, path))
     if candidates:
         _, path = max(candidates, key=lambda item: (
-            int(item[0].rsplit('-', 1)[1]),
+            tuple(map(int, item[0].replace('-', '.').split('.'))),
             (item[1] / 'build/build.ninja').is_file(),
             (item[1] / 'build/.ninja_log').stat().st_mtime_ns
             if (item[1] / 'build/.ninja_log').is_file() else 0,

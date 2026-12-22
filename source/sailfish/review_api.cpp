@@ -3,6 +3,9 @@
 #include <QDesktopServices>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QNetworkConfigurationManager>
+#include <QNetworkInterface>
+#include <QPointer>
 #include <QTimer>
 #include <QUuid>
 #include <QUrl>
@@ -28,9 +31,37 @@ constexpr char kApi[] = "https://api.mangrove.reviews";
 class NativeServices final : public Services
 {
   QNetworkAccessManager m_http;
+  QNetworkConfigurationManager m_bearer;
+  QPointer<QNetworkReply> m_read;
   SecretManager m_secrets;
 
 public:
+  NativeServices()
+  {
+    auto changed = [this] { if (networkChanged) networkChanged(); };
+    connect(&m_bearer, &QNetworkConfigurationManager::onlineStateChanged, this, changed);
+    connect(&m_http, &QNetworkAccessManager::networkAccessibleChanged, this, changed);
+  }
+
+  bool online() const override
+  {
+    if (m_http.networkAccessible() == QNetworkAccessManager::NotAccessible) return false;
+    if (!m_bearer.allConfigurations().isEmpty()) return m_bearer.isOnline();
+    // A missing bearer plugin is common on some targets. Check local interfaces only.
+    for (auto const & iface : QNetworkInterface::allInterfaces())
+    {
+      auto const flags = iface.flags();
+      if (flags.testFlag(QNetworkInterface::IsUp) && flags.testFlag(QNetworkInterface::IsRunning) &&
+          !flags.testFlag(QNetworkInterface::IsLoopBack) && !iface.addressEntries().isEmpty()) return true;
+    }
+    return false;
+  }
+
+  void cancelRead() override
+  {
+    if (m_read && m_read->isRunning()) m_read->abort();
+  }
+
   bool launch(QString const & state) override
   {
     if (QUuid(QString::fromLatin1(kClientId)).isNull()) return false;
@@ -42,6 +73,7 @@ public:
 
   void request(Call call, QByteArray const & data, Reply done) override
   {
+    if (!online()) return done(0, {});
     // No arbitrary hosts, ambient cookies, redirects, query-string credentials or disk caching.
     QByteArray endpoint;
     switch (call)
@@ -62,6 +94,7 @@ public:
     if (call != Call::Reviews)
       req.setRawHeader("Content-Type", call == Call::Submit ? "text/plain" : "application/json");
     auto * reply = call == Call::Reviews ? m_http.get(req) : m_http.post(req, data);
+    if (call == Call::Reviews) m_read = reply;
     QTimer::singleShot(18000, reply, [reply] { if (reply->isRunning()) reply->abort(); });
     connect(reply, &QIODevice::readyRead, reply, [reply] {
       if (reply->bytesAvailable() > 1024 * 1024) reply->abort();

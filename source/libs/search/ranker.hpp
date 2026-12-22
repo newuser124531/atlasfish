@@ -58,6 +58,8 @@ public:
 
     // The maximum total number of results to be emitted in all batches.
     size_t m_limit = 0;
+    // Set only for a minimum rating. A cached score may exist without map ratings.
+    std::function<bool(m2::PointD const &)> m_hasCachedRating = {};
     std::function<bool(Result &)> m_acceptResult;
   };
 
@@ -97,6 +99,8 @@ public:
 
 private:
   friend class RankerResultMaker;
+  Result BaseResult(RankerResult const & rankerResult) const;
+  void CompleteResult(RankerResult const & rankerResult, Result & res, bool needAddress, bool needHighlighting) const;
 
   void MakeRankerResults();
 

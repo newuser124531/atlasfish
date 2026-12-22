@@ -71,7 +71,7 @@ Column {
         }
         SailNavAction {
             visible: row.draft || row.owned
-            enabled: !mangrove.busy && (row.draft || mangrove.automatic)
+            enabled: !mangrove.busy && (row.draft || (mangrove.automatic && mangrove.online))
             compact: true
             destructive: true
             primary: false

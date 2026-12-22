@@ -24,7 +24,9 @@ header=(KIT/'source/sailfish/search_model.hpp').read_text()
 helpers=source[source.index('QString NormaliseSavedLabel('):source.index('}  // namespace\n')]
 methods=[]
 for signature in ['SearchModel::SearchModel(', 'int SearchModel::rowCount(', 'QVariant SearchModel::data(',
-                  'void SearchModel::setQuery(', 'static bool OpenAt(', 'bool SearchModel::MatchesHours(',
+                  'void SearchModel::setQuery(', 'static quint64 RatingLocation(', 'static review::Summary Score(',
+                  'bool SearchModel::ApplyCurrentRatings(', 'void SearchModel::refreshRatings(',
+                  'void SearchModel::Refilter(', 'void SearchModel::setMinimumStars(', 'void SearchModel::setHoursEpoch(', 'static bool OpenAt(', 'bool SearchModel::MatchesHours(',
                   'void SearchModel::RebuildFilteredResults(',
                   'QHash<int, QByteArray> SearchModel::roleNames(', 'bool SearchModel::activate(',
                   'QVariantMap SearchModel::pointAt(', 'void SearchModel::showOnMap(',
@@ -39,5 +41,5 @@ fixture=(KIT/'tests/search_saved_fixture.cpp').read_text().replace('@PRODUCTION_
 fixture=fixture.replace('@PRODUCTION_HELPERS@',helpers).replace('@PRODUCTION_METHODS@','\n'.join(methods))
 with tempfile.TemporaryDirectory(prefix='atlasfish-saved-search-') as temporary:
     root=Path(temporary);cpp=root/'test.cpp';cpp.write_text(fixture);binary=root/'test'
-    subprocess.run(['c++','-std=c++17','-fPIC','-Wall','-Wextra','-Werror',str(cpp),'-o',str(binary),*flags],check=True)
+    subprocess.run(['c++','-std=c++17','-fPIC','-Wall','-Wextra','-Werror','-I'+str(KIT/'source'),str(cpp),str(KIT/'source/sailfish/review_store.cpp'),'-o',str(binary),*flags],check=True)
     subprocess.run([str(binary)],check=True)

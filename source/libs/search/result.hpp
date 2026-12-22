@@ -91,6 +91,9 @@ public:
   std::string const & ReviewName() const { return m_details.m_reviewName; }
   std::string const & OpeningHoursRules() const { return m_details.m_openingHours; }
   double m_checkedHoursEpoch = -1;
+  // Retain the map value when a live snapshot overrides it or is later cleared.
+  double m_mapStars = 0;
+  int m_mapCount = 0;
   double m_reviewStars = 0;
   int m_reviewCount = 0;
 
@@ -225,6 +228,13 @@ public:
 
   size_t GetCount() const { return m_results.size(); }
   size_t GetSuggestsCount() const;
+
+  void SetReviewScore(size_t i, double stars, int count)
+  {
+    ASSERT_LESS(i, m_results.size(), ());
+    m_results[i].m_reviewStars = stars;
+    m_results[i].m_reviewCount = count;
+  }
 
   Result const & operator[](size_t i) const
   {

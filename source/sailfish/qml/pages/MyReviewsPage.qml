@@ -25,7 +25,7 @@ Page {
                     spacing: Theme.paddingSmall
                     SailNavAction {
                         visible: !mangrove.did && !mangrove.waiting
-                        enabled: !mangrove.busy && mangrove.automatic
+                        enabled: !mangrove.busy && mangrove.automatic && mangrove.online
                         text: appInfo.localized("rv_login")
                         width: parent.width
                         onClicked: mangrove.login()
@@ -39,7 +39,7 @@ Page {
                     }
                     SailNavAction {
                         visible: !!mangrove.did
-                        enabled: !mangrove.busy && mangrove.automatic
+                        enabled: !mangrove.busy && mangrove.automatic && mangrove.online
                         text: appInfo.localized("rv_refresh")
                         onClicked: { page.drafts = false; mangrove.refreshMine() }
                     }

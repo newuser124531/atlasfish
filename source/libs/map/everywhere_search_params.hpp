@@ -23,6 +23,8 @@ struct EverywhereSearchParams
   bool m_isCategory = false;
 
   OnResults m_onResults;
+  // Set only for a minimum rating. A cached score may exist without map ratings.
+  std::function<bool(m2::PointD const &)> m_hasCachedRating = {};
   std::function<bool(Result &)> m_acceptResult = {};
 };
 }  // namespace search

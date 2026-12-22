@@ -915,6 +915,7 @@ void Processor::InitRanker(Geocoder::Params const & geocoderParams, SearchParams
   Ranker::Params params;
 
   params.m_batchSize = searchParams.m_batchSize;
+  params.m_hasCachedRating = searchParams.m_hasCachedRating;
   params.m_acceptResult = searchParams.m_acceptResult;
   params.m_limit = searchParams.m_maxNumResults;
   params.m_pivot = GetPivotPoint(viewportSearch);

@@ -1,3 +1,4 @@
+#include "sailfish/review_store.hpp"
 #include <QLocale>
 #include <QAbstractListModel>
 #include <QColor>
@@ -18,6 +19,13 @@
 #include <vector>
 
 struct Point { double x=0,y=0; };
+namespace m2 { using PointD=Point; }
+namespace review=sailfish::review;
+struct ReviewController {
+  review::Index values;
+  static ReviewController *instance() { static ReviewController c; return &c; }
+  review::Index ratings() const { return values; }
+};
 namespace mercator {
 struct LatLon { double m_lat,m_lon; };
 Point FromLatLon(double lat,double lon) { return {lat,lon}; }
@@ -53,6 +61,8 @@ struct Result {
   std::string const &GetString() const { return name; }
   std::string const &GetAddress() const { return address; }
   std::string GetLocalizedFeatureType() const { return "Place"; }
+  std::string const &ReviewName() const { return name; }
+  int m_mapCount=0; double m_mapStars=0;
   int m_reviewCount=0; double m_reviewStars=0;
   std::string GetFeatureDescription() const { return "Map result"; }
   bool IsSuggest() const { return type==Type::PureSuggest; }
@@ -77,6 +87,9 @@ struct Results {
   size_t GetCount() const { return items.size(); }
   void AddResultNoChecks(Result &&r) { items.push_back(std::move(r)); }
   Result const &operator[](size_t i) const { return items.at(i); }
+  void SetReviewScore(size_t i,double stars,int count) {
+    items.at(i).m_reviewStars=stars; items.at(i).m_reviewCount=count;
+  }
   auto begin() const { return items.begin(); }
   auto end() const { return items.end(); }
   bool IsEndMarker() const { return ended; }
@@ -155,8 +168,10 @@ public:
   QString m_query;
   std::string m_linkLocale;
   QTimer m_runTimer;
+  bool m_filterPending = false;
   std::unique_ptr<search::Results> m_results;
   std::unique_ptr<search::Results> m_filteredResults;
+  std::unique_ptr<search::Results> m_unfiltered;
   QVariantList m_savedResults;
   bool m_includeSavedPlaces=true;
   int m_minimumStars=0;
@@ -182,6 +197,11 @@ public:
   void SetSearching(bool value) { searching=value; }
   void SaveToHistory(QString const &) {}
   void setQuery(QString const &q);
+  bool ApplyCurrentRatings(search::Results &, bool notify=false);
+  void refreshRatings();
+  void setMinimumStars(int);
+  void setHoursEpoch(double);
+  void Refilter();
   void RebuildFilteredResults();
   bool MatchesHours(int i) const;
   int rowCount(QModelIndex const &parent={}) const override;
@@ -307,6 +327,46 @@ int main(int argc, char ** argv) {
   rated.m_hoursEpoch = -1;
   rated.m_minimumStars = 0;
   assert(rated.rowCount()==4);
+  // Filtering synchronously reuses available scores before any other worker can run.
+  SearchModel instant;
+  instant.setQuery("Cafe");
+  auto const stamp=instant.m_timestamp;
+  search::Results initial;
+  for (auto const & name: {"Blue", "Other", "Third"}) {
+    search::Result row({-2,41},name);
+    row.m_mapStars=row.name=="Blue"?3.99:4.0;
+    row.m_mapCount=5;
+    row.now=row.name=="Other"?osm::No:osm::Yes;
+    initial.AddResultNoChecks(std::move(row));
+  }
+  instant.OnResults(stamp,search::Results(initial));
+  instant.setMinimumStars(4);
+  assert(instant.rowCount()==2 && instant.m_framework.mapResults.GetCount()==2 && !instant.runs);
+  instant.setHoursEpoch(0);
+  assert(instant.rowCount()==1 && instant.m_framework.mapResults.GetCount()==1);
+  auto &index=ReviewController::instance()->values;
+  index[review::locationKey(-2,41)]["blue"]={4.6,9};
+  instant.refreshRatings();
+  assert(instant.rowCount()==2 && instant.m_framework.mapResults.GetCount()==2);
+  auto const active=instant.m_timestamp;
+  int changes=0;
+  QObject::connect(&instant,&QAbstractItemModel::dataChanged,[&] { ++changes; });
+  index[review::locationKey(-2,41)]["blue"]={4.8,10};
+  instant.refreshRatings();
+  assert(changes==1 && instant.m_timestamp==active && !instant.runs);
+  assert(instant.data(instant.index(0),SearchModel::RatingRole).toString().contains("(10)"));
+  instant.OnResults(stamp,search::Results());
+  assert(instant.rowCount()==2); // obsolete callback
+  instant.OnResults(active,search::Results(initial));
+  assert(instant.rowCount()==2); // old worker snapshot cannot overwrite a live update
+  index.clear();
+  instant.refreshRatings();
+  assert(instant.rowCount()==1 && instant.m_framework.mapResults.GetCount()==1);
+  instant.setMinimumStars(0);
+  instant.setHoursEpoch(-1);
+  assert(instant.rowCount()==3);
+  instant.setQuery("Another");
+  assert(instant.rowCount()==0 && !instant.m_unfiltered);
   SearchModel suggestions;
   notifier.NotifyChange();
   assert(!suggestions.m_runTimer.isActive());

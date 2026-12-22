@@ -6,7 +6,9 @@ with the services listed below.
 
 ## Mangrove place reviews
 
-**Offline only** is the default. The reviews feature makes no network requests in this mode. Search and map results read installed maps and any previously saved review snapshots locally. Switching to Offline only stops new requests. It cannot recall a request already sent.
+**Automatic** is the default for a new installation or an upgrade with no saved choice. AtlasFish keeps an existing preference. Without a connection it shows downloaded or cached reviews and can refresh the current place when connectivity returns. Reconnecting never publishes a draft.
+
+Choose **Settings → Reviews → Offline only** to prevent review lookups. The reviews feature makes no network requests in this mode. Search and map results read installed maps and any previously saved review snapshots locally. Switching to Offline only stops new requests. It cannot recall a request already sent.
 
 **Automatic** sends the selected eligible map feature's public name, coordinates and uncertainty to `api.mangrove.reviews`. These requests can reveal places of interest and the network address making the request. They do not include the phone's GPS position, Home or Work labels, bookmark names or the contents of drafts. My reviews requests geographic contributions by the connected reviewer identifier. Clearing the review cache removes public snapshots, independently of downloaded maps, drafts and credentials.
 

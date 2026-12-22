@@ -62,6 +62,8 @@ struct SearchParams
   // be fast enough if the two calls are the same. The implementation of
   // the search may decide against duplicating calls but no guarantees are given.
   OnResults m_onResults;
+  // Set only for a minimum rating. A cached score may exist without map ratings.
+  std::function<bool(m2::PointD const &)> m_hasCachedRating = {};
   std::function<bool(Result &)> m_acceptResult;
 
   std::string m_query;

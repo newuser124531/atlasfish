@@ -216,6 +216,8 @@ void SearchModel::setQuery(QString const & query)
   if (query == m_query)
     return;
   m_query = query;
+  m_filterPending = false;
+  m_runTimer.setInterval(200);
   bool const hasQuery = !m_query.trimmed().isEmpty();
   if (!hasQuery && m_minimumStars)
   {
@@ -232,6 +234,7 @@ void SearchModel::setQuery(QString const & query)
   ++m_timestamp;
   m_framework.GetSearchAPI().CancelAllSearches();
   beginResetModel();
+  m_unfiltered.reset();
   m_results->Clear();
   m_filteredResults->Clear();
   RebuildSavedResults();
@@ -443,17 +446,93 @@ search::Results SearchModel::MapResults() const
   return results;
 }
 
+static quint64 RatingLocation(m2::PointD const & center)
+{
+  auto const point = mercator::ToLatLon(center);
+  return review::locationKey(point.m_lat, point.m_lon);
+}
+
+static review::Summary Score(search::Result const & result, review::Index const & ratings)
+{
+  if (!ratings.isEmpty())
+  {
+    auto const place = ratings.constFind(RatingLocation(result.GetFeatureCenter()));
+    if (place != ratings.constEnd())
+    {
+      auto const match = place->constFind(review::textKey(QString::fromStdString(result.ReviewName())));
+      if (match != place->constEnd()) return *match; // A live snapshot may contain zero reviews.
+    }
+  }
+  return {result.m_mapStars, result.m_mapCount};
+}
+
+// Reconcile late worker batches with the latest snapshot without reading the map on the GUI thread.
+bool SearchModel::ApplyCurrentRatings(search::Results & results, bool notify)
+{
+  auto * controller = ReviewController::instance();
+  if (!controller) return false;
+  bool membershipChanged = false;
+  auto const ratings = controller->ratings();
+  for (size_t i = 0; i < results.GetCount(); ++i)
+  {
+    auto const & result = results[i];
+    if (result.GetResultType() != search::Result::Type::Feature) continue;
+    auto const score = Score(result, ratings);
+    if (score.stars == result.m_reviewStars && score.count == result.m_reviewCount) continue;
+    if (review::accepts(score.stars, m_minimumStars) != review::accepts(result.m_reviewStars, m_minimumStars))
+      membershipChanged = true;
+    results.SetReviewScore(i, score.stars, score.count);
+    if (notify)
+    {
+      auto const item = index(m_savedResults.size() + static_cast<int>(i), 0);
+      emit dataChanged(item, item, {RatingRole});
+    }
+  }
+  return membershipChanged;
+}
+
 void SearchModel::refreshRatings()
 {
-  if (!m_query.trimmed().isEmpty()) m_runTimer.start();
+  if (m_query.trimmed().isEmpty()) return;
+  if (m_unfiltered) ApplyCurrentRatings(*m_unfiltered);
+  bool const filtered = m_minimumStars || m_hoursEpoch >= 0;
+  if (ApplyCurrentRatings(*m_results, !filtered))
+  {
+    beginResetModel();
+    RebuildFilteredResults();
+    endResetModel();
+    m_framework.FillSearchResultsMarks(true, MapResults());
+  }
+  else if (filtered)
+    ApplyCurrentRatings(*m_filteredResults, true);
+}
+
+void SearchModel::Refilter()
+{
+  // Reuse the current list immediately. A fresh ranked search can then find
+  // additional qualifying places beyond the original native result limit.
+  ++m_timestamp;
+  m_framework.GetSearchAPI().CancelAllSearches();
+  beginResetModel();
+  if (m_hoursEpoch < 0 && !m_minimumStars && m_unfiltered) *m_results = *m_unfiltered;
+  RebuildFilteredResults();
+  RebuildSavedResults();
+  endResetModel();
+  m_framework.FillSearchResultsMarks(true, MapResults());
+  if (!m_query.trimmed().isEmpty())
+  {
+    SetSearching(true);
+    m_filterPending = true;
+    m_runTimer.start(75);
+  }
 }
 
 void SearchModel::setMinimumStars(int minimum)
 {
   if (minimum == m_minimumStars || minimum < 0 || minimum == 1 || minimum > 5) return;
   m_minimumStars = minimum;
+  Refilter();
   emit minimumStarsChanged();
-  Run();
 }
 
 void SearchModel::setHoursEpoch(double epoch)
@@ -462,15 +541,8 @@ void SearchModel::setHoursEpoch(double epoch)
   if (epoch < 0) epoch = -1;
   if (m_hoursEpoch == epoch) return;
   m_hoursEpoch = epoch;
-  // Changing a filter restarts the search and prevents stale, unfiltered viewport marks.
-  ++m_timestamp;
-  m_framework.GetSearchAPI().CancelAllSearches();
-  beginResetModel();
-  RebuildFilteredResults();
-  RebuildSavedResults();
-  endResetModel();
+  Refilter();
   emit hoursEpochChanged();
-  Run();
 }
 
 // Reuse the rules already read by CoMaps. Evaluating them on the search worker
@@ -530,15 +602,20 @@ void SearchModel::SaveToHistory(QString const & query)
 void SearchModel::Run()
 {
   m_runTimer.stop();
-  // Resolve local labels immediately after the debounce, before native results arrive.
   auto const timestamp = ++m_timestamp;
   auto & api = m_framework.GetSearchAPI();
-  api.CancelAllSearches();
-  beginResetModel();
-  m_results->Clear();
-  m_filteredResults->Clear();
-  RebuildSavedResults();
-  endResetModel();
+  // Refilter already retired the old worker and replaced the visible marks.
+  if (!m_filterPending)
+  {
+    api.CancelAllSearches();
+    beginResetModel();
+    RebuildSavedResults();
+    endResetModel();
+    if (m_minimumStars || m_hoursEpoch >= 0)
+      m_framework.FillSearchResultsMarks(true, MapResults());
+  }
+  m_filterPending = false;
+  m_runTimer.setInterval(200);
   if (m_query.trimmed().isEmpty())
   {
     SetSearching(false);
@@ -569,35 +646,28 @@ void SearchModel::Run()
   // The worker gets a value snapshot. It never calls a UI object or a network service.
   auto * controller = ReviewController::instance();
   auto const ratings = controller ? controller->ratings() : review::Index();
-  auto loader = std::make_shared<reviews::Loader>(m_framework.GetDataSource());
-  params.m_acceptResult = [ratings, loader, minimum = m_minimumStars, hours = m_hoursEpoch](search::Result & result) {
-    if (!OpenAt(result, hours)) return false;
-    result.m_checkedHoursEpoch = hours;
-    if (result.GetResultType() != search::Result::Type::Feature) return !minimum;
-    auto cached = ratings.constEnd();
-    if (!ratings.isEmpty())
+  if (!m_reviewLoader) m_reviewLoader = std::make_shared<reviews::Loader>(m_framework.GetDataSource());
+  if (m_minimumStars)
+    params.m_hasCachedRating = [ratings](m2::PointD const & center) {
+      return !ratings.isEmpty() && ratings.contains(RatingLocation(center));
+    };
+  params.m_acceptResult = [ratings, loader = m_reviewLoader, minimum = m_minimumStars,
+                           hours = m_hoursEpoch](search::Result & result) {
+    if (result.GetResultType() == search::Result::Type::Feature)
     {
-      auto const point = mercator::ToLatLon(result.GetFeatureCenter());
-      cached = ratings.constFind(review::key({QString::fromStdString(result.ReviewName()),
-                                             point.m_lat, point.m_lon, 0}));
-    }
-    if (cached != ratings.constEnd())
-    {
-      result.m_reviewStars = cached->stars;
-      result.m_reviewCount = cached->count;
-    }
-    else if (result.ReviewRating() >= 0)
-    {
-      auto const feature = loader->GetReviews(result.GetFeatureID());
-      if (feature && !feature->reviews.empty())
+      if (result.ReviewRating() >= 0)
       {
-        long long total = 0;
-        for (auto const & row : feature->reviews) total += row.rating;
-        result.m_reviewCount = static_cast<int>(feature->reviews.size());
-        result.m_reviewStars = 1.0 + double(total) / (25.0 * result.m_reviewCount);
+        auto const stats = loader->GetRatingStats(result.GetFeatureID());
+        result.m_mapCount = static_cast<int>(stats.count);
+        result.m_mapStars = stats.Stars();
       }
+      auto const score = Score(result, ratings);
+      result.m_reviewStars = score.stars;
+      result.m_reviewCount = score.count;
     }
-    return review::accepts(result.m_reviewStars, minimum);
+    if (!review::accepts(result.m_reviewStars, minimum) || !OpenAt(result, hours)) return false;
+    result.m_checkedHoursEpoch = hours;
+    return true;
   };
   SetSearching(api.SearchEverywhere(std::move(params)));
 }
@@ -607,6 +677,10 @@ void SearchModel::OnResults(uint64_t timestamp, search::Results && results)
   if (timestamp != m_timestamp)
     return;
 
+  if (!results.IsEndMarker() && results.GetCount() < VisibleResults().GetCount()) return;
+  ApplyCurrentRatings(results);
+  if (m_hoursEpoch < 0 && !m_minimumStars)
+    m_unfiltered = std::make_unique<search::Results>(results);
   beginResetModel();
   *m_results = std::move(results);
   RebuildFilteredResults();

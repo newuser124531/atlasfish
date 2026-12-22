@@ -461,6 +461,11 @@ private:
       country = m_loader->GetCountryFileName();
 
     center = feature::GetCenter(*ft);
+    // For star-filtered searches skip unrated features before formatting a name,
+    // parsing hours or ranking. The full check below also disambiguates co-located places.
+    auto const & hasCachedRating = m_ranker.m_params.m_hasCachedRating;
+    if (hasCachedRating && ft->GetMetadata(feature::Metadata::FMD_RATINGS).empty() && !hasCachedRating(center))
+      return {};
     m_ranker.GetBestMatchName(*ft, name);
 
     // Use brand instead of empty result name.
@@ -727,8 +732,31 @@ void Ranker::Finish(bool cancelled)
 
 Result Ranker::MakeResult(RankerResult const & rankerResult, bool needAddress, bool needHighlighting) const
 {
+  auto result = BaseResult(rankerResult);
+  CompleteResult(rankerResult, result, needAddress, needHighlighting);
+  return result;
+}
+
+Result Ranker::BaseResult(RankerResult const & rankerResult) const
+{
   Result res(rankerResult.GetCenter(), rankerResult.m_str);
 
+  switch (rankerResult.GetResultType())
+  {
+  case RankerResult::Type::Feature:
+  case RankerResult::Type::Building:
+    res.FromFeature(rankerResult.GetID(), rankerResult.GetBestType(),
+                    rankerResult.GetBestType(&m_params.m_preferredTypes), rankerResult.m_details);
+    break;
+  case RankerResult::Type::LatLon: res.SetType(Result::Type::LatLon); break;
+  case RankerResult::Type::Postcode: res.SetType(Result::Type::Postcode); break;
+  }
+
+  return res;
+}
+
+void Ranker::CompleteResult(RankerResult const & rankerResult, Result & res, bool needAddress, bool needHighlighting) const
+{
   if (needAddress)
   {
     string address = GetLocalizedRegionInfoForResult(rankerResult);
@@ -746,13 +774,8 @@ Result Ranker::MakeResult(RankerResult const & rankerResult, bool needAddress, b
     res.SetAddress(std::move(address));
   }
 
-  switch (rankerResult.GetResultType())
+  if (res.GetResultType() == Result::Type::Feature)
   {
-  case RankerResult::Type::Feature:
-  case RankerResult::Type::Building:
-    res.FromFeature(rankerResult.GetID(), rankerResult.GetBestType(),
-                    rankerResult.GetBestType(&m_params.m_preferredTypes), rankerResult.m_details);
-
     // Extract branch metadata if available
     if (rankerResult.GetID().IsValid())
     {
@@ -763,9 +786,6 @@ Result Ranker::MakeResult(RankerResult const & rankerResult, bool needAddress, b
           res.SetBranch(std::string(branch));
       }, rankerResult.GetID());
     }
-    break;
-  case RankerResult::Type::LatLon: res.SetType(Result::Type::LatLon); break;
-  case RankerResult::Type::Postcode: res.SetType(Result::Type::Postcode); break;
   }
 
   if (needAddress &&
@@ -787,8 +807,6 @@ Result Ranker::MakeResult(RankerResult const & rankerResult, bool needAddress, b
 #ifdef SEARCH_USE_PROVENANCE
   res.SetProvenance(std::move(rankerResult.m_provenance));
 #endif
-
-  return res;
 }
 
 void Ranker::SuggestStrings()
@@ -867,6 +885,9 @@ void Ranker::UpdateResults(bool lastUpdate)
     if (count >= m_params.m_limit)
       break;
 
+    if (lastUpdate && m_params.m_acceptResult &&
+        m_cancellable.CancellationStatus() == base::Cancellable::Status::CancelCalled)
+      break;
     auto const & rankerResult = m_tentativeResults[i];
 
     if (ftypes::IsDisusedBusiness::Instance()(rankerResult.m_types))
@@ -878,10 +899,11 @@ void Ranker::UpdateResults(bool lastUpdate)
     //  LOG(LDEBUG, (rankerResult));
 
     // Don't make move here in case of BailIfCancelled() throw. Objects in m_tentativeResults should remain valid.
-    Result result = MakeResult(rankerResult, m_params.m_needAddress, m_params.m_needHighlighting);
+    Result result = BaseResult(rankerResult);
     // Reject before charging the result against the emission limit.
     if (m_params.m_acceptResult && !m_params.m_acceptResult(result))
       continue;
+    CompleteResult(rankerResult, result, m_params.m_needAddress, m_params.m_needHighlighting);
 
     if (m_params.m_viewportSearch)
     {
@@ -891,7 +913,11 @@ void Ranker::UpdateResults(bool lastUpdate)
     else
     {
       if (m_emitter.AddResult(std::move(result)))
+      {
         ++count;
+        if (m_params.m_hasCachedRating && count == m_emitter.GetResults().GetSuggestsCount() + 1)
+          m_emitter.Emit();
+      }
     }
   }
 
@@ -928,6 +954,10 @@ void Ranker::MakeRankerResults()
   RankerResultMaker maker(*this, m_dataSource, m_infoGetter, m_reverseGeocoder, m_geocoderParams);
   for (auto const & r : m_preRankerResults)
   {
+    // An obsolete query should stop even in its last batch. A normal search
+    // deadline still permits the ranker to finish the candidates it already has.
+    if (m_params.m_acceptResult && m_cancellable.CancellationStatus() == base::Cancellable::Status::CancelCalled)
+      break;
     auto p = maker(r);
     if (!p)
       continue;

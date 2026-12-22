@@ -128,7 +128,7 @@ Page {
                 SailNavAction {
                     width: parent.width
                     enabled: page.score >= 1 && !!page.place && !mismatch.text && !mangrove.busy &&
-                             !mangrove.waiting && mangrove.automatic && opinion.text.length <= 1000
+                             !mangrove.waiting && mangrove.automatic && mangrove.online && opinion.text.length <= 1000
                     text: appInfo.localized(mangrove.did ? "rv_publish" : "rv_login")
                     onClicked: {
                         if (!page.store()) return

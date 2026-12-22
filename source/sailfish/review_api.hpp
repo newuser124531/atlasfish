@@ -16,6 +16,9 @@ using SecretReply = std::function<void(bool, QByteArray const &)>;
 class Services : public QObject
 {
 public:
+  std::function<void()> networkChanged;
+  virtual bool online() const = 0;
+  virtual void cancelRead() = 0;
   virtual void request(Call call, QByteArray const & data, Reply done) = 0;
   virtual void secret(SecretOp op, QByteArray const & data, SecretReply done) = 0;
   virtual bool launch(QString const & state) = 0;
