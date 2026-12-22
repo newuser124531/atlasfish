@@ -18,6 +18,8 @@ signatures = [
     'void Routing::OnPlanningPositionAvailable()',
     'void Routing::SetWaitingToStart(bool waiting)',
     'bool Routing::HasGuidancePosition() const',
+    'bool Routing::HasStreetPosition() const',
+    'bool Routing::RefreshAreaStart()',
     'bool Routing::canStart() const',
     'void Routing::start()',
     'void Routing::BuildCurrent(bool candidate)',
@@ -55,6 +57,6 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-route-origin-') as tmp:
     cpp = root / 'route-origin.cpp'
     executable = root / 'route-origin'
     cpp.write_text(fixture)
-    subprocess.run(['c++', '-std=c++17', '-Wall', '-Wextra', '-Werror', '-Wno-sign-compare',
+    subprocess.run(['c++', '-std=c++17', '-I'+str(KIT/'source'), '-Wall', '-Wextra', '-Werror', '-Wno-sign-compare',
                     str(cpp), '-o', str(executable)], check=True, timeout=60)
     subprocess.run([str(executable)], check=True, timeout=10)

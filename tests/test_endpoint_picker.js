@@ -18,6 +18,7 @@ function setup(online=false){
         reverseRoute(){stats.reverses++;this.navigating=false;this.points.reverse()},
         startPick(type,index){this.pickType=type;this.pickIndex=index;stats.picks++},
         cancelPick(){this.pickType=-1},
+        setStartToMyPosition(){this.points[0]={type:0,myPosition:true}},
         pickNamedPoint(point){
             assert(this.pickType>=0);this.navigating=false;
             const index=this.points.findIndex(p=>p.type===this.pickType);
@@ -34,6 +35,7 @@ function setup(online=false){
         stop(){stats.stops++;this.comparing=false;this.guiding=false;this.endpoints=[];routing.points=[];routing.navigating=false}};
     let context;
     const map={routing,transitPosition:{lat:51.5,lon:-0.1,received:Date.now(),accuracy:5,simulated:false},
+        routePlanningPosition(){return Date.now()-this.transitPosition.received<30000?this.transitPosition:{}},
         chosen:[53,4],requestSailNavLocation(){stats.positionRequests++},startChoosingPosition(){context.choosingPosition=true},
         confirmChosenPosition(){context.choosingPosition=false;context.choosingRoutePoint=false;context.pendingEndpointCommit=null;return this.chosen},
         describeSailNavPoint(lat,lon){return {lat,lon,name:'map choice'}}};
@@ -143,3 +145,8 @@ for(const guiding of [false,true]){
 console.log('Production endpoint picker: both endpoints during native/transit guidance, deferred commit, cancellation, '+
     'invalid-point refusal, busy providers, current position, map choice and missing-endpoint prompt timing: PASS');
 console.log('Production endpoint swap: native and online planning/guidance, cancellation, fixed destination snapshot and busy/invalid refusal: PASS');
+{
+    const {c,stats,routing,stack,map}=setup();map.transitPosition.received=0;
+    c.chooseRouteEndpoint(0);stack.picker.currentLocationPicked.emit();
+    assert(routing.points[0].myPosition && routing.pickType===-1 && stats.positionRequests===1);
+}

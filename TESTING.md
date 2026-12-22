@@ -37,13 +37,15 @@
 ## Driving guidance on Sailfish OS
 
 - Close AtlasFish completely and reopen it with location enabled. Pan the map and open Settings immediately, then repeat when system location is temporarily unavailable. The map and settings should respond while AtlasFish waits for a fix.
-- With a recent neighbourhood estimate and no precise fix, choose a destination and a travel mode from **My position**. Check that the estimate shows as a dot and the route preview is available. Select **Start journey**, confirm that the route stays visible, then wait for a live fix and check that guidance starts automatically. Repeat while cancelling the pending start and editing the origin.
+- With a 1–5 minute old neighbourhood estimate and no live fix, choose a destination and a travel mode from **My position**. Check that the estimate shows as a dot and the route preview is available. Select **Start journey**, confirm that the route stays visible, then wait for a live fix and check that guidance starts automatically. Repeat while cancelling the pending start and editing the origin.
+- Begin a route before a position arrives. Verify that **Try again** refreshes the request and **Choose on map** accepts a fixed origin. A missing fix alone must never trigger the message about enabling location services.
+- With a fresh reading of 241 m uncertainty, start a journey. Check the accuracy circle and route overview. Verify that turn prompts, automatic route progress and track recording wait for a fix of 100 m or better. Confirm that the first precise reading rebuilds the route once and enables guidance with no further tap.
 - Set a short driving route with several manoeuvres. Open **Route overview** before starting and again during guidance. Check the ordered instructions, roundabout exits, next-turn highlight and **Show on map**.
 - While parked or as a passenger, check street names and exit numbers in both light and dark themes. During guidance, leave the phone untouched past its usual blanking timeout, then go to Home and return. Check that guidance continues.
 - Start driving guidance, close AtlasFish from the app overview, and reopen it. Leave the location button untouched. Check that a live location appears and guidance to the saved destination resumes. Repeat outdoors after reopening with poor reception and waiting for the fix to return.
 - While parked outdoors, start guidance and switch off location in the Sailfish settings. Check that the live speed and turn instructions give way to a location status. Switch location on and return to AtlasFish. Check that the position and guidance resume for the same destination.
 - Restart the app with location enabled and open the map without starting a route. Check that the position arrives without pressing the location button. Start a track recording, go to Home, and check that recording continues once a live position is available.
-- On Sailfish OS 5.2.0.23, open AtlasFish with a recent position and poor GNSS reception. Open the map after an estimate has been cached for more than 30 seconds. Tap **My position** and check for a labelled last known position and its reported accuracy. Check that a fresh city-level estimate appears if no better cached position is available. Move outdoors and check that a measured fix replaces the preview without restarting the app.
+- On Sailfish OS 5.2.0.23, open AtlasFish with a recent position and poor GNSS reception. Open the map after an estimate has been cached for more than 30 seconds. Tap **My position** and check for a last known position dot without an accuracy caption. Check that a fresh city-level estimate appears if no better cached position is available. Move outdoors and check that a measured fix replaces the preview without restarting the app.
 - With a fresh install and no voice packs, check that a driving route starts and shows turn instructions. Open **Settings → Voice and audio**, download and preview English Cori, then select another installed road voice. Check that fallback to English requires Cori to be installed and that mute suppresses prompts.
 - Outdoors with a clear view of the sky, time from starting AtlasFish to the first live fix during a saved journey. Repeat on the same phone and in the same spot after closing the other map apps. Count a fix only once turn instructions resume with a fresh position accurate to 100 m or better. Repeat after a brief loss of reception and check that guidance resumes without reopening the app.
 - Tap **My position** twice while the location indicator is searching. Check that the request stays active and that the map centres on a usable fix. Repeat after temporarily disabling system location and reopening the app with location re-enabled.
@@ -58,11 +60,17 @@ is active. The map starts both on open even when it restores with no position.
 requests a lower update frequency after acquiring a fix. Guidance, recovery and
 recording request one-second updates where supported. The GNSS subscription stays
 open across combined source reconnects. A pending Qt startup completes before
-another restart can be queued. If the direct provider is unavailable, the worker uses a Qt satellite
-source alongside the combined one. For display, the map can show a
+another restart can be queued. A route request or a silent GNSS provider starts a Qt satellite client
+alongside the combined one. The native source requests one-second updates
+and checks for missed signals after 2.5 seconds and then every 10 seconds
+during a stall. The private D-Bus fixture runs in builders with a session
+daemon and can be run separately with `python3 tests/test_gnss_source.py`. For display, the map can show a
 local last known position up to five minutes old, or a fresh coarse estimate
 with up to 10 km reported uncertainty. **My position** can centre on the preview.
-Route planning, guidance and recording keep their own accuracy and age limits. Expiry and provider recovery use separate timers
+The map can follow a local position within 350 m for up to 30 seconds.
+During a route this limit is 20 seconds. Route matching, turn instructions
+and recording require a measured accuracy of 100 m or better. Planning can
+also use a position within 1.5 km up to five minutes old. Expiry and provider recovery use separate timers
 so a provider supplying only coarse fixes cannot keep old guidance active.
 
 Record the application version, package checksum, device, Sailfish OS version,

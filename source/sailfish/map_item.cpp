@@ -131,6 +131,7 @@ MapItem::MapItem(QQuickItem * parent)
   connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, &MapItem::OnApplicationStateChanged);
   connect(m_routing.get(), &Routing::navigatingChanged, this, [this] { UpdateLocationService(); });
   connect(m_routing.get(), &Routing::drivingRecoveryChanged, this, [this] { UpdateLocationService(); });
+  connect(m_routing.get(), &Routing::pointsChanged, this, [this] { UpdateLocationService(); });
   connect(m_routing.get(), &Routing::waitingToStartChanged, this, [this] { UpdateLocationService(); });
   m_locationRetry.setSingleShot(true);
   m_locationExpiry.setSingleShot(true);
@@ -414,10 +415,17 @@ QVariantMap MapItem::routePlanningPosition() const
 {
   if (simulatingLocation() || m_locationUnavailable)
     return {};
+  if (GuidancePositionReady())
+    return m_transitPosition;
   auto const current = planningPosition();
   if (!current.isEmpty())
     return current;
 
+  // Expiry of live guidance must not also erase the last planning origin.
+  if (positioning::Measured(m_planningPosition.value("accuracy").toDouble(), positioning::kPlanningAccuracyM) &&
+      positioning::Fresh(m_planningPosition.value("received").toDouble(), QDateTime::currentMSecsSinceEpoch(),
+                         positioning::kLastKnownAgeMs))
+    return m_planningPosition;
   // A recent neighbourhood estimate is enough to draw a route for review.
   auto const * preview = ApproximateLocation();
   if (!preview || !positioning::Measured(preview->m_horizontalAccuracy, positioning::kPlanningAccuracyM) ||
@@ -425,6 +433,20 @@ QVariantMap MapItem::routePlanningPosition() const
                           positioning::kLastKnownAgeMs))
     return {};
   return {{"lat", preview->m_latitude}, {"lon", preview->m_longitude}, {"planningOnly", true}};
+}
+
+void MapItem::retryRouteLocation()
+{
+  if (m_inBackground || simulatingLocation())
+    return;
+  m_keepMapLocation = true;
+  UpdateLocationService();
+  if (m_locationUnavailable)
+  {
+    m_locationRetryDelayMs = kLocationInitialRetryMs;
+    ReconnectLocation();
+  }
+  m_locationService->PreferSatellite();
 }
 
 void MapItem::requestSailNavLocation()
@@ -564,7 +586,7 @@ bool MapItem::GuidancePositionReady() const
 {
   return simulatingLocation() || (!m_locationLost &&
       positioning::Fresh(m_lastLocationStamp, QDateTime::currentMSecsSinceEpoch(), positioning::kGuidanceAgeMs) &&
-      positioning::Measured(m_transitPosition.value("accuracy").toDouble(), positioning::kGuidanceAccuracyM));
+      positioning::Measured(m_transitPosition.value("accuracy").toDouble(), positioning::kMapAccuracyM));
 }
 
 void MapItem::UpdateLocationService()
@@ -574,7 +596,7 @@ void MapItem::UpdateLocationService()
 
   bool const precise = !simulatingLocation() &&
       (m_framework.IsTrackRecordingEnabled() || m_routing->navigating() || m_routing->waitingToStart() || m_transitGuiding ||
-       (!m_inBackground && m_routing->drivingRecoveryPending()));
+       (!m_inBackground && (m_routing->drivingRecoveryPending() || m_routing->active())));
   bool const wasPrecise = std::exchange(m_preciseLocation, precise);
   bool const mapLocationWanted = m_keepMapLocation || m_myPositionMode != location::NotFollowNoPosition;
   m_liveLocation = !simulatingLocation() &&
@@ -587,6 +609,8 @@ void MapItem::UpdateLocationService()
   {
     m_locationRetryDelayMs = kLocationInitialRetryMs;
     ReconnectLocation();
+    if (precise)
+      m_locationService->PreferSatellite();
   }
   else if (active && wasPrecise != precise)
   {
@@ -642,6 +666,12 @@ void MapItem::InvalidateLocation()
     m_locationRetry.start(kGuidanceReconnectMs);
 
   m_keepMapLocation = m_keepMapLocation || m_myPositionMode != location::NotFollowNoPosition;
+  if (!m_locationUnavailable && !m_transitPosition.value("simulated").toBool() &&
+      m_transitPosition.value("received").toDouble() > m_planningPosition.value("received").toDouble())
+  {
+    m_planningPosition = m_transitPosition;
+    m_planningPosition["planningOnly"] = true;
+  }
   m_transitPosition.clear();
   m_framework.OnLocationError(location::ETimeout);
   if (!m_positionInfo.isEmpty())
@@ -703,6 +733,15 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
       std::abs(info.m_latitude) > 90 || std::abs(info.m_longitude) > 180)
     return;
 
+  // A fresh network observation means the combined provider is responsive.
+  // Leave it running while the independent GNSS request acquires a fix.
+  if (positioning::Fresh(stamp, now, positioning::kMapAgeMs) &&
+      positioning::Measured(accuracy, positioning::kCoarsePreviewAccuracyM) &&
+      positioning::Newer(stamp, m_lastProviderStamp, now))
+  {
+    m_lastProviderStamp = stamp;
+    m_locationRetry.start(kLocationRetryMs);
+  }
   if (!positioning::Fresh(stamp, now, positioning::kMapAgeMs) ||
       !positioning::Measured(accuracy, positioning::kPlanningAccuracyM))
   {
@@ -713,8 +752,11 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
   }
 
   auto const maxAge = m_preciseLocation ? positioning::kGuidanceAgeMs : positioning::kMapAgeMs;
-  auto const maxAccuracy = m_preciseLocation ? positioning::kGuidanceAccuracyM : positioning::kMapAccuracyM;
-  if (!m_liveLocation || !positioning::Measured(accuracy, maxAccuracy) || age >= maxAge)
+  bool const precise = positioning::Measured(accuracy, positioning::kGuidanceAccuracyM);
+  bool const keepBetter = !m_locationLost && !precise &&
+      positioning::Measured(m_transitPosition.value("accuracy").toDouble(), positioning::kGuidanceAccuracyM) &&
+      positioning::Fresh(m_lastLocationStamp, now, positioning::kGuidanceAgeMs);
+  if (!m_liveLocation || !positioning::Measured(accuracy, positioning::kMapAccuracyM) || age >= maxAge || keepBetter)
   {
     auto const previous = m_planningPosition.value("received").toDouble();
     if (!positioning::Newer(stamp, std::max(previous, m_lastLocationStamp), now))
@@ -737,25 +779,33 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
   }
 
   auto const previousAccuracy = m_transitPosition.value("accuracy").toDouble();
-  bool const refined = stamp == m_lastLocationStamp && accuracy < previousAccuracy;
+  // GeoClue timestamps have one-second resolution. A network response
+  // can race ahead of the satellite observation from the same interval.
+  bool const refined = accuracy < previousAccuracy && (stamp == m_lastLocationStamp ||
+      (precise && previousAccuracy > positioning::kGuidanceAccuracyM && stamp >= m_lastLocationStamp - 2000));
   if (!refined && !positioning::Newer(stamp, m_lastLocationStamp, now))
     return;
-  if (m_locationLost)
-    LOG(LINFO, ("Usable location fix received"));
+  if (m_locationLost || (precise && previousAccuracy > positioning::kGuidanceAccuracyM))
+  {
+    if (precise)
+      LOG(LINFO, ("Street-level location received"));
+    else
+      LOG(LINFO, ("Neighbourhood location received"));
+  }
   SetLocationUnavailable(false);
   ClearApproximateLocation();
   bool const centerOnFix = now < m_locateDeadlineMs && !m_inBackground && !m_preciseLocation;
   m_locateDeadlineMs = 0;
   if (!m_preciseLocation)
-    m_locationService->SetInterval(kMapIntervalMs);
+    m_locationService->SetInterval(precise ? kMapIntervalMs : kGuidanceIntervalMs);
   m_locationRetryDelayMs = kLocationRetryMs;
   m_locationRetry.start(kLocationRetryMs);
   m_lastLocationStamp = stamp;
   m_locationExpiry.start(static_cast<int>(std::ceil(maxAge - std::max(0.0, age))));
   auto fix = info;
-  if (!std::isfinite(fix.m_speed))
+  if (!precise || !std::isfinite(fix.m_speed))
     fix.m_speed = -1;
-  if (!std::isfinite(fix.m_bearing) || fix.m_bearing > 360)
+  if (!precise || !std::isfinite(fix.m_bearing) || fix.m_bearing > 360)
     fix.m_bearing = -1;
   if (!std::isfinite(fix.m_altitude))
   {
@@ -771,7 +821,7 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
 
 void MapItem::ShowApproximateLocation(location::GpsInfo const & info, double now)
 {
-  // This position is only painted on the map. Guidance and recording keep their own freshness and accuracy checks.
+  // Retain a local planning estimate separately from the live navigation position.
   if (!m_locationLost || m_locationUnavailable || !m_liveLocation || m_inBackground)
     return;
 
@@ -970,11 +1020,23 @@ void MapItem::UpdateLocation(location::GpsInfo const & info)
   // The cover shows it while the app is put aside; the address lookup needn't follow every fix.
   if (m_inBackground && QDateTime::currentMSecsSinceEpoch() - m_positionInfoMs > 10000)
     UpdatePositionInfo();
-  m_framework.OnLocationUpdate(info);
-  GpsTracker::Instance().OnLocationUpdated(info);
+  if (simulatingLocation() || positioning::Measured(info.m_horizontalAccuracy, positioning::kGuidanceAccuracyM))
+  {
+    m_framework.OnLocationUpdate(info);
+    GpsTracker::Instance().OnLocationUpdated(info);
+  }
+  else
+  {
+    m_framework.GetRoutingManager().ShowUnmatchedPosition(info);
+  }
   m_placePage->UpdateDistance();
   m_placePage->UpdateMyPosition(m_hasAltitude, info.m_altitude, info.m_speed);
-  m_routing->UpdateNavigation(info.m_speed);
+  // Do not wait for the renderer to send a false-to-true edge. A fix
+  // can arrive while a route is being built or the map is already visible.
+  if (!m_routing->navigating())
+    m_routing->OnPositionFound();
+  else
+    m_routing->UpdateNavigation(info.m_speed);
 }
 
 void MapItem::OnUserPositionChanged(bool hasPosition)
@@ -1222,7 +1284,7 @@ void MapItem::OnApplicationStateChanged(Qt::ApplicationState state)
       m_locationGrace.start(kBackgroundLocationGraceMs);
     m_planningRequest.stop();
     m_locateDeadlineMs = 0;
-    ClearApproximateLocation();
+    // Keep an unexpired planning estimate through brief focus changes.
     UpdatePositionInfo();
     UpdateLocationService();
     m_framework.SetRenderingDisabled(false /* destroySurface */);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4-25
+
+- Use the latest validated position directly when planning a route. Keep looking for a missing origin and provide retry and map selection controls.
+- Start a journey with a fresh local reading. Show its measured uncertainty and reserve turn prompts, route matching and track recording for more precise fixes.
+- Request satellite positions alongside combined positioning when starting a route or when the native receiver is silent. Preserve responsive network subscriptions and retry stalled receivers.
+
 ## 0.5.4-24
 
 - Use a recent neighbourhood position for route planning when a live fix is still being acquired.

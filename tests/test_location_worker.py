@@ -38,6 +38,7 @@ public:
   void Stop();
   void SetInterval(int);
   bool PreferSatellite();
+  void Refresh();
 private:
   location::LocationObserver & m_observer;
   bool m_started = false;

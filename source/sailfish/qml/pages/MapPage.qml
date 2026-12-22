@@ -617,8 +617,9 @@ Page {
         }
         visible: page.navigating && !page.choosingPosition
         navigation: map.routing.navigation
-        locationStatus: !map.locationLost ? "" : appInfo.localized(map.locationUnavailable
+        locationStatus: map.locationLost ? appInfo.localized(map.locationUnavailable
                          ? "current_location_unknown_error_title" : "cmf_ui_83")
+                         : map.transitPosition.accuracy > 100 ? appInfo.localized("cmf_location_approximate_label") : ""
         landscape: page.isLandscape
     }
 
@@ -1087,7 +1088,7 @@ Page {
         radius: page.isPortrait ? 0 : Theme.paddingLarge
         visible: page.navigating && !page.onlineTransit
         navigation: map.routing.navigation
-        locationAvailable: !map.locationLost
+        locationAvailable: !map.locationLost && map.transitPosition.accuracy <= 100
         routing: map.routing
         onStopClicked: map.routing.stopNavigation()
         onSettingsClicked: page.openSailNavSettings()
@@ -1339,6 +1340,8 @@ Page {
     Timer { id:fitNativeTimer;interval:180;onTriggered:if(routePanel.shouldShow&&map.routing.built&&!map.routing.building)map.fitNativeRoute() }
     RoutePanel {
         id: routePanel
+        locationUnavailable: map.locationUnavailable
+        onRetryLocation: map.retryRouteLocation()
         suppressed: page.onlineTransit
         sharedHeader:journeyContext.visible
         maximumHeight: Math.max(Theme.itemSizeLarge*2,page.height-page.topInset-(journeyContext.visible?journeyContext.height:0)-Theme.itemSizeMedium*1.4)

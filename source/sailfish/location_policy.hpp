@@ -7,7 +7,9 @@ namespace sailfish::positioning
 inline constexpr int kClockSkewMs = 5000;
 inline constexpr int kMapAgeMs = 30000;
 inline constexpr int kGuidanceAgeMs = 20000;
-inline constexpr int kMapAccuracyM = 100;
+// A local network reading can follow the map and start a journey. It
+// cannot advance turns or record a track until street-level fixes arrive.
+inline constexpr int kMapAccuracyM = 350;
 inline constexpr int kGuidanceAccuracyM = 100;
 inline constexpr int kPlanningAccuracyM = 1500;
 inline constexpr int kLastKnownAgeMs = 300000;

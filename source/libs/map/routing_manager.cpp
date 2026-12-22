@@ -494,6 +494,13 @@ void RoutingManager::OnLocationUpdate(location::GpsInfo const & info)
   m_extrapolator.OnLocationUpdate(info);
 }
 
+void RoutingManager::ShowUnmatchedPosition(location::GpsInfo const & info)
+{
+  // Display the measured position and its uncertainty without predicting
+  // movement, snapping to a road, passing stops or triggering a reroute.
+  m_drapeEngine.SafeCall(&df::DrapeEngine::SetGpsInfo, info, df::NavigationContext{}, location::RouteMatchingInfo{});
+}
+
 RouterType RoutingManager::GetBestRouter(m2::PointD const & startPoint, m2::PointD const & finalPoint) const
 {
   // todo Implement something more sophisticated here (or delete the method).
@@ -1175,10 +1182,12 @@ void RoutingManager::BuildRoute(uint32_t timeoutSec, std::optional<m2::PointD> c
       continue;
 
     auto const & myPosition = m_bmManager->MyPositionMark();
-    if (myPosition.HasPosition())
-      p.m_position = myPosition.GetPivot();
-    else if (planningPosition)
+    // The client may already have the new fix while the render thread
+    // still has the previous marker. Use the validated request snapshot.
+    if (planningPosition)
       p.m_position = *planningPosition;
+    else if (myPosition.HasPosition())
+      p.m_position = myPosition.GetPivot();
     else
     {
       CallRouteBuilded(RouterResultCode::NoCurrentPosition, storage::CountriesSet());

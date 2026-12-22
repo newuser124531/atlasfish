@@ -73,6 +73,7 @@ class Routing : public QObject
   Q_PROPERTY(bool routeOptimization READ routeOptimization WRITE setRouteOptimization NOTIFY optionsChanged)
   Q_PROPERTY(bool canReverse READ canReverse NOTIFY stateChanged)
   Q_PROPERTY(bool canStart READ canStart NOTIFY stateChanged)
+  Q_PROPERTY(bool waitingForPosition READ waitingForPosition NOTIFY stateChanged)
   Q_PROPERTY(bool waitingToStart READ waitingToStart NOTIFY waitingToStartChanged)
   Q_PROPERTY(bool startIsMyPosition READ startIsMyPosition NOTIFY pointsChanged)
   Q_PROPERTY(bool disclaimerAccepted READ disclaimerAccepted NOTIFY disclaimerChanged)
@@ -196,6 +197,7 @@ public:
   void setRouteOptimization(bool enabled);
   bool canReverse() const;
   bool canStart() const;
+  bool waitingForPosition() const { return m_waitingForPosition; }
   bool waitingToStart() const { return m_waitingToStart; }
   bool startIsMyPosition() const;
   bool disclaimerAccepted() const;
@@ -346,6 +348,8 @@ private:
   std::optional<m2::PointD> CurrentRouteOrigin() const;
   void SetWaitingToStart(bool waiting);
   bool HasGuidancePosition() const;
+  bool HasStreetPosition() const;
+  bool RefreshAreaStart();
   void PickPoint(RouteMarkData && point);
   void OnPointsChanged();
   bool ReorderWaypoints(bool reverse);
@@ -430,6 +434,8 @@ private:
   bool m_waitingForPosition = false;
   bool m_waitingToStart = false;
   bool m_routeUsesEstimate = false;
+  bool m_builtFromArea = false;
+  bool m_startedFromArea = false;
   int m_pickType = -1;
   int m_pickIndex = -1;
   QString m_summary;

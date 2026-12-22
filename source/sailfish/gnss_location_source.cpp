@@ -74,11 +74,20 @@ GnssLocationSource::GnssLocationSource()
 {
   m_restart.setSingleShot(true);
   connect(&m_restart, &QTimer::timeout, this, &GnssLocationSource::EnsureReference);
+  // An accepted AddReference says nothing about whether the receiver is
+  // producing fixes. Recover missed signals without dropping the reference.
+  m_watchdog.setSingleShot(true);
+  connect(&m_watchdog, &QTimer::timeout, this, [this] {
+    emit referenceUnavailable();
+    EnsureReference();
+    m_watchdog.start(10000);
+  });
   connect(&m_providerWatcher, &QDBusServiceWatcher::serviceOwnerChanged, this,
           [this](QString const &, QString const & previous, QString const & current) {
     if (!previous.isEmpty())
     {
       ++m_ownerGeneration;
+      m_readPending = false;
       m_referencePending = false;
       m_referenced = false;
       m_loggedFix = false;
@@ -109,14 +118,20 @@ bool GnssLocationSource::Start()
   m_bus.connect(kService, kPath, kVelocity, QStringLiteral("VelocityChanged"),
                 this, SLOT(OnVelocity(int,int,double,double,double)));
   m_listening = true;
+  m_watchdog.start(2500);
   EnsureReference();
   return true;
 }
 
 void GnssLocationSource::EnsureReference()
 {
-  if (!m_listening || m_referencePending || m_referenced)
+  if (!m_listening || m_referencePending)
     return;
+  if (m_referenced)
+  {
+    RequestPosition();
+    return;
+  }
 
   m_restart.stop();
   m_referencePending = true;
@@ -142,14 +157,28 @@ void GnssLocationSource::EnsureReference()
 
     m_referenced = true;
     LOG(LINFO, ("Direct Sailfish GNSS reference active"));
-    auto * position = new QDBusPendingCallWatcher(m_bus.asyncCall(Call(kPosition, QStringLiteral("GetPosition")), 5000),
-                                                 this);
-    connect(position, &QDBusPendingCallWatcher::finished, this,
-            [this, generation](QDBusPendingCallWatcher * result) {
-      result->deleteLater();
-      if (generation == m_ownerGeneration && !result->isError())
-        OnPosition(result->reply());
-    });
+    auto options = Call(kProvider, QStringLiteral("SetOptions"));
+    options << QVariantMap{{QStringLiteral("UpdateInterval"), 1000}};
+    m_bus.send(options);
+    RequestPosition();
+  });
+}
+
+void GnssLocationSource::RequestPosition()
+{
+  if (m_readPending)
+    return;
+  m_readPending = true;
+  auto const generation = m_ownerGeneration;
+  auto * pending = new QDBusPendingCallWatcher(m_bus.asyncCall(Call(kPosition, QStringLiteral("GetPosition")), 5000),
+                                              this);
+  connect(pending, &QDBusPendingCallWatcher::finished, this, [this, generation](QDBusPendingCallWatcher * reply) {
+    reply->deleteLater();
+    if (generation != m_ownerGeneration)
+      return;
+    m_readPending = false;
+    if (!reply->isError())
+      OnPosition(reply->reply());
   });
 }
 
@@ -163,12 +192,15 @@ void GnssLocationSource::OnPosition(QDBusMessage const & message)
     fix.m_speed = m_speed;
     fix.m_bearing = m_bearing;
   }
-  if (!m_loggedFix &&
-      positioning::Fresh(fix.m_timestamp * 1000.0, QDateTime::currentMSecsSinceEpoch(), positioning::kGuidanceAgeMs) &&
+  if (positioning::Fresh(fix.m_timestamp * 1000.0, QDateTime::currentMSecsSinceEpoch(), positioning::kGuidanceAgeMs) &&
       positioning::Measured(fix.m_horizontalAccuracy, positioning::kGuidanceAccuracyM))
   {
-    m_loggedFix = true;
-    LOG(LINFO, ("First usable direct Sailfish GNSS fix received"));
+    m_watchdog.start(10000);
+    if (!m_loggedFix)
+    {
+      m_loggedFix = true;
+      LOG(LINFO, ("First usable direct Sailfish GNSS fix received"));
+    }
   }
   emit positionUpdated(fix);
 }

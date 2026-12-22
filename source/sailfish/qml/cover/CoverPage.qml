@@ -11,7 +11,8 @@ CoverBackground {
     property Item mapPage
     readonly property QtObject map: mapPage ? mapPage.mapItem : null
     readonly property QtObject routing: map ? map.routing : null
-    readonly property var navigation: routing ? routing.navigation : ({})
+    readonly property bool turnReady: !!map && !map.locationLost && map.transitPosition.accuracy <= 100
+    readonly property var navigation: routing && turnReady ? routing.navigation : ({})
     readonly property var position: map ? map.positionInfo : ({})
     readonly property string mode: !map ? "idle"
         : routing.navigating ? "navigation"
@@ -101,7 +102,7 @@ CoverBackground {
                 switch (cover.mode) {
                 case "navigation": return map.locationLost
                     ? appInfo.localized(map.locationUnavailable ? "current_location_unknown_error_title" : "cmf_ui_83")
-                    : navigation.distanceToTurn || ""
+                    : cover.turnReady ? navigation.distanceToTurn || "" : appInfo.localized("cmf_location_approximate_label")
                 case "recording": return appInfo.localized("track_recording_title")
                 case "download": return Math.round(downloads.downloadingProgress * 100) + "%"
                 case "route": return routing.summary

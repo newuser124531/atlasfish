@@ -9,6 +9,8 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "sailfish/location_policy.hpp"
+namespace positioning = sailfish::positioning;
 #define emit
 using std::size_t;
 
@@ -160,7 +162,7 @@ struct Routing {
   @DEFAULT_START_MEMBER@
   bool m_navigating=false,m_waitingForPosition=false,m_startWhenBuilt=false,m_building=false;
   bool m_waitingToStart=false,m_routeUsesEstimate=false,m_modeSelected=true,m_built=true,m_buildCancelled=false;
-  bool guidanceReady=true;
+  bool guidanceReady=true, m_startedFromArea=false;
   int m_savedNextStop=-1, m_darkOutsideCheckMs=0;
   int64_t m_drivingRecoveryDeadline=0;
   QVariantMap estimate;
@@ -192,6 +194,9 @@ struct Routing {
   void UpdateNavigation(double) {}
   std::optional<m2::PointD> CurrentRouteOrigin() const;
   bool HasGuidancePosition() const;
+  bool HasStreetPosition() const;
+  bool RefreshAreaStart();
+  bool m_builtFromArea = false;
   void SetWaitingToStart(bool waiting);
   bool canStart() const;
   void start();
@@ -261,13 +266,51 @@ int main() {
     assert(!core.noPosition && points.front().m_isMyPosition && points.front().m_position.x == 40);
     core.bookmarks.mark.point = Position{41, 2};
     core.Resolve(points, Position{40, 2});
-    assert(points.front().m_position.x == 41 && points.back().m_position.x == 10);
+    assert(points.front().m_position.x == 40 && points.back().m_position.x == 10);
+    core.Resolve(points, std::nullopt);
+    assert(points.front().m_position.x == 41);
+  }
+  // A first fix arriving before a queued error or render callback is sufficient.
+  {
+    Routing r;
+    r.guidanceReady = false;
+    finish(r);
+    r.setStartToMyPosition();
+    r.BuildCurrent(false);
+    assert(r.m_waitingForPosition && !r.m_building && !r.m_framework.manager.lastEstimate);
+    auto attempts = r.builds;
+    r.estimate = {{"lat", 10.1}, {"lon", 3.1}, {"accuracy", 241.0}};
+    r.guidanceReady = true;
+    r.OnPositionFound();
+    assert(r.builds == attempts + 1);
+    r.BuildCurrent(false);
+    assert(!r.m_waitingForPosition && !r.m_routeUsesEstimate);
+    assert(r.m_framework.manager.lastEstimate->x == 10.1 && !r.m_framework.current);
+    r.m_building = false;
+    assert(r.HasGuidancePosition() && !r.HasStreetPosition());
+    r.start();
+    assert(r.m_navigating && r.m_startedFromArea && r.m_framework.manager.followed == 1);
+    assert(!r.RefreshAreaStart());
+    r.estimate = {{"lat", 10.2}, {"lon", 3.1}, {"accuracy", 9.0}};
+    assert(r.HasStreetPosition() && r.CurrentRouteOrigin()->x == 10.2);
+    assert(r.RefreshAreaStart() && r.m_startWhenBuilt && !r.RefreshAreaStart());
+    currentStart(r, 10.2);
+    r.BuildCurrent(false);
+    assert(!r.m_builtFromArea && !r.m_routeUsesEstimate && !r.m_navigating);
+    r.m_building = false;
+    r.start();
+    assert(r.m_navigating && !r.m_startedFromArea && r.m_framework.manager.followed == 2);
+    r.guidanceReady = false;
+    r.estimate = {};
+    fix(r);
+    assert(!r.HasStreetPosition() && !r.CurrentRouteOrigin());
   }
   // A local estimate can build My Position without setting a live engine fix.
   {
     Routing r;
     finish(r);
     assert(r.m_framework.manager.points.size() == 1);
+    r.guidanceReady = false;
     r.estimate = named(40, 2);
     r.OnPlanningPositionAvailable();
     currentStart(r, 40);
@@ -283,10 +326,11 @@ int main() {
     r.OnPositionFound();
     assert(r.m_waitingToStart && !r.m_navigating && r.m_framework.manager.followed == 0);
     r.guidanceReady = true;
+    r.estimate = {};
     r.OnPositionFound();
     assert(!r.m_waitingToStart && r.m_startWhenBuilt && r.m_framework.manager.followed == 0);
     r.BuildCurrent(false);
-    assert(!r.m_routeUsesEstimate && !r.m_framework.manager.lastEstimate);
+    assert(!r.m_routeUsesEstimate && r.m_framework.manager.lastEstimate->x == 41);
     r.m_building = false;
     r.start();
     assert(r.m_navigating && r.m_framework.manager.followed == 1);

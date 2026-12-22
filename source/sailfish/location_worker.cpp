@@ -72,8 +72,14 @@ public:
 
   void StartQtSatellite(quint64 generation)
   {
-    if (!IsCurrent(generation) || m_satellite)
+    if (!IsCurrent(generation))
       return;
+    m_provider->Refresh();
+    if (m_satellite)
+    {
+      m_satellite->Refresh();
+      return;
+    }
 
     auto provider = std::make_unique<QtLocationService>(m_satelliteObserver, "geoclue");
     if (!provider->PreferSatellite() || !IsCurrent(generation))
@@ -292,8 +298,12 @@ void SailfishLocationService::SetInterval(int interval)
 
 void SailfishLocationService::PreferSatellite()
 {
-  if (m_active)
-    emit gnssRequested(m_session);
+  if (!m_active)
+    return;
+  emit gnssRequested(m_session);
+  // A second master client can select the GPS resource even when the
+  // combined provider is reporting only network positions.
+  emit satelliteFallbackRequested(m_generation);
 }
 }  // namespace sailfish
 

@@ -17,6 +17,7 @@ QSemaphore startPermission;
 QSemaphore satellitePermission;
 std::atomic<int> starts{0};
 std::atomic<int> satelliteRequests{0};
+std::atomic<int> refreshes{0};
 std::atomic<int> destroyed{0};
 std::atomic<int> nativeStarts{0};
 std::atomic<int> referencesChecked{0};
@@ -61,6 +62,13 @@ void QtLocationService::Start()
   if (m_satellite)
     m_observer.OnLocationError(location::EUnknown);
   m_observer.OnLocationUpdated({serial});
+}
+
+void QtLocationService::Refresh()
+{
+  AssertWorkerThread();
+  assert(m_started);
+  ++refreshes;
 }
 
 void QtLocationService::Stop() { AssertWorkerThread(); }
@@ -155,6 +163,22 @@ int main(int argc, char ** argv)
   WaitFor([&] { return delivered == 6; });
   assert(lastSerial == 4 && errors == 0);
 
-  service.reset();
+  service->PreferSatellite();
+  WaitFor([] { return refreshes == 3; });
+  assert(starts == 4 && satelliteRequests == 1);
+  service->Stop();
   WaitFor([] { return destroyed == 4; });
+
+  // Even a successfully referenced GNSS service may be silent. A locate
+  // or routing request also starts the independent Qt satellite client.
+  nativeSupported = true;
+  startPermission.release(2);
+  satellitePermission.release();
+  service->Restart(1000);
+  WaitFor([] { return starts == 5 && nativeStarts == 2; });
+  service->PreferSatellite();
+  WaitFor([] { return starts == 6 && satelliteRequests == 2; });
+  assert(refreshes == 4);
+  service.reset();
+  WaitFor([] { return destroyed == 6 && nativeReleased == 2; });
 }

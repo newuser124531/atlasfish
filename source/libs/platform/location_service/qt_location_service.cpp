@@ -170,6 +170,16 @@ void QtLocationService::Start()
 #endif
 }
 
+void QtLocationService::Refresh()
+{
+#if defined(OMIM_OS_SAILFISH)
+  // Ask the current provider for its latest observation without releasing
+  // the continuous subscription. Do this only after startUpdates().
+  if (m_listening && m_positionSource && m_clientIsActive)
+    m_positionSource->requestUpdate(5000);
+#endif
+}
+
 void QtLocationService::Stop()
 {
   auto const wasListening = m_listening;

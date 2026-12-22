@@ -7,6 +7,7 @@
 #include "sailfish/countries_model.hpp"
 #include "sailfish/elevation.hpp"
 #include "sailfish/helpers.hpp"
+#include "sailfish/location_policy.hpp"
 #include "sailfish/voice_guide.hpp"
 #include "sailfish/neural_voice.hpp"
 #include "sailfish/voice_packs.hpp"
@@ -576,12 +577,12 @@ QVariantList Routing::points() const
 
 std::optional<m2::PointD> Routing::CurrentRouteOrigin() const
 {
-  if (auto const live = m_framework.GetCurrentPosition())
-    return live;
-  auto const estimate = m_routeOrigin();
-  if (estimate.isEmpty())
-    return std::nullopt;
-  return mercator::FromLatLon(estimate.value("lat").toDouble(), estimate.value("lon").toDouble());
+  // The renderer updates its marker asynchronously. Prefer the actual
+  // observation and never resurrect a marker after expiry or revocation.
+  auto const fix = m_routeOrigin();
+  if (!fix.isEmpty())
+    return mercator::FromLatLon(fix.value("lat").toDouble(), fix.value("lon").toDouble());
+  return m_guidancePositionReady() ? m_framework.GetCurrentPosition() : std::nullopt;
 }
 
 QVariantList Routing::transitEndpoints() const
@@ -612,8 +613,8 @@ QVariantList Routing::transitEndpoints() const
 
 bool Routing::startTransitWalk(double lat, double lon, QString const & name)
 {
-  auto const current = m_framework.GetCurrentPosition();
-  if (!current || !m_guidancePositionReady() || !std::isfinite(lat) || !std::isfinite(lon) || std::abs(lat) > 85 || std::abs(lon) > 180)
+  auto const current = CurrentRouteOrigin();
+  if (!current || !HasStreetPosition() || !std::isfinite(lat) || !std::isfinite(lon) || std::abs(lat) > 85 || std::abs(lon) > 180)
     return false;
   if (m_navigating)
     stopNavigation();
@@ -843,7 +844,17 @@ void Routing::SetWaitingToStart(bool waiting)
 
 bool Routing::HasGuidancePosition() const
 {
-  return m_guidancePositionReady() && m_framework.GetCurrentPosition().has_value();
+  return m_guidancePositionReady() && CurrentRouteOrigin().has_value();
+}
+
+bool Routing::HasStreetPosition() const
+{
+  if (!m_guidancePositionReady())
+    return false;
+  auto const fix = m_routeOrigin();
+  // Simulated navigation uses the engine position without a device observation.
+  return fix.isEmpty() ? m_framework.GetCurrentPosition().has_value()
+                       : positioning::Measured(fix.value("accuracy").toDouble(), positioning::kGuidanceAccuracyM);
 }
 
 void Routing::start()
@@ -856,7 +867,7 @@ void Routing::start()
     return;
   }
   SetWaitingToStart(false);
-  if (m_routeUsesEstimate)
+  if (m_routeUsesEstimate || (m_builtFromArea && HasStreetPosition()))
   {
     m_startWhenBuilt = true;
     Build();
@@ -886,6 +897,7 @@ void Routing::start()
   }
   ClearElevationActivePoint();
   cancelPick();
+  m_startedFromArea = !HasStreetPosition();
   manager.FollowRoute();
   m_navigating = true;
   m_savedNextStop = -1;
@@ -916,6 +928,7 @@ void Routing::EndNavigation()
 void Routing::LeaveNavigation()
 {
   m_navigating = false;
+  m_startedFromArea = false;
   settings::Set(kDrivingRecoveryTime, int64_t{0});
   m_navigation.clear();
   m_nextDrivingStep = -1;
@@ -1301,6 +1314,17 @@ void Routing::OnPlanningPositionAvailable()
     Build();
 }
 
+bool Routing::RefreshAreaStart()
+{
+  // Rebuild once before announcing turns from the first accurate fix.
+  if (!m_startedFromArea || !HasStreetPosition())
+    return false;
+  m_startedFromArea = false;
+  m_startWhenBuilt = true;
+  setStartToMyPosition();
+  return true;
+}
+
 void Routing::UpdateNavigation(double speedMps)
 {
   if (!m_navigating)
@@ -1311,6 +1335,19 @@ void Routing::UpdateNavigation(double speedMps)
   }
   UpdateDarkOutside();
   auto & manager = m_framework.GetRoutingManager();
+  if (!HasStreetPosition())
+  {
+    // The map follows the unsnapped location. Do not speak turns, advance
+    // progress or present a speed from a neighbourhood-level observation.
+    routing::FollowingInfo info;
+    manager.GetRouteFollowingInfo(info);
+    m_navigation = info.IsValid() ? MakeNavigation(info, -1.0) : QVariantMap();
+    m_lastGuidance.clear();
+    emit navigationChanged();
+    return;
+  }
+  if (RefreshAreaStart())
+    return;
   // Before the finish check, so that the arrival is announced. Also when muted, as on Android: it updates the
   // turn after the next one.
   std::vector<std::string> notifications;
@@ -1622,7 +1659,7 @@ bool Routing::routeToSavedPlace(int type, QVariantMap const & point)
 
 void Routing::repeatGuidance()
 {
-  if (voiceEnabled() && !m_lastGuidance.isEmpty()) SpeakGuidance(m_lastGuidance);
+  if (HasStreetPosition() && voiceEnabled() && !m_lastGuidance.isEmpty()) SpeakGuidance(m_lastGuidance);
 }
 
 void Routing::planRoute(int routerType, QVariantList const & points)
@@ -2078,8 +2115,20 @@ void Routing::BuildCurrent(bool candidate)
   {
     return point.m_isMyPosition;
   });
-  auto const estimate = needsPosition && !m_framework.GetCurrentPosition() ? CurrentRouteOrigin() : std::nullopt;
-  m_routeUsesEstimate = estimate.has_value();
+  auto const origin = needsPosition ? CurrentRouteOrigin() : std::nullopt;
+  m_routeUsesEstimate = needsPosition && !m_guidancePositionReady();
+  m_builtFromArea = needsPosition && !m_routeUsesEstimate && !HasStreetPosition();
+  if (needsPosition && !origin)
+  {
+    // Arm the retry synchronously. A queued NoCurrentPosition result used
+    // to race the first fix and miss it until a second fix arrived.
+    m_building = false;
+    m_waitingForPosition = true;
+    manager.CloseRouting(false /* keep route points */);
+    ResetAlternatives();
+    emit stateChanged();
+    return;
+  }
   // Voice discovery is separate from route comparison; no repeated D-Bus scans per candidate.
   if (m_startWhenBuilt && !candidate && LoadSetting(kVoiceEnabledSetting, true)) m_voice->Refresh();
   manager.SetRouter(routing::GetLastUsedRouter());
@@ -2088,7 +2137,7 @@ void Routing::BuildCurrent(bool candidate)
   emit stateChanged();
   if (candidate)
     m_alternativeWatchdog.start(12000);
-  manager.BuildRoute(candidate ? 8 : routing::RouterDelegate::kNoTimeout, estimate);
+  manager.BuildRoute(candidate ? 8 : routing::RouterDelegate::kNoTimeout, origin);
   // E.g. fewer than two points or two at the same place: the core closes the route without building it.
   if (m_buildCancelled)
   {
@@ -2196,13 +2245,15 @@ void Routing::OnRouteBuilt(int code, QStringList const & absentCountries)
     }
   }
   // Avoided roads explain a failed route best.
-  if (!m_built && result != RouterResultCode::NeedMoreMaps && m_missingMaps.isEmpty() && avoidRoads() != 0)
+  if (!m_built && !m_waitingForPosition && result != RouterResultCode::NeedMoreMaps && m_missingMaps.isEmpty() && avoidRoads() != 0)
   {
     m_optionsError = true;
     SetError(Localized("unable_to_calc_alert_title"), Localized("unable_to_calc_alert_subtitle"));
   }
   emit stateChanged();
-  if (result != RouterResultCode::NoCurrentPosition)
+  if (m_waitingForPosition)
+    OnPlanningPositionAvailable();
+  else
   {
     bool const startAfterBuild = std::exchange(m_startWhenBuilt, false);
     if (m_built && (startAfterBuild || (m_waitingToStart && HasGuidancePosition())))
@@ -2283,7 +2334,7 @@ void Routing::SetRouteError(int code, QStringList const & absentCountries)
   switch (static_cast<RouterResultCode>(code))
   {
   case RouterResultCode::NoCurrentPosition:
-    SetError(Localized("dialog_routing_location_turn_on"), Localized("dialog_routing_location_unknown_turn_on"));
+    // No origin is not evidence that the user disabled location services.
     m_waitingForPosition = true;
     break;
   case RouterResultCode::StartPointNotFound:

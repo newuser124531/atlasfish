@@ -35,10 +35,13 @@ private slots:
   void OnVelocity(int fields, int stamp, double knots, double bearing, double climb);
 
 private:
+  void RequestPosition();
   QString const m_connectionName;
   QDBusConnection m_bus;
   QDBusServiceWatcher m_providerWatcher;
   QTimer m_restart;
+  QTimer m_watchdog;
+  bool m_readPending = false;
   bool m_listening = false;
   bool m_referencePending = false;
   bool m_referenced = false;

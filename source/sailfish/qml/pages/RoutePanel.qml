@@ -46,6 +46,8 @@ MapPanel {
     signal searchClicked()
     signal bookmarksClicked()
     signal chooseOnMapClicked()
+    signal retryLocation()
+    property bool locationUnavailable: false
     signal onlinePlannerClicked(var endpoints)
     signal shareRequested()
     signal overviewRequested()
@@ -158,11 +160,33 @@ MapPanel {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                visible: routing.waitingToStart
-                text: appInfo.localized("cmf_ui_83")
+                visible: routing.waitingForPosition || routing.waitingToStart
+                text: appInfo.localized(panel.locationUnavailable ? "current_location_unknown_error_title" : "cmf_ui_83")
                 color: SailNavStyle.muted(Theme.colorScheme === Theme.LightOnDark)
                 wrapMode: Text.Wrap
                 font.pixelSize: SailNavStyle.detailSize()
+            }
+            Row {
+                visible: routing.waitingForPosition || routing.waitingToStart
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                spacing: Theme.paddingSmall
+                SailNavAction {
+                    width: (parent.width - parent.spacing) / 2
+                    compact: true
+                    text: appInfo.localized("try_again")
+                    onClicked: panel.retryLocation()
+                }
+                SailNavAction {
+                    width: (parent.width - parent.spacing) / 2
+                    compact: true
+                    text: appInfo.localized("choose_on_map")
+                    onClicked: {
+                        routing.cancelPendingStart()
+                        routing.startPick(routing.waitingForPosition && !routing.startIsMyPosition ? Routing.Finish : Routing.Start, -1)
+                        panel.chooseOnMapClicked()
+                    }
+                }
             }
             Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:text!=="";text:routing.errorTitle;color:Theme.errorColor;wrapMode:Text.Wrap }
             Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:text!=="";text:routing.errorMessage;color:SailNavStyle.muted(Theme.colorScheme===Theme.LightOnDark);wrapMode:Text.Wrap;font.pixelSize:SailNavStyle.detailSize() }

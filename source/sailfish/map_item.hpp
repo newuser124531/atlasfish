@@ -122,6 +122,7 @@ public:
   ~MapItem() override;
 
   Q_INVOKABLE void requestSailNavLocation();
+  Q_INVOKABLE void retryRouteLocation();
   Q_INVOKABLE QVariantMap describeSailNavPoint(double lat, double lon) const;
   Q_INVOKABLE QVariantMap transitBoardPoint() const;
   Q_INVOKABLE void zoomIn();
@@ -316,6 +317,7 @@ private:
   int m_locationRetryDelayMs = kLocationRetryMs;
   bool m_locationUnavailable = false;
   double m_lastLocationStamp = 0;
+  double m_lastProviderStamp = 0;
   bool m_locationErrorShown = false;
   bool m_locationLost = true;
   qint64 m_locateDeadlineMs = 0;

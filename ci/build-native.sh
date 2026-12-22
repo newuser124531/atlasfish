@@ -50,6 +50,11 @@ for test in test_http_identity.py test_privacy_audit.py test_release_evidence.py
   test_offline_storage.py test_route_origin.py test_route_mode.py test_search_map_selection.py; do
   python3 "tests/$test"
 done
+if command -v dbus-run-session >/dev/null && command -v dbus-daemon >/dev/null; then
+  python3 tests/test_gnss_source.py
+else
+  echo 'Private D-Bus test skipped because the builder lacks a session daemon.'
+fi
 if [[ $# -eq 3 ]]; then
   bash "$KIT/build.sh" "$WORK" "$3"
 else
@@ -59,7 +64,7 @@ python3 - "$KIT" "$OUTPUT" "${3:-}" <<'PY'
 from pathlib import Path
 import hashlib,json,shutil,subprocess,sys,tempfile
 work=Path('/work');kit,out=map(Path,sys.argv[1:3])
-name='atlasfish-0.5.4-24.aarch64.rpm'
+name='atlasfish-0.5.4-25.aarch64.rpm'
 if sys.argv[3]:
     package=Path(sys.argv[3])
 else:
