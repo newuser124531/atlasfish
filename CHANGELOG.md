@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.4-27
+
+- Start a journey from an estimate less than five minutes old with reported uncertainty of 350 m or better.
+- Show planned manoeuvres and the route overview during acquisition for driving, cycling and walking.
+- Keep the positioning subscriptions active through retries. Preserve the original timestamp of cached readings.
+- Recalculate from the first fresh, precise position and follow the route automatically with the chosen options and stops.
+- Freeze progress and silence prompts on location loss. Discard delayed results when the journey is closed.
+
 ## 0.5.4-26
 
 - Start the Sailfish GNSS and Qt requests before the map engine loads. Transfer the running session and any early fix to the map.

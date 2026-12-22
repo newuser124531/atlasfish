@@ -215,6 +215,8 @@ public:
 
   // Called on every location update.
   void UpdateNavigation(double speedMps);
+  void SuspendGuidance();
+  bool RefreshAreaStart();
   // Rebuilds a route that failed for lack of a position.
   void OnPositionFound();
   void OnPlanningPositionAvailable();
@@ -347,9 +349,11 @@ private:
   bool EnsureDefaultStart();
   std::optional<m2::PointD> CurrentRouteOrigin() const;
   void SetWaitingToStart(bool waiting);
-  bool HasGuidancePosition() const;
+  bool HasJourneyOrigin() const;
   bool HasStreetPosition() const;
-  bool RefreshAreaStart();
+  void FinishAreaStart();
+  void ShowPlannedNavigation();
+  void UpdateLiveNavigation(double speedMps);
   void PickPoint(RouteMarkData && point);
   void OnPointsChanged();
   bool ReorderWaypoints(bool reverse);
@@ -433,9 +437,12 @@ private:
   bool m_modeSelected = false;
   bool m_waitingForPosition = false;
   bool m_waitingToStart = false;
-  bool m_routeUsesEstimate = false;
+  // A broad planning origin needs replacing before a journey can open.
+  // A neighbourhood origin can open it but requires alignment before following.
+  bool m_needsBetterOrigin = false;
   bool m_builtFromArea = false;
   bool m_startedFromArea = false;
+  bool m_aligning = false;
   int m_pickType = -1;
   int m_pickIndex = -1;
   QString m_summary;

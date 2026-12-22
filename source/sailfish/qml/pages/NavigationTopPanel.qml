@@ -9,6 +9,8 @@ Item {
     id: panel
     property var navigation: ({})
     property string locationStatus
+    property var plannedSteps: []
+    property int plannedIndex: -1
     property bool landscape
     readonly property real margin: Theme.paddingSmall
     readonly property real turnIconSize: landscape ? Theme.iconSizeLarge : Theme.iconSizeLarge + Theme.paddingSmall
@@ -31,17 +33,65 @@ Item {
         id: locationBanner
         visible: panel.locationStatus !== ""
         width: parent.width
-        height: locationLabel.height + 2 * Theme.paddingMedium
+        height: plannedColumn.height + 2 * Theme.paddingMedium
         radius: Theme.paddingMedium
         color: panel.surfaceColor
 
-        Label {
-            id: locationLabel
+        // Review the planned sequence without implying that a turn is due now.
+        Column {
+            id: plannedColumn
             anchors.centerIn: parent
             width: parent.width - 2 * Theme.paddingMedium
-            text: panel.locationStatus
-            wrapMode: Text.WordWrap
-            color: panel.streetTextColor
+            spacing: Theme.paddingSmall
+            Label {
+                width: parent.width
+                text: appInfo.localized("cmf_driving_overview") + " · " + panel.locationStatus
+                font.pixelSize: SailNavStyle.detailSize()
+                color: panel.cardTextColor
+                wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
+            }
+            Repeater {
+                model: locationBanner.visible ? (panel.landscape ? 1 : 2) : 0
+                delegate: Row {
+                    readonly property int stepIndex: Math.max(0, panel.plannedIndex) + index
+                    readonly property var step: panel.plannedSteps[stepIndex] || ({})
+                    readonly property string instruction: step.instruction || step.street ||
+                        (index === 0 ? (navigation.street || "") : "")
+                    readonly property string arrow: step.icon ||
+                        (index === 0 ? (navigation.turnIcon || "") : "")
+                    visible: !!instruction || !!arrow
+                    width: plannedColumn.width
+                    spacing: Theme.paddingMedium
+                    Icon {
+                        visible: !!parent.arrow
+                        width: Theme.iconSizeSmallPlus
+                        height: width
+                        sourceSize: Qt.size(width, height)
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: parent.arrow ? "../../icons/navigation/" + parent.arrow : ""
+                        color: panel.streetTextColor
+                        Label {
+                            anchors.centerIn: parent
+                            visible: parent.parent.step.exit > 0
+                            text: parent.parent.step.exit || ""
+                            color: panel.cardTextColor
+                            font.pixelSize: Theme.fontSizeExtraSmall
+                        }
+                    }
+                    Label {
+                        width: Math.max(0, parent.width - Theme.iconSizeSmallPlus - parent.spacing)
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: parent.instruction
+                        textFormat: Text.PlainText
+                        font.pixelSize: index === 0 ? SailNavStyle.bodySize() : SailNavStyle.detailSize()
+                        color: panel.streetTextColor
+                        wrapMode: Text.Wrap
+                        maximumLineCount: panel.landscape || index > 0 ? 1 : 2
+                        elide: Text.ElideRight
+                    }
+                }
+            }
         }
     }
 

@@ -422,6 +422,14 @@ QVariantMap MapItem::routePlanningPosition() const
     return {};
   if (GuidancePositionReady())
     return m_transitPosition;
+  if (m_journeyEstimate)
+  {
+    auto const & fix = *m_journeyEstimate;
+    auto const stamp = fix.m_timestamp * 1000.0;
+    if (positioning::CanStartFromEstimate(stamp, fix.m_horizontalAccuracy, QDateTime::currentMSecsSinceEpoch()))
+      return {{"lat", fix.m_latitude}, {"lon", fix.m_longitude}, {"accuracy", fix.m_horizontalAccuracy},
+              {"received", stamp}, {"planningOnly", true}, {"simulated", false}};
+  }
   auto const current = planningPosition();
   if (!current.isEmpty())
     return current;
@@ -437,7 +445,8 @@ QVariantMap MapItem::routePlanningPosition() const
       !positioning::Fresh(preview->m_timestamp * 1000.0, QDateTime::currentMSecsSinceEpoch(),
                           positioning::kLastKnownAgeMs))
     return {};
-  return {{"lat", preview->m_latitude}, {"lon", preview->m_longitude}, {"planningOnly", true}};
+  return {{"lat", preview->m_latitude}, {"lon", preview->m_longitude}, {"planningOnly", true},
+          {"accuracy", preview->m_horizontalAccuracy}, {"received", preview->m_timestamp * 1000.0}};
 }
 
 void MapItem::retryRouteLocation()
@@ -655,7 +664,7 @@ void MapItem::ReconnectLocation()
     return;
 
   if (m_locationService->IsActive())
-    LOG(LINFO, ("Reconnecting location provider"));
+    LOG(LINFO, ("Refreshing location provider"));
   SetLocationUnavailable(false);
   m_locationRetry.start(m_locationRetryDelayMs);
   m_locationRetryDelayMs = std::min(m_locationRetryDelayMs * 2, kLocationMaxRetryMs);
@@ -678,6 +687,10 @@ void MapItem::InvalidateLocation()
     m_planningPosition["planningOnly"] = true;
   }
   m_transitPosition.clear();
+  if (m_journeyEstimate)
+    ShowApproximateLocation(*m_journeyEstimate, QDateTime::currentMSecsSinceEpoch());
+  if (m_routing->navigating())
+    m_routing->SuspendGuidance();
   m_framework.OnLocationError(location::ETimeout);
   if (!m_positionInfo.isEmpty())
   {
@@ -712,6 +725,7 @@ void MapItem::OnLocationError(location::TLocationError errorCode)
   if (locationDisabled)
   {
     SetLocationUnavailable(true);
+    m_journeyEstimate.reset();
     ClearApproximateLocation();
     if (!m_planningPosition.isEmpty())
     {
@@ -734,9 +748,20 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
   double const stamp = info.m_timestamp * 1000.0;
   double const age = now - stamp;
   double const accuracy = info.m_horizontalAccuracy;
-  if (!std::isfinite(info.m_latitude) || !std::isfinite(info.m_longitude) ||
+  if (!std::isfinite(stamp) || stamp <= 0 || stamp > now ||
+      !std::isfinite(info.m_latitude) || !std::isfinite(info.m_longitude) ||
       std::abs(info.m_latitude) > 90 || std::abs(info.m_longitude) > 180)
     return;
+
+  // Keep the latest useful origin when a less precise source wins the next
+  // callback. A cached estimate must never advance the live-fix clock.
+  if (!m_locationUnavailable && positioning::CanStartFromEstimate(stamp, accuracy, now))
+  {
+    auto const previous = m_journeyEstimate ? m_journeyEstimate->m_timestamp * 1000.0 : 0.0;
+    if (!m_journeyEstimate || positioning::Newer(stamp, previous, now) ||
+        (stamp == previous && accuracy < m_journeyEstimate->m_horizontalAccuracy))
+      m_journeyEstimate = info;
+  }
 
   // A fresh network observation means the combined provider is responsive.
   // Leave it running while the independent GNSS request acquires a fix.
@@ -842,10 +867,15 @@ void MapItem::ShowApproximateLocation(location::GpsInfo const & info, double now
   {
     auto const previous = preview->m_timestamp * 1000.0;
     auto const previousAccuracy = preview->m_horizontalAccuracy;
+    // Keep the marker and the provisional origin on the same measurement.
+    bool const eligible = positioning::CanStartFromEstimate(stamp, accuracy, now);
+    bool const wasEligible = positioning::CanStartFromEstimate(previous, previousAccuracy, now);
+    if (wasEligible && !eligible)
+      return;
     auto constexpr limit = positioning::kCoarsePreviewAccuracyM;
     bool const refined = stamp == previous && positioning::Measured(accuracy, limit) &&
         (!positioning::Measured(previousAccuracy, limit) || accuracy < previousAccuracy);
-    if (!positioning::Newer(stamp, previous, now) && !refined)
+    if (!positioning::Newer(stamp, previous, now) && !refined && !(eligible && !wasEligible))
       return;
   }
   if (!ApproximateLocation())
@@ -1027,6 +1057,10 @@ void MapItem::UpdateLocation(location::GpsInfo const & info)
     UpdatePositionInfo();
   if (simulatingLocation() || positioning::Measured(info.m_horizontalAccuracy, positioning::kGuidanceAccuracyM))
   {
+    // Replace the estimated route before forwarding the first precise point.
+    // In particular, never match it to a turn on the provisional geometry.
+    if (m_routing->navigating())
+      m_routing->RefreshAreaStart();
     m_framework.OnLocationUpdate(info);
     GpsTracker::Instance().OnLocationUpdated(info);
   }
@@ -1310,6 +1344,8 @@ void MapItem::OnApplicationStateChanged(Qt::ApplicationState state)
     }
     else if (m_locationActive && m_locationLost)
     {
+      if (m_journeyEstimate)
+        ShowApproximateLocation(*m_journeyEstimate, QDateTime::currentMSecsSinceEpoch());
       m_locationService->PreferSatellite();
     }
     UpdateLocationService();

@@ -40,7 +40,10 @@
 - Repeat on the same phone after a full app close. Compare trials in alternating order and record the time and accuracy of fresh satellite fixes separately from the time to the first visible map marker. A prior app may leave the receiver warm.
 
 - Close AtlasFish completely and reopen it with location enabled. Pan the map and open Settings immediately, then repeat when system location is temporarily unavailable. The map and settings should respond while AtlasFish waits for a fix.
-- With a 1–5 minute old neighbourhood estimate and no live fix, choose a destination and a travel mode from **My position**. Check that the estimate shows as a dot and the route preview is available. Select **Start journey**, confirm that the route stays visible, then wait for a live fix and check that guidance starts automatically. Repeat while cancelling the pending start and editing the origin.
+- With a 241 m estimate aged 48–70 seconds and no live fix, select a destination and a mode from **My position**. Tap **Start journey**. Check for the route, planned manoeuvres, **Route overview** and **Stop** immediately. Check portrait and landscape in Drive, Walk and Cycle. The speed and arrival clock should be blank or show a dash.
+- Replay the same timestamp for five minutes. Confirm no step advances, no directions play and no track points are added. A new journey must wait once that estimate expires. Repeat with a 351 m estimate and with permission revoked.
+- Supply a fresh 9 m position. Check that guidance switches on automatically with the chosen route options and stops. Repeat with loss of precision during the rebuild, with **Stop** during the rebuild, and with the app in the background. A cancelled journey must stay closed.
+- During live guidance allow the fix to expire. Confirm the last confirmed step stays visible, voice pauses, then a new precise observation restarts live updates.
 - Begin a route before a position arrives. Verify that **Try again** refreshes the request and **Choose on map** accepts a fixed origin. A missing fix alone must never trigger the message about enabling location services.
 - With a fresh reading of 241 m uncertainty, start a journey. Check the accuracy circle and route overview. Verify that turn prompts, automatic route progress and track recording wait for a fix of 100 m or better. Confirm that the first precise reading rebuilds the route once and enables guidance with no further tap.
 - Set a short driving route with several manoeuvres. Open **Route overview** before starting and again during guidance. Check the ordered instructions, roundabout exits, next-turn highlight and **Show on map**.
@@ -71,8 +74,9 @@ The Qt fallback may still supply positions.
 `location_policy.hpp` defines the limits for accepting fixes. Map browsing
 requests a lower update frequency after acquiring a fix. Guidance, recovery and
 recording request one-second updates where supported. The GNSS subscription stays
-open across combined source reconnects. A pending Qt startup completes before
-another restart can be queued. The launch request also asks Qt for satellite
+open across combined source reconnects. An ordinary retry asks the existing
+Qt sources for updates. Only a closed, denied or unsupported combined source
+is replaced. A pending Qt startup completes before another start can be queued. The launch request also asks Qt for satellite
 updates alongside the combined provider. When the native provider is
 silent, check its state and renew the request only for a reported error or
 unavailable state. An acquiring or available receiver keeps its reference. The native source requests one-second updates
@@ -82,8 +86,10 @@ daemon and can be run separately with `python3 tests/test_gnss_source.py`. For d
 local last known position up to five minutes old, or a fresh coarse estimate
 with up to 10 km reported uncertainty. **My position** can centre on the preview.
 The map can follow a local position within 350 m for up to 30 seconds.
-During a route this limit is 20 seconds. Route matching, turn instructions
-and recording require a measured accuracy of 100 m or better. Planning can
+During a route this limit is 20 seconds. A cached estimate within 350 m
+and less than five minutes old can also start a journey with planned steps.
+Route matching, automatic turn prompts and recording need a reading less
+than 20 seconds old with reported accuracy of 100 m or better. Planning can
 also use a position within 1.5 km up to five minutes old. Expiry and provider recovery use separate timers
 so a provider supplying only coarse fixes cannot keep old guidance active.
 

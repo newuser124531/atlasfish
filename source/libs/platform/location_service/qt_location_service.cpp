@@ -176,7 +176,13 @@ void QtLocationService::Refresh()
   // Ask the current provider for its latest observation without releasing
   // the continuous subscription. Do this only after startUpdates().
   if (m_listening && m_positionSource && m_clientIsActive)
+  {
+    // The cache can become available only after GeoClue connects. Keep its
+    // original timestamp so repeats cannot prolong the life of a position.
+    OnLocationUpdate(m_positionSource->lastKnownPosition(
+        m_positionSource->preferredPositioningMethods() == QGeoPositionInfoSource::SatellitePositioningMethods));
     m_positionSource->requestUpdate(5000);
+  }
 #endif
 }
 

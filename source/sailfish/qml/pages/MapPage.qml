@@ -617,9 +617,12 @@ Page {
         }
         visible: page.navigating && !page.choosingPosition
         navigation: map.routing.navigation
-        locationStatus: map.locationLost ? appInfo.localized(map.locationUnavailable
-                         ? "current_location_unknown_error_title" : "cmf_ui_83")
-                         : map.transitPosition.accuracy > 100 ? appInfo.localized("cmf_location_approximate_label") : ""
+        locationStatus: map.locationUnavailable ? appInfo.localized("current_location_unknown_error_title")
+                         : map.locationLost ? (map.approximatePositionLabel || appInfo.localized("cmf_ui_83"))
+                         : map.transitPosition.accuracy > 100 ? appInfo.localized("cmf_location_approximate_label")
+                         : navigation.planned ? appInfo.localized("cmf_ui_83") : ""
+        plannedSteps: map.routing.drivingSteps
+        plannedIndex: map.routing.nextDrivingStep
         landscape: page.isLandscape
     }
 
@@ -1088,7 +1091,7 @@ Page {
         radius: page.isPortrait ? 0 : Theme.paddingLarge
         visible: page.navigating && !page.onlineTransit
         navigation: map.routing.navigation
-        locationAvailable: !map.locationLost && map.transitPosition.accuracy <= 100
+        locationAvailable: !navigation.planned && !map.locationLost && map.transitPosition.accuracy <= 100
         routing: map.routing
         onStopClicked: map.routing.stopNavigation()
         onSettingsClicked: page.openSailNavSettings()

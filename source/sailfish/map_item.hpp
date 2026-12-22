@@ -326,6 +326,8 @@ private:
   bool m_transitGuiding = false;
   QVariantMap m_transitPosition;
   QVariantMap m_planningPosition;
+  // Kept only in memory and separate from positions passed to the navigation engine.
+  std::optional<location::GpsInfo> m_journeyEstimate;
   std::optional<location::GpsInfo> m_approximateLocation;
   std::optional<location::GpsInfo> m_coarsePreview;
   QPointF m_approximatePositionPixel{-1, -1};

@@ -152,6 +152,8 @@ struct Routing
   bool m_navigating = false;
   bool m_waitingToStart = false;
   unsigned planningFixes = 0;
+  unsigned suspended = 0;
+  void SuspendGuidance() { ++suspended; }
   bool m_built = false;
   int64_t m_drivingSavedAt = 0;
   unsigned builds = 0;
@@ -164,7 +166,7 @@ struct Routing
   bool preferNaturalVoice() const { return preferNatural; }
   bool navigating() const { return m_navigating; }
   bool waitingToStart() const { return m_waitingToStart; }
-  bool HasGuidancePosition() const { return m_framework.fixed; }
+  bool HasJourneyOrigin() const { return m_framework.fixed; }
   void OnPlanningPositionAvailable() { ++planningFixes; }
   int routerType() const { return Vehicle; }
   bool active() const { return m_framework.manager.points > 0; }
@@ -308,6 +310,7 @@ struct MapItem
   Compass * m_compass = &compass;
   QVariantMap m_transitPosition;
   QVariantMap m_planningPosition;
+  std::optional<location::GpsInfo> m_journeyEstimate;
   std::optional<location::GpsInfo> m_approximateLocation;
   std::optional<location::GpsInfo> m_coarsePreview;
   QString m_approximatePositionLabel;
@@ -680,4 +683,48 @@ int main()
   assert(draft.GuidancePositionReady() && draft.routePlanningPosition().value("accuracy").toDouble() == 241);
   draft.OnLocationError(location::EDenied);
   assert(!draft.GuidancePositionReady() && draft.routePlanningPosition().isEmpty());
+  assert(!draft.m_journeyEstimate);
+
+  // Replay all 23 Mlsdb readings from the indoor trial with a fixed source clock.
+  MapItem indoor;
+  indoor.m_contextFactory = true;
+  indoor.route.m_framework.manager.points = 2;
+  indoor.UpdateLocationService();
+  sample.m_timestamp = 500;
+  sample.m_horizontalAccuracy = 241;
+  for (int ageMs = 48200; ageMs <= 70200; ageMs += 1000)
+  {
+    QDateTime::now = 500000 + ageMs;
+    indoor.OnLocationUpdated(sample);
+    auto const origin = indoor.routePlanningPosition();
+    assert(indoor.liveFixes == 0 && !indoor.GuidancePositionReady());
+    assert(origin.value("planningOnly").toBool() && origin.value("received").toDouble() == 500000);
+    assert(positioning::CanStartFromEstimate(origin.value("received").toDouble(),
+                                             origin.value("accuracy").toDouble(), QDateTime::now));
+  }
+  sample.m_timestamp = 570;
+  sample.m_horizontalAccuracy = 900;
+  indoor.OnLocationUpdated(sample);
+  assert(indoor.ApproximateLocation()->m_horizontalAccuracy == 241);
+  assert(indoor.routePlanningPosition().value("received").toDouble() == 500000);
+  sample.m_timestamp = 500;
+  sample.m_horizontalAccuracy = 241;
+  QDateTime::now = 870000;
+  indoor.OnLocationUpdated(sample);
+  assert(indoor.routePlanningPosition().isEmpty() && indoor.liveFixes == 0);
+  assert(!positioning::CanStartFromEstimate(500000, 241, 800000));
+  assert(!positioning::CanStartFromEstimate(870001, 241, QDateTime::now));
+  assert(!positioning::CanStartFromEstimate(799000, 351, QDateTime::now));
+  assert(!positioning::CanStartFromEstimate(799000, 0, QDateTime::now));
+  indoor.route.m_navigating = true;
+  sample.m_timestamp = 870;
+  sample.m_horizontalAccuracy = 8;
+  indoor.OnLocationUpdated(sample);
+  assert(indoor.liveFixes == 1 && indoor.GuidancePositionReady());
+  QDateTime::now += 20000;
+  indoor.InvalidateLocation();
+  assert(!indoor.GuidancePositionReady() && indoor.route.suspended == 1);
+  assert(indoor.ApproximateLocation() && indoor.ApproximateLocation()->m_timestamp == 870);
+  indoor.OnLocationError(location::EDenied);
+  assert(!indoor.ApproximateLocation() && !indoor.m_journeyEstimate);
 }

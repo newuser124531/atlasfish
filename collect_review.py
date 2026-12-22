@@ -13,7 +13,7 @@ import zipfile
 from privacy_audit import scan_stream, HARD
 
 VERSION = '0.5.4'
-RELEASE = '26'
+RELEASE = '27'
 REPORTS = ('dependency-security.json','final-rpm-privacy.json','final-rpm-headers.json',
            'dependency-evidence.json','runtime-review.json','extra-source-overrides.json',
            'build-environment.json','source-inventory.json','source-export-review.json',

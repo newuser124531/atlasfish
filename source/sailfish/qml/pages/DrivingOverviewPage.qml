@@ -15,6 +15,15 @@ Page {
         spacing: Theme.paddingSmall
 
         SailNavHeader { title: appInfo.localized("cmf_driving_overview") }
+        Label {
+            x: Theme.horizontalPageMargin
+            width: parent.width - 2 * x
+            visible: page.routing.navigating && !!page.routing.navigation.planned
+            text: appInfo.localized("cmf_ui_83")
+            font.pixelSize: Style.detailSize()
+            color: Style.muted(page.dark)
+            wrapMode: Text.Wrap
+        }
         SailNavAction {
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * x

@@ -17,6 +17,7 @@ namespace
 QSemaphore startPermission;
 QSemaphore satellitePermission;
 std::atomic<int> starts{0};
+std::atomic<bool> failRefresh{false};
 std::atomic<int> satelliteRequests{0};
 std::atomic<int> refreshes{0};
 std::atomic<int> destroyed{0};
@@ -24,6 +25,7 @@ std::atomic<int> nativeStarts{0};
 std::atomic<int> referencesChecked{0};
 std::atomic<int> nativeReleased{0};
 std::atomic<bool> nativeSupported{false};
+std::atomic<bool> replayCache{false};
 
 void AssertWorkerThread()
 {
@@ -62,6 +64,13 @@ void QtLocationService::Start()
   assert(startPermission.tryAcquire(1, 5000));
   if (m_satellite)
     m_observer.OnLocationError(location::EUnknown);
+  if (replayCache)
+  {
+    auto const now = QDateTime::currentMSecsSinceEpoch() / 1000.0;
+    m_observer.OnLocationUpdated({200, now - 48.2, 241});
+    m_observer.OnLocationUpdated({201, now - 1.0, 900});
+    return;
+  }
   m_observer.OnLocationUpdated({serial});
 }
 
@@ -69,6 +78,8 @@ void QtLocationService::Refresh()
 {
   AssertWorkerThread();
   assert(m_started);
+  if (!m_satellite && failRefresh.exchange(false))
+    m_observer.OnLocationError(location::ENotSupported);
   ++refreshes;
 }
 
@@ -144,14 +155,22 @@ int main(int argc, char ** argv)
   QCoreApplication::processEvents();
 
   service->Restart(1000);
-  WaitFor([&] { return starts == 2 && delivered == 4; });
+  WaitFor([&] { return delivered == 4 && refreshes == 1; });
+  assert(starts == 1 && nativeReleased == 0 && destroyed == 0);
+  // Only a hard error warrants replacement of the combined source.
+  failRefresh = true;
+  service->Restart(1000);
+  WaitFor([&] { return errors == 1 && delivered == 5 && refreshes == 2; });
+  assert(starts == 1 && nativeReleased == 0 && destroyed == 0);
+  service->Restart(1000);
+  WaitFor([&] { return starts == 2 && delivered == 6; });
   assert(lastSerial == 101 && nativeStarts == 1 && nativeReleased == 0);
   service->Stop();
   WaitFor([] { return nativeReleased == 1; });
   startPermission.release();
   WaitFor([] { return destroyed == 2; });
   QCoreApplication::processEvents();
-  assert(delivered == 4);
+  assert(delivered == 6);
 
   // Keep the Qt satellite fallback when the native provider is unavailable.
   nativeSupported = false;
@@ -162,11 +181,11 @@ int main(int argc, char ** argv)
   satellitePermission.release();
   WaitFor([] { return starts == 4; });
   startPermission.release();
-  WaitFor([&] { return delivered == 6; });
-  assert(lastSerial == 4 && errors == 0);
+  WaitFor([&] { return delivered == 8; });
+  assert(lastSerial == 4 && errors == 1);
 
   service->PreferSatellite();
-  WaitFor([] { return refreshes == 3; });
+  WaitFor([] { return refreshes == 5; });
   assert(starts == 4 && satelliteRequests == 1);
   service->Stop();
   WaitFor([] { return destroyed == 4; });
@@ -180,7 +199,7 @@ int main(int argc, char ** argv)
   WaitFor([] { return starts == 5 && nativeStarts == 2; });
   service->PreferSatellite();
   WaitFor([] { return starts == 6 && satelliteRequests == 2; });
-  assert(refreshes == 4);
+  assert(refreshes == 6);
   service.reset();
   WaitFor([] { return destroyed == 6 && nativeReleased == 2; });
 
@@ -205,4 +224,21 @@ int main(int argc, char ** argv)
   WaitFor([] { return destroyed == 8 && nativeReleased == 3; });
   assert(map->receiverStatus().isEmpty());
   assert(!sailfish::SailfishLocationService::TakeForMap()->IsActive());
+
+  // A wide, recent observation must not displace a usable launch estimate.
+  nativeSupported = false;
+  replayCache = true;
+  startPermission.release(2);
+  satellitePermission.release();
+  sailfish::SailfishLocationService::PrimeForMap();
+  WaitFor([] { return starts == 10; });
+  auto cached = sailfish::SailfishLocationService::TakeForMap();
+  int original = 0;
+  QObject::connect(cached.get(), &sailfish::SailfishLocationService::positionUpdated, &app,
+                   [&](location::GpsInfo const & info) { if (!original) original = info.serial; });
+  cached->Restart(1000);
+  WaitFor([&] { return original != 0; });
+  assert(original == 200);
+  cached->Stop();
+  WaitFor([] { return destroyed == 10; });
 }

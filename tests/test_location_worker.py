@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-location-worker-') as directo
     stubs.mkdir(parents=True)
     (stubs / 'location_service.hpp').write_text('''#pragma once
 namespace location {
-enum TLocationError { ENoError, EDenied, EGPSIsOff, EUnknown };
+enum TLocationError { ENoError, EDenied, EGPSIsOff, ENotSupported, EUnknown };
 struct GpsInfo { int serial = 0; double m_timestamp = 0; double m_horizontalAccuracy = 0; };
 class LocationObserver {
 public:

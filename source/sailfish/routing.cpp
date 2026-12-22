@@ -822,7 +822,7 @@ void Routing::SetDrivingRecoveryPending(bool pending)
 
 bool Routing::ResumeDrivingAtPosition()
 {
-  if (!m_resumeDriving || !HasGuidancePosition())
+  if (!m_resumeDriving || !HasJourneyOrigin())
     return false;
   SetDrivingRecoveryPending(false);
   if (QDateTime::currentMSecsSinceEpoch() / 1000 > m_drivingRecoveryDeadline)
@@ -842,9 +842,14 @@ void Routing::SetWaitingToStart(bool waiting)
     emit waitingToStartChanged();
 }
 
-bool Routing::HasGuidancePosition() const
+bool Routing::HasJourneyOrigin() const
 {
-  return m_guidancePositionReady() && CurrentRouteOrigin().has_value();
+  if (m_guidancePositionReady())
+    return CurrentRouteOrigin().has_value();
+  auto const origin = m_routeOrigin();
+  return positioning::CanStartFromEstimate(origin.value("received").toDouble(),
+                                            origin.value("accuracy").toDouble(),
+                                            QDateTime::currentMSecsSinceEpoch());
 }
 
 bool Routing::HasStreetPosition() const
@@ -859,15 +864,15 @@ bool Routing::HasStreetPosition() const
 
 void Routing::start()
 {
-  if (!canStart())
+  if (m_navigating || !canStart())
     return;
-  if (!HasGuidancePosition())
+  if (!HasJourneyOrigin())
   {
     SetWaitingToStart(true);
     return;
   }
   SetWaitingToStart(false);
-  if (m_routeUsesEstimate || (m_builtFromArea && HasStreetPosition()))
+  if (m_needsBetterOrigin || (m_builtFromArea && HasStreetPosition()))
   {
     m_startWhenBuilt = true;
     Build();
@@ -898,7 +903,10 @@ void Routing::start()
   ClearElevationActivePoint();
   cancelPick();
   m_startedFromArea = !HasStreetPosition();
-  manager.FollowRoute();
+  // The trip and overview are usable immediately. Keep the matching engine
+  // in planning mode until a precise fix can anchor the route.
+  if (!m_startedFromArea)
+    manager.FollowRoute();
   m_navigating = true;
   m_savedNextStop = -1;
   SaveRouteForRestart();
@@ -928,6 +936,7 @@ void Routing::EndNavigation()
 void Routing::LeaveNavigation()
 {
   m_navigating = false;
+  m_aligning = false;
   m_startedFromArea = false;
   settings::Set(kDrivingRecoveryTime, int64_t{0});
   m_navigation.clear();
@@ -995,7 +1004,7 @@ void Routing::UpdateVoiceLocale()
     m_lastGuidance.clear();
     manager.SetTurnNotificationsLocale(locale);
   }
-  manager.EnableTurnNotifications(m_navigating && LoadSetting(kVoiceEnabledSetting, true) &&
+  manager.EnableTurnNotifications(m_navigating && !m_startedFromArea && LoadSetting(kVoiceEnabledSetting, true) &&
                                   !roadVoice.language.isEmpty());
   emit voiceChanged();
 }
@@ -1306,7 +1315,16 @@ void Routing::OnPositionFound()
 
 void Routing::OnPlanningPositionAvailable()
 {
-  if (m_building || m_navigating || !active() || !CurrentRouteOrigin())
+  if (m_building || m_navigating)
+    return;
+  if (ResumeDrivingAtPosition())
+    return;
+  if (m_waitingToStart && HasJourneyOrigin())
+  {
+    start();
+    return;
+  }
+  if (!active() || !CurrentRouteOrigin())
     return;
   if (EnsureDefaultStart())
     OnPointsChanged();
@@ -1316,38 +1334,91 @@ void Routing::OnPlanningPositionAvailable()
 
 bool Routing::RefreshAreaStart()
 {
-  // Rebuild once before announcing turns from the first accurate fix.
-  if (!m_startedFromArea || !HasStreetPosition())
+  if (!m_navigating || !m_startedFromArea || m_aligning || m_building || !HasStreetPosition())
     return false;
-  m_startedFromArea = false;
-  m_startWhenBuilt = true;
-  setStartToMyPosition();
+
+  // Reuse the chosen profile and all waypoints. BuildRoute resolves the
+  // My position point from the new fix. Do not tear down the journey UI.
+  m_aligning = true;
+  BuildCurrent(false);
   return true;
+}
+
+void Routing::FinishAreaStart()
+{
+  if (!std::exchange(m_aligning, false) || !m_navigating)
+    return;
+  if (!m_built)
+  {
+    // Let the route panel present missing maps or a routing error.
+    LeaveNavigation();
+    return;
+  }
+  if (!HasStreetPosition())
+  {
+    // The new route has arrived but the fix expired during the rebuild.
+    // Replace the previous summary and keep waiting for a measured point.
+    m_navigation.clear();
+    ShowPlannedNavigation();
+    return;
+  }
+  m_startedFromArea = false;
+  m_framework.GetRoutingManager().FollowRoute();
+  UpdateVoiceLocale();
+  SaveRouteForRestart();
+  UpdateNavigation(-1.0);
+}
+
+void Routing::SuspendGuidance()
+{
+  if (!m_navigating)
+    return;
+  cancelGuidance();
+  // Freeze the last confirmed step and progress. Never reuse an old speed.
+  m_navigation.remove("speed");
+  m_navigation.remove("arrival");
+  m_navigation.remove("distanceToDrivingStep");
+  m_navigation["planned"] = true;
+  emit navigationChanged();
 }
 
 void Routing::UpdateNavigation(double speedMps)
 {
   if (!m_navigating)
   {
-    if (m_waitingToStart && HasGuidancePosition())
+    if (m_waitingToStart && HasJourneyOrigin())
       start();
     return;
   }
+  if (m_aligning)
+    return;
   UpdateDarkOutside();
-  auto & manager = m_framework.GetRoutingManager();
   if (!HasStreetPosition())
+    ShowPlannedNavigation();
+  else if (!RefreshAreaStart() && !m_startedFromArea)
+    UpdateLiveNavigation(speedMps);
+}
+
+void Routing::ShowPlannedNavigation()
+{
+  if (m_navigation.isEmpty())
   {
-    // The map follows the unsnapped location. Do not speak turns, advance
-    // progress or present a speed from a neighbourhood-level observation.
     routing::FollowingInfo info;
-    manager.GetRouteFollowingInfo(info);
-    m_navigation = info.IsValid() ? MakeNavigation(info, -1.0) : QVariantMap();
-    m_lastGuidance.clear();
-    emit navigationChanged();
-    return;
+    m_framework.GetRoutingManager().GetRouteFollowingInfo(info);
+    m_navigation = MakeNavigation(info, -1.0);
+    // Before following, the core may only supply distance and duration.
+    // The ordered steps supply the arrows, never a default straight arrow.
+    m_navigation.remove("turnIcon");
+    if (!m_drivingSteps.isEmpty())
+      m_nextDrivingStep = 0;
   }
-  if (RefreshAreaStart())
-    return;
+  if (!m_navigation.value("planned").toBool())
+    SuspendGuidance();
+}
+
+void Routing::UpdateLiveNavigation(double speedMps)
+{
+  auto & manager = m_framework.GetRoutingManager();
   // Before the finish check, so that the arrival is announced. Also when muted, as on Android: it updates the
   // turn after the next one.
   std::vector<std::string> notifications;
@@ -1659,7 +1730,7 @@ bool Routing::routeToSavedPlace(int type, QVariantMap const & point)
 
 void Routing::repeatGuidance()
 {
-  if (HasStreetPosition() && voiceEnabled() && !m_lastGuidance.isEmpty()) SpeakGuidance(m_lastGuidance);
+  if (!m_startedFromArea && HasStreetPosition() && voiceEnabled() && !m_lastGuidance.isEmpty()) SpeakGuidance(m_lastGuidance);
 }
 
 void Routing::planRoute(int routerType, QVariantList const & points)
@@ -2101,27 +2172,33 @@ void Routing::selectAlternative(int index)
 void Routing::BuildCurrent(bool candidate)
 {
   auto & manager = m_framework.GetRoutingManager();
-  // The core closes the followed route to rebuild it, which also leaves the 3D follow view, so navigation ends and
-  // the new route is planned, as on Android.
-  if (m_navigating)
+  // An edit supersedes any in-flight alignment. During automatic alignment
+  // retain the overview, planned steps and navigation controls until the result.
+  if (m_navigating && (!m_aligning || m_building))
   {
     StopGuidance();
     LeaveNavigation();
   }
   ++m_resultGeneration;
-  ClearResult();
+  if (!m_aligning)
+    ClearResult();
   auto const points = manager.GetRoutePoints();
   bool const needsPosition = std::any_of(points.begin(), points.end(), [](auto const & point)
   {
     return point.m_isMyPosition;
   });
   auto const origin = needsPosition ? CurrentRouteOrigin() : std::nullopt;
-  m_routeUsesEstimate = needsPosition && !m_guidancePositionReady();
-  m_builtFromArea = needsPosition && !m_routeUsesEstimate && !HasStreetPosition();
+  m_needsBetterOrigin = needsPosition && !HasJourneyOrigin();
+  m_builtFromArea = needsPosition && !m_needsBetterOrigin && !HasStreetPosition();
   if (needsPosition && !origin)
   {
     // Arm the retry synchronously. A queued NoCurrentPosition result used
     // to race the first fix and miss it until a second fix arrived.
+    if (m_aligning)
+    {
+      LeaveNavigation();
+      ClearResult();
+    }
     m_building = false;
     m_waitingForPosition = true;
     manager.CloseRouting(false /* keep route points */);
@@ -2143,6 +2220,11 @@ void Routing::BuildCurrent(bool candidate)
   {
     m_alternativeWatchdog.stop();
     m_building = false;
+    if (m_aligning)
+    {
+      LeaveNavigation();
+      ClearResult();
+    }
     ResetAlternatives();
     emit stateChanged();
   }
@@ -2250,13 +2332,19 @@ void Routing::OnRouteBuilt(int code, QStringList const & absentCountries)
     m_optionsError = true;
     SetError(Localized("unable_to_calc_alert_title"), Localized("unable_to_calc_alert_subtitle"));
   }
+  if (m_aligning)
+  {
+    FinishAreaStart();
+    emit stateChanged();
+    return;
+  }
   emit stateChanged();
   if (m_waitingForPosition)
     OnPlanningPositionAvailable();
   else
   {
     bool const startAfterBuild = std::exchange(m_startWhenBuilt, false);
-    if (m_built && (startAfterBuild || (m_waitingToStart && HasGuidancePosition())))
+    if (m_built && (startAfterBuild || (m_waitingToStart && HasJourneyOrigin())))
       start();
   }
 }
@@ -2288,7 +2376,7 @@ void Routing::SetRouteSummary()
       m_transitSteps = RulerSteps(m_framework.GetRoutingManager().GetRoutePoints());
     else
       m_arrival = ArrivalIn(info.m_time);
-    if (routerType() == Vehicle)
+    if (routerType() == Vehicle || routerType() == Pedestrian || routerType() == Bicycle)
       LoadDrivingSteps();
     LoadElevation();
   }
@@ -2308,7 +2396,8 @@ void Routing::LoadDrivingSteps()
     m_drivingStepEnds.push_back(distance);
     m_drivingSteps.append(QVariantMap{{"instruction", ToQString(step.m_textualInstruction)},
                                       {"street", ToQString(step.m_toStreetName)},
-                                      {"icon", TurnIcon(step.m_turn)},
+                                      {"icon", routerType() == Pedestrian ? TurnIcon(step.m_pedestrianTurn)
+                                                                            : TurnIcon(step.m_turn)},
                                       {"exit", IsRoundabout(step.m_turn) ? static_cast<int>(step.m_exitNum) : 0},
                                       {"distance", ToQString(step.m_formattedDistance.ToString())}});
   }

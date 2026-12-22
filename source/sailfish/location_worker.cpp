@@ -74,6 +74,15 @@ public:
       m_satellite->SetInterval(interval);
   }
 
+  void Refresh(quint64 generation)
+  {
+    if (!IsCurrent(generation))
+      return;
+    m_provider->Refresh();
+    if (m_satellite)
+      m_satellite->Refresh();
+  }
+
   void StartQtSatellite(quint64 generation)
   {
     if (!IsCurrent(generation))
@@ -257,11 +266,13 @@ void SailfishLocationService::Deliver(location::GpsInfo const & info)
       return 0;
     if (!positioning::Measured(fix.m_horizontalAccuracy, positioning::kPlanningAccuracyM))
       return 1;
-    if (!positioning::Fresh(fix.m_timestamp * 1000, now, positioning::kGuidanceAgeMs))
+    // A newer area-only preview must not evict an eligible journey origin.
+    auto const stamp = fix.m_timestamp * 1000;
+    if (!positioning::CanStartFromEstimate(stamp, fix.m_horizontalAccuracy, now))
       return 2;
-    if (positioning::Measured(fix.m_horizontalAccuracy, positioning::kGuidanceAccuracyM))
-      return 4;
-    return positioning::Measured(fix.m_horizontalAccuracy, positioning::kMapAccuracyM) ? 3 : 2;
+    if (!positioning::Fresh(stamp, now, positioning::kGuidanceAgeMs))
+      return 3;
+    return positioning::Measured(fix.m_horizontalAccuracy, positioning::kGuidanceAccuracyM) ? 5 : 4;
   };
   if (m_launchFix)
   {
@@ -311,6 +322,7 @@ void SailfishLocationService::StartWorkers()
 
   // GeoClue can wait for D-Bus while creating, starting, or reconfiguring its client.
   connect(this, &SailfishLocationService::restartRequested, m_worker, &LocationWorker::Restart, Qt::QueuedConnection);
+  connect(this, &SailfishLocationService::refreshRequested, m_worker, &LocationWorker::Refresh, Qt::QueuedConnection);
   connect(this, &SailfishLocationService::stopRequested, m_worker, &LocationWorker::Stop, Qt::QueuedConnection);
   connect(this, &SailfishLocationService::intervalChanged, m_worker, &LocationWorker::SetInterval, Qt::QueuedConnection);
   connect(this, &SailfishLocationService::satelliteFallbackRequested, m_worker, &LocationWorker::StartQtSatellite,
@@ -323,6 +335,9 @@ void SailfishLocationService::StartWorkers()
   connect(m_worker, &LocationWorker::errorOccurred, this, [this](quint64 generation, location::TLocationError error) {
     if (!IsCurrent(generation))
       return;
+    // Loss of precision or a timeout is not evidence that the source closed.
+    if (error == location::EDenied || error == location::EGPSIsOff || error == location::ENotSupported)
+      m_replaceProvider = true;
     if (m_launching && (error == location::EDenied || error == location::EGPSIsOff))
     {
       m_launchFix.reset();
@@ -363,6 +378,7 @@ void SailfishLocationService::Restart(int interval)
   }
   if (!m_worker)
     StartWorkers();
+  bool const refresh = m_active && !m_replaceProvider;
   m_active = true;
   emit gnssRequested(m_session);
   if (m_restartPending)
@@ -370,6 +386,14 @@ void SailfishLocationService::Restart(int interval)
     SetInterval(interval);
     return;
   }
+  if (refresh)
+  {
+    // Preserve the combined and satellite subscriptions and their queued fixes.
+    SetInterval(interval);
+    emit refreshRequested(m_generation);
+    return;
+  }
+  m_replaceProvider = false;
   m_restartPending = true;
   m_interval = interval;
   m_generation = m_worker->NextGeneration();
@@ -381,6 +405,7 @@ void SailfishLocationService::Stop()
   if (!m_active)
     return;
   m_active = false;
+  m_replaceProvider = false;
   m_launching = false;
   m_launchFix.reset();
   m_launchError = location::ENoError;

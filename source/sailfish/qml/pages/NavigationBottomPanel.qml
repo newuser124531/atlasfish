@@ -174,7 +174,7 @@ Item {
             spacing: Theme.paddingSmall
             SailNavAction {
                 id: overviewButton
-                visible: panel.routing.routerType === Routing.Vehicle
+                visible: panel.routing.routerType === Routing.Vehicle || panel.routing.drivingSteps.length > 0
                 enabled: panel.routing.drivingSteps.length > 0
                 height: Math.max(implicitHeight, stopButton.implicitHeight)
                 width: (parent.width - parent.spacing) / 2

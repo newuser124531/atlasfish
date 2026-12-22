@@ -18,6 +18,7 @@ struct Position { double x=0, y=0; };
 namespace m2 { using PointD = Position; }
 namespace routing {
 int GetLastUsedRouter() { return 0; }
+struct FollowingInfo {};
 struct RouterDelegate { static constexpr uint32_t kNoTimeout = 0; };
 }
 namespace settings { void Set(char const *, int64_t) {} }
@@ -25,7 +26,7 @@ constexpr char kDrivingRecoveryTime[] = "";
 constexpr int kDrivingRecoveryWindowSeconds = 600;
 template <class T> T LoadSetting(char const *, T fallback) { return fallback; }
 constexpr char kVoiceEnabledSetting[] = "";
-struct QDateTime { static int64_t currentMSecsSinceEpoch() { return 100000; } };
+struct QDateTime { static inline int64_t now = 100000; static int64_t currentMSecsSinceEpoch() { return now; } };
 template <class T> struct QPointer {
   T * pointer;
   explicit QPointer(T * p) : pointer(p) {}
@@ -46,6 +47,7 @@ struct Value {
   double number=0; std::string text; bool numeric=false, boolean=false;
   Value()=default;
   Value(double n):number(n),numeric(true) {}
+  Value(bool b):boolean(b) {}
   Value(char const *s):text(s) {}
   static Value flag(bool b) { Value v; v.boolean=b; return v; }
   double toDouble(bool *ok=nullptr) const { if(ok)*ok=numeric; return number; }
@@ -59,6 +61,9 @@ struct QVariantMap {
   QVariantMap(std::initializer_list<std::pair<std::string const,Value>> v):values(v) {}
   Value value(char const *key) const { auto p=values.find(key);return p==values.end()?Value{}:p->second; }
   Value operator[](char const *key) const { return value(key); }
+  Value &operator[](char const *key) { return values[key]; }
+  void remove(char const *key) { values.erase(key); }
+  void clear() { values.clear(); }
 };
 struct InputPoint { QVariantMap value; QVariantMap toMap() const { return value; } };
 struct QVariantList {
@@ -121,6 +126,7 @@ struct Manager {
     for(size_t i=0;i<points.size();++i)
       points[i].m_pointType=i==0?RouteMarkType::Start:i+1==points.size()?RouteMarkType::Finish:RouteMarkType::Intermediate;
   }
+  void GetRouteFollowingInfo(routing::FollowingInfo &) {}
   unsigned followed = 0;
   std::optional<Position> lastEstimate;
   void FollowRoute() { ++followed; }
@@ -161,7 +167,7 @@ struct Routing {
   Framework m_framework;
   @DEFAULT_START_MEMBER@
   bool m_navigating=false,m_waitingForPosition=false,m_startWhenBuilt=false,m_building=false;
-  bool m_waitingToStart=false,m_routeUsesEstimate=false,m_modeSelected=true,m_built=true,m_buildCancelled=false;
+  bool m_waitingToStart=false,m_needsBetterOrigin=false,m_modeSelected=true,m_built=true,m_buildCancelled=false;
   bool guidanceReady=true, m_startedFromArea=false;
   int m_savedNextStop=-1, m_darkOutsideCheckMs=0;
   int64_t m_drivingRecoveryDeadline=0;
@@ -191,9 +197,28 @@ struct Routing {
   void UpdateNavigationStyle() {}
   void navigatingChanged() {}
   void navigationChanged() {}
-  void UpdateNavigation(double) {}
+  QVariantMap m_navigation;
+  QVariantMap m_drivingSteps{{"first", true}};
+  int m_nextDrivingStep = -1;
+  unsigned cancelled = 0, live = 0;
+  void cancelGuidance() { ++cancelled; m_lastGuidance.clear(); }
+  void SuspendGuidance();
+  void ShowPlannedNavigation();
+  QVariantMap MakeNavigation(routing::FollowingInfo const &, double) {
+    return {{"turnIcon", "straight"}, {"arrival", "12:00"}, {"speed", 30.0}, {"distanceToDrivingStep", "20 m"}};
+  }
+  void UpdateLiveNavigation(double speed) {
+    ++live;
+    m_navigation = MakeNavigation({}, speed);
+    m_nextDrivingStep = 2;
+    m_lastGuidance = {"Turn right"};
+  }
+  void UpdateNavigation(double);
+  void UpdateDarkOutside() {}
+  bool m_aligning = false;
+  void FinishAreaStart();
   std::optional<m2::PointD> CurrentRouteOrigin() const;
-  bool HasGuidancePosition() const;
+  bool HasJourneyOrigin() const;
   bool HasStreetPosition() const;
   bool RefreshAreaStart();
   bool m_builtFromArea = false;
@@ -213,7 +238,7 @@ struct Routing {
   void close() { CloseRoute();m_navigating=false; }
   void EndNavigation() { CloseRoute();m_navigating=false; }
   void StopGuidance() { m_lastGuidance.clear(); }
-  void LeaveNavigation() { m_navigating=false; }
+  void LeaveNavigation() { m_navigating=false; m_aligning=false; m_startedFromArea=false; }
   bool ReorderWaypoints(bool reverse) {
     auto &points=m_framework.manager.points;
     if(!reverse || m_navigating || points.size()<2)return false;
@@ -284,26 +309,81 @@ int main() {
     r.OnPositionFound();
     assert(r.builds == attempts + 1);
     r.BuildCurrent(false);
-    assert(!r.m_waitingForPosition && !r.m_routeUsesEstimate);
+    assert(!r.m_waitingForPosition && !r.m_needsBetterOrigin);
     assert(r.m_framework.manager.lastEstimate->x == 10.1 && !r.m_framework.current);
     r.m_building = false;
-    assert(r.HasGuidancePosition() && !r.HasStreetPosition());
+    assert(r.HasJourneyOrigin() && !r.HasStreetPosition());
     r.start();
-    assert(r.m_navigating && r.m_startedFromArea && r.m_framework.manager.followed == 1);
+    assert(r.m_navigating && r.m_startedFromArea && r.m_framework.manager.followed == 0);
+    assert(r.cancelled == 1 && r.live == 0 && r.m_navigation.value("planned").toBool());
     assert(!r.RefreshAreaStart());
     r.estimate = {{"lat", 10.2}, {"lon", 3.1}, {"accuracy", 9.0}};
     assert(r.HasStreetPosition() && r.CurrentRouteOrigin()->x == 10.2);
-    assert(r.RefreshAreaStart() && r.m_startWhenBuilt && !r.RefreshAreaStart());
-    currentStart(r, 10.2);
-    r.BuildCurrent(false);
-    assert(!r.m_builtFromArea && !r.m_routeUsesEstimate && !r.m_navigating);
+    assert(r.RefreshAreaStart() && r.m_aligning && r.m_building && !r.RefreshAreaStart());
+    assert(r.m_framework.manager.lastEstimate->x == 10.2);
+    assert(!r.m_builtFromArea && !r.m_needsBetterOrigin && r.m_navigating);
+    r.UpdateNavigation(20);
+    assert(r.live == 0);
     r.m_building = false;
-    r.start();
-    assert(r.m_navigating && !r.m_startedFromArea && r.m_framework.manager.followed == 2);
+    r.FinishAreaStart();
+    r.FinishAreaStart();
+    assert(r.m_navigating && !r.m_startedFromArea && !r.m_aligning && r.m_framework.manager.followed == 1);
+    assert(r.live == 1);
     r.guidanceReady = false;
     r.estimate = {};
     fix(r);
     assert(!r.HasStreetPosition() && !r.CurrentRouteOrigin());
+  }
+  // Age and uncertainty are preserved on every repeat. A late route
+  // result cannot resume an abandoned trip or follow with expired precision.
+  for (int outcome = 0; outcome < 4; ++outcome) {
+    Routing r;
+    r.guidanceReady = false;
+    r.estimate = {{"lat", 10.1}, {"lon", 3.1}, {"accuracy", 241.0}, {"received", 500000.0}};
+    QDateTime::now = 548200;
+    finish(r);
+    r.setStartToMyPosition();
+    r.BuildCurrent(false);
+    r.m_building = false;
+    r.start();
+    for (int ms = 48200; ms <= 70200; ms += 1000) {
+      QDateTime::now = 500000 + ms;
+      r.UpdateNavigation(15);
+      assert(r.m_navigating && r.m_startedFromArea && !r.m_waitingToStart && !r.m_aligning);
+      assert(!r.live && !r.m_framework.manager.followed && !r.HasStreetPosition());
+    }
+    assert(r.cancelled == 1 && r.m_nextDrivingStep == 0 && r.m_navigation.value("planned").toBool());
+    assert(!r.m_navigation.values.count("arrival") && !r.m_navigation.values.count("turnIcon"));
+    QDateTime::now = 800000;
+    r.UpdateNavigation(12);
+    assert(!r.HasJourneyOrigin() && r.m_navigating && !r.live);
+    r.guidanceReady = true;
+    r.estimate = {{"lat", 10.2}, {"lon", 3.1}, {"accuracy", 9.0}, {"received", 800000.0}};
+    r.UpdateNavigation(12);
+    assert(r.m_aligning && r.m_building && r.m_navigating && !r.live);
+    if (outcome == 1) r.LeaveNavigation();
+    if (outcome == 2) r.guidanceReady = false;
+    r.m_building = false;
+    r.m_built = outcome != 3;
+    r.FinishAreaStart();
+    if (outcome == 2) {
+      assert(r.m_navigating && r.m_startedFromArea && !r.live && !r.m_framework.manager.followed);
+      r.guidanceReady = true;
+      assert(r.RefreshAreaStart());
+      r.m_building = false;
+      r.FinishAreaStart();
+    }
+    if (outcome == 0 || outcome == 2) {
+      assert(r.m_navigating && r.live == 1 && r.m_framework.manager.followed == 1);
+      r.guidanceReady = false;
+      r.UpdateNavigation(12);
+      assert(r.live == 1 && r.m_navigating && r.m_navigation.value("planned").toBool());
+      assert(r.m_nextDrivingStep == 2 && r.m_lastGuidance.empty());
+      assert(!r.m_navigation.values.count("speed") && !r.m_navigation.values.count("distanceToDrivingStep"));
+    } else {
+      assert(!r.m_navigating && !r.live && !r.m_framework.manager.followed);
+    }
+    QDateTime::now = 100000;
   }
   // A local estimate can build My Position without setting a live engine fix.
   {
@@ -315,7 +395,7 @@ int main() {
     r.OnPlanningPositionAvailable();
     currentStart(r, 40);
     r.BuildCurrent(false);
-    assert(r.m_routeUsesEstimate && !r.m_framework.GetCurrentPosition());
+    assert(r.m_needsBetterOrigin && !r.m_framework.GetCurrentPosition());
     assert(r.m_framework.manager.lastEstimate && r.m_framework.manager.lastEstimate->x == 40);
 
     r.m_building = false;
@@ -330,7 +410,7 @@ int main() {
     r.OnPositionFound();
     assert(!r.m_waitingToStart && r.m_startWhenBuilt && r.m_framework.manager.followed == 0);
     r.BuildCurrent(false);
-    assert(!r.m_routeUsesEstimate && r.m_framework.manager.lastEstimate->x == 41);
+    assert(!r.m_needsBetterOrigin && r.m_framework.manager.lastEstimate->x == 41);
     r.m_building = false;
     r.start();
     assert(r.m_navigating && r.m_framework.manager.followed == 1);
@@ -342,7 +422,7 @@ int main() {
     r.estimate = named(40, 2);
     r.OnPlanningPositionAvailable();
     r.BuildCurrent(false);
-    assert(!r.m_routeUsesEstimate && !r.m_framework.manager.lastEstimate);
+    assert(!r.m_needsBetterOrigin && !r.m_framework.manager.lastEstimate);
     assert(r.m_framework.manager.points.front().m_position.x == 33);
   }
   for(bool navigating:{false,true}) {

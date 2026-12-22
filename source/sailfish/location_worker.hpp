@@ -42,6 +42,7 @@ private:
   bool IsCurrent(quint64 generation) const { return m_active && generation == m_generation; }
 
   Q_SIGNAL void restartRequested(quint64 generation, int interval);
+  Q_SIGNAL void refreshRequested(quint64 generation);
   Q_SIGNAL void stopRequested();
   Q_SIGNAL void intervalChanged(quint64 generation, int interval);
   Q_SIGNAL void satelliteFallbackRequested(quint64 generation);
@@ -59,5 +60,6 @@ private:
   int m_interval = 0;
   bool m_active = false;
   bool m_restartPending = false;
+  bool m_replaceProvider = false;
 };
 }  // namespace sailfish

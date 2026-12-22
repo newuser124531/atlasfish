@@ -30,6 +30,14 @@ inline bool Measured(double accuracy, int limit)
   return std::isfinite(accuracy) && accuracy > 0 && accuracy <= limit;
 }
 
+// Only the journey preview can use a cached neighbourhood estimate.
+// Preserve its original clock even when a provider repeats it every second.
+inline bool CanStartFromEstimate(double stamp, double accuracy, double now)
+{
+  return stamp <= now && Fresh(stamp, now, kLastKnownAgeMs) &&
+         Measured(accuracy, kMapAccuracyM);
+}
+
 // Hybris reports whole seconds. A position from the request's own
 // second might have been cached before launch. Time only newer samples.
 inline bool NewReceiverFix(double stampMs, double accuracy, double startedMs, double nowMs)
