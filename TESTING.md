@@ -36,7 +36,7 @@
 
 ## Driving guidance on Sailfish OS
 
-- Start AtlasFish outdoors with other map apps closed. Go to **Settings → About AtlasFish → GPS receiver**. Check status and the satellite counts where provided. The first-fix time must stay blank for a replay of an old GPS position or any network estimate, including one with high reported accuracy.
+- Start AtlasFish outdoors with other map apps closed. Go to **Settings → About AtlasFish → Diagnostics → GPS receiver**. Check status and the satellite counts where provided. The first-fix time must stay blank for a replay of an old GPS position or any network estimate, including one with high reported accuracy.
 - Repeat on the same phone after a full app close. Compare trials in alternating order and record the time and accuracy of fresh satellite fixes separately from the time to the first visible map marker. A prior app may leave the receiver warm.
 
 - Close AtlasFish completely and reopen it with location enabled. Pan the map and open Settings immediately, then repeat when system location is temporarily unavailable. The map and settings should respond while AtlasFish waits for a fix.
@@ -183,13 +183,14 @@ and [release validation](docs/production-validation.md).
 Measure performance using the [battery testing procedure](docs/battery-testing.md)
 with comparable baseline conditions. Record failures as well as successful cases.
 
-## Indoor positioning in 0.5.4-29
+## Indoor positioning in 0.5.4-30
 
 1. Close AtlasFish, keep Wi-Fi enabled, then launch it and tap My position.
-   Open Settings → Positioning. Record the first fresh fix, last source,
+   Open Settings → About AtlasFish → Diagnostics. Record the first fresh fix, last source,
    radius, age, count and longest gap after 90 seconds. Note the street
    relative to a known map point. A small reported radius can still be wrong.
-2. Repeat in the same spot after selecting beaconDB, then optionally HERE.
+2. In Map and display toggle Online positioning off, then on. Compare
+   Sailfish alone, automatic beaconDB and automatic beaconDB with HERE.
    Restart for a new session each time. HERE needs its Network Positioning
    service enabled for the key saved under Transport services. Watch the
    request count and any service error. A rejected or unavailable service
@@ -200,9 +201,9 @@ with comparable baseline conditions. Record failures as well as successful cases
    location prevents new requests. A repeated 241 m sample must never count
    as a precise update. Check that real turns advance only on a moving test.
 4. For a simultaneous comparison, leave HERE WeGo guiding. On the Mac run
-   `python3 "$(cat "$HOME/Developer/.atlasfish-0.5.4-29-workspace")/kit/compare-indoor.py"`.
+   `python3 "$(cat "$HOME/Developer/.atlasfish-0.5.4-30-workspace")/kit/compare-indoor.py"`.
    Enter the Jolla SSH address. In AtlasFish tap My position, open
-   Settings → Positioning and choose Start comparison. Enter the developer
+   Settings → About AtlasFish → Diagnostics and choose Start comparison. Enter the developer
    password for read-only AppSupport snapshots. Leave AtlasFish in front.
    The report is printed and saved in Downloads on the phone. The session
    ends automatically or when stopped in Settings.
@@ -210,3 +211,16 @@ with comparable baseline conditions. Record failures as well as successful cases
    per-app coordinate is explicitly reported. Delivery counts and Android
    last-location snapshots cannot establish the position HERE used internally.
    Agreement between two apps cannot establish absolute location accuracy.
+
+
+## Settings and HERE key upgrades
+
+- Open About AtlasFish from Settings and from Help. Test logging and log size,
+  GPS status, local comparison and the independent online provider statuses.
+- Replace an existing HERE key without using Forget. Restart and check the
+  new key loads. Cancel a replacement and verify the working key is retained.
+  Turn HERE off and confirm that beaconDB can still return a fix. Forget
+  the key, restart and verify that HERE stays inactive.
+- Check Map and display → OpenStreetMap profile and the account shortcut.
+  Open Offline maps, check updates and open scheduled departures from a
+  downloaded journey with a timetable installed.

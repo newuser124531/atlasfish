@@ -50,8 +50,8 @@ is active. The option is off by default. Download progress and cancellation are
 available in **Offline maps**.
 
 Downloaded maps support local browsing, map search and native road routes.
-**Offline transport** is a separate setting: timetables and network packs have
-their own coverage. Online journey planning and fresh service predictions still
+The same downloads include available native transport coverage. Separate
+timetables still supply scheduled departures where installed. Online journey planning and fresh service predictions still
 need their respective service and a connection. See [known issues](../KNOWN_ISSUES.md).
 
 ## Search and opening hours
@@ -177,6 +177,24 @@ See [voice guidance](voices.md) for compatibility, downloads and road-instructio
 language support, and [localisation](localisation.md) for the different language
 settings.
 
+## Positioning and diagnostics
+
+Sailfish positioning stays active while AtlasFish needs a location. When
+online positioning is allowed and satellite accuracy is poor, a shared Wi-Fi
+and LTE scan goes to beaconDB and, with an enabled and unlocked key, HERE.
+This can use mobile data and incur HERE charges. Turn off **Online positioning**
+in **Map and display** to use Sailfish alone. The app preserves a previous
+explicit Sailfish-only choice.
+
+Use **Transport services → HERE credentials** to unlock, replace or remove
+a key. Replacing a key saves the new record in Sailfish Secrets before
+retiring the old one. HERE positioning is independent of the selected
+journey planner and requires Network Positioning access.
+
+Open **About AtlasFish → Diagnostics** for logging, GPS receiver state,
+satellite counts, the accepted location source, first fix, update gaps,
+online service status and the local comparison.
+
 ## Find a setting
 
 | Setting | Use |
@@ -186,11 +204,12 @@ settings.
 | Language | Select the interface language |
 | Map and display | Appearance, units, map labels and general preferences |
 | Transport services | Choose the online service and live journey updates |
-| Offline maps / Offline transport | Manage their separate downloaded data |
+| Offline maps | Download and update maps, including native transport coverage |
+| Storage | Choose where maps, voices and offline timetables are kept |
 | Home & Work / Saved places | Manage shortcuts and favourite lists |
 | Saved journey | Reopen an available saved transport journey |
 | OpenStreetMap account | Configure the optional map-contribution account |
-| About AtlasFish | Application information and notices |
+| About AtlasFish | Application information, notices and Diagnostics |
 
 The [settings screenshots](screenshots/README.md#settings-and-downloads) show the
 menu in full. For installation and updates, see [installation](../INSTALL.md).

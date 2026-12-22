@@ -28,7 +28,7 @@ Page {
             }
             ValueButton {
                 label: appInfo.localized("cmf_ui_67")
-                onClicked: page.open("SettingsPage", {routing: page.routing})
+                onClicked: page.open("SettingsPage", {routing: page.routing, mapItem: page.mapPage.mapItem})
             }
             ValueButton {
                 label: appInfo.localized("cmf_ui_75")
@@ -36,10 +36,6 @@ Page {
             }
 
             SectionHeader { text: appInfo.localized("cmf_ui_65") }
-            ValueButton {
-                label: qsTr("Positioning")
-                onClicked: page.open("PositioningPage", { mapItem: page.mapPage.mapItem, planner: page.planner })
-            }
             ValueButton {
                 label: appInfo.localized("cmf_ui_6")
                 onClicked: page.open("TransitPreferencesPage", {planner: page.planner, persistentDefaults: true})
@@ -60,10 +56,6 @@ Page {
             ValueButton {
                 label: appInfo.localized("cmf_ui_60")
                 onClicked: page.open("MapsPage")
-            }
-            ValueButton {
-                label: appInfo.localized("cmf_ui_61")
-                onClicked: page.mapPage.openOfflinePacks()
             }
             ValueButton {
                 label: appInfo.localized("cmf_ui_31")

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.4-30
+
+- Use one scan for beaconDB and enabled HERE positioning alongside Sailfish. Each online service handles failures and rate limits independently.
+- Replace saved HERE keys without forgetting the working key first. Unlock stored keys in Transport services.
+- Collect logging, GPS receiver status, location quality and local comparison under About AtlasFish → Diagnostics.
+- Remove the duplicate Offline transport shortcut. Keep offline maps, timetable data and departure boards.
+- Identify the OpenStreetMap profile in Map and display.
+
 ## 0.5.4-29
 
 - Start a separate network-only GeoClue client alongside GNSS and combined positioning.

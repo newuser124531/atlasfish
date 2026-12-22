@@ -31,6 +31,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <vector>
 
 namespace sailfish
@@ -626,7 +627,8 @@ TransitPlanner::TransitPlanner(QObject * parent) : QObject(parent)
   m_preferences = m_defaultPreferences;
   auto const preferred = settings.value("preferredProvider", QStringLiteral("Transitous")).toString();
   if (QStringList{"Transitous", "HERE"}.contains(preferred)) m_preferredProvider = preferred;
-  m_hereAllowed = settings.value("hereAllowed", false).toBool();
+  // A saved key is usable unless the user explicitly disabled HERE.
+  m_hereAllowed = settings.value("hereAllowed", true).toBool();
   m_hardwareKeys = false; // Retired experimental media-key interception.
 }
 
@@ -1332,12 +1334,71 @@ void TransitPlanner::setHereAllowed(bool allowed)
 namespace
 {
 using namespace Sailfish::Secrets;
-Secret::Identifier HereSecretId()
+// Standalone Sailfish secrets cannot be overwritten. Only the active slot
+// number goes in preferences. Slot zero is the original AtlasFish key.
+bool HereSlot()
 {
-  return Secret::Identifier(QStringLiteral("app.atlasfish.atlasfish.here-api-key"), QString(),
-                            SecretManager::DefaultStoragePluginName);
+  return QSettings(TransitSettingsFile(), QSettings::IniFormat).value("hereSlot", false).toBool();
 }
+
+Secret::Identifier HereSecretId(bool slot)
+{
+  return Secret::Identifier(slot ? QStringLiteral("app.atlasfish.atlasfish.here-api-key-next")
+                                 : QStringLiteral("app.atlasfish.atlasfish.here-api-key"),
+                            QString(), SecretManager::DefaultStoragePluginName);
 }
+
+using Completion = std::function<void(bool)>;
+
+void RemoveSlot(QObject * owner, SecretManager * manager, bool slot, bool interactive, Completion done)
+{
+  auto * req = new DeleteSecretRequest(owner);
+  req->setManager(manager);
+  req->setIdentifier(HereSecretId(slot));
+  req->setUserInteractionMode(interactive ? SecretManager::SystemInteraction : SecretManager::PreventInteraction);
+  QObject::connect(req, &Request::statusChanged, owner, [req, done] {
+    if (req->status() != Request::Finished) return;
+    auto const result = req->result();
+    req->deleteLater();
+    done(result.code() == Result::Succeeded || result.errorCode() == Result::InvalidSecretError);
+  });
+  req->startRequest();
+}
+
+void WriteSlot(QObject * owner, SecretManager * manager, bool slot, QString const & key, bool retry, Completion done)
+{
+  auto * req = new StoreSecretRequest(owner);
+  Secret secret{HereSecretId(slot)};
+  secret.setType(Secret::TypeBlob);
+  secret.setData(key.toUtf8());
+  req->setManager(manager);
+  req->setSecretStorageType(StoreSecretRequest::StandaloneDeviceLockSecret);
+  req->setDeviceLockUnlockSemantic(SecretManager::DeviceLockKeepUnlocked);
+  req->setAccessControlMode(SecretManager::OwnerOnlyMode);
+  req->setEncryptionPluginName(SecretManager::DefaultEncryptionPluginName);
+  req->setUserInteractionMode(SecretManager::SystemInteraction);
+  req->setSecret(secret);
+  QObject::connect(req, &Request::statusChanged, owner, [=] {
+    if (req->status() != Request::Finished) return;
+    auto const result = req->result();
+    req->deleteLater();
+    // Interrupted cleanup can leave an inactive record. Never delete on a
+    // permission error, device lock, cancelled prompt or unrelated failure.
+    if (retry && result.errorCode() == Result::SecretAlreadyExistsError && HereSlot() != slot)
+    {
+      RemoveSlot(owner, manager, slot, true, [=](bool removed) {
+        if (removed && HereSlot() != slot)
+          WriteSlot(owner, manager, slot, key, false, done);
+        else
+          done(false);
+      });
+      return;
+    }
+    done(result.code() == Result::Succeeded);
+  });
+  req->startRequest();
+}
+}  // namespace
 
 void TransitPlanner::loadHereKey(bool allowInteraction)
 {
@@ -1346,7 +1407,7 @@ void TransitPlanner::loadHereKey(bool allowInteraction)
   if (!m_secretManager) m_secretManager = new SecretManager(this);
   auto * req = new StoredSecretRequest(this);
   req->setManager(m_secretManager);
-  req->setIdentifier(HereSecretId());
+  req->setIdentifier(HereSecretId(HereSlot()));
   req->setUserInteractionMode(allowInteraction ? SecretManager::SystemInteraction : SecretManager::PreventInteraction);
   m_credentialBusy = true;
   m_credentialMessage = QStringLiteral("Checking secure storage…");
@@ -1373,35 +1434,47 @@ bool TransitPlanner::storeHereKey(QString const & value)
   if (m_credentialBusy || busy()) return false;
   auto const key = value.trimmed();
   if (!QRegularExpression(QStringLiteral("^[A-Za-z0-9_-]{12,256}$")).match(key).hasMatch()) return false;
+  if (key == m_hereKey)
+  {
+    m_credentialMessage = QStringLiteral("This key is already saved.");
+    emit changed();
+    return true;
+  }
   if (!m_secretManager) m_secretManager = new SecretManager(this);
-  auto * req = new StoreSecretRequest(this);
-  Secret secret{HereSecretId()};
-  secret.setType(Secret::TypeBlob);
-  secret.setData(key.toUtf8());
-  req->setManager(m_secretManager);
-  req->setSecretStorageType(StoreSecretRequest::StandaloneDeviceLockSecret);
-  req->setDeviceLockUnlockSemantic(SecretManager::DeviceLockKeepUnlocked);
-  req->setAccessControlMode(SecretManager::OwnerOnlyMode);
-  req->setEncryptionPluginName(SecretManager::DefaultEncryptionPluginName);
-  req->setUserInteractionMode(SecretManager::SystemInteraction);
-  req->setSecret(secret);
   m_credentialBusy = true;
   m_credentialMessage = QStringLiteral("Saving securely…");
   emit changed();
-  connect(req, &Request::statusChanged, this, [this, req, key] {
-    if (req->status() != Request::Finished) return;
-    m_credentialBusy = false;
-    if (req->result().code() == Result::Succeeded)
+  bool const old = HereSlot();
+  WriteSlot(this, m_secretManager, !old, key, true, [this, old, key](bool written) {
+    if (!written)
+      return FinishCredential(QStringLiteral("Could not save the key. Check Sailfish Secrets and try again."));
+
+    QSettings settings(TransitSettingsFile(), QSettings::IniFormat);
+    settings.setValue("hereSlot", !old);
+    settings.sync();
+    if (settings.status() != QSettings::NoError)
     {
-      m_hereKey = key;
-      m_credentialMessage = QStringLiteral("Key saved in secure storage.");
+      settings.setValue("hereSlot", old);
+      return RemoveSlot(this, m_secretManager, !old, false, [this](bool removed) {
+        FinishCredential(removed ? QStringLiteral("Could not switch keys. The previous key is unchanged.")
+                                 : QStringLiteral("Could not switch keys or clean up the new record."));
+      });
     }
-    else m_credentialMessage = QStringLiteral("Secure storage refused the request. The previous key was not replaced.");
-    req->deleteLater();
+    m_hereKey = key;
     emit changed();
+    RemoveSlot(this, m_secretManager, old, false, [this](bool removed) {
+      FinishCredential(removed ? QStringLiteral("Key saved in secure storage.")
+                               : QStringLiteral("Key saved. The inactive key could not be removed."));
+    });
   });
-  req->startRequest();
   return true;
+}
+
+void TransitPlanner::FinishCredential(QString const & message)
+{
+  m_credentialMessage = message;
+  m_credentialBusy = false;
+  emit changed();
 }
 
 void TransitPlanner::forgetHereKey()
@@ -1409,26 +1482,20 @@ void TransitPlanner::forgetHereKey()
   using namespace Sailfish::Secrets;
   if (m_credentialBusy || busy()) return;
   if (!m_secretManager) m_secretManager = new SecretManager(this);
-  auto * req = new DeleteSecretRequest(this);
-  req->setManager(m_secretManager);
-  req->setIdentifier(HereSecretId());
-  req->setUserInteractionMode(SecretManager::SystemInteraction);
   m_credentialBusy = true;
   m_credentialMessage = QStringLiteral("Removing stored key…");
   emit changed();
-  connect(req, &Request::statusChanged, this, [this, req] {
-    if (req->status() != Request::Finished) return;
-    m_credentialBusy = false;
-    if (req->result().code() == Result::Succeeded)
-    {
-      m_hereKey.clear();
-      m_credentialMessage = QStringLiteral("Key removed.");
-    }
-    else m_credentialMessage = QStringLiteral("Could not remove key from secure storage.");
-    req->deleteLater();
+  bool const active = HereSlot();
+  RemoveSlot(this, m_secretManager, active, true, [this, active](bool removed) {
+    if (!removed)
+      return FinishCredential(QStringLiteral("Could not remove the key from secure storage."));
+    m_hereKey.clear();
     emit changed();
+    RemoveSlot(this, m_secretManager, !active, true, [this](bool cleaned) {
+      FinishCredential(cleaned ? QStringLiteral("Key removed.")
+                               : QStringLiteral("Active key removed. Retry to remove the inactive key."));
+    });
   });
-  req->startRequest();
 }
 
 void TransitPlanner::requestHere(QVariantList const & endpoints, int mode, QString const & dateTime,

@@ -23,7 +23,7 @@ Page {
         Column {
             id: content; width: parent.width; spacing: Theme.paddingMedium
             SailNavHeader { title: appInfo.localized("cmf_ui_64") }
-            SailNavSectionHeader { text: appInfo.localized("cmf_ui_61") }
+            SailNavSectionHeader { text: appInfo.localized("cmf_ui_69") }
             SailNavAction {primary:false; width:parent.width-2*Theme.horizontalPageMargin; anchors.horizontalCenter: parent.horizontalCenter; text: appInfo.localized("cmf_ui_71"); enabled: planner.hasSavedJourney; onClicked: page.savedClicked() }
             SailNavAction {primary:false; width:parent.width-2*Theme.horizontalPageMargin; anchors.horizontalCenter: parent.horizontalCenter; text: "Delete saved journey"; enabled: planner.hasSavedJourney; onClicked: { page.message = planner.deleteJourney() ? "Saved journey deleted." : "Could not delete journey." } }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: !!page.message; text: page.message; color: Style.accent(Theme.colorScheme===Theme.LightOnDark); wrapMode: Text.Wrap }
@@ -40,7 +40,7 @@ Page {
             SailNavAction {primary:false; width:parent.width-2*Theme.horizontalPageMargin; anchors.horizontalCenter: parent.horizontalCenter; text: appInfo.localized("cmf_ui_73"); onClicked: pageStack.push(Qt.resolvedUrl("SailNavAccountSetupPage.qml")) }
             SailNavAction {primary:false; width:parent.width-2*Theme.horizontalPageMargin; anchors.horizontalCenter: parent.horizontalCenter; text: appInfo.localized("placepage_add_place_button"); onClicked: page.addPlaceClicked() }
             SailNavSectionHeader { text: appInfo.localized("cmf_ui_74") }
-            SailNavAction {primary:false; width:parent.width-2*Theme.horizontalPageMargin; anchors.horizontalCenter: parent.horizontalCenter; text: appInfo.localized("cmf_ui_74"); onClicked: pageStack.push(Qt.resolvedUrl("SailNavAboutPage.qml")) }
+            SailNavAction {primary:false; width:parent.width-2*Theme.horizontalPageMargin; anchors.horizontalCenter: parent.horizontalCenter; text: appInfo.localized("cmf_ui_74"); onClicked: pageStack.push(Qt.resolvedUrl("SailNavAboutPage.qml"), { mapItem: page.mapPage.mapItem }) }
             Item { width: 1; height: Theme.paddingLarge }
         }
         VerticalScrollDecorator {}

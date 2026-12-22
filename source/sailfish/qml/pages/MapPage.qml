@@ -339,7 +339,6 @@ Page {
         return ""
     }
     function shareSelectedPoint() { sharePoint(map.transitBoardPoint()) }
-    function openOfflinePacks() { pageStack.push(Qt.resolvedUrl("OfflinePacksPage.qml"),{planner:onlinePlanner,stop:map.transitBoardPoint()}) }
     function shareCurrentPosition() {
         if (map.transitPosition.simulated) return
         if (!Progress.freshFix(map.transitPosition,Date.now(),100)) { map.requestSailNavLocation(); Toast.showLong(appInfo.localized("cmf_ui_83")); return }

@@ -4,10 +4,117 @@
 
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QFile>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QUrlQuery>
+#include <cstring>
 #include <cassert>
 #include <cmath>
 
 using namespace sailfish;
+
+namespace sailfish
+{
+class FakeReply final : public QNetworkReply
+{
+public:
+  FakeReply(QNetworkRequest const & req, QObject * parent) : QNetworkReply(parent)
+  {
+    setRequest(req);
+    setUrl(req.url());
+    open(QIODevice::ReadOnly);
+  }
+  void finish(int code, QByteArray body)
+  {
+    m_body = body;
+    setAttribute(QNetworkRequest::HttpStatusCodeAttribute, code);
+    setFinished(true);
+    emit finished();
+  }
+  void abort() override { finish(0, {}); }
+  qint64 bytesAvailable() const override { return m_body.size() + QNetworkReply::bytesAvailable(); }
+
+private:
+  qint64 readData(char * out, qint64 max) override
+  {
+    if (m_body.isEmpty()) return -1;
+    int const n = int(std::min<qint64>(m_body.size(), max));
+    std::memcpy(out, m_body.constData(), n);
+    m_body.remove(0, n);
+    return n;
+  }
+  QByteArray m_body;
+};
+
+class FakeHttp final : public QNetworkAccessManager
+{
+public:
+  QList<FakeReply *> sent;
+  QNetworkReply * createRequest(Operation op, QNetworkRequest const & req, QIODevice * body) override
+  {
+    assert(op == PostOperation && req.url().scheme() == "https");
+    bool const here = req.url().host() == "positioning.hereapi.com";
+    assert(here || req.url().host() == "api.beacondb.net");
+    assert(QUrlQuery(req.url()).hasQueryItem("apiKey") == here);
+    assert(body && !body->readAll().contains("fixture_key_"));
+    sent.append(new FakeReply(req, this));
+    return sent.last();
+  }
+};
+
+struct IndoorFixture
+{
+  static void check(QStringList const & aps)
+  {
+    FakeHttp http;
+    IndoorPositioning service;
+    service.m_http = &http;
+    QStringList sources;
+    QObject::connect(&service, &IndoorPositioning::positionUpdated,
+                     [&](location::GpsInfo const &, QString const & source) { sources.append(source); });
+    auto scan = [&] {
+      service.m_timer.stop();
+      service.m_stamp = QDateTime::currentMSecsSinceEpoch();
+      service.m_cycle.start();
+      service.m_macs = aps;
+      service.m_wifiDone = service.m_cellDone = true;
+      service.Submit();
+    };
+    service.Configure(true, "fixture_key_one");
+    service.SetActive(true);
+    scan();
+    assert(http.sent.size() == 2);
+    http.sent[1]->finish(200, R"({"location":{"lat":50,"lng":1,"accuracy":24}})");
+    assert(sources == QStringList{"HERE API"});
+    http.sent[0]->finish(200, R"({"location":{"lat":50,"lng":1},"accuracy":130})");
+    assert(sources.size() == 2 && sources.last() == "beaconDB");
+    assert(service.m_timer.isActive());
+    service.m_beacon.due = service.m_here.due = 0;
+    scan();
+    http.sent[2]->finish(429, {});
+    http.sent[3]->finish(200, R"({"location":{"lat":50,"lng":1,"accuracy":25}})");
+    assert(sources.size() == 3 && service.m_beacon.due > service.m_here.due);
+    service.m_here.due = 0;
+    scan();
+    assert(http.sent.size() == 5 && http.sent.last()->url().host() == "positioning.hereapi.com");
+    service.Configure(true, {});
+    assert(http.sent.last()->isFinished() && sources.size() == 3);
+    service.m_beacon.due = 0;
+    scan();
+    assert(http.sent.size() == 6 && http.sent.last()->url().host() == "api.beacondb.net");
+    QFile policy("location.conf");
+    assert(policy.open(QIODevice::WriteOnly));
+    policy.write("[location]\nenabled=false\n");
+    policy.close();
+    http.sent.last()->finish(200, R"({"location":{"lat":50,"lng":1},"accuracy":25})");
+    assert(sources.size() == 3);
+    service.Configure(false, {});
+    assert(!service.m_timer.isActive());
+    service.SetActive(false);
+  }
+};
+}  // namespace sailfish
 
 int main(int argc, char ** argv)
 {
@@ -57,18 +164,7 @@ int main(int argc, char ** argv)
                    R"({"location":{"lat":50,"lng":1},"accuracy":5,"fallback":"ipf"})",
                    R"({"location":{"lat":50,"lng":1},"accuracy":"5"})"})
     assert(!radio::Result::Parse(radio::Beacon, bad).radius);
-  IndoorPositioning service;
-  assert(service.Provider() == 0);
-  service.Configure(1, {});
-  service.SetActive(true);
-  service.SetActive(false); // queued radio lookup must not survive stop
-  app.processEvents();
-  assert(service.Status().value("requests").toInt() == 0);
-  service.Configure(2, {});
-  service.SetActive(true);
-  app.processEvents();
-  assert(service.Status().value("requests").toInt() == 0);
-  service.SetActive(false);
+  IndoorFixture::check(aps);
 
   MotionWindow motion;
   for (int t = 0; t <= 3000; t += 200)

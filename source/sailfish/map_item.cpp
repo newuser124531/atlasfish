@@ -430,23 +430,29 @@ void MapItem::attachPositioning(QObject * object)
   if (!planner)
     return;
   auto const apply = [this, planner] {
-    int selected = 0;
-    settings::TryGet("AtlasFishRadioLookup", selected);
-    m_indoor->Configure(selected, planner->positioningKey());
+    m_indoor->Configure(onlinePositioning(), planner->positioningKey());
   };
   connect(planner, &TransitPlanner::changed, this, apply);
-  connect(this, &MapItem::positioningProviderChanged, planner, apply);
-  connect(planner, &QObject::destroyed, this, [this] { m_indoor->Configure(0, {}); });
+  connect(this, &MapItem::onlinePositioningChanged, planner, apply);
+  connect(planner, &QObject::destroyed, this, [this] { m_indoor->Configure(false, {}); });
   apply();
 }
 
-void MapItem::setPositioningProvider(int provider)
+bool MapItem::onlinePositioning() const
 {
-  if (provider >= 0 && provider <= 2)
-  {
-    settings::Set("AtlasFishRadioLookup", provider);
-    emit positioningProviderChanged();
-  }
+  // Preserve a deliberate Sailfish-only selection from earlier versions.
+  // Both previous online choices now use automatic provider selection.
+  int selected = 1;
+  settings::TryGet("AtlasFishRadioLookup", selected);
+  return selected != 0;
+}
+
+void MapItem::setOnlinePositioning(bool enabled)
+{
+  if (enabled == onlinePositioning())
+    return;
+  settings::Set("AtlasFishRadioLookup", enabled ? 1 : 0);
+  emit onlinePositioningChanged();
 }
 
 bool MapItem::comparePositions(bool enabled)

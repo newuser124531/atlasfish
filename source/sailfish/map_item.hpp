@@ -45,6 +45,7 @@ class MapItem
 {
   Q_OBJECT
   Q_PROPERTY(int myPositionMode READ myPositionMode NOTIFY myPositionModeChanged)
+  Q_PROPERTY(bool onlinePositioning READ onlinePositioning WRITE setOnlinePositioning NOTIFY onlinePositioningChanged)
   // A MapMode value.
   Q_PROPERTY(int mapMode READ mapMode WRITE setMapMode NOTIFY layersChanged)
   // Bit mask of Layer values.
@@ -150,7 +151,8 @@ public:
   Q_INVOKABLE QVariantMap routePlanningPosition() const;
   Q_INVOKABLE QVariantMap receiverStatus() const;
   Q_INVOKABLE void attachPositioning(QObject * planner);
-  Q_INVOKABLE void setPositioningProvider(int provider);
+  bool onlinePositioning() const;
+  void setOnlinePositioning(bool enabled);
   Q_INVOKABLE bool comparePositions(bool enabled);
 
   Q_INVOKABLE void setLayerEnabled(int layer, bool enabled);
@@ -216,7 +218,7 @@ signals:
   void trackRecordingChanged();
   void recordingStatsChanged();
   void positionInfoChanged();
-  void positioningProviderChanged();
+  void onlinePositioningChanged();
   void locationLostChanged();
   void locationUnavailableChanged();
   void transitGuidingChanged();

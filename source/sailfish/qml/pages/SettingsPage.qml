@@ -10,11 +10,8 @@ Page {
 
     // MapItem.routing.
     property QtObject routing
-    // The log grows without a change signal, so it's read when the page shows.
-    property real logSize
-
+    property QtObject mapItem
     allowedOrientations: Orientation.All
-    onStatusChanged: if (status === PageStatus.Activating) logSize = appSettings.logSize()
 
     SilicaFlickable {
         anchors.fill: parent
@@ -28,7 +25,7 @@ Page {
                 title: appInfo.localized("cmf_ui_67")
             }
             ValueButton {
-                label: appInfo.localized("profile")
+                label: qsTr("OpenStreetMap profile")
                 value: osmAccount.loggedIn ? osmAccount.userName : appInfo.localized("not_signed_in")
                 onClicked: pageStack.push(Qt.resolvedUrl("OsmAccountPage.qml"))
             }
@@ -102,18 +99,6 @@ Page {
                 value: bookmarksIO.backupPeriod === 0 ? appInfo.localized("off")
                      : appInfo.localized(bookmarksIO.backupPeriod === 1 ? "daily" : "backup_weekly")
                 onClicked: pageStack.push(Qt.resolvedUrl("BackupPage.qml"))
-            }
-            TextSwitch {
-                text: appInfo.localized("enable_logging")
-                description: appInfo.localized("enable_logging_warning_message")
-                             + (checked ? "\n" + appInfo.localized("log_file_size", [appInfo.formatSize(page.logSize)])
-                                        : "")
-                automaticCheck: false
-                checked: appSettings.logging
-                onClicked: {
-                    appSettings.logging = !checked
-                    page.logSize = appSettings.logSize()
-                }
             }
             ComboBox {
                 label: appInfo.localized("mobile_data")
@@ -218,6 +203,15 @@ Page {
             }
 
             TextSwitch {
+                visible: !!page.mapItem
+                text: qsTr("Online positioning")
+                description: qsTr("Share nearby Wi-Fi and cell IDs with beaconDB and, when enabled, HERE.")
+                automaticCheck: false
+                checked: !!page.mapItem && page.mapItem.onlinePositioning
+                onClicked: page.mapItem.onlinePositioning = !checked
+            }
+
+            TextSwitch {
                 text: qsTr("Online postcode lookup")
                 description: qsTr("Send complete UK postcodes to Postcodes.io when offline search finds no exact result.")
                 automaticCheck: false
@@ -230,7 +224,7 @@ Page {
             }
             TextRow {
                 text: appInfo.localized("help")
-                onClicked: pageStack.push(Qt.resolvedUrl("HelpPage.qml"))
+                onClicked: pageStack.push(Qt.resolvedUrl("HelpPage.qml"), { mapItem: page.mapItem })
             }
         }
 

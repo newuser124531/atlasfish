@@ -167,7 +167,7 @@ def phone():
     if os.getuid() == 0:
         sys.exit('Run as your regular Sailfish account.')
     os.umask(0o077)
-    print('Keep HERE guiding. In AtlasFish tap My position, then Settings → Positioning → Start comparison.', flush=True)
+    print('Keep HERE guiding. In AtlasFish tap My position, then Settings → About AtlasFish → Diagnostics → Start comparison.', flush=True)
     with connect() as client:
         print('Connected. Enter the developer password for read-only Android location snapshots.', flush=True)
         path = Path.home()/'Downloads'/time.strftime('atlasfish-compare-%Y%m%d-%H%M%S.txt')

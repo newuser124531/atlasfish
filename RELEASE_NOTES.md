@@ -1,22 +1,23 @@
-# AtlasFish 0.5.4-29
+# AtlasFish 0.5.4-30
 
-This test build requests network positions independently while satellite
-positioning starts. Live route matching still requires a reading less than
-20 seconds old with reported horizontal uncertainty of 100 m or better.
+Open **Settings → About AtlasFish → Diagnostics** for logging, GPS receiver
+status, location quality and the two-minute local comparison.
 
-Open **Settings → Positioning** to see how quickly AtlasFish received a
-qualifying fix and how long it has gone between updates. The first-fix timer
-starts with the location session. Try **beaconDB** for a key-free lookup or
-**HERE** with your own compatible Network Positioning API key. Both options
-are off by default. Enabling one sends nearby Wi-Fi access point addresses
-and available serving LTE cell identifiers to the selected service during
-location use. Data and service charges may apply.
+**Online positioning is automatic by default.** When Sailfish permits online
+location and a precise satellite fix is unavailable, AtlasFish sends nearby
+Wi-Fi access point addresses and available LTE cell identifiers to beaconDB.
+With an enabled, unlocked key it also queries HERE Network Positioning.
+Both services can infer your position. Mobile data and HERE charges may apply.
+An explicit Sailfish-only setting is preserved. Switch off **Online positioning**
+in **Map and display** to use Sailfish alone.
 
-Coverage varies. An Android navigation app and its vendor’s public API can
-give different results. This prerelease needs testing on Sailfish hardware.
+Replace or unlock a HERE key under **Transport services → HERE credentials**.
+A transport plan may lack access to Network Positioning. The two providers
+retry independently. Live guidance still requires a reading under 20 seconds
+old with reported uncertainty of 100 m or less.
 
-This build also includes the journey start, spoken preview and turn review
-changes from 0.5.4-27 and 0.5.4-28.
+**Offline maps** remains the map manager. Timetables and offline departures
+are unchanged. **Map and display** now identifies the OpenStreetMap profile.
 
 Speech runtime source and notices are available in the
 [0.5.4 speech source archive](https://github.com/newuser124531/atlasfish/releases/download/v0.5.4/atlasfish-0.5.4-speech-sources.zip).

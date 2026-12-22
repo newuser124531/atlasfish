@@ -127,6 +127,7 @@ signals:
   void packTablesReady(QString generation, QVariantMap tables, QVariantMap meta);
 
 private:
+  void FinishCredential(QString const & message);
   void Fail(QString const & message);
   void BeginNetworkFallback();
   void Fetch(QUrl const & url, int mode, bool refreshing, bool here = false, bool board = false);

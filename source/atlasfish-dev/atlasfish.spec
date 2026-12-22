@@ -1,6 +1,6 @@
 Name: atlasfish
 Version: 0.5.4
-Release: 29
+Release: 30
 Summary: AtlasFish - independent native Sailfish navigation
 License: Apache-2.0 AND CC-BY-3.0
 Vendor: AtlasFish

@@ -76,7 +76,7 @@ Page {
             MenuRow {
                 icon: "image://theme/icon-m-setting"
                 text: appInfo.localized("settings")
-                onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"), { routing: map.routing })
+                onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"), { routing: map.routing, mapItem: page.map })
             }
             MenuRow {
                 icon: map.trackRecording ? "../../icons/menu/ic_track_recording_on.svg"
@@ -98,7 +98,7 @@ Page {
                 icon: "../../icons/branding/atlasfish.png"
                 monochrome: false
                 text: appInfo.localized("help")
-                onClicked: pageStack.push(Qt.resolvedUrl("HelpPage.qml"))
+                onClicked: pageStack.push(Qt.resolvedUrl("HelpPage.qml"), { mapItem: page.map })
             }
 
         }

@@ -58,7 +58,7 @@ cmake -S source -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PRE
 if command -v qmllint >/dev/null 2>&1; then
   echo 'Checking QML with SDK qmllint (syntax and import diagnostics):'
   qmllint "$WORK/source/sailfish/qml/comaps.qml"
-  for qml in DrivingOverviewPage.qml InterfaceLanguagePage.qml MapButton.qml MapPage.qml MapSearchResults.qml MapsPage.qml NavigationBottomPanel.qml NavigationTopPanel.qml NavigationVoiceButton.qml OfflineBoardsPage.qml OnlineTransitPanel.qml PersonalPlacesPage.qml RoutePanel.qml SailNavAboutPage.qml SailNavChoiceRow.qml SailNavSettingsPage.qml SailNavVoicePage.qml SearchPage.qml SettingsPage.qml StoragePage.qml; do
+  for qml in DiagnosticsPage.qml ExploreToolsPage.qml MenuPage.qml ProviderSettingsPage.qml DrivingOverviewPage.qml InterfaceLanguagePage.qml MapButton.qml MapPage.qml MapSearchResults.qml MapsPage.qml NavigationBottomPanel.qml NavigationTopPanel.qml NavigationVoiceButton.qml OfflineBoardsPage.qml OnlineTransitPanel.qml PersonalPlacesPage.qml RoutePanel.qml SailNavAboutPage.qml SailNavChoiceRow.qml SailNavSettingsPage.qml SailNavVoicePage.qml SearchPage.qml SettingsPage.qml StoragePage.qml; do
     qmllint "$WORK/source/sailfish/qml/pages/$qml"
   done
 fi
@@ -86,7 +86,10 @@ if [ -n "$(find stage/usr/share/atlasfish/voice/model -name '*.onnx' -print -qui
   printf '%s\n' 'Downloadable voice models must stay outside the application RPM.' >&2
   exit 1
 fi
-for n in SheetHandle.qml RouteChoiceCard.qml InterfaceLanguagePage.qml Reoptimisation.js; do test -s "stage/usr/share/atlasfish/qml/pages/$n"; done
+for removed in OfflinePacksPage.qml PositioningPage.qml; do
+  test ! -e "stage/usr/share/atlasfish/qml/pages/$removed"
+done
+for n in DiagnosticsPage.qml OfflineBoardsPage.qml SheetHandle.qml RouteChoiceCard.qml InterfaceLanguagePage.qml Reoptimisation.js; do test -s "stage/usr/share/atlasfish/qml/pages/$n"; done
 cmp "$WORK/source/sailfish/data/atlasfish_strings.txt" stage/usr/share/atlasfish/data/strings/atlasfish_strings.txt
 cmp "$WORK/source/sailfish/data/voice_only_strings.txt" stage/usr/share/atlasfish/data/strings/voice_only_strings.txt
 python3 "$KIT/verify_locales.py" "$KIT/locale-list.json" "$PWD/stage/usr/share/atlasfish/data/strings/atlasfish_strings.txt" "$PWD/stage/usr/share/atlasfish/qml/pages/InterfaceLanguagePage.qml" "$KIT/voice-catalogue.json" | tee locale-report.txt

@@ -6,10 +6,20 @@ Page {
     id: page
     allowedOrientations: Orientation.All
     property QtObject mapItem
-    property QtObject planner
+    property real logSize: 0
+    onStatusChanged: if (status === PageStatus.Activating) logSize = appSettings.logSize()
     property var stats: ({})
     property string issue: ""
-    readonly property var services: [qsTr("Sailfish only"), "beaconDB", "HERE"]
+    function receiverLabel(state) {
+        switch (state) {
+        case -2: return qsTr("No connection")
+        case 0: return qsTr("Receiver error")
+        case 1: return qsTr("Unavailable")
+        case 2: return qsTr("Acquiring")
+        case 3: return qsTr("Available")
+        default: return qsTr("Connecting")
+        }
+    }
     function update() {
         stats = mapItem ? mapItem.receiverStatus() : {}
     }
@@ -18,7 +28,7 @@ Page {
         repeat: true
         interval: 1000
         triggeredOnStart: true
-        running: page.status === PageStatus.Active && Qt.application.state === Qt.ApplicationActive
+        running: !!page.mapItem && page.status === PageStatus.Active && Qt.application.state === Qt.ApplicationActive
         onTriggered: page.update()
     }
     SilicaFlickable {
@@ -27,52 +37,38 @@ Page {
         Column {
             id: content
             width: parent.width
-            PageHeader { title: qsTr("Positioning") }
-            PageLabel {
-                text: qsTr("Sailfish satellite and network positioning stay active while AtlasFish needs your location.")
-                wrapMode: Text.Wrap
-                font.pixelSize: Style.detailSize()
-            }
-            SectionHeader { text: qsTr("Extra indoor positioning") }
-            PageLabel {
-                text: qsTr("Choosing a service sends nearby Wi-Fi access point addresses and the serving LTE cell ID to that service. It can infer your position. Lookups can run five times a minute, including during background guidance, and use mobile data when needed. HERE requires a compatible API key and may charge per request.")
-                wrapMode: Text.Wrap
-                font.pixelSize: Style.detailSize()
-                color: Theme.secondaryColor
-            }
-            ComboBox {
-                width: parent.width
-                label: qsTr("Service")
-                currentIndex: page.stats.provider || 0
-                menu: ContextMenu {
-                    onActivated: {
-                        page.mapItem.setPositioningProvider(index)
-                        page.update()
-                    }
-                    MenuItem { text: page.services[0] }
-                    MenuItem { text: page.services[1] }
-                    MenuItem { text: page.services[2] }
+            PageHeader { title: qsTr("Diagnostics") }
+            TextSwitch {
+                text: appInfo.localized("enable_logging")
+                description: appInfo.localized("enable_logging_warning_message")
+                             + (checked ? "\n" + appInfo.localized("log_file_size", [appInfo.formatSize(page.logSize)])
+                                        : "")
+                automaticCheck: false
+                checked: appSettings.logging
+                onClicked: {
+                    appSettings.logging = !checked
+                    page.logSize = appSettings.logSize()
                 }
             }
-            ValueButton {
-                visible: page.stats.provider === 2
-                label: qsTr("HERE credentials")
-                value: page.planner && page.planner.hasHereKey && page.planner.hereAllowed ? qsTr("Enabled") : qsTr("Configure")
-                onClicked: pageStack.push(Qt.resolvedUrl("ProviderSettingsPage.qml"), {planner: page.planner, advanced: true})
-            }
-            SailNavAction {
-                visible: page.stats.provider === 2 && !!page.planner && !page.planner.hasHereKey
-                enabled: !!page.planner && !page.planner.credentialBusy
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Unlock saved key")
-                onClicked: page.planner.loadHereKey(true)
-            }
-            PageLabel {
-                visible: page.stats.provider > 0
-                text: (page.stats.lookup || qsTr("Idle")) + "  ·  " + (page.stats.requests || 0) + " " + qsTr("requests")
-                wrapMode: Text.Wrap
-                font.pixelSize: Style.detailSize()
-                color: Theme.highlightColor
+            Column {
+                width: parent.width
+                visible: !!page.mapItem
+                SectionHeader { text: qsTr("GPS receiver") }
+                DetailItem {
+                    label: qsTr("Status")
+                    value: page.stats.state === undefined ? qsTr("Idle") : page.receiverLabel(page.stats.state)
+                }
+                DetailItem {
+                    visible: page.stats.visible >= 0
+                    label: qsTr("Satellites used / visible")
+                    value: page.stats.used + " / " + page.stats.visible
+                }
+                DetailItem {
+                    label: qsTr("First fresh fix ≤ 100 m")
+                    value: page.stats.firstMs >= 0
+                           ? (page.stats.firstMs / 1000).toFixed(1) + " s  ·  " + Math.ceil(page.stats.accuracy) + " m"
+                           : "—"
+                }
             }
             SectionHeader { text: qsTr("Location quality") }
             DetailItem {
@@ -101,9 +97,22 @@ Page {
                 color: Theme.secondaryColor
                 font.pixelSize: Style.detailSize()
             }
+            SectionHeader { text: qsTr("Online positioning") }
+            DetailItem {
+                label: "beaconDB"
+                value: page.stats.beacon || qsTr("Idle")
+            }
+            DetailItem {
+                label: "HERE"
+                value: page.stats.here || qsTr("Idle")
+            }
+            DetailItem {
+                label: qsTr("Requests")
+                value: String(page.stats.requests || 0)
+            }
             SectionHeader { text: qsTr("Local comparison") }
             PageLabel {
-                text: qsTr("For two minutes, allow a local diagnostic running as your phone user to read new AtlasFish coordinates. This is optional. No history is shared.")
+                text: qsTr("Share new coordinates with the local diagnostic for two minutes.")
                 wrapMode: Text.Wrap
                 font.pixelSize: Style.detailSize()
                 color: Theme.secondaryColor

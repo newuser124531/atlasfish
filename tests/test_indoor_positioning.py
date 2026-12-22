@@ -22,13 +22,23 @@ struct GpsInfo {
 };
 }
 ''')
+    # Give the fixture access to feed a completed scan and intercept HTTP.
+    # Only the policy file path changes in the compiled implementation.
+    (work / 'sailfish').mkdir()
+    header = work / 'sailfish/indoor_positioning.hpp'
+    header.write_text((src / 'sailfish/indoor_positioning.hpp').read_text().replace(
+        'private:', 'private: friend struct IndoorFixture;'))
+    cpp = work / 'indoor.cpp'
+    cpp.write_text((src / 'sailfish/indoor_positioning.cpp').read_text().replace(
+        '/var/lib/location/location.conf', 'location.conf'))
+    (work / 'location.conf').write_text('[location]\nenabled=true\n')
     output = work / 'moc_indoor.cpp'
-    subprocess.run([moc, str(src / 'sailfish/indoor_positioning.hpp'), '-o', str(output)], check=True)
+    subprocess.run([moc, str(header), '-o', str(output)], check=True)
     flags = qt_flags('Qt5Network', 'Qt5DBus')
     binary = work / 'indoor'
     subprocess.run(['c++', '-std=c++17', '-fPIC', '-Wall', '-Wextra',
-                    '-I'+name, '-I'+str(src), str(src / 'sailfish/indoor_positioning.cpp'),
+                    '-I'+name, '-I'+str(src), str(cpp),
                     str(src / 'sailfish/position_monitor.cpp'), str(output),
                     str(root / 'tests/indoor_positioning_fixture.cpp'), *flags, '-o', str(binary)], check=True)
-    subprocess.run([str(binary)], check=True, timeout=10)
-print('Indoor request filters, response formats, delayed precise fixes, repeat rejection and metrics passed.')
+    subprocess.run([str(binary)], check=True, timeout=10, cwd=work)
+print('Concurrent provider requests, cooldowns, cancellation, radio filters, response formats, delayed precise fixes, repeat rejection and metrics passed.')

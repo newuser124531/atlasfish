@@ -56,6 +56,7 @@ radio::Policy IndoorPositioning::Policy()
 
 IndoorPositioning::IndoorPositioning()
 {
+  m_clock.start();
   m_timer.setSingleShot(true);
   m_timer.setTimerType(Qt::PreciseTimer);
   connect(&m_timer, &QTimer::timeout, this, &IndoorPositioning::Begin);
@@ -67,11 +68,13 @@ void IndoorPositioning::Cancel()
 {
   ++m_generation;
   m_timer.stop();
-  if (m_reply)
+  for (auto * lookup : {&m_beacon, &m_here})
   {
-    auto * pending = m_reply.data();
-    m_reply.clear();
-    pending->abort();
+    if (auto * pending = lookup->reply.data())
+    {
+      lookup->reply.clear();
+      pending->abort();
+    }
   }
   m_cell = {};
   m_macs.clear();
@@ -83,36 +86,50 @@ void IndoorPositioning::SetActive(bool active)
     return;
   Cancel();
   m_active = active;
+  m_status.clear();
   if (active)
   {
     m_posts = 0;
-    m_timer.start(0);
+    Schedule();
   }
   else
-  {
     m_satellite.invalidate();
-    m_status = tr("Idle");
-  }
 }
 
-void IndoorPositioning::Configure(int provider, QString const & key)
+void IndoorPositioning::Configure(bool enabled, QString const & key)
 {
-  if (provider < radio::System || provider > radio::Here)
-    return;
-  QString const credential = provider == radio::Here ? key : QString();
-  if (provider == m_provider && credential == m_key)
+  QString const credential = enabled && QRegularExpression("^[A-Za-z0-9_-]{12,256}$").match(key).hasMatch()
+                             ? key : QString();
+  if (enabled == m_enabled && credential == m_key)
     return;
   Cancel();
-  m_provider = static_cast<radio::Provider>(provider);
+  m_enabled = enabled;
   m_key = credential;
+  m_here = {};
   m_status.clear();
-  if (m_active)
-    m_timer.start(0);
+  Schedule();
 }
 
 QVariantMap IndoorPositioning::Status() const
 {
-  return {{"lookup", m_status}, {"requests", m_posts}, {"provider", int(m_provider)}};
+  auto const describe = [this](Lookup const & lookup) {
+    if (!m_enabled) return tr("Off");
+    if (!m_active) return tr("Idle");
+    if (!m_status.isEmpty()) return m_status;
+    return lookup.status.isEmpty() ? tr("Waiting") : lookup.status;
+  };
+  return {{"beacon", describe(m_beacon)}, {"requests", m_posts},
+          {"here", m_key.isEmpty() ? tr("Off") : describe(m_here)}};
+}
+
+// Share one scan between the online services. Each has its own cooldown so
+// a rejected key, a rate limit or a coverage gap never blocks the other.
+void IndoorPositioning::Schedule()
+{
+  if (!m_active || !m_enabled || m_beacon.reply || m_here.reply)
+    return;
+  auto const next = m_key.isEmpty() ? m_beacon.due : std::min(m_beacon.due, m_here.due);
+  m_timer.start(int(std::max<qint64>(0, next - m_clock.elapsed())));
 }
 
 void IndoorPositioning::Call(QString const & service, QString const & path, QString const & iface,
@@ -130,14 +147,10 @@ void IndoorPositioning::Call(QString const & service, QString const & path, QStr
 
 void IndoorPositioning::Begin()
 {
-  if (!m_active || m_provider == radio::System)
+  if (!m_active || !m_enabled)
     return;
-  if (m_provider == radio::Here && !QRegularExpression("^[A-Za-z0-9_-]{12,256}$").match(m_key).hasMatch())
-    return Finish(tr("Enable HERE and unlock a compatible key"), 0);
   if (m_satellite.isValid() && m_satellite.elapsed() < 8000)
     return Finish(tr("Using satellite fixes"), 5000);
-  if (m_lastPost.isValid() && m_lastPost.elapsed() < kInterval)
-    return Finish(tr("Waiting for next scan"), std::max(5, int(kInterval - m_lastPost.elapsed()) + 5));
   auto const policy = Policy();
   if (!policy.wifi && !policy.cell)
     return Finish(tr("Check Sailfish location and online permissions"), kRetry);
@@ -205,13 +218,27 @@ void IndoorPositioning::Submit()
   auto const policy = Policy();
   if (!policy.cell) m_cell = {};
   if (!policy.wifi) m_macs.clear();
-  auto const payload = radio::Request(m_provider, m_macs, m_cell);
-  if (payload.isEmpty())
-    return Finish(tr("No usable Wi-Fi scan or LTE cell"), kRetry);
   if (m_cycle.elapsed() >= 12000 || (m_satellite.isValid() && m_satellite.elapsed() < 8000))
     return Finish(tr("Waiting for next scan"), 5000);
 
-  bool const here = m_provider == radio::Here;
+  auto const now = m_clock.elapsed();
+  m_status.clear();
+  if (now >= m_beacon.due)
+    Post(radio::Beacon, m_beacon, radio::Request(radio::Beacon, m_macs, m_cell));
+  if (!m_key.isEmpty() && now >= m_here.due)
+    Post(radio::Here, m_here, radio::Request(radio::Here, m_macs, m_cell));
+  Schedule();
+}
+
+void IndoorPositioning::Post(radio::Provider provider, Lookup & lookup, QByteArray const & payload)
+{
+  if (payload.isEmpty())
+  {
+    lookup.status = tr("No usable Wi-Fi or LTE data");
+    lookup.due = m_clock.elapsed() + kRetry;
+    return;
+  }
+  bool const here = provider == radio::Here;
   QUrl url(here ? QStringLiteral("https://positioning.hereapi.com/v2/locate")
                 : QStringLiteral("https://api.beacondb.net/v1/geolocate"));
   if (here)
@@ -235,11 +262,11 @@ void IndoorPositioning::Submit()
 #endif
   if (!m_http)
     m_http = new QNetworkAccessManager(this);
-  m_status = m_macs.size() >= 2 ? tr("Looking up Wi-Fi") : tr("Looking up LTE");
-  m_lastPost.start();
+  lookup.status = m_macs.size() >= 2 ? tr("Looking up Wi-Fi") : tr("Looking up LTE");
+  lookup.due = m_clock.elapsed() + kInterval;
   ++m_posts;
   auto * reply = m_http->post(req, payload);
-  m_reply = reply;
+  lookup.reply = reply;
   auto const generation = m_generation;
   reply->setReadBufferSize(kLimit + 1);
   connect(reply, &QNetworkReply::readyRead, reply, [reply] {
@@ -247,28 +274,28 @@ void IndoorPositioning::Submit()
       reply->abort();
   });
   QTimer::singleShot(6000, reply, [reply] { if (reply->isRunning()) reply->abort(); });
-  connect(reply, &QNetworkReply::finished, this, [this, reply, generation, here] {
+  connect(reply, &QNetworkReply::finished, this, [this, reply, generation, provider, &lookup] {
     reply->deleteLater();
     if (generation != m_generation || !m_active)
       return;
-    m_reply.clear();
+    lookup.reply.clear();
     int const code = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     if (code == 401 || code == 403)
-      return Finish(tr("Service denied access"), 0);
+      return Complete(lookup, tr("Access denied"), 300000);
     if (code == 429)
-      return Finish(tr("Service rate limit"), 300000);
+      return Complete(lookup, tr("Service rate limit"), 300000);
     if (code == 404)
-      return Finish(tr("No coverage for this scan"), 60000);
+      return Complete(lookup, tr("No coverage for this scan"), 60000);
     if (reply->error() != QNetworkReply::NoError || code != 200 || reply->bytesAvailable() > kLimit ||
         reply->attribute(QNetworkRequest::RedirectionTargetAttribute).isValid())
-      return Finish(tr("Lookup failed"), kRetry);
+      return Complete(lookup, tr("Lookup failed"), kRetry);
     auto const current = Policy();
-    auto const point = radio::Result::Parse(m_provider, reply->readAll());
+    auto const point = radio::Result::Parse(provider, reply->readAll());
     auto const now = QDateTime::currentMSecsSinceEpoch();
     if ((!current.wifi && m_macs.size() >= 2) || (!current.cell && m_cell.cid) ||
         !point.radius || now < m_stamp || now - m_stamp >= positioning::kGuidanceAgeMs ||
         m_cycle.elapsed() >= positioning::kGuidanceAgeMs)
-      return Finish(tr("Location unavailable or expired"), kRetry);
+      return Complete(lookup, tr("Location unavailable or expired"), kRetry);
 
     location::GpsInfo info;
     info.m_source = location::EGeoClue2;
@@ -276,17 +303,28 @@ void IndoorPositioning::Submit()
     info.m_latitude = point.latitude;
     info.m_longitude = point.longitude;
     info.m_horizontalAccuracy = point.radius;
-    Finish(tr("Reported uncertainty %1 m").arg(std::ceil(point.radius)),
-           std::max(1000, kInterval - int(m_cycle.elapsed())));
-    emit positionUpdated(info, here ? QStringLiteral("HERE API") : QStringLiteral("beaconDB"));
+    Complete(lookup, tr("%1 m").arg(std::ceil(point.radius)), 0);
+    emit positionUpdated(info, provider == radio::Here ? QStringLiteral("HERE API") : QStringLiteral("beaconDB"));
   });
+}
+
+void IndoorPositioning::Complete(Lookup & lookup, QString const & status, int retryMs)
+{
+  lookup.status = status;
+  lookup.due = std::max(lookup.due, m_clock.elapsed() + retryMs);
+  if (!m_beacon.reply && !m_here.reply)
+  {
+    m_macs.clear();
+    m_cell = {};
+    Schedule();
+  }
 }
 
 void IndoorPositioning::Finish(QString const & status, int retryMs)
 {
   Cancel();
   m_status = status;
-  if (retryMs > 0 && m_active)
+  if (retryMs > 0 && m_active && m_enabled)
     m_timer.start(retryMs);
 }
 }  // namespace sailfish
