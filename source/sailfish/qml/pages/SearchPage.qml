@@ -45,7 +45,7 @@ Page {
     }
     function lookupPostcode() {
         var code=fullPostcode,url=Postcodes.endpoint(code)
-        if(!appSettings.onlinePostcodes||!url||postcodeBusy||search.hoursEpoch>=0||page.status!==PageStatus.Active||!Qt.application.active||hasExactPostcode()||lastPostcodeRequest===code)return
+        if(!appSettings.onlinePostcodes||!url||postcodeBusy||search.minimumStars>0||search.hoursEpoch>=0||page.status!==PageStatus.Active||!Qt.application.active||hasExactPostcode()||lastPostcodeRequest===code)return
         if(search.searching){postcodeDebounce.restart();return}
         lastPostcodeRequest=code
         postcodePoint=null;postcodeMessage=""
@@ -123,11 +123,17 @@ Page {
         }
         Row {
             width:parent.width; spacing:Theme.paddingSmall; visible:!page.pickingPersonal && search.query!==""
-            SailNavAction { width:(parent.width-2*parent.spacing)/3; compact:true; primary:search.hoursEpoch===0; text:(search.hoursEpoch===0?"✓ ":"")+appInfo.localized("cmf_ui_38"); onClicked:search.hoursEpoch=search.hoursEpoch===0?-1:0 }
-            SailNavAction { width:(parent.width-2*parent.spacing)/3; compact:true; primary:search.hoursEpoch>0; text:search.hoursEpoch>0?Qt.formatDateTime(new Date(search.hoursEpoch),"ddd hh:mm"):appInfo.localized("cmf_ui_39"); onClicked:{var d=pageStack.push(Qt.resolvedUrl("OpeningFilterPage.qml"),{epoch:search.hoursEpoch});d.accepted.connect(function(){search.hoursEpoch=d.selectedEpoch})} }
-            SailNavAction { width:(parent.width-2*parent.spacing)/3; compact:true; primary:false; enabled:resultsView.count>0&&!search.searching; text:appInfo.localized("cmf_ui_96"); onClicked:page.showOnMap() }
+            SailNavAction { width:(parent.width-3*parent.spacing-amount.width)/3; compact:true; primary:search.hoursEpoch===0; text:(search.hoursEpoch===0?"✓ ":"")+appInfo.localized("cmf_ui_38"); onClicked:search.hoursEpoch=search.hoursEpoch===0?-1:0 }
+            SailNavAction { width:(parent.width-3*parent.spacing-amount.width)/3; compact:true; primary:search.hoursEpoch>0; text:search.hoursEpoch>0?Qt.formatDateTime(new Date(search.hoursEpoch),"ddd hh:mm"):appInfo.localized("cmf_ui_39"); onClicked:{var d=pageStack.push(Qt.resolvedUrl("OpeningFilterPage.qml"),{epoch:search.hoursEpoch});d.accepted.connect(function(){search.hoursEpoch=d.selectedEpoch})} }
+            SailNavAction { width:(parent.width-3*parent.spacing-amount.width)/3; compact:true; primary:false; enabled:resultsView.count>0&&!search.searching; text:appInfo.localized("cmf_ui_96"); onClicked:page.showOnMap() }
+            RatingFilter {
+                id: amount
+                sourceModel: search
+                width: Math.max(Theme.itemSizeSmall, parent.width * 0.18)
+                overMap: false
+            }
         }
-        BackgroundItem { width:parent.width; height:Theme.itemSizeMedium; visible:!!page.postcodePoint&&search.hoursEpoch<0&&!page.hasExactPostcode(); onClicked:page.choosePostcode()
+        BackgroundItem { width:parent.width; height:Theme.itemSizeMedium; visible:!!page.postcodePoint&&search.minimumStars===0&&search.hoursEpoch<0&&!page.hasExactPostcode(); onClicked:page.choosePostcode()
             CmfIcon { id:postcodeIcon; name:"location"; anchors.left:parent.left; anchors.leftMargin:Theme.paddingSmall; anchors.verticalCenter:parent.verticalCenter }
             Column { anchors.left:postcodeIcon.right; anchors.leftMargin:Theme.paddingMedium; anchors.right:parent.right; anchors.verticalCenter:parent.verticalCenter
                 Label { width:parent.width; text:page.postcodePoint?page.postcodePoint.name:""; font.weight:Font.DemiBold; color:Style.ink(Theme.colorScheme===Theme.LightOnDark) }
@@ -274,7 +280,7 @@ Page {
                     }
                 }
                 ResultLine {
-                    text: model.description
+                    text: (model.ratingLabel ? model.ratingLabel + "  " : "") + model.description
                     textFormat: Text.PlainText
                     trailingText: model.openStatus
                     trailingColor: model.openState === SearchModel.Open ? Colors.open

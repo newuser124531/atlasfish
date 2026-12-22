@@ -1,3 +1,4 @@
+#include <QLocale>
 #include <QAbstractListModel>
 #include <QColor>
 #include <QCoreApplication>
@@ -8,6 +9,7 @@
 #include <QVariantMap>
 #include <algorithm>
 #include <cassert>
+#include <ctime>
 #include <cmath>
 #include <iostream>
 #include <map>
@@ -28,6 +30,16 @@ struct Distance {
 };
 }
 namespace osm { enum YesNoUnknown { Yes,No,Unknown }; }
+namespace osmoh {
+enum class RuleState { Open, Closed };
+struct OpeningHours {
+  std::string rules;
+  explicit OpeningHours(std::string const & value) : rules(value) {}
+  bool IsValid() const { return rules == "fixture"; }
+  struct Info { RuleState state; };
+  Info GetInfo(std::time_t stamp) const { return { stamp == 1800000000 ? RuleState::Open : RuleState::Closed }; }
+};
+}
 namespace search {
 struct Result {
   enum class Type { Feature,LatLon,PureSuggest,SuggestFromFeature,Postcode };
@@ -40,11 +52,16 @@ struct Result {
   std::string const &GetString() const { return name; }
   std::string const &GetAddress() const { return address; }
   std::string GetLocalizedFeatureType() const { return "Place"; }
+  int m_reviewCount=0; double m_reviewStars=0;
   std::string GetFeatureDescription() const { return "Map result"; }
   bool IsSuggest() const { return type==Type::PureSuggest; }
   bool HasPoint() const { return !IsSuggest(); }
   Point GetFeatureCenter() const { return point; }
-  osm::YesNoUnknown IsOpenNow() const { return osm::Unknown; }
+  osm::YesNoUnknown now = osm::Unknown;
+  osm::YesNoUnknown IsOpenNow() const { return now; }
+  std::string rules;
+  std::string const & OpeningHoursRules() const { return rules; }
+  double m_checkedHoursEpoch = -1;
   int GetMinutesUntilClosed() const { return 0; }
   int GetMinutesUntilOpen() const { return 0; }
   int GetHighlightRangesCount() const { return 0; }
@@ -141,6 +158,7 @@ public:
   std::unique_ptr<search::Results> m_filteredResults;
   QVariantList m_savedResults;
   bool m_includeSavedPlaces=true;
+  int m_minimumStars=0;
   double m_hoursEpoch=-1;
   QColor m_highlightColor;
   uint64_t m_timestamp=1;
@@ -149,6 +167,7 @@ public:
   bool searching=true;
   explicit SearchModel(QObject * parent = nullptr);
   void includeSavedPlacesChanged() { ++preferenceSignals; }
+  void minimumStarsChanged() {}
   void hoursEpochChanged() {}
   void queryChanged() {}
   void Run()
@@ -162,7 +181,8 @@ public:
   void SetSearching(bool value) { searching=value; }
   void SaveToHistory(QString const &) {}
   void setQuery(QString const &q);
-  void RebuildFilteredResults() {}
+  void RebuildFilteredResults();
+  bool MatchesHours(int i) const;
   int rowCount(QModelIndex const &parent={}) const override;
   QVariant data(QModelIndex const &index,int role) const override;
   QHash<int,QByteArray> roleNames() const override;
@@ -259,6 +279,33 @@ int main(int argc, char ** argv) {
   assert(model.rowCount() == 0 && !model.m_runTimer.isActive() && !model.searching);
   assert(model.runs == runsBeforeClear);
 
+  SearchModel rated;
+  for (auto stars : {3.99, 4.0, 5.0, 0.0})
+  {
+    search::Result result({1,2},"Rated");
+    result.now = stars == 4.0 ? osm::No : osm::Yes;
+    if (stars == 4.0) result.rules = "fixture";
+    result.m_reviewStars = stars;
+    result.m_reviewCount = stars ? 37 : 0;
+    rated.m_results->AddResultNoChecks(std::move(result));
+  }
+  assert(rated.data(rated.index(0),SearchModel::RatingRole).toString().contains("★ (37)"));
+  assert(rated.data(rated.index(3),SearchModel::RatingRole).toString().isEmpty());
+  rated.m_minimumStars = 4;
+  rated.RebuildFilteredResults();
+  assert(rated.rowCount()==2 && rated.MapResults().GetCount()==2);
+  rated.m_hoursEpoch = 0;
+  rated.RebuildFilteredResults();
+  assert(rated.rowCount()==1 && rated.MapResults().GetCount()==1);
+  rated.m_hoursEpoch = 1800000000000.0;
+  rated.RebuildFilteredResults();
+  assert(rated.rowCount()==1 && rated.MapResults().GetCount()==1);
+  rated.m_hoursEpoch += 60000;
+  rated.RebuildFilteredResults();
+  assert(rated.rowCount()==0 && rated.MapResults().GetCount()==0);
+  rated.m_hoursEpoch = -1;
+  rated.m_minimumStars = 0;
+  assert(rated.rowCount()==4);
   SearchModel suggestions;
   notifier.NotifyChange();
   assert(!suggestions.m_runTimer.isActive());

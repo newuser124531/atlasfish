@@ -75,6 +75,22 @@ Page {
             }
 
             SectionHeader { text: appInfo.localized("cmf_ui_72") }
+            ReviewMode {}
+            ValueButton {
+                label: appInfo.localized("rv_mine")
+                onClicked: page.open("MyReviewsPage", { mapPage: page.mapPage })
+            }
+            ValueButton {
+                label: appInfo.localized("rv_clear")
+                enabled: !mangrove.busy
+                onClicked: mangrove.clearCache()
+            }
+            ReviewLabel {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2*x
+                text: mangrove.message === "rv_cleared" ? appInfo.localized(mangrove.message) : ""
+                secondary: true
+            }
             ValueButton {
                 label: appInfo.localized("cmf_ui_73")
                 onClicked: page.open("SailNavAccountSetupPage")

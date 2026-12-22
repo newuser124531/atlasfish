@@ -5,123 +5,65 @@ import QtQuick 2.6
 import Sailfish.Silica 1.0
 import "SailNavStyle.js" as Style
 
-// The reviews of a place, from the Mangrove data in the map, like CoMaps Android's review list.
 Page {
-    palette.primaryColor:Style.ink(Theme.colorScheme===Theme.LightOnDark)
-    palette.secondaryColor:Style.muted(Theme.colorScheme===Theme.LightOnDark)
-    palette.highlightColor:Style.accent(Theme.colorScheme===Theme.LightOnDark)
-    palette.secondaryHighlightColor:Style.accent(Theme.colorScheme===Theme.LightOnDark)
     id: page
-
-    // MapItem.placePage.
-    property QtObject placePage
-
+    allowedOrientations: Orientation.All
     SilicaListView {
+        id: list
         anchors.fill: parent
-        model: placePage.reviews
-
+        model: mangrove.rows
         header: Column {
-            width: parent.width
-
-            PageHeader {
-                title: appInfo.localized("place_reviews_title")
-                description: placePage.title
-            }
-            Row {
-                x: Theme.horizontalPageMargin
-                spacing: Theme.paddingMedium
-
-                Label {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: placePage.stars.toLocaleString(Qt.locale(), "f", 1)
-                    font.pixelSize: Style.titleSize()
-                    color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
-                }
-                StarRating {
-                    anchors.verticalCenter: parent.verticalCenter
-                    stars: placePage.stars
-                    starSize: Theme.iconSizeSmall
-                }
-                Label {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: appInfo.localized("place_reviews", [placePage.reviews.length])
-                    color: Theme.secondaryHighlightColor
-                }
-            }
-            SectionHeader {
-                text: appInfo.localized("reviews_by_mangrove")
-            }
-        }
-
-        delegate: ListItem {
-            contentHeight: reviewColumn.height + 2 * Theme.paddingMedium
-            // A long press copies the review.
-            menu: ContextMenu {
-                MenuItem {
-                    text: appInfo.localized("copy_value", [modelData.opinion])
-                    visible: modelData.opinion !== ""
-                    onClicked: Clipboard.text = modelData.opinion
-                }
-            }
-
+            width: list.width
+            spacing: Theme.paddingMedium
+            SailNavHeader { title: appInfo.localized("rv_reviews") }
             Column {
-                id: reviewColumn
                 x: Theme.horizontalPageMargin
-                y: Theme.paddingMedium
-                width: parent.width - 2 * x
-                spacing: Theme.paddingSmall
-
-                Item {
+                width: parent.width - 2*x
+                spacing: Theme.paddingMedium
+                ReviewLabel { text: mangrove.title; font.pixelSize: Style.titleSize() }
+                Flow {
                     width: parent.width
-                    height: authorLabel.height
-
+                    spacing: Theme.paddingMedium
                     Label {
-                        id: authorLabel
-                        anchors {
-                            left: parent.left
-                            right: dateLabel.left
-                            rightMargin: Theme.paddingMedium
-                        }
-                        text: modelData.author
-                        color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
-                        truncationMode: TruncationMode.Fade
+                        visible: mangrove.stars > 0
+                        text: mangrove.stars.toLocaleString(Qt.locale(), "f", 1)
+                        color: Theme.highlightColor
                     }
-                    Label {
-                        id: dateLabel
-                        anchors {
-                            right: parent.right
-                            verticalCenter: authorLabel.verticalCenter
-                        }
-                        text: modelData.date
-                        font.pixelSize: Style.detailSize()
-                        color: Theme.secondaryHighlightColor
-                    }
+                    StarRating { visible: stars > 0; stars: mangrove.stars; starSize: Theme.iconSizeSmall }
+                    Label { text: "(" + list.count + ")"; color: Theme.secondaryColor }
                 }
-                StarRating {
-                    stars: modelData.stars
+                ReviewLabel {
+                    secondary: true
+                    text: "Mangrove" + (mangrove.updated ? " · " + Qt.formatDateTime(new Date(mangrove.updated * 1000), Qt.DefaultLocaleShortDate) : "")
                 }
-                Label {
+                SailNavAction {
+                    visible: !!mangrove.subject
                     width: parent.width
-                    visible: text !== ""
-                    text: modelData.opinion
-                    font.pixelSize: Style.detailSize()
-                    wrapMode: Text.Wrap
+                    text: mangrove.reviewed ? appInfo.localized("edit") + " · " + appInfo.localized("rv_reviews") : appInfo.localized("rv_write")
+                    onClicked: pageStack.push(Qt.resolvedUrl("ReviewEditor.qml"), { subject: mangrove.subject })
                 }
+                SailNavAction {
+                    visible: !!mangrove.subject
+                    width: parent.width
+                    primary: false
+                    enabled: mangrove.automatic && !mangrove.loading && !mangrove.busy
+                    text: appInfo.localized(mangrove.automatic ? "rv_refresh" : "rv_offline")
+                    onClicked: mangrove.refresh()
+                }
+                ReviewStatus {}
+                ReviewLabel { text: !list.count && !mangrove.loading ? appInfo.localized("rv_empty") : ""; secondary: true }
             }
         }
-
-        // Writing a review happens on the review site.
-        PullDownMenu {
-            visible: placePage.reviewApp !== ""
-            busy: placePage.resolvingReviewUrl
-
-            MenuItem {
-                text: appInfo.localized("add_review", [placePage.reviewApp])
-                enabled: !placePage.resolvingReviewUrl
-                onClicked: placePage.addReview()
+        delegate: Item {
+            width: list.width
+            height: entry.height
+            ReviewRow {
+                id: entry
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2*x
+                record: modelData
             }
         }
-
         VerticalScrollDecorator {}
     }
 }

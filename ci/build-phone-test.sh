@@ -15,7 +15,7 @@ mkdir "$build_dir"
 docker run --rm --pull=never --platform linux/arm64 --entrypoint /bin/bash -i \
   --mount "type=bind,source=$kit,target=/kit,readonly" \
   --mount "type=bind,source=$build_dir,target=/work" \
-  --env "ATLASFISH_RELEASE_CHECKS=${ATLASFISH_RELEASE_CHECKS:-0}" \
+  --env "ATLASFISH_MANGROVE_CLIENT_ID=${ATLASFISH_MANGROVE_CLIENT_ID:-}" --env "ATLASFISH_RELEASE_CHECKS=${ATLASFISH_RELEASE_CHECKS:-0}" \
   --env "ATLASFISH_JOBS=${ATLASFISH_JOBS:-2}" "$image" -s <<'CONTAINER'
 set -euo pipefail
 cd /work
@@ -61,6 +61,7 @@ export PATH="/work/build-tools/bin:$PATH"
 export PYTHONPATH="$(find /work/build-tools -type d -name site-packages -print | paste -sd -)${PYTHONPATH:+:$PYTHONPATH}"
 
 (cd source && bash configure.sh --skip-map-download --skip-generate-symbols --skip-generate-drules)
+python3 kit/tests/test_mangrove.py
 python3 kit/tests/test_saved_search.py
 python3 kit/tests/test_map_updates.py
 python3 kit/tests/test_map_resources.py
@@ -69,13 +70,13 @@ python3 kit/tests/test_offline_storage.py
 echo "Compiling the Sailfish ARM64 RPM."
 bash kit/build.sh /work
 
-package_name=atlasfish-0.5.4-30.aarch64.rpm
+package_name=atlasfish-0.6.0-1.aarch64.rpm
 shopt -s nullglob
-packages=(packaging-0.5.4-*/"$package_name")
+packages=(packaging-0.6.0-*/"$package_name")
 test "${#packages[@]}" -eq 1
 install -m 0644 "${packages[0]}" "output/$package_name"
 (cd output && sha256sum "$package_name" > "$package_name.sha256")
 CONTAINER
 
-test -s "$build_dir/output/atlasfish-0.5.4-30.aarch64.rpm"
-printf 'Built %s/output/atlasfish-0.5.4-30.aarch64.rpm\n' "$build_dir"
+test -s "$build_dir/output/atlasfish-0.6.0-1.aarch64.rpm"
+printf 'Built %s/output/atlasfish-0.6.0-1.aarch64.rpm\n' "$build_dir"

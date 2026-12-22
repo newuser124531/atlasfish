@@ -26,6 +26,12 @@ repository. `source-manifest.json` checks every distributed managed file.
 `verify_source.py` also checks those files in a prepared build tree and refuses
 local modifications. Use a separate development tree for changes in progress.
 
+## Local 0.6.0-1 candidate
+
+Extract the source ZIP into a new directory under `~/Developer`. Run `bash ci/build-local.sh` from the extracted project. The parent directory receives `build/output/atlasfish-0.6.0-1.aarch64.rpm`, the checksum and the release review archive. The script verifies the distributed files, reuses a copy of a compatible verified build when available, or prepares the pinned checkout in the existing image. Network access is required for SDK repositories, missing dependencies and validation. The official 5.2.0.15 hotfix index is disabled in the disposable container. The script never uploads the build.
+
+Follow [signer registration](docs/mangrove.md) before compiling a signing build. The public UUID in `ATLASFISH_MANGROVE_CLIENT_ID` is optional for offline reviews, live reading and drafts. Use a fresh extraction when changing it.
+
 ## Speech and generated resources
 
 The reviewed voice-input directory contains `comapsfish-neural-tts`, `model/`
@@ -68,7 +74,7 @@ stages resources and notices, runs native library API checks and creates the RPM
 It then scans the final package headers and decompressed payload. A failed final
 check stops the build and retains its report in the packaging directory.
 
-The workspace receives `build/` and a timestamped `packaging-0.5.4-*` directory.
+The workspace receives `build/` and a timestamped `packaging-0.6.0-*` directory.
 The package directory contains the RPM, source and dependency records, licence
 inventory and final audit reports. Installed directories use mode 0755 and
 notices use mode 0644; private review reports retain the build's restrictive umask.

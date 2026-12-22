@@ -79,6 +79,12 @@ set(SRC
   prompt_player.hpp
   routing.cpp
   routing.hpp
+  review_api.cpp
+  review_api.hpp
+  review_controller.cpp
+  review_controller.hpp
+  review_store.cpp
+  review_store.hpp
   search_model.cpp
   search_model.hpp
   url_handler.cpp
@@ -101,6 +107,14 @@ add_library(${PROJECT_NAME}_lib SHARED ${SRC})
 # No unity build for the app, so compiler errors point at one source file.
 set_target_properties(${PROJECT_NAME}_lib PROPERTIES OUTPUT_NAME atlasfish AUTOMOC ON UNITY_BUILD OFF)
 target_compile_options(${PROJECT_NAME}_lib PRIVATE ${OMIM_WARNING_FLAGS})
+# The signer UUID is public. The unregistered build keeps offline and live reading enabled.
+if(ATLASFISH_MANGROVE_CLIENT_ID)
+  if(NOT ATLASFISH_MANGROVE_CLIENT_ID MATCHES "^[A-Fa-f0-9-]+$")
+    message(FATAL_ERROR "Expected the public Mangrove client UUID")
+  endif()
+  target_compile_definitions(${PROJECT_NAME}_lib PRIVATE
+    "ATLASFISH_MANGROVE_CLIENT_ID=\"${ATLASFISH_MANGROVE_CLIENT_ID}\"")
+endif()
 target_compile_definitions(${PROJECT_NAME}_lib PRIVATE "SAILFISH_APP_NAME=\"${APP_NAME}\""
                            "SAILFISH_DBUS_SERVICE=\"${DBUS_SERVICE}\"" "SAILFISH_DBUS_PATH=\"${DBUS_PATH}\""
                            $<$<BOOL:${SAILFISH_HARBOUR}>:OMIM_SAILFISH_HARBOUR>)
@@ -218,7 +232,7 @@ endif()
 
 # AtlasFish application-owned services, independent of map generation.
 if (SAILFISH_HARBOUR)
-  message(FATAL_ERROR "AtlasFish 0.5.4 requires the non-Harbour native build")
+  message(FATAL_ERROR "AtlasFish 0.6.0 requires the non-Harbour native build")
 endif()
 find_package(ZLIB REQUIRED)
 target_sources(${PROJECT_NAME}_lib PRIVATE transit_planner.cpp transit_planner.hpp regional_transit.cpp regional_transit.hpp)

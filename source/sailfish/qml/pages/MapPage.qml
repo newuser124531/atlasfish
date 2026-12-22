@@ -693,9 +693,15 @@ Page {
         Row {
             width: parent.width; spacing: Theme.paddingSmall
             visible: search.query !== ""
-            SailNavAction { primary:false; compact:true; overMap:true; width:(parent.width-2*parent.spacing)/3; text:appInfo.localized("search"); onClicked:page.openSearch() }
-            SailNavAction { primary:search.hoursEpoch===0; compact:true; overMap:true; width:(parent.width-2*parent.spacing)/3; text:(search.hoursEpoch===0?"✓ ":"")+appInfo.localized("cmf_ui_38"); onClicked:search.hoursEpoch=search.hoursEpoch===0?-1:0 }
-            SailNavAction { primary:search.hoursEpoch>0; compact:true; overMap:true; width:(parent.width-2*parent.spacing)/3; text:search.hoursEpoch>0?Qt.formatDateTime(new Date(search.hoursEpoch),"ddd hh:mm"):appInfo.localized("cmf_ui_39"); onClicked:{var d=pageStack.push(Qt.resolvedUrl("OpeningFilterPage.qml"),{epoch:search.hoursEpoch});d.accepted.connect(function(){search.hoursEpoch=d.selectedEpoch})} }
+            SailNavAction { primary:false; compact:true; overMap:true; width:(parent.width-3*parent.spacing-amount.width)/3; text:appInfo.localized("search"); onClicked:page.openSearch() }
+            SailNavAction { primary:search.hoursEpoch===0; compact:true; overMap:true; width:(parent.width-3*parent.spacing-amount.width)/3; text:(search.hoursEpoch===0?"✓ ":"")+appInfo.localized("cmf_ui_38"); onClicked:search.hoursEpoch=search.hoursEpoch===0?-1:0 }
+            SailNavAction { primary:search.hoursEpoch>0; compact:true; overMap:true; width:(parent.width-3*parent.spacing-amount.width)/3; text:search.hoursEpoch>0?Qt.formatDateTime(new Date(search.hoursEpoch),"ddd hh:mm"):appInfo.localized("cmf_ui_39"); onClicked:{var d=pageStack.push(Qt.resolvedUrl("OpeningFilterPage.qml"),{epoch:search.hoursEpoch});d.accepted.connect(function(){search.hoursEpoch=d.selectedEpoch})} }
+            RatingFilter {
+                id: amount
+                sourceModel: search
+                width: Math.max(Theme.itemSizeSmall, parent.width * 0.18)
+                overMap: true
+            }
         }
         Flickable {
             width: parent.width
@@ -1311,6 +1317,7 @@ Page {
     }
 
     // Lives with the map so the last query and its results come back when search is reopened.
+    Connections { target: mangrove; onRatingsChanged: search.refreshRatings() }
     SearchModel {
         id: search
         highlightColor: SailNavStyle.accent(Theme.colorScheme===Theme.LightOnDark)

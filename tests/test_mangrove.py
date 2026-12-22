@@ -1,0 +1,41 @@
+"""Exercise production controllers with in-memory transports. Never use a network or a device key."""
+from pathlib import Path
+import os
+import subprocess
+import tempfile
+from qt_sdk import qt_flags
+
+kit = Path(__file__).resolve().parents[1]
+src = kit / 'source'
+sf = src / 'sailfish'
+qt = subprocess.check_output(['pkg-config', '--variable=host_bins', 'Qt5Core'], text=True).strip()
+moc = os.environ.get('ATLASFISH_MOC', str(Path(qt)/'moc') if qt else 'moc')
+with tempfile.TemporaryDirectory(prefix='atlasfish-reviews-') as name:
+    work = Path(name)
+    output = work/'moc_reviews.cpp'
+    subprocess.run([moc, str(sf/'review_controller.hpp'), '-o', str(output)], check=True)
+    binary = work/'reviews'
+    subprocess.run(['c++','-std=c++17','-Wall','-Wextra','-Werror','-fPIC','-I'+str(src),
+                    str(sf/'review_store.cpp'),str(sf/'review_controller.cpp'),str(output),
+                    str(kit/'tests/mangrove_fixture.cpp'),*qt_flags('Qt5Core'),'-o',str(binary)],check=True)
+    subprocess.run([str(binary)],cwd=name,check=True,timeout=35)
+for file in sf.glob('review_*.cpp'):
+    body = file.read_text()
+    for banned in ['qDebug(', 'LOG(', 'ignoreSslErrors', 'qWarning(', 'OsmAccount', 'GetCurrentPosition']:
+        assert banned not in body, file
+url = (sf/'url_handler.cpp').read_text()
+assert url.index('oauth2CodeReceived(candidate)') < url.index('controller->callback(candidate)') < url.index('urls.append(candidate)')
+assert 'url.hasFragment()' in (sf/'osm_account.cpp').read_text()
+assert 'write_api write_notes' in (sf/'osm_account.cpp').read_text()
+assert 'uploadChanges()' in (sf/'osm_account.cpp').read_text()
+assert 'reviewApp' not in (sf/'qml/pages/PlacePagePanel.qml').read_text()
+assert 'GetReviewEditorUrl' not in (sf/'place_page.cpp').read_text()
+assert 'info.IsMyPosition()' in (sf/'place_page.cpp').read_text()
+assert 'info.IsBookmark()' in (sf/'place_page.cpp').read_text()
+ranker = (src/'libs/search/ranker.cpp').read_text()
+assert ranker.index('!m_params.m_acceptResult(result)') < ranker.index('if (m_emitter.AddResult(std::move(result)))')
+for page in ['SearchPage','MapSearchResults']:
+    assert 'model.ratingLabel' in (sf/('qml/pages/'+page+'.qml')).read_text()
+for page in ['SearchPage','MapPage']:
+    assert 'RatingFilter {' in (sf/('qml/pages/'+page+'.qml')).read_text()
+print('Native review state, mocked signer, publication, map and OSM boundaries passed.')

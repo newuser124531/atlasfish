@@ -1,0 +1,61 @@
+#pragma once
+
+#include <QHash>
+#include <QVariantList>
+#include <QVariantMap>
+
+namespace sailfish
+{
+namespace review
+{
+// A public subject is built by PlacePage from CoMaps feature data only.
+struct Place
+{
+  QString name;
+  double lat = 0, lon = 0;
+  int radius = 0;
+  bool valid() const { return !name.isEmpty(); }
+};
+struct Summary
+{
+  double stars = 0;
+  int count = 0;
+};
+using Index = QHash<QString, Summary>;
+Place parse(QString const & sub);
+QString key(Place const & place);
+bool matches(Place const & a, Place const & b);
+QString textKey(QString const & s);
+bool signature(QString const & value);
+bool identity(QString const & value);
+bool appendPage(QByteArray const & data, QString const & subject, QString const & did,
+                QVariantMap & versions, int & received);
+QVariantList newest(QVariantMap const & versions);
+Summary summary(QVariantList const & rows);
+inline bool accepts(double stars, int minimum) { return !minimum || stars >= minimum; }
+
+// Private drafts are independent of the evictable, public snapshot store.
+class Store
+{
+public:
+  explicit Store(QString const & path);
+  bool save(QVariantMap const & draft);
+  bool discard(QString const & sub);
+  QVariantMap draft(QString const & sub) const;
+  QVariantList drafts() const;
+  bool replace(QString const & sub, QVariantList const & rows, qint64 now,
+               QVariantMap const & confirmation = {});
+  bool awaiting(QString const & sub, QVariantList const & rows, qint64 now) const;
+  QVariantList reconcile(QString const & did, QVariantList const & rows, qint64 now) const;
+  bool clear();
+  QVariantMap snapshot(QString const & sub) const;
+  Index ratings() const;
+  static bool fresh(QVariantMap const & record, qint64 now);
+
+private:
+  QString m_root;
+  QVariantMap m_cache, m_drafts;
+  bool m_draftsValid = true;
+};
+}
+}

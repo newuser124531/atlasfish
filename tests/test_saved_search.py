@@ -24,7 +24,8 @@ header=(KIT/'source/sailfish/search_model.hpp').read_text()
 helpers=source[source.index('QString NormaliseSavedLabel('):source.index('}  // namespace\n')]
 methods=[]
 for signature in ['SearchModel::SearchModel(', 'int SearchModel::rowCount(', 'QVariant SearchModel::data(',
-                  'void SearchModel::setQuery(',
+                  'void SearchModel::setQuery(', 'static bool OpenAt(', 'bool SearchModel::MatchesHours(',
+                  'void SearchModel::RebuildFilteredResults(',
                   'QHash<int, QByteArray> SearchModel::roleNames(', 'bool SearchModel::activate(',
                   'QVariantMap SearchModel::pointAt(', 'void SearchModel::showOnMap(',
                   'search::Results const & SearchModel::VisibleResults(',

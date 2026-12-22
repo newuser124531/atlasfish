@@ -63,12 +63,7 @@ MapPanel {
             wikiExpanded = false
             flickable.contentY = 0
         }
-        onReviewUrlResolved: {
-            if (url !== "")
-                Qt.openUrlExternally(url)
-            else
-                Toast.show(appInfo.localized("add_review_url_resolution_failed"))
-        }
+
     }
 
     // Takes at most about the lower 60% of the map; beside the map in landscape, nearly the full height.
@@ -155,9 +150,10 @@ MapPanel {
                     // The Mangrove rating, opening the reviews.
                     BackgroundItem {
                         width: ratingRow.width + Theme.paddingMedium
-                        height: ratingRow.height + Theme.paddingSmall
-                        visible: placePage.stars > 0
-                        onClicked: pageStack.push(Qt.resolvedUrl("ReviewsPage.qml"), { placePage: placePage })
+                        height: Math.max(Theme.itemSizeSmall, ratingRow.height + Theme.paddingSmall)
+                        Accessible.name: appInfo.localized("rv_reviews") + " " + mangrove.rows.length
+                        visible: mangrove.rows.length > 0
+                        onClicked: pageStack.push(Qt.resolvedUrl("ReviewsPage.qml"))
 
                         Row {
                             id: ratingRow
@@ -166,17 +162,19 @@ MapPanel {
 
                             Label {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: placePage.stars.toLocaleString(Qt.locale(), "f", 1)
+                                visible: mangrove.stars > 0
+                                text: mangrove.stars.toLocaleString(Qt.locale(), "f", 1)
                                 font.pixelSize: Style.detailSize()
                                 color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
                             }
                             StarRating {
                                 anchors.verticalCenter: parent.verticalCenter
-                                stars: placePage.stars
+                                visible: mangrove.stars > 0
+                                stars: mangrove.stars
                             }
                             Label {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: "(" + placePage.reviews.length + ")"
+                                text: "(" + mangrove.rows.length + ")"
                                 font.pixelSize: Style.detailSize()
                                 color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
                             }
@@ -582,21 +580,17 @@ MapPanel {
                 }
             }
             MenuRow {
-                visible: placePage.reviewApp !== ""
-                enabled: !placePage.resolvingReviewUrl
+                visible: !!mangrove.subject
                 icon: "image://theme/icon-m-favorite"
-                text: appInfo.localized("add_review", [placePage.reviewApp])
-                onClicked: placePage.addReview()
-
-                BusyIndicator {
-                    anchors {
-                        right: parent.right
-                        rightMargin: Theme.horizontalPageMargin
-                        verticalCenter: parent.verticalCenter
-                    }
-                    size: BusyIndicatorSize.Small
-                    running: placePage.resolvingReviewUrl
-                }
+                text: mangrove.reviewed ? appInfo.localized("edit") + " · " + appInfo.localized("rv_reviews") : appInfo.localized("rv_write")
+                onClicked: pageStack.push(Qt.resolvedUrl("ReviewEditor.qml"), { subject: mangrove.subject })
+            }
+            MenuRow {
+                visible: !!mangrove.subject && !mangrove.rows.length
+                compact: true
+                icon: "image://theme/icon-m-list"
+                text: appInfo.localized("rv_reviews")
+                onClicked: pageStack.push(Qt.resolvedUrl("ReviewsPage.qml"))
             }
             MenuRow {
                 visible: placePage.canEdit && !routing.active

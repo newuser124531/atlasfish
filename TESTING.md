@@ -1,5 +1,9 @@
 # Testing
 
+## Native reviews
+
+Run `python3 tests/test_mangrove.py`, `python3 tests/test_saved_search.py` and `python3 tests/test_locales.py` in the configured Qt development environment. The reviews test compiles the actual store and controller with simulated secret, browser, signer and review services. It does not write to a public dataset. The [Jolla checklist](docs/mangrove.md#jolla-acceptance-checklist) covers UI, privacy, browser return and cross-device checks.
+
 ## Typography
 
 - Compare menus, map and full-screen search, settings, place details and guidance at the default and increased Sailfish font sizes. Check action labels with long translations at both sizes.

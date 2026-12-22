@@ -30,6 +30,7 @@ class SearchModel : public QAbstractListModel
   Q_OBJECT
   Q_PROPERTY(QString query READ query WRITE setQuery NOTIFY queryChanged)
   Q_PROPERTY(bool searching READ searching NOTIFY searchingChanged)
+  Q_PROPERTY(int minimumStars READ minimumStars WRITE setMinimumStars NOTIFY minimumStarsChanged)
   Q_PROPERTY(double hoursEpoch READ hoursEpoch WRITE setHoursEpoch NOTIFY hoursEpochChanged)
   Q_PROPERTY(bool includeSavedPlaces READ includeSavedPlaces WRITE setIncludeSavedPlaces NOTIFY includeSavedPlacesChanged)
   // Newest first.
@@ -48,6 +49,7 @@ public:
     OpenStateRole,
     // A completion of the query rather than a place.
     SuggestRole,
+    RatingRole,
     SavedPlaceRole
   };
 
@@ -72,6 +74,9 @@ public:
   void setQuery(QString const & query);
   bool searching() const { return m_searching; }
   // -1: no filter; 0: open now; positive Unix milliseconds: open at chosen local time.
+  int minimumStars() const { return m_minimumStars; }
+  void setMinimumStars(int minimum);
+  Q_INVOKABLE void refreshRatings();
   double hoursEpoch() const { return m_hoursEpoch; }
   void setHoursEpoch(double epoch);
   bool includeSavedPlaces() const { return m_includeSavedPlaces; }
@@ -95,6 +100,7 @@ signals:
   void queryChanged();
   void searchingChanged();
   void historyChanged();
+  void minimumStarsChanged();
   void hoursEpochChanged();
   void includeSavedPlacesChanged();
 
@@ -117,6 +123,7 @@ private:
   std::unique_ptr<search::Results> m_filteredResults;
   QVariantList m_savedResults;
   bool m_includeSavedPlaces = true;
+  int m_minimumStars = 0;
   double m_hoursEpoch = -1;
   uint64_t m_timestamp = 0;
   // Waits for a pause in typing, as on Android.

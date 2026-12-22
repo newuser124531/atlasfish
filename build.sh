@@ -32,7 +32,7 @@ rm -f "$repos"
 test "$(git -C "$WORK/source" rev-parse HEAD)" = cf7624006685c2c9bd6c94937939e7267a477c10
 if [[ $# -eq 2 ]]; then
   PKG=$(cd "$2" && pwd)
-  if [[ ${PKG%/*} != "$WORK" || ! ${PKG##*/} =~ ^packaging-0\.5\.4-([0-9]{8}-[0-9]{6}-[0-9]+)$ ]]; then
+  if [[ ${PKG%/*} != "$WORK" || ! ${PKG##*/} =~ ^packaging-0\.6\.0-([0-9]{8}-[0-9]{6}-[0-9]+)$ ]]; then
     echo 'Choose a packaging directory from this build workspace.' >&2
     exit 1
   fi
@@ -53,17 +53,17 @@ rpm -qa --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort > "sdk-packages-05
 # docker cp preserves imported mtimes. A future-dated hook would keep Ninja's
 # regeneration input newer than build.ninja, so use the SDK's own clock here.
 touch "$KIT/expat-build.cmake"
-cmake -S source -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DSAILFISH=ON -DSAILFISH_HARBOUR=OFF -DSKIP_TESTS=ON -DBUILD_TESTING=OFF \
+cmake -S source -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DSAILFISH=ON -DATLASFISH_MANGROVE_CLIENT_ID:STRING="${ATLASFISH_MANGROVE_CLIENT_ID:-}" -DSAILFISH_HARBOUR=OFF -DSKIP_TESTS=ON -DBUILD_TESTING=OFF \
   -DCMAKE_PROJECT_atlasfish_sailfish_INCLUDE:FILEPATH="$KIT/expat-build.cmake"
 if command -v qmllint >/dev/null 2>&1; then
   echo 'Checking QML with SDK qmllint (syntax and import diagnostics):'
   qmllint "$WORK/source/sailfish/qml/comaps.qml"
-  for qml in DiagnosticsPage.qml ExploreToolsPage.qml MenuPage.qml ProviderSettingsPage.qml DrivingOverviewPage.qml InterfaceLanguagePage.qml MapButton.qml MapPage.qml MapSearchResults.qml MapsPage.qml NavigationBottomPanel.qml NavigationTopPanel.qml NavigationVoiceButton.qml OfflineBoardsPage.qml OnlineTransitPanel.qml PersonalPlacesPage.qml RoutePanel.qml SailNavAboutPage.qml SailNavChoiceRow.qml SailNavSettingsPage.qml SailNavVoicePage.qml SearchPage.qml SettingsPage.qml StoragePage.qml; do
+  for qml in DiagnosticsPage.qml ExploreToolsPage.qml MenuPage.qml ProviderSettingsPage.qml DrivingOverviewPage.qml InterfaceLanguagePage.qml MapButton.qml MapPage.qml MapSearchResults.qml MapsPage.qml NavigationBottomPanel.qml NavigationTopPanel.qml NavigationVoiceButton.qml OfflineBoardsPage.qml OnlineTransitPanel.qml PersonalPlacesPage.qml RoutePanel.qml SailNavAboutPage.qml SailNavChoiceRow.qml SailNavSettingsPage.qml SailNavVoicePage.qml SearchPage.qml SettingsPage.qml StoragePage.qml ReviewsPage.qml ReviewRow.qml ReviewEditor.qml ReviewDelete.qml ReviewLabel.qml ReviewMode.qml ReviewStatus.qml RatingFilter.qml MyReviewsPage.qml; do
     qmllint "$WORK/source/sailfish/qml/pages/$qml"
   done
 fi
 cmake --build build --target atlasfish_sailfish --parallel "$JOBS"
-PKG="$WORK/packaging-0.5.4-$STAMP"
+PKG="$WORK/packaging-0.6.0-$STAMP"
 mkdir "$PKG"; cd "$PKG"; mkdir stage
 python3 "$KIT/dependency_upgrade.py" verify "$WORK/source" --build "$WORK/build" --output "$PWD/dependency-security.json" --smoke "$KIT/dependency_smoke.cpp"
 DESTDIR="$PWD/stage" cmake -P "$WORK/build/sailfish/cmake_install.cmake"

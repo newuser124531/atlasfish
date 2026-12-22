@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a local review archive from the exact successful 0.5.4 build receipt."""
+"""Create a local review archive from the exact successful 0.6.0 build receipt."""
 import argparse
 import hashlib
 import io
@@ -12,8 +12,8 @@ import tarfile
 import zipfile
 from privacy_audit import scan_stream, HARD
 
-VERSION = '0.5.4'
-RELEASE = '30'
+VERSION = '0.6.0'
+RELEASE = '1'
 REPORTS = ('dependency-security.json','final-rpm-privacy.json','final-rpm-headers.json',
            'dependency-evidence.json','runtime-review.json','extra-source-overrides.json',
            'build-environment.json','source-inventory.json','source-export-review.json',

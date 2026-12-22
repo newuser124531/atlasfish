@@ -81,7 +81,10 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
                 raise ValueError('Placeholder mismatch: ' + key + '/' + code)
     if len(core) != 159:
         raise ValueError(f'Expected 159 shared custom keys, found {len(core)}')
-    extra = {k: v for k, v in data.items() if not k.startswith('cmf_')}
+    reviews = {k: v for k, v in data.items() if k.startswith('rv_')}
+    if len(reviews) != 26 or any(set(v) != set(languages) for v in reviews.values()):
+        raise ValueError('Incomplete review translations')
+    extra = {k: v for k, v in data.items() if not k.startswith(('cmf_', 'rv_'))}
     if len(extra) != 110 or any(set(v) != {'sw','ur'} for v in extra.values()):
         raise ValueError('Inherited override catalogue is incomplete')
     print(f'47 display locales; {len(core)} shared keys; all 26 voice codes match display choices.')

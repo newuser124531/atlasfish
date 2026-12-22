@@ -2,6 +2,9 @@
 // Based on CoMaps and its native Sailfish port; see docs/provenance.md.
 
 #include "sailfish/search_model.hpp"
+#include "sailfish/review_controller.hpp"
+#include "indexer/reviews_loader.hpp"
+#include <QLocale>
 
 #include "sailfish/app_settings.hpp"
 #include "sailfish/bookmarks_model.hpp"
@@ -150,6 +153,7 @@ QVariant SearchModel::data(QModelIndex const & index, int role) const
     case OpenStatusRole: return QString();
     case OpenStateRole: return OpenUnknown;
     case SuggestRole: return false;
+    case RatingRole: return QString();
     case SavedPlaceRole: return true;
     default: return {};
     }
@@ -191,6 +195,9 @@ QVariant SearchModel::data(QModelIndex const & index, int role) const
     return QString();
   case OpenStateRole: return m_hoursEpoch > 0 && isFeature ? Open : GetOpenState(result);
   case SuggestRole: return result.IsSuggest();
+  case RatingRole:
+    if (!isFeature || result.m_reviewStars <= 0 || !result.m_reviewCount) return QString();
+    return QLocale().toString(result.m_reviewStars, 'f', 1) + " ★ (" + QString::number(result.m_reviewCount) + ")";
   case SavedPlaceRole: return false;
   default: return {};
   }
@@ -200,7 +207,7 @@ QHash<int, QByteArray> SearchModel::roleNames() const
 {
   return {{NameRole, "name"},         {DescriptionRole, "description"}, {AddressRole, "address"},
           {DistanceRole, "distance"}, {OpenStatusRole, "openStatus"},   {OpenStateRole, "openState"},
-          {SuggestRole, "suggest"}, {SavedPlaceRole, "savedPlace"}};
+          {SuggestRole, "suggest"}, {SavedPlaceRole, "savedPlace"}, {RatingRole, "ratingLabel"}};
 }
 
 void SearchModel::setQuery(QString const & query)
@@ -209,6 +216,11 @@ void SearchModel::setQuery(QString const & query)
     return;
   m_query = query;
   bool const hasQuery = !m_query.trimmed().isEmpty();
+  if (!hasQuery && m_minimumStars)
+  {
+    m_minimumStars = 0;
+    emit minimumStarsChanged();
+  }
   if (!hasQuery && m_hoursEpoch >= 0)
   {
     m_hoursEpoch = -1;
@@ -369,7 +381,7 @@ bool SearchModel::selectPostcode(QVariantMap const & point)
 
 search::Results const & SearchModel::VisibleResults() const
 {
-  return m_hoursEpoch >= 0 ? *m_filteredResults : *m_results;
+  return m_hoursEpoch >= 0 || m_minimumStars ? *m_filteredResults : *m_results;
 }
 
 void SearchModel::setIncludeSavedPlaces(bool include)
@@ -388,7 +400,7 @@ void SearchModel::RebuildSavedResults()
 {
   m_savedResults.clear();
   // Saved labels carry no verified opening hours. Keep the existing hours filter honest.
-  if (!m_includeSavedPlaces || m_hoursEpoch >= 0) return;
+  if (!m_includeSavedPlaces || m_hoursEpoch >= 0 || m_minimumStars) return;
   auto const query = NormaliseSavedLabel(m_query);
   if (query.isEmpty()) return;
   auto const & manager = m_framework.GetBookmarkManager();
@@ -430,6 +442,19 @@ search::Results SearchModel::MapResults() const
   return results;
 }
 
+void SearchModel::refreshRatings()
+{
+  if (!m_query.trimmed().isEmpty()) m_runTimer.start();
+}
+
+void SearchModel::setMinimumStars(int minimum)
+{
+  if (minimum == m_minimumStars || minimum < 0 || minimum == 1 || minimum > 5) return;
+  m_minimumStars = minimum;
+  emit minimumStarsChanged();
+  Run();
+}
+
 void SearchModel::setHoursEpoch(double epoch)
 {
   if (!std::isfinite(epoch) || (epoch > 0 && (epoch < 946684800000.0 || epoch > 4102444800000.0))) return;
@@ -447,36 +472,35 @@ void SearchModel::setHoursEpoch(double epoch)
   Run();
 }
 
+// Reuse the rules already read by CoMaps. Evaluating them on the search worker
+// rejects closed places before the result limit, even with a star filter active.
+static bool OpenAt(search::Result const & result, double epoch)
+{
+  if (epoch < 0 || result.IsSuggest()) return true;
+  if (result.GetResultType() != search::Result::Type::Feature) return false;
+  if (epoch == 0) return result.IsOpenNow() == osm::Yes;
+  auto const & rules = result.OpeningHoursRules();
+  if (rules.empty()) return false;
+  osmoh::OpeningHours const hours(rules);
+  return hours.IsValid() && hours.GetInfo(static_cast<std::time_t>(epoch / 1000.0)).state == osmoh::RuleState::Open;
+}
+
 bool SearchModel::MatchesHours(int rawRow) const
 {
   auto const & result = (*m_results)[static_cast<size_t>(rawRow)];
-  if (result.IsSuggest()) return true;
-  if (result.GetResultType() != search::Result::Type::Feature) return false;
-  if (m_hoursEpoch == 0)
-  {
-    auto const state = GetOpenState(result);
-    return state == Open || state == ClosingSoon;
-  }
-  // Use the same OSM opening_hours parser as the native place page. Unknown hours are not asserted open.
-  auto const fid = result.GetFeatureID();
-  if (!fid.IsValid()) return false;
-  FeaturesLoaderGuard const guard(m_framework.GetDataSource(), fid.m_mwmId);
-  auto const ft = guard.GetFeatureByIndex(fid.m_index);
-  if (!ft) return false;
-  std::string const rules(ft->GetMetadata(feature::Metadata::FMD_OPEN_HOURS));
-  if (rules.empty()) return false;
-  osmoh::OpeningHours const hours(rules);
-  if (!hours.IsValid()) return false;
-  auto const stamp = static_cast<std::time_t>(m_hoursEpoch / 1000.0);
-  return hours.GetInfo(stamp).state == osmoh::RuleState::Open;
+  return result.m_checkedHoursEpoch == m_hoursEpoch || OpenAt(result, m_hoursEpoch);
 }
 
 void SearchModel::RebuildFilteredResults()
 {
   m_filteredResults->Clear();
-  if (m_hoursEpoch < 0) return;
+  if (m_hoursEpoch < 0 && !m_minimumStars) return;
   for (int i = 0; i < static_cast<int>(m_results->GetCount()); ++i)
-    if (MatchesHours(i)) m_filteredResults->AddResultNoChecks(search::Result((*m_results)[static_cast<size_t>(i)]));
+  {
+    auto const & result = (*m_results)[static_cast<size_t>(i)];
+    if (m_minimumStars && result.m_reviewStars < m_minimumStars) continue;
+    if (m_hoursEpoch < 0 || MatchesHours(i)) m_filteredResults->AddResultNoChecks(search::Result(result));
+  }
 }
 
 QStringList SearchModel::history() const
@@ -526,7 +550,7 @@ void SearchModel::Run()
   auto const code = isCategory ? QString() : ukPostcode(m_query);
   auto const effectiveQuery = code.isEmpty() ? m_query : code;
   // The viewport engine has no custom-hours parameter. While filtered, display only the filtered everywhere results.
-  if (m_hoursEpoch < 0)
+  if (m_hoursEpoch < 0 && !m_minimumStars)
     api.SearchInViewport({effectiveQuery.toStdString(), locale, {} /* timeout */, isCategory, {} /* onStarted */, {} /* onCompleted */});
 
   // Results arrive on the GUI thread and may outlive the page that owns the model.
@@ -541,6 +565,39 @@ void SearchModel::Run()
     if (self)
       self->OnResults(timestamp, std::move(results));
   }};
+  // The worker gets a value snapshot. It never calls a UI object or a network service.
+  auto * controller = ReviewController::instance();
+  auto const ratings = controller ? controller->ratings() : review::Index();
+  auto loader = std::make_shared<reviews::Loader>(m_framework.GetDataSource());
+  params.m_acceptResult = [ratings, loader, minimum = m_minimumStars, hours = m_hoursEpoch](search::Result & result) {
+    if (!OpenAt(result, hours)) return false;
+    result.m_checkedHoursEpoch = hours;
+    if (result.GetResultType() != search::Result::Type::Feature) return !minimum;
+    auto cached = ratings.constEnd();
+    if (!ratings.isEmpty())
+    {
+      auto const point = mercator::ToLatLon(result.GetFeatureCenter());
+      cached = ratings.constFind(review::key({QString::fromStdString(result.ReviewName()),
+                                             point.m_lat, point.m_lon, 0}));
+    }
+    if (cached != ratings.constEnd())
+    {
+      result.m_reviewStars = cached->stars;
+      result.m_reviewCount = cached->count;
+    }
+    else if (result.ReviewRating() >= 0)
+    {
+      auto const feature = loader->GetReviews(result.GetFeatureID());
+      if (feature && !feature->reviews.empty())
+      {
+        long long total = 0;
+        for (auto const & row : feature->reviews) total += row.rating;
+        result.m_reviewCount = static_cast<int>(feature->reviews.size());
+        result.m_reviewStars = 1.0 + double(total) / (25.0 * result.m_reviewCount);
+      }
+    }
+    return review::accepts(result.m_reviewStars, minimum);
+  };
   SetSearching(api.SearchEverywhere(std::move(params)));
 }
 
@@ -553,7 +610,7 @@ void SearchModel::OnResults(uint64_t timestamp, search::Results && results)
   *m_results = std::move(results);
   RebuildFilteredResults();
   endResetModel();
-  if (m_hoursEpoch >= 0 || !m_savedResults.isEmpty()) m_framework.FillSearchResultsMarks(true, MapResults());
+  if (m_minimumStars || m_hoursEpoch >= 0 || !m_savedResults.isEmpty()) m_framework.FillSearchResultsMarks(true, MapResults());
   if (m_results->IsEndMarker())
     SetSearching(false);
 }

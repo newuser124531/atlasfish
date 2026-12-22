@@ -1,0 +1,98 @@
+#pragma once
+#include "sailfish/review_api.hpp"
+#include "sailfish/review_store.hpp"
+#include <QElapsedTimer>
+#include <QTimer>
+#include <memory>
+
+namespace sailfish
+{
+class ReviewController : public QObject
+{
+  Q_OBJECT
+  Q_PROPERTY(QString subject READ subject NOTIFY changed)
+  Q_PROPERTY(QString title READ title NOTIFY changed)
+  Q_PROPERTY(double stars READ stars NOTIFY changed)
+  Q_PROPERTY(QVariantList rows READ rows NOTIFY changed)
+  Q_PROPERTY(QVariantList drafts READ drafts NOTIFY changed)
+  Q_PROPERTY(QVariantList published READ published NOTIFY changed)
+  Q_PROPERTY(QString account READ account NOTIFY changed)
+  Q_PROPERTY(QString did READ did NOTIFY changed)
+  Q_PROPERTY(QString message READ message NOTIFY changed)
+  Q_PROPERTY(double updated READ updated NOTIFY changed)
+  Q_PROPERTY(bool automatic READ automatic WRITE setAutomatic NOTIFY changed)
+  Q_PROPERTY(bool busy READ busy NOTIFY changed)
+  Q_PROPERTY(bool loading READ loading NOTIFY changed)
+  Q_PROPERTY(bool waiting READ waiting NOTIFY changed)
+  Q_PROPERTY(bool locked READ locked NOTIFY changed)
+  Q_PROPERTY(bool reviewed READ reviewed NOTIFY changed)
+
+public:
+  ReviewController(review::Services * services, QString const & directory);
+  static ReviewController * instance();
+  review::Index ratings() const { return m_index; }
+  void select(QString const & subject, QString const & title, QVariantList const & offline);
+  void callback(QString const & url);
+  QString subject() const { return m_subject; }
+  QString title() const { return m_title; }
+  double stars() const { return m_stars; }
+  QVariantList rows() const { return m_rows; }
+  QVariantList drafts() const { return m_store.drafts(); }
+  QVariantList published() const { return m_published; }
+  QString account() const { return m_account; }
+  QString did() const { return m_did; }
+  QString message() const { return m_message; }
+  double updated() const { return m_updated; }
+  bool automatic() const { return m_auto; }
+  bool busy() const { return m_busy; }
+  bool loading() const { return m_loading; }
+  bool waiting() const { return !m_state.isEmpty(); }
+  bool reviewed() const { return !m_did.isEmpty() && !m_subject.isEmpty() && !own(m_subject).isEmpty(); }
+  bool locked() const { return m_saved && m_did.isEmpty(); }
+  void setAutomatic(bool enabled);
+
+  Q_INVOKABLE void login();
+  Q_INVOKABLE void cancel();
+  Q_INVOKABLE void logout();
+  Q_INVOKABLE void refresh();
+  Q_INVOKABLE void refreshMine();
+  Q_INVOKABLE void clearCache();
+  Q_INVOKABLE QVariantMap editor(QString const & subject) const;
+  Q_INVOKABLE bool save(QString const & subject, double stars, QString const & text, QString const & name);
+  Q_INVOKABLE void discard(QString const & subject);
+  Q_INVOKABLE void publish(QString const & subject);
+  Q_INVOKABLE void remove(QString const & subject, QString const & root);
+  Q_INVOKABLE void locate(QString const & subject);
+signals:
+  void changed();
+  void ratingsChanged();
+  void mapRequested(double lat, double lon);
+  void submitted(QString subject);
+private:
+  struct Fetch;
+  void page(std::shared_ptr<Fetch> const & job);
+  void beginRead(QString const & sub, QString const & did, QVariantMap const & draft = {}, bool deleting = false);
+  void write(std::shared_ptr<Fetch> const & job, QVariantList const & rows);
+  void finish(std::shared_ptr<Fetch> const & job, QVariantList const & rows, QVariantMap const & result);
+  void authenticate(QString const & token, QString const & expectedDid, bool restoring);
+  void expire();
+  void present();
+  void status(QString const & key);
+  void fail(QString const & key);
+  void indexChanged();
+  QVariantMap own(QString const & sub) const;
+  bool known(QString const & sub) const;
+  review::Services * m_services;
+  review::Store m_store;
+  review::Index m_index;
+  QString m_subject, m_title, m_message, m_state, m_token, m_account, m_did;
+  QVariantList m_offline, m_rows, m_published;
+  QTimer m_loginDeadline;
+  QElapsedTimer m_clock;
+  qint64 m_nextRequest = 0, m_nextAuto = 0;
+  double m_updated = 0, m_stars = 0;
+  bool m_reauthenticate = false;
+  bool m_auto = false, m_busy = false, m_loading = false, m_saved = false;
+  quint64 m_generation = 0;
+};
+}

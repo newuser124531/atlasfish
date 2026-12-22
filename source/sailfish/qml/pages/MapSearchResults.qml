@@ -97,7 +97,7 @@ Rectangle {
                 Label {
                     width: parent.width
                     visible: !!text
-                    text: model.address || model.description
+                    text: (model.ratingLabel ? model.ratingLabel + "  " : "") + (model.address || model.description)
                     textFormat: model.address ? Text.StyledText : Text.PlainText
                     color: Theme.secondaryColor
                     font.pixelSize: Style.detailSize()

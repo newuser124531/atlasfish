@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0-1 · in testing
+
+- Read native Mangrove reviews from downloaded maps. Opt in to automatic refresh for the selected place, or clear the public cache without losing drafts.
+- Show stars and counts in full-screen and map search. Combine the minimum score and opening hours before the result limit, and keep hotel classification separate.
+- Compose offline, resume multiple private drafts and open their places from My reviews. Registered builds can sign in with OpenStreetMap through the Open Reviews signer and publish, edit or delete owned reviews.
+- Add review strings for all 47 supported languages, mocked integration checks, privacy guidance and a [device test plan](docs/mangrove.md).
+
 ## 0.5.4-30
 
 - Use one scan for beaconDB and enabled HERE positioning alongside Sailfish. Each online service handles failures and rate limits independently.

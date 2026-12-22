@@ -3,6 +3,7 @@
 
 #include <QUrl>
 #include "sailfish/url_handler.hpp"
+#include "sailfish/review_controller.hpp"
 
 #include "sailfish/bookmarks_io.hpp"
 
@@ -106,6 +107,10 @@ void UrlHandler::openUrl(QStringList const & incoming)
       if (parsed.isValid() && parsed.authority() == QStringLiteral("oauth2") &&
           parsed.path() == QStringLiteral("/osm/callback"))
         emit oauth2CodeReceived(candidate);
+      else if (parsed.path() == QStringLiteral("/mangrove/callback"))
+      {
+        if (auto * controller = ReviewController::instance()) controller->callback(candidate);
+      }
       continue;
     }
     urls.append(candidate);

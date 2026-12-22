@@ -13,6 +13,9 @@
 #include "sailfish/maps_storage.hpp"
 #include "sailfish/opening_hours_editor.hpp"
 #include "sailfish/osm_account.hpp"
+#include "sailfish/review_controller.hpp"
+#include "geometry/mercator.hpp"
+#include "map/place_page_info.hpp"
 #include "sailfish/place_editor.hpp"
 #include "sailfish/place_page.hpp"
 #include "sailfish/routing.hpp"
@@ -165,7 +168,7 @@ __attribute__((visibility("default"))) int AtlasFishMain(int argc, char * argv[]
   app->setOrganizationName(QStringLiteral("app.atlasfish"));
   app->setApplicationName(QStringLiteral("atlasfish"));
   app->setApplicationDisplayName(QStringLiteral("AtlasFish"));
-  app->setApplicationVersion(QStringLiteral("0.5.4"));
+  app->setApplicationVersion(QStringLiteral("0.6.0"));
 
   QStringList const urls = app->arguments().mid(1);
   // Single instance: a second one would write the same settings, bookmarks and edits.
@@ -214,6 +217,19 @@ __attribute__((visibility("default"))) int AtlasFishMain(int argc, char * argv[]
   sailfish::AppInfo appInfo;
   sailfish::AppSettings appSettings(framework);
   sailfish::OsmAccount osmAccount;
+  sailfish::ReviewController reviews(sailfish::review::createServices(),
+      QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/reviews-v1");
+  reviews.setParent(app.get());
+  QObject::connect(&reviews, &sailfish::ReviewController::mapRequested, &reviews,
+                   [&framework](double lat, double lon) {
+    framework.StopLocationFollow();
+    place_page::BuildInfo info;
+    info.m_source = place_page::BuildInfo::Source::Search;
+    info.m_match = place_page::BuildInfo::Match::FeatureOnly;
+    info.m_mercator = mercator::FromLatLon(lat, lon);
+    framework.SetViewportCenter(info.m_mercator, 17);
+    framework.BuildAndSetPlacePageInfo(info);
+  });
   sailfish::BookmarksIO bookmarksIO(framework);
   sailfish::MapsStorage mapsStorage(framework);
   sailfish::DownloadStatus downloads(framework.GetStorage());
@@ -226,6 +242,7 @@ __attribute__((visibility("default"))) int AtlasFishMain(int argc, char * argv[]
   std::unique_ptr<QQuickView> view(SailfishApp::createView());
   view->rootContext()->setContextProperty(QStringLiteral("appInfo"), &appInfo);
   view->rootContext()->setContextProperty(QStringLiteral("appSettings"), &appSettings);
+  view->rootContext()->setContextProperty(QStringLiteral("mangrove"), &reviews);
   view->rootContext()->setContextProperty(QStringLiteral("osmAccount"), &osmAccount);
   view->rootContext()->setContextProperty(QStringLiteral("bookmarksIO"), &bookmarksIO);
   view->rootContext()->setContextProperty(QStringLiteral("urlHandler"), &urlHandler);

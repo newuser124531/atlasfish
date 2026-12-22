@@ -58,3 +58,7 @@ visibility; saved-label search still includes hidden lists when enabled.
 
 Review labels and exact positions before sharing an exported file. Image
 redaction does not remove private data from an accompanying favourites export.
+
+## Review scores
+
+The star control applies a minimum score alongside any opening-hours rule, before results count toward the native search limit. The map overlay and list use the same filtered set. A place without a verified rating appears only with **Any rating**. This also applies to private saved labels. Classification stars for hotels are independent of review scores. No service is queried to fill result rows. See [review data and matching](mangrove.md).

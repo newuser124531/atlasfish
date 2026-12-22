@@ -4,6 +4,18 @@ AtlasFish stores maps, bookmarks, tracks, saved places, preferences, downloaded
 voices and offline transport data on the device. Online features communicate
 with the services listed below.
 
+## Mangrove place reviews
+
+**Offline only** is the default. The reviews feature makes no network requests in this mode. Search and map results read installed maps and any previously saved review snapshots locally. Switching to Offline only stops new requests. It cannot recall a request already sent.
+
+**Automatic** sends the selected eligible map feature's public name, coordinates and uncertainty to `api.mangrove.reviews`. These requests can reveal places of interest and the network address making the request. They do not include the phone's GPS position, Home or Work labels, bookmark names or the contents of drafts. My reviews requests geographic contributions by the connected reviewer identifier. Clearing the review cache removes public snapshots, independently of downloaded maps, drafts and credentials.
+
+Drafts include a public place identifier, score, text, optional chosen name, edit time and, when available, the associated reviewer identifier. They remain in the application's private data directory after sign-out. These files are protected by filesystem permissions and are not separately encrypted. Delete individual drafts in **My reviews**. Drafts are never automatically submitted.
+
+When you sign in, the browser contacts `signer.mangrove.reviews` and OpenStreetMap. The signer links your OSM login to a persistent reviewer identity. The review session uses Sailfish Secrets, separately from OSM map editing. AtlasFish never sends the existing OSM editing token to the signer. Sign-out clears the saved session and attempts online revocation if unlocked. Signing out does not delete contributions.
+
+Publishing sends the public place, chosen rating, optional text and chosen nickname to the signer and the signed review to Mangrove. New reviews use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Edits retain the existing licence. Public records can be linked by reviewer identity and reused by other applications. Edits and deletions are signed actions. Older copies can remain in downloaded maps, archives and third-party services. See [Open Reviews data terms](https://open-reviews.net/about/open-data/). Copying a review or its link places it on the system clipboard. Avoid sharing unredacted screenshots or browser callback links.
+
 ## Local storage and accounts
 
 HERE keys and OpenStreetMap tokens use Sailfish Secrets. Sign-in credentials are

@@ -4,6 +4,10 @@ AtlasFish application code is licensed under Apache-2.0. The RPM also contains
 components with their own terms. Its application-level licence field does not
 relicense those components.
 
+## Reviews
+
+Place reviews are supplied by [Mangrove](https://mangrove.reviews/) contributors through CoMaps downloads or optional live requests. Attribution belongs to the individual contributors. The [Open Reviews standard](https://open-reviews.net/standard/) uses [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) by default. A contributor can specify [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) or [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Preserve the source licence, credit and change information when redistributing review content.
+
 ## Map and native application components
 
 CoMaps, the native Sailfish port, map resources, fonts and icons retain their

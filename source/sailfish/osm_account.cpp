@@ -313,7 +313,7 @@ void OsmAccount::LoginWithCode(QString const & callback)
       {"client_id", sailNavClientId()}, {"redirect_uri", QString::fromLatin1(kSailNavRedirect)},
       {"code_verifier", QString::fromLatin1(verifier)}});
   QNetworkRequest request(QUrl(QStringLiteral("https://www.openstreetmap.org/oauth2/token")));
-  request.setRawHeader("User-Agent", "AtlasFish/0.5.4");
+  request.setRawHeader("User-Agent", "AtlasFish/0.6.0");
   request.setRawHeader("Accept", "application/json");
 #if QT_VERSION >= QT_VERSION_CHECK(5, 9, 0)
   request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
@@ -487,7 +487,7 @@ void OsmAccount::uploadChanges()
     { uploaded = result == osm::Editor::UploadResult::Success; };
     // Identify this independent application in OSM edits.
     osm::Editor::Instance().UploadChanges(
-        token, {{"created_by", "AtlasFish " OMIM_OS_NAME " 0.5.4"}}, onFinish);
+        token, {{"created_by", "AtlasFish " OMIM_OS_NAME " 0.6.0"}}, onFinish);
 
     GetPlatform().RunTask(Platform::Thread::Gui, [self, uploaded]
     {

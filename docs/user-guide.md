@@ -74,6 +74,21 @@ are excluded while an opening-hours filter is active because saved labels have
 no verified opening hours. See [search and saved places](search.md) for matching,
 priority and hidden lists.
 
+## Find and write reviews
+
+Tap **☆** beside the opening-hours controls and choose **2+**, **3+**, **4+** or **5**. Choose **Any rating** to clear it. A result shown as **4.6 ★ (37)** has 37 reviews. A rounded 4.0 can fall below the 4+ threshold. Saved labels have no verified ratings and reappear when rating and hours filters are cleared.
+
+Tap the rating on a place card to read reviews, newest first. **Copy text** copies the opinion. **Write a review** opens the editor even when no one has reviewed the place yet. Choose a star rating to publish. The written review and public name are optional. Leave the name blank if you do not want one shown. Published reviews are reusable by other apps.
+
+**Settings → Reviews** has two choices.
+
+- **Offline only** starts with downloaded reviews and any complete snapshots already on the phone. Reading and composing work in flight mode.
+- **Automatic** checks Mangrove when you open an eligible public place. Its name and map coordinates are sent to the service. Use **Refresh** for a new check. **Clear review cache** returns to downloaded data and keeps your drafts.
+
+Open **Settings → My reviews → Drafts** to edit, locate or delete a draft. Cancel keeps edits as a draft. Reconnecting does not publish it. To contribute, enable Automatic, select **Sign in with OpenStreetMap** and return from the system browser. Check the account and text, then tap **Publish review**. An existing contribution opens for editing. Under **Published**, refresh to see contributions from the same reviewer identity on other devices. Deleting a review requires confirmation. A draft associated with a different account must be opened under that account to publish it.
+
+An unregistered test build can read reviews and keep drafts. See [signer registration](mangrove.md) for enabling contributions.
+
 ## Read a place card
 
 Tap a place to see its available details: category, address, opening hours,
@@ -208,6 +223,9 @@ online service status and the local comparison.
 | Storage | Choose where maps, voices and offline timetables are kept |
 | Home & Work / Saved places | Manage shortcuts and favourite lists |
 | Saved journey | Reopen an available saved transport journey |
+| Reviews | Use offline data or enable automatic updates for selected places |
+| My reviews | Manage drafts, sign in and manage published reviews |
+| Clear review cache | Remove live snapshots while retaining drafts and map files |
 | OpenStreetMap account | Configure the optional map-contribution account |
 | About AtlasFish | Application information, notices and Diagnostics |
 
