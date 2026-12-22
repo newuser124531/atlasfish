@@ -10,6 +10,7 @@
 #endif
 
 #include <QObject>
+#include <QVariantMap>
 
 namespace sailfish
 {
@@ -22,6 +23,9 @@ class SailfishLocationService final : public QObject
 public:
   ~SailfishLocationService() override;
 
+  static void PrimeForMap();
+  static std::unique_ptr<SailfishLocationService> TakeForMap();
+  QVariantMap receiverStatus() const { return m_receiverStatus; }
   bool IsActive() const { return m_active; }
   void Restart(int interval);
   void Stop();
@@ -34,6 +38,7 @@ signals:
 
 private:
   void StartWorkers();
+  void Deliver(location::GpsInfo const & info);
   bool IsCurrent(quint64 generation) const { return m_active && generation == m_generation; }
 
   Q_SIGNAL void restartRequested(quint64 generation, int interval);
@@ -45,6 +50,10 @@ private:
   Q_SIGNAL void shutdownRequested();
 
   LocationWorker * m_worker = nullptr;
+  std::unique_ptr<location::GpsInfo> m_launchFix;
+  location::TLocationError m_launchError = location::ENoError;
+  QVariantMap m_receiverStatus;
+  bool m_launching = false;
   quint64 m_generation = 0;
   quint64 m_session = 0;
   int m_interval = 0;

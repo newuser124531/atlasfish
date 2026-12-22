@@ -36,6 +36,9 @@
 
 ## Driving guidance on Sailfish OS
 
+- Start AtlasFish outdoors with other map apps closed. Go to **Settings → About AtlasFish → GPS receiver**. Check status and the satellite counts where provided. The first-fix time must stay blank for a replay of an old GPS position or any network estimate, including one with high reported accuracy.
+- Repeat on the same phone after a full app close. Compare trials in alternating order and record the time and accuracy of fresh satellite fixes separately from the time to the first visible map marker. A prior app may leave the receiver warm.
+
 - Close AtlasFish completely and reopen it with location enabled. Pan the map and open Settings immediately, then repeat when system location is temporarily unavailable. The map and settings should respond while AtlasFish waits for a fix.
 - With a 1–5 minute old neighbourhood estimate and no live fix, choose a destination and a travel mode from **My position**. Check that the estimate shows as a dot and the route preview is available. Select **Start journey**, confirm that the route stays visible, then wait for a live fix and check that guidance starts automatically. Repeat while cancelling the pending start and editing the origin.
 - Begin a route before a position arrives. Verify that **Try again** refreshes the request and **Choose on map** accepts a fixed origin. A missing fix alone must never trigger the message about enabling location services.
@@ -55,13 +58,24 @@
 
 Location has a single controller in `MapItem`. The combined Qt source and Sailfish
 GNSS run on separate workers and deliver fixes to the map while their session
-is active. The map starts both on open even when it restores with no position.
+is active. The application starts both before constructing the map framework. The first
+map adopts the running service. The launch request expires if the map has
+not taken it into use within 30 seconds. The first-fix counter measures
+elapsed time from the direct request to a new Hybris sample of 100 m or
+better using a monotonic timer. GeoClue timestamps have whole-second
+precision. A sample stamped in the same second as startup may be a cached
+reading, so the counter waits for a later timestamp. This conservative
+measurement does not delay delivery to the map. The counter resets on a
+new receiver session. A dash means no qualifying direct fix was observed.
+The Qt fallback may still supply positions.
 `location_policy.hpp` defines the limits for accepting fixes. Map browsing
 requests a lower update frequency after acquiring a fix. Guidance, recovery and
 recording request one-second updates where supported. The GNSS subscription stays
 open across combined source reconnects. A pending Qt startup completes before
-another restart can be queued. A route request or a silent GNSS provider starts a Qt satellite client
-alongside the combined one. The native source requests one-second updates
+another restart can be queued. The launch request also asks Qt for satellite
+updates alongside the combined provider. When the native provider is
+silent, check its state and renew the request only for a reported error or
+unavailable state. An acquiring or available receiver keeps its reference. The native source requests one-second updates
 and checks for missed signals after 2.5 seconds and then every 10 seconds
 during a stall. The private D-Bus fixture runs in builders with a session
 daemon and can be run separately with `python3 tests/test_gnss_source.py`. For display, the map can show a

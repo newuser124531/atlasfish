@@ -1,16 +1,16 @@
-# AtlasFish 0.5.4-25
+# AtlasFish 0.5.4-26
 
-**My position** now uses the latest reading as soon as it arrives. When
-there is no usable origin, AtlasFish keeps requesting it and offers
-**Try again** and **Choose on map**.
+AtlasFish starts requesting satellite positions while loading the maps. A silent
+receiver that reports an error or inactive state gets another start request.
+An active receiver keeps its session while searching for satellites.
 
-A fresh location with up to 350 m of reported uncertainty can start a
-journey and follow the map. Route overview stays available. At 100 m or
-better, AtlasFish recalculates from the improved position and enables
-turn guidance. Older or less precise estimates remain useful for planning.
+Open **Settings → About AtlasFish → GPS receiver** to see how long the first
+fresh native fix took and its reported accuracy. The timer excludes cached
+positions and network estimates. Satellite counts appear when available.
+These details stay in memory and contain no coordinates.
 
-This prerelease also retries a silent GPS provider while keeping the
-combined Sailfish location source available.
+You can still preview a route while waiting. The accuracy requirement for
+turn guidance remains 100 m or better.
 
 Speech runtime source and notices are available in the
 [0.5.4 speech source archive](https://github.com/newuser124531/atlasfish/releases/download/v0.5.4/atlasfish-0.5.4-speech-sources.zip).

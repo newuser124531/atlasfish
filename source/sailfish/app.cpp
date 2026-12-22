@@ -8,6 +8,7 @@
 #include "sailfish/bookmarks_model.hpp"
 #include "sailfish/countries_model.hpp"
 #include "sailfish/framework_access.hpp"
+#include "sailfish/location_worker.hpp"
 #include "sailfish/map_item.hpp"
 #include "sailfish/maps_storage.hpp"
 #include "sailfish/opening_hours_editor.hpp"
@@ -193,6 +194,9 @@ __attribute__((visibility("default"))) int AtlasFishMain(int argc, char * argv[]
   QGuiApplication::setLayoutDirection(uiLocale.textDirection());
   std::setlocale(LC_NUMERIC, "C");
 
+  // Acquire on the worker threads while the framework, maps and QML load.
+  // This is after single-instance arbitration, storage moves and logging setup.
+  sailfish::SailfishLocationService::PrimeForMap();
   Framework framework;
   framework.SetupMeasurementSystem();
   // Only choose a country-name catalogue that was actually installed by the pinned SDK build.

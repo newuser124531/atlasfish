@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4-26
+
+- Start the Sailfish GNSS and Qt requests before the map engine loads. Transfer the running session and any early fix to the map.
+- Check whether a silent native receiver has actually started. Retry an inactive request and keep an acquiring receiver running.
+- Show the receiver state, satellite counts when available and time to the first fresh navigation-quality GNSS reading under Settings → About AtlasFish.
+
 ## 0.5.4-25
 
 - Use the latest validated position directly when planning a route. Keep looking for a missing origin and provide retry and map selection controls.

@@ -22,6 +22,7 @@ QString const kPath = QStringLiteral("/org/freedesktop/Geoclue/Providers/Hybris"
 QString const kProvider = QStringLiteral("org.freedesktop.Geoclue");
 QString const kPosition = QStringLiteral("org.freedesktop.Geoclue.Position");
 QString const kVelocity = QStringLiteral("org.freedesktop.Geoclue.Velocity");
+QString const kSatellite = QStringLiteral("org.freedesktop.Geoclue.Satellite");
 
 QDBusMessage Call(QString const & interface, QString const & method)
 {
@@ -79,6 +80,8 @@ GnssLocationSource::GnssLocationSource()
   m_watchdog.setSingleShot(true);
   connect(&m_watchdog, &QTimer::timeout, this, [this] {
     emit referenceUnavailable();
+    if (m_referenced)
+      CheckReceiver(true);
     EnsureReference();
     m_watchdog.start(10000);
   });
@@ -90,7 +93,9 @@ GnssLocationSource::GnssLocationSource()
       m_readPending = false;
       m_referencePending = false;
       m_referenced = false;
-      m_loggedFix = false;
+      m_statusPending = false;
+      m_status = m_used = m_visible = -1;
+      Report();
       m_velocityStamp = 0;
     }
     if (current.isEmpty())
@@ -110,6 +115,9 @@ GnssLocationSource::~GnssLocationSource()
 
 bool GnssLocationSource::Start()
 {
+  m_startedMs = QDateTime::currentMSecsSinceEpoch();
+  m_elapsed.start();
+  Report();
   if (!m_bus.isConnected() ||
       !m_bus.connect(kService, kPath, kPosition, QStringLiteral("PositionChanged"),
                      this, SLOT(OnPosition(QDBusMessage))))
@@ -117,6 +125,9 @@ bool GnssLocationSource::Start()
 
   m_bus.connect(kService, kPath, kVelocity, QStringLiteral("VelocityChanged"),
                 this, SLOT(OnVelocity(int,int,double,double,double)));
+  m_bus.connect(kService, kPath, kProvider, QStringLiteral("StatusChanged"), this, SLOT(OnStatus(int)));
+  m_bus.connect(kService, kPath, kSatellite, QStringLiteral("SatelliteChanged"),
+                this, SLOT(OnSatellites(QDBusMessage)));
   m_listening = true;
   m_watchdog.start(2500);
   EnsureReference();
@@ -151,6 +162,7 @@ void GnssLocationSource::EnsureReference()
       if (reply->error().type() == QDBusError::NoReply || reply->error().type() == QDBusError::Timeout)
         m_bus.send(Call(kProvider, QStringLiteral("RemoveReference")));
       LOG(LWARNING, ("Direct Sailfish GNSS reference unavailable"));
+      OnStatus(-2);
       emit referenceUnavailable();
       return;
     }
@@ -160,8 +172,71 @@ void GnssLocationSource::EnsureReference()
     auto options = Call(kProvider, QStringLiteral("SetOptions"));
     options << QVariantMap{{QStringLiteral("UpdateInterval"), 1000}};
     m_bus.send(options);
+    CheckReceiver(false);
     RequestPosition();
   });
+}
+
+void GnssLocationSource::CheckReceiver(bool recover)
+{
+  if (m_statusPending)
+    return;
+  m_statusPending = true;
+  auto const generation = m_ownerGeneration;
+  auto * pending = new QDBusPendingCallWatcher(m_bus.asyncCall(Call(kProvider, QStringLiteral("GetStatus")), 3000),
+                                              this);
+  connect(pending, &QDBusPendingCallWatcher::finished, this, [this, generation, recover](QDBusPendingCallWatcher * reply) {
+    reply->deleteLater();
+    if (generation != m_ownerGeneration)
+      return;
+    m_statusPending = false;
+    if (reply->isError() || reply->reply().signature() != QStringLiteral("i"))
+      return;
+    OnStatus(reply->reply().arguments().first().toInt());
+    if (!recover || !m_referenced || !positioning::NeedsReceiverStart(m_status))
+      return;
+
+    // Hybris acknowledges AddReference before initialising GNSS. GetPosition
+    // only reads the cache. Renew an inactive request to retry initialisation.
+    // Never reset the receiver, delete assistance data or touch other clients.
+    if (!m_bus.send(Call(kProvider, QStringLiteral("RemoveReference"))))
+      return;
+    ++m_ownerGeneration;
+    m_readPending = false;
+    m_referenced = false;
+    EnsureReference();
+  });
+}
+
+void GnssLocationSource::OnStatus(int status)
+{
+  if (m_status != status)
+  {
+    m_status = status;
+    if (positioning::NeedsReceiverStart(status))
+      m_used = m_visible = -1;
+    Report();
+  }
+}
+
+void GnssLocationSource::OnSatellites(QDBusMessage const & message)
+{
+  if (!m_referenced || message.signature() != QStringLiteral("iiiaia(iiii)"))
+    return;
+  int const used = message.arguments().at(1).toInt();
+  int const visible = message.arguments().at(2).toInt();
+  if (used == m_used && visible == m_visible)
+    return;
+  m_used = used;
+  m_visible = visible;
+  Report();
+}
+
+void GnssLocationSource::Report()
+{
+  // Session-only diagnostics. Never forward a coordinate or satellite ID.
+  emit receiverChanged(QVariantMap{{"state", m_status}, {"used", m_used}, {"visible", m_visible},
+                                  {"firstMs", m_firstFixMs}, {"accuracy", m_firstAccuracy}});
 }
 
 void GnssLocationSource::RequestPosition()
@@ -192,13 +267,17 @@ void GnssLocationSource::OnPosition(QDBusMessage const & message)
     fix.m_speed = m_speed;
     fix.m_bearing = m_bearing;
   }
-  if (positioning::Fresh(fix.m_timestamp * 1000.0, QDateTime::currentMSecsSinceEpoch(), positioning::kGuidanceAgeMs) &&
-      positioning::Measured(fix.m_horizontalAccuracy, positioning::kGuidanceAccuracyM))
+  if (fix.m_timestamp > m_lastFixStamp &&
+      positioning::NewReceiverFix(fix.m_timestamp * 1000.0, fix.m_horizontalAccuracy, m_startedMs,
+                                  QDateTime::currentMSecsSinceEpoch()))
   {
+    m_lastFixStamp = fix.m_timestamp;
     m_watchdog.start(10000);
-    if (!m_loggedFix)
+    if (m_firstFixMs < 0)
     {
-      m_loggedFix = true;
+      m_firstFixMs = m_elapsed.elapsed();
+      m_firstAccuracy = fix.m_horizontalAccuracy;
+      Report();
       LOG(LINFO, ("First usable direct Sailfish GNSS fix received"));
     }
   }

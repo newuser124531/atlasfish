@@ -3,13 +3,17 @@
 
 #include "sailfish/location_worker.hpp"
 
+#include <QCoreApplication>
+#include <QDateTime>
 #include <QMetaType>
 #include <QThread>
+#include <QTimer>
 
 // Qt 5.6 moc only needs the QObject declarations. The logging headers
 // pull in C++20 library code that its parser cannot read.
 #ifndef Q_MOC_RUN
 #include "sailfish/gnss_location_source.hpp"
+#include "sailfish/location_policy.hpp"
 
 #include "base/logging.hpp"
 #include "platform/location_service/qt_location_service.hpp"
@@ -172,10 +176,16 @@ public:
     connect(source.get(), &GnssLocationSource::referenceUnavailable, this, [this, session] {
       emit referenceUnavailable(session);
     });
+    connect(source.get(), &GnssLocationSource::receiverChanged, this, [this, session](QVariantMap const & status) {
+      emit receiverChanged(session, status);
+    });
     if (source->Start())
       m_source = std::move(source);
     else
+    {
+      emit receiverChanged(session, QVariantMap{{"state", -2}});
       emit referenceUnavailable(session);
+    }
   }
 
   void Close() { m_source.reset(); }
@@ -189,6 +199,7 @@ public:
 signals:
   void positionUpdated(quint64 session, location::GpsInfo const & info);
   void referenceUnavailable(quint64 session);
+  void receiverChanged(quint64 session, QVariantMap const & status);
 
 private:
   std::unique_ptr<GnssLocationSource> m_source;
@@ -206,6 +217,64 @@ QThread * WorkerThread(QObject * worker, QString const & name)
   return thread;
 }
 }  // namespace
+
+void SailfishLocationService::PrimeForMap()
+{
+  // The application owns the request until the first map adopts it.
+  auto * service = new SailfishLocationService;
+  service->setParent(QCoreApplication::instance());
+  service->Restart(1000);
+  service->m_launching = true;
+  emit service->satelliteFallbackRequested(service->m_generation);
+  QTimer::singleShot(30000, service, [service] {
+    if (service->m_launching)
+      service->Stop();
+  });
+}
+
+std::unique_ptr<SailfishLocationService> SailfishLocationService::TakeForMap()
+{
+  auto * service = QCoreApplication::instance()->findChild<SailfishLocationService *>(
+      QString(), Qt::FindDirectChildrenOnly);
+  if (!service)
+    return std::make_unique<SailfishLocationService>();
+  service->setParent(nullptr);
+  return std::unique_ptr<SailfishLocationService>(service);
+}
+
+void SailfishLocationService::Deliver(location::GpsInfo const & info)
+{
+  if (!m_launching)
+  {
+    emit positionUpdated(info);
+    return;
+  }
+  // A nested event loop can dispatch a fix before the map has connected.
+  // Keep the best recent sample. The map revalidates it on handover.
+  auto const now = QDateTime::currentMSecsSinceEpoch();
+  auto const rank = [now](location::GpsInfo const & fix) {
+    if (!positioning::Fresh(fix.m_timestamp * 1000, now, positioning::kLastKnownAgeMs))
+      return 0;
+    if (!positioning::Measured(fix.m_horizontalAccuracy, positioning::kPlanningAccuracyM))
+      return 1;
+    if (!positioning::Fresh(fix.m_timestamp * 1000, now, positioning::kGuidanceAgeMs))
+      return 2;
+    if (positioning::Measured(fix.m_horizontalAccuracy, positioning::kGuidanceAccuracyM))
+      return 4;
+    return positioning::Measured(fix.m_horizontalAccuracy, positioning::kMapAccuracyM) ? 3 : 2;
+  };
+  if (m_launchFix)
+  {
+    auto const oldRank = rank(*m_launchFix);
+    auto const newRank = rank(info);
+    bool const newer = info.m_timestamp > m_launchFix->m_timestamp;
+    bool const refined = info.m_timestamp == m_launchFix->m_timestamp &&
+                         info.m_horizontalAccuracy < m_launchFix->m_horizontalAccuracy;
+    if (newRank < oldRank || (newRank == oldRank && !newer && !refined))
+      return;
+  }
+  m_launchFix = std::make_unique<location::GpsInfo>(info);
+}
 
 SailfishLocationService::~SailfishLocationService()
 {
@@ -229,7 +298,11 @@ void SailfishLocationService::StartWorkers()
   connect(this, &SailfishLocationService::shutdownRequested, gnssWorker, &GnssWorker::Shutdown, Qt::QueuedConnection);
   connect(gnssWorker, &GnssWorker::positionUpdated, this, [this](quint64 session, location::GpsInfo const & info) {
     if (m_active && session == m_session)
-      emit positionUpdated(info);
+      Deliver(info);
+  }, Qt::QueuedConnection);
+  connect(gnssWorker, &GnssWorker::receiverChanged, this, [this](quint64 session, QVariantMap const & status) {
+    if (m_active && session == m_session)
+      m_receiverStatus = status;
   }, Qt::QueuedConnection);
   connect(gnssWorker, &GnssWorker::referenceUnavailable, this, [this](quint64 session) {
     if (m_active && session == m_session)
@@ -245,11 +318,18 @@ void SailfishLocationService::StartWorkers()
   connect(this, &SailfishLocationService::shutdownRequested, m_worker, &LocationWorker::Shutdown, Qt::QueuedConnection);
   connect(m_worker, &LocationWorker::positionUpdated, this, [this](quint64 generation, location::GpsInfo const & info) {
     if (IsCurrent(generation))
-      emit positionUpdated(info);
+      Deliver(info);
   }, Qt::QueuedConnection);
   connect(m_worker, &LocationWorker::errorOccurred, this, [this](quint64 generation, location::TLocationError error) {
-    if (IsCurrent(generation))
-      emit errorOccurred(error);
+    if (!IsCurrent(generation))
+      return;
+    if (m_launching && (error == location::EDenied || error == location::EGPSIsOff))
+    {
+      m_launchFix.reset();
+      m_launchError = error;
+      return;
+    }
+    emit errorOccurred(error);
   }, Qt::QueuedConnection);
   connect(m_worker, &LocationWorker::restartFinished, this, [this](quint64 generation) {
     if (IsCurrent(generation))
@@ -261,6 +341,26 @@ void SailfishLocationService::StartWorkers()
 
 void SailfishLocationService::Restart(int interval)
 {
+  if (m_launching)
+  {
+    // Adopt the live subscriptions. Restarting them here loses early fixes.
+    SetInterval(interval);
+    auto const session = m_session;
+    // Keep buffering until the renderer leaves its initialisation stack.
+    QTimer::singleShot(0, this, [this, session] {
+      if (!m_launching || session != m_session)
+        return;
+      m_launching = false;
+      auto const first = std::move(m_launchFix);
+      auto const error = m_launchError;
+      m_launchError = location::ENoError;
+      if (error != location::ENoError)
+        emit errorOccurred(error);
+      else if (first)
+        emit positionUpdated(*first);
+    });
+    return;
+  }
   if (!m_worker)
     StartWorkers();
   m_active = true;
@@ -281,6 +381,10 @@ void SailfishLocationService::Stop()
   if (!m_active)
     return;
   m_active = false;
+  m_launching = false;
+  m_launchFix.reset();
+  m_launchError = location::ENoError;
+  m_receiverStatus.clear();
   m_restartPending = false;
   m_generation = m_worker->NextGeneration();
   ++m_session;

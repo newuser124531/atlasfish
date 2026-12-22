@@ -18,8 +18,8 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-location-worker-') as directo
     stubs.mkdir(parents=True)
     (stubs / 'location_service.hpp').write_text('''#pragma once
 namespace location {
-enum TLocationError { EUnknown };
-struct GpsInfo { int serial; };
+enum TLocationError { ENoError, EDenied, EGPSIsOff, EUnknown };
+struct GpsInfo { int serial = 0; double m_timestamp = 0; double m_horizontalAccuracy = 0; };
 class LocationObserver {
 public:
   virtual ~LocationObserver() = default;
@@ -57,6 +57,7 @@ struct AtlasFishMocMustNotReadNativeDependencies {};
     gnss.write_text('''#pragma once
 #include "platform/location_service/location_service.hpp"
 #include <QObject>
+#include <QVariantMap>
 namespace sailfish {
 class GnssLocationSource : public QObject {
   Q_OBJECT
@@ -68,6 +69,7 @@ public:
 signals:
   void positionUpdated(location::GpsInfo const &);
   void referenceUnavailable();
+  void receiverChanged(QVariantMap const &);
 };
 }
 ''')

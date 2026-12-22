@@ -29,4 +29,18 @@ inline bool Measured(double accuracy, int limit)
 {
   return std::isfinite(accuracy) && accuracy > 0 && accuracy <= limit;
 }
+
+// Hybris reports whole seconds. A position from the request's own
+// second might have been cached before launch. Time only newer samples.
+inline bool NewReceiverFix(double stampMs, double accuracy, double startedMs, double nowMs)
+{
+  return stampMs > startedMs && stampMs <= nowMs && Fresh(stampMs, nowMs, kGuidanceAgeMs) &&
+         Measured(accuracy, kGuidanceAccuracyM);
+}
+
+// GeoClue status 2 means acquiring. Never interrupt a running receiver.
+inline bool NeedsReceiverStart(int status)
+{
+  return status == 0 || status == 1;
+}
 }  // namespace sailfish::positioning

@@ -4,6 +4,7 @@
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
+#include <QDateTime>
 #include <QSemaphore>
 #include <QThread>
 #include <QTimer>
@@ -98,7 +99,8 @@ bool sailfish::GnssLocationSource::Start()
   if (!nativeSupported)
     return false;
   ++nativeStarts;
-  emit positionUpdated({100});
+  emit positionUpdated({100, QDateTime::currentMSecsSinceEpoch() / 1000.0, 9.0});
+  emit receiverChanged(QVariantMap{{"state", 2}});
   return true;
 }
 
@@ -181,4 +183,26 @@ int main(int argc, char ** argv)
   assert(refreshes == 4);
   service.reset();
   WaitFor([] { return destroyed == 6 && nativeReleased == 2; });
+
+  // Application launch overlaps a blocked Qt startup. The first map gets
+  // the fix and the existing receiver without acquiring a second reference.
+  sailfish::SailfishLocationService::PrimeForMap();
+  auto * pending = app.findChild<sailfish::SailfishLocationService *>();
+  assert(pending);
+  WaitFor([&] { return nativeStarts == 3 && starts == 7 && pending->receiverStatus().value("state").toInt() == 2; });
+  auto map = sailfish::SailfishLocationService::TakeForMap();
+  assert(map.get() == pending && !map->parent() && map->IsActive());
+  int first = 0;
+  QObject::connect(map.get(), &sailfish::SailfishLocationService::positionUpdated, &app,
+                   [&](location::GpsInfo const & info) { if (!first) first = info.serial; });
+  map->Restart(1000);
+  WaitFor([&] { return first == 100; });
+  startPermission.release(2);
+  satellitePermission.release();
+  WaitFor([] { return satelliteRequests == 3 && starts == 8; });
+  assert(nativeStarts == 3 && nativeReleased == 2);
+  map->Stop();
+  WaitFor([] { return destroyed == 8 && nativeReleased == 3; });
+  assert(map->receiverStatus().isEmpty());
+  assert(!sailfish::SailfishLocationService::TakeForMap()->IsActive());
 }

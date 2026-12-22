@@ -145,6 +145,7 @@ public:
   QVariantMap transitPosition() const { return m_transitPosition; }
   QVariantMap planningPosition() const;
   Q_INVOKABLE QVariantMap routePlanningPosition() const;
+  Q_INVOKABLE QVariantMap receiverStatus() const;
 
   Q_INVOKABLE void setLayerEnabled(int layer, bool enabled);
   // Location keeps running in the background while recording.

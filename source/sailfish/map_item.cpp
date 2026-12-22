@@ -115,7 +115,7 @@ private:
 MapItem::MapItem(QQuickItem * parent)
   : QQuickItem(parent)
   , m_framework(GetFramework())
-  , m_locationService(std::make_unique<SailfishLocationService>())
+  , m_locationService(SailfishLocationService::TakeForMap())
   , m_placePage(std::make_unique<PlacePage>(m_framework))
   , m_routing(std::make_unique<Routing>(m_framework, [this] { return routePlanningPosition(); },
                                         [this] { return GuidancePositionReady(); }))
@@ -395,6 +395,11 @@ bool MapItem::PickTransitRoute(QPointF const & point)
     return false;
   emit transitRouteTapped(route);
   return true;
+}
+
+QVariantMap MapItem::receiverStatus() const
+{
+  return m_locationService->receiverStatus();
 }
 
 QVariantMap MapItem::planningPosition() const

@@ -358,6 +358,16 @@ struct MapItem
 
 int main()
 {
+  // A repeated pre-launch position must not stop the native acquisition timer.
+  assert(!positioning::NewReceiverFix(9000, 9, 10020, 12000));
+  assert(!positioning::NewReceiverFix(10000, 9, 10020, 12000));
+  assert(!positioning::NewReceiverFix(11000, 241, 10020, 12000));
+  assert(!positioning::NewReceiverFix(13000, 9, 10020, 12000));
+  assert(!positioning::NewReceiverFix(11000, 9, 10020, 31000));
+  assert(positioning::NewReceiverFix(11000, 9, 10020, 12000));
+  assert(positioning::NeedsReceiverStart(0) && positioning::NeedsReceiverStart(1));
+  assert(!positioning::NeedsReceiverStart(-1) && !positioning::NeedsReceiverStart(2) &&
+         !positioning::NeedsReceiverStart(3));
   Routing routing;
   assert(routing.SelectVoice(true).language == "en" && routing.SelectVoice(true).neural);
   routing.external.language = "pt";

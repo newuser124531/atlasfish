@@ -85,7 +85,7 @@ Page {
             }
             ValueButton {
                 label: appInfo.localized("cmf_ui_74")
-                onClicked: page.open("SailNavAboutPage")
+                onClicked: page.open("SailNavAboutPage", { mapItem: page.mapPage.mapItem })
             }
         }
         VerticalScrollDecorator {}
