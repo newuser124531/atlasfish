@@ -5,6 +5,7 @@
 #include "sailfish/review_controller.hpp"
 #include "indexer/reviews_loader.hpp"
 #include <QLocale>
+#include <QVector>
 
 #include "sailfish/app_settings.hpp"
 #include "sailfish/bookmarks_model.hpp"

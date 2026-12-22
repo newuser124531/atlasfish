@@ -7,6 +7,7 @@
 #include <QSettings>
 #include <QUrl>
 #include <QUrlQuery>
+#include <QVector>
 #include <cmath>
 
 namespace sailfish

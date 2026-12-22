@@ -8,6 +8,12 @@ from qt_sdk import qt_flags
 kit = Path(__file__).resolve().parents[1]
 src = kit / 'source'
 sf = src / 'sailfish'
+# Qt 5.6 only forward-declares the vector returned by QString::toUcs4().
+# A newer host SDK can hide the missing include through a transitive header.
+for unit in sf.glob('*.cpp'):
+    body = unit.read_text()
+    if '.toUcs4()' in body:
+        assert '#include <QVector>' in body, unit
 qt = subprocess.check_output(['pkg-config', '--variable=host_bins', 'Qt5Core'], text=True).strip()
 moc = os.environ.get('ATLASFISH_MOC', str(Path(qt)/'moc') if qt else 'moc')
 with tempfile.TemporaryDirectory(prefix='atlasfish-reviews-') as name:

@@ -10,6 +10,7 @@
 #include <QSaveFile>
 #include <QUrl>
 #include <QUrlQuery>
+#include <QVector>
 #include <algorithm>
 #include <cmath>
 

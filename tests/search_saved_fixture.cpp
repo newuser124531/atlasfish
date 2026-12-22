@@ -7,6 +7,7 @@
 #include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
+#include <QVector>
 #include <algorithm>
 #include <cassert>
 #include <ctime>
