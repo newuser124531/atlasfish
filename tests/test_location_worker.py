@@ -1,4 +1,4 @@
-"""Verify that a blocked provider leaves the Qt event loop and app shutdown responsive."""
+"""Exercise the location worker with independent and Qt satellite sources."""
 
 import os
 from pathlib import Path
@@ -44,9 +44,30 @@ private:
   bool m_satellite = false;
 };
 ''')
+    (root / 'sailfish').mkdir()
+    gnss = root / 'sailfish' / 'gnss_location_source.hpp'
+    gnss.write_text('''#pragma once
+#include "platform/location_service/location_service.hpp"
+#include <QObject>
+namespace sailfish {
+class GnssLocationSource : public QObject {
+  Q_OBJECT
+public:
+  GnssLocationSource();
+  ~GnssLocationSource() override;
+  bool Start();
+  void EnsureReference();
+signals:
+  void positionUpdated(location::GpsInfo const &);
+  void referenceUnavailable();
+};
+}
+''')
     moc_header = root / 'moc_location_worker.cpp'
+    moc_gnss = root / 'moc_gnss.cpp'
     subprocess.run([moc, str(WORKER.with_suffix('.hpp')), '-o', str(moc_header)], check=True)
     subprocess.run([moc, str(WORKER.with_suffix('.cpp')), '-o', str(root / 'location_worker.moc')], check=True)
+    subprocess.run([moc, '-I'+str(root), str(gnss), '-o', str(moc_gnss)], check=True)
     flags = iter(shlex.split(subprocess.check_output(['pkg-config', '--cflags', 'Qt5Core'], text=True)))
     cflags = []
     for flag in flags:
@@ -60,7 +81,7 @@ private:
     binary = root / 'test'
     subprocess.run(['c++', '-std=c++17', '-fPIC', '-pthread', '-Wall', '-Wextra', '-Werror',
                     '-I'+str(root), '-I'+str(SOURCE), *cflags, str(WORKER.with_suffix('.cpp')),
-                    str(moc_header), str(KIT / 'tests' / 'location_worker_fixture.cpp'),
+                    str(moc_header), str(moc_gnss), str(KIT / 'tests' / 'location_worker_fixture.cpp'),
                     *libs, '-o', str(binary)], check=True)
     subprocess.run([str(binary)], check=True, timeout=20)
-print('Independent GNSS refinement, Qt responsiveness, reconnect and shutdown checks passed.')
+print('GNSS continuity, Qt fallback, responsiveness and shutdown checks passed.')

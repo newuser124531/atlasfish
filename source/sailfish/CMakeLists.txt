@@ -47,6 +47,8 @@ set(SRC
   file_log.cpp
   file_log.hpp
   framework_access.hpp
+  gnss_location_source.cpp
+  gnss_location_source.hpp
   helpers.cpp
   helpers.hpp
   location_policy.hpp

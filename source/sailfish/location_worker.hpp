@@ -23,7 +23,7 @@ public:
   ~SailfishLocationService() override;
 
   bool IsActive() const { return m_active; }
-  void Restart(int interval);
+  void Restart(int interval, bool requestSatellite = false);
   void Stop();
   void SetInterval(int interval);
   void PreferSatellite();
@@ -37,7 +37,7 @@ private:
   void StartWorker();
   bool IsCurrent(quint64 generation) const { return m_active && generation == m_generation; }
 
-  Q_SIGNAL void restartRequested(quint64 generation, int interval);
+  Q_SIGNAL void restartRequested(quint64 generation, int interval, bool requestSatellite);
   Q_SIGNAL void stopRequested(quint64 generation);
   Q_SIGNAL void intervalChanged(quint64 generation, int interval);
   Q_SIGNAL void satellitePreferenceChanged(quint64 generation);

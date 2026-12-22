@@ -566,6 +566,8 @@ void MapItem::UpdateLocationService()
   else if (active && wasPrecise != precise)
   {
     m_locationService->SetInterval(precise || m_locationLost ? kGuidanceIntervalMs : kMapIntervalMs);
+    if (precise)
+      m_locationService->PreferSatellite();
   }
   else if (!active && wasActive)
   {
@@ -607,7 +609,7 @@ void MapItem::ReconnectLocation()
   m_locationRetry.start(m_locationRetryDelayMs);
   m_locationRefine.start();
   m_locationRetryDelayMs = std::min(m_locationRetryDelayMs * 2, kLocationMaxRetryMs);
-  m_locationService->Restart(kGuidanceIntervalMs);
+  m_locationService->Restart(kGuidanceIntervalMs, m_preciseLocation);
 }
 
 void MapItem::PreferSatelliteLocation()

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4-22
+
+- Request Sailfish GNSS as soon as guidance or recording needs a precise position, and keep that request active while the combined location provider reconnects.
+- Receive fixes directly from the native GNSS provider when available, with Qt satellite positioning as a fallback.
+
 ## 0.5.4-21
 
 - Show a labelled last known position or coarse estimate while waiting for a measured fix on Sailfish OS.

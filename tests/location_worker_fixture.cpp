@@ -1,4 +1,5 @@
 #include "sailfish/location_worker.hpp"
+#include "sailfish/gnss_location_source.hpp"
 #include "platform/location_service/qt_location_service.hpp"
 
 #include <QCoreApplication>
@@ -17,6 +18,10 @@ QSemaphore satellitePermission;
 std::atomic<int> starts{0};
 std::atomic<int> satelliteRequests{0};
 std::atomic<int> destroyed{0};
+std::atomic<int> nativeStarts{0};
+std::atomic<int> referencesChecked{0};
+std::atomic<int> nativeReleased{0};
+std::atomic<bool> nativeSupported{false};
 
 void AssertWorkerThread()
 {
@@ -71,6 +76,30 @@ bool QtLocationService::PreferSatellite()
   return true;
 }
 
+sailfish::GnssLocationSource::GnssLocationSource() { AssertWorkerThread(); }
+sailfish::GnssLocationSource::~GnssLocationSource()
+{
+  AssertWorkerThread();
+  if (nativeSupported)
+    ++nativeReleased;
+}
+
+bool sailfish::GnssLocationSource::Start()
+{
+  AssertWorkerThread();
+  if (!nativeSupported)
+    return false;
+  ++nativeStarts;
+  return true;
+}
+
+void sailfish::GnssLocationSource::EnsureReference()
+{
+  AssertWorkerThread();
+  ++referencesChecked;
+  emit positionUpdated({100});
+}
+
 int main(int argc, char ** argv)
 {
   QCoreApplication app(argc, argv);
@@ -117,15 +146,30 @@ int main(int argc, char ** argv)
   WaitFor([] { return starts == 4; });
   startPermission.release();
   WaitFor([&] { return delivered == 3; });
+  assert(satelliteRequests == 1 && destroyed == 2);
+
+  service->Stop();
+  WaitFor([] { return destroyed == 4; });
+  nativeSupported = true;
   satelliteDelivered = false;
-  service->PreferSatellite();
-  WaitFor([] { return satelliteRequests == 2; });
+  service->Restart(1000, true);
+  WaitFor([] { return starts == 5; });
+  assert(nativeStarts == 1 && nativeReleased == 0 && satelliteRequests == 1);
+  WaitFor([&] { return satelliteDelivered; });
+
+  // Recover the combined source while keeping GNSS subscribed. It can still deliver a fix.
+  service->Restart(1000, true);
+  startPermission.release();
+  WaitFor([] { return starts == 6; });
+  WaitFor([&] { return delivered == 4; });
+  assert(lastSerial == 100 && referencesChecked == 1 && nativeStarts == 1 && nativeReleased == 0);
+
   timerRan = false;
   QTimer::singleShot(0, [&] { timerRan = true; });
   WaitFor([&] { return timerRan; });
   service.reset();
-  satellitePermission.release();
-  WaitFor([] { return destroyed == 5; });
+  startPermission.release();
+  WaitFor([] { return destroyed == 6 && nativeReleased == 1; });
   QCoreApplication::processEvents();
-  assert(!satelliteDelivered);
+  assert(delivered == 4 && errors == 0);
 }

@@ -212,12 +212,12 @@ struct SailfishLocationService
   bool IsActive() const { return active; }
   void PreferSatellite() { satellites = true; }
   void SetInterval(int milliseconds) { interval = milliseconds; }
-  void Restart(int milliseconds)
+  void Restart(int milliseconds, bool requestSatellite = false)
   {
     ++connections;
     interval = milliseconds;
     active = true;
-    satellites = false;
+    satellites = satellites || requestSatellite;
   }
   void Stop() { active = false; }
 };

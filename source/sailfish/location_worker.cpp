@@ -2,6 +2,7 @@
 // Based on CoMaps and its native Sailfish port; see docs/provenance.md.
 
 #include "sailfish/location_worker.hpp"
+#include "sailfish/gnss_location_source.hpp"
 
 #include "platform/location_service/qt_location_service.hpp"
 
@@ -26,11 +27,14 @@ public:
   // The controller can invalidate queued or in-flight work without waiting for GeoClue.
   quint64 NextGeneration() { return ++m_requestedGeneration; }
 
-  void Restart(quint64 generation, int interval)
+  void Restart(quint64 generation, int interval, bool requestSatellite)
   {
     if (generation != m_requestedGeneration)
       return;
-    ResetProvider();
+    // Keep an active receiver subscription across a GeoClue master reconnect.
+    if (m_provider)
+      m_provider->Stop();
+    m_provider.reset();
     if (generation != m_requestedGeneration)
       return;
     m_provider = std::make_unique<QtLocationService>(*this, "geoclue");
@@ -38,7 +42,11 @@ public:
       return;
     m_generation = generation;
     m_interval = interval;
+    if (requestSatellite || m_gnss || m_satellite)
+      PreferSatellite(generation);
     m_provider->SetInterval(interval);
+    if (m_satellite)
+      m_satellite->SetInterval(interval);
     if (generation == m_requestedGeneration)
       m_provider->Start();
   }
@@ -61,21 +69,28 @@ public:
 
   void PreferSatellite(quint64 generation)
   {
-    if (!IsCurrent(generation) || m_satellite)
-      return;
-
-    // Changing the preferred methods on a running GeoClue source tears down its client.
-    // Keep the combined source running so assisted fixes can arrive during a GNSS cold start.
-    auto provider = std::make_unique<QtLocationService>(m_satelliteObserver, "geoclue");
-    if (!provider->PreferSatellite() || !IsCurrent(generation))
-      return;
-    provider->SetInterval(m_interval);
     if (!IsCurrent(generation))
       return;
-    m_satellite = std::move(provider);
-    m_satellite->Start();
-    if (IsCurrent(generation))
+    if (m_gnss)
+    {
+      m_gnss->EnsureReference();
+      return;
+    }
+    if (m_satellite)
+      return;
+
+    auto gnss = std::make_unique<GnssLocationSource>();
+    connect(gnss.get(), &GnssLocationSource::positionUpdated, this, &LocationWorker::OnLocationUpdated);
+    connect(gnss.get(), &GnssLocationSource::referenceUnavailable, this, &LocationWorker::StartQtSatellite);
+    if (gnss->Start())
+    {
+      m_gnss = std::move(gnss);
       emit satelliteRequested(generation);
+    }
+    else
+    {
+      StartQtSatellite();
+    }
   }
 
   void Shutdown()
@@ -109,12 +124,32 @@ private:
 
   void ResetProvider()
   {
+    m_gnss.reset();
     if (m_satellite)
       m_satellite->Stop();
     m_satellite.reset();
     if (m_provider)
       m_provider->Stop();
     m_provider.reset();
+  }
+
+  void StartQtSatellite()
+  {
+    auto const generation = m_generation;
+    if (!IsCurrent(generation) || m_satellite)
+      return;
+
+    // Keep the Qt satellite path for devices where the native provider is unavailable.
+    auto provider = std::make_unique<QtLocationService>(m_satelliteObserver, "geoclue");
+    if (!provider->PreferSatellite() || !IsCurrent(generation))
+      return;
+    provider->SetInterval(m_interval);
+    if (!IsCurrent(generation))
+      return;
+    m_satellite = std::move(provider);
+    m_satellite->Start();
+    if (IsCurrent(generation))
+      emit satelliteRequested(generation);
   }
 
   void OnLocationError(location::TLocationError error) override
@@ -132,6 +167,7 @@ private:
   SatelliteObserver m_satelliteObserver{*this};
   std::unique_ptr<QtLocationService> m_provider;
   std::unique_ptr<QtLocationService> m_satellite;
+  std::unique_ptr<GnssLocationSource> m_gnss;
   std::atomic<quint64> m_requestedGeneration{0};
   quint64 m_generation = 0;
   int m_interval = 0;
@@ -179,14 +215,14 @@ void SailfishLocationService::StartWorker()
   thread->start();
 }
 
-void SailfishLocationService::Restart(int interval)
+void SailfishLocationService::Restart(int interval, bool requestSatellite)
 {
   if (!m_worker)
     StartWorker();
   m_active = true;
   m_interval = interval;
   m_generation = m_worker->NextGeneration();
-  emit restartRequested(m_generation, interval);
+  emit restartRequested(m_generation, interval, requestSatellite);
 }
 
 void SailfishLocationService::Stop()

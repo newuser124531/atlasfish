@@ -44,19 +44,21 @@
 - Restart the app with location enabled and open the map without starting a route. Check that the position arrives without pressing the location button. Start a track recording, go to Home, and check that recording continues once a live position is available.
 - On Sailfish OS 5.2.0.23, open AtlasFish with a recent position and poor GNSS reception. Open the map after an estimate has been cached for more than 30 seconds. Tap **My position** and check for a labelled last known position and its reported accuracy. Check that a fresh city-level estimate appears if no better cached position is available. Move outdoors and check that a measured fix replaces the preview without restarting the app.
 - With a fresh install and no voice packs, check that a driving route starts and shows turn instructions. Open **Settings → Voice and audio**, download and preview English Cori, then select another installed road voice. Check that fallback to English requires Cori to be installed and that mute suppresses prompts.
-- Test acquisition outdoors from a cold start, and repeat before and after a loss of signal while guiding. Compare time to the first usable fix on the same phone and ensure that an approximate network position never drives a turn prompt or a track point.
+- Outdoors with a clear view of the sky, time from starting AtlasFish to the first live fix during a saved journey. Repeat on the same phone and in the same spot after closing the other map apps. Count a fix only once turn instructions resume with a fresh position accurate to 100 m or better. Repeat after a brief loss of reception and check that guidance resumes without reopening the app.
 - Tap **My position** twice while the location indicator is searching. Check that the request stays active and that the map centres on a usable fix. Repeat after temporarily disabling system location and reopening the app with location re-enabled.
 - Start guidance or recording, go to the Sailfish cover, then reopen the app. Check that fixes continue during the activity. In idle map browsing, switch away for 15 seconds and check that acquisition continues when you return. Leave the app in the background for over a minute and check that its idle request stops.
 - Switch between light and dark Ambiences with different highlight colours. Check map controls, street names, the next turn, arrival time and Settings in portrait and landscape.
 - On an upgrade from separate folders, select a common folder in **Settings → Storage** and restart. In airplane mode, open a downloaded map, play a downloaded voice and open an offline timetable. Move the same files to microSD and back to phone storage. With the card removed, check that a move is refused and restart with the card reinserted to recover access.
 
-Location has a single controller in `MapItem`. A Qt worker owns the provider and delivers
+Location has a single controller in `MapItem`. A Qt worker owns the sources and delivers
 fixes to the map after checking that the requesting session is still active.
 `location_policy.hpp` defines the limits for accepting fixes. Map browsing
 requests a lower update frequency after acquiring a fix. Guidance, recovery and
-recording request one-second updates where supported. If the combined provider
-does not deliver a usable fix, the worker requests satellite positioning through
-a second Qt source alongside the combined one. For display, the map can show a
+recording request one-second updates where supported. When guidance needs a
+precise fix or combined acquisition takes too long, the worker subscribes to
+Sailfish's GNSS provider. That subscription stays open across combined source
+reconnects. If the direct provider is unavailable, the worker uses a Qt satellite
+source alongside the combined one. For display, the map can show a
 local last known position up to five minutes old, or a fresh coarse estimate
 with up to 10 km reported uncertainty. **My position** can centre on the preview.
 Route planning, guidance and recording keep their own accuracy and age limits. Expiry and provider recovery use separate timers
