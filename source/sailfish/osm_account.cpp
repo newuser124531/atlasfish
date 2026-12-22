@@ -16,6 +16,7 @@
 #include <QTimer>
 #include <QUrlQuery>
 #include "sailfish/osm_account.hpp"
+#include "sailfish/review_controller.hpp"
 
 #include "sailfish/helpers.hpp"
 
@@ -51,6 +52,14 @@ Secret::Identifier OsmSecretId()
 {
   return Secret::Identifier(QStringLiteral("app.atlasfish.atlasfish.osm-token"), QString(),
                             SecretManager::DefaultStoragePluginName);
+}
+// This opaque binding never leaves the device. A replacement editor login
+// cannot silently unlock a previous editor's linked review session.
+QString EditorBinding(std::string const & token)
+{
+  if (token.empty()) return {};
+  return QString::fromLatin1(QCryptographicHash::hash(QByteArray::fromStdString(token),
+                                                     QCryptographicHash::Sha256).toHex());
 }
 bool ValidToken(QString const & token)
 {
@@ -110,6 +119,7 @@ void OsmAccount::LoadToken(bool interactive)
       settings::Delete(kChangesets);
     }
     req->deleteLater();
+    if (m_reviews) m_reviews->editorReady(EditorBinding(m_token));
     emit busyChanged(); emit changed();
     if (loggedIn()) { LoadProfile(); uploadChanges(); }
     else if (interactive) emit loginFailed(QStringLiteral("Could not unlock the saved OpenStreetMap session. Sign in again."));
@@ -140,6 +150,7 @@ void OsmAccount::StoreToken(QString const & token, bool interactive)
     req->deleteLater();
     m_loggingIn = false;
     if (stored) { m_token = token.toStdString(); settings::Set(kStored, true); }
+    if (m_reviews) m_reviews->editorReady(EditorBinding(m_token));
     emit busyChanged(); emit changed();
     if (stored) { LoadProfile(); uploadChanges(); }
     else emit loginFailed(QStringLiteral("OpenStreetMap sign-in could not be saved securely. Sign in again after unlocking your device."));
@@ -246,6 +257,34 @@ void OsmAccount::CancelSailNavLogin()
   }
 }
 
+void OsmAccount::setReviewController(ReviewController * controller)
+{
+  m_reviews = controller;
+  connect(controller, &QObject::destroyed, this, [this] { m_reviews = nullptr; });
+  connect(controller, &ReviewController::linkCancelled, this, [this] {
+    if (!m_loginWithReviews) return;
+    m_loginWithReviews = false;
+    ++m_loginSerial;
+    CancelSailNavLogin();
+    emit busyChanged();
+  });
+  connect(this, &OsmAccount::loginFailed, controller, [this] {
+    if (m_loginWithReviews && m_reviews) m_reviews->linkFailed();
+  });
+}
+
+bool OsmAccount::canLinkReviews() const
+{
+  return sailNavClientId() == QString::fromLatin1(kSailNavDefaultOsmClient) &&
+         (loggedIn() || !storedSession());
+}
+
+void OsmAccount::loginWithReviews()
+{
+  if (busy() || !canLinkReviews() || !m_reviews || !m_reviews->beginLink()) return;
+  startBrowser(true);
+}
+
 void OsmAccount::loginInBrowser()
 {
   if (busy() || loggedIn())
@@ -253,7 +292,15 @@ void OsmAccount::loginInBrowser()
   if (storedSession()) {
     m_loggingIn = true; emit busyChanged(); LoadToken(true); return;
   }
+  startBrowser(false);
+}
+
+void OsmAccount::startBrowser(bool reviews)
+{
   CancelSailNavLogin();
+  ++m_loginSerial;
+  m_loginWithReviews = reviews;
+  emit busyChanged();
   QString const client = sailNavClientId();
   if (client.isEmpty())
   {
@@ -270,8 +317,11 @@ void OsmAccount::loginInBrowser()
   }
   QByteArray const challenge = QCryptographicHash::hash(m_atlasfishVerifier, QCryptographicHash::Sha256)
                                  .toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+  // Only the explicit combined-login action requests an OpenID credential.
+  QString scopes = QString::fromLatin1(kSailNavScopes);
+  if (reviews) scopes += QStringLiteral(" openid");
   QByteArray const query = SailNavForm({{"response_type", "code"}, {"client_id", client},
-      {"redirect_uri", QString::fromLatin1(kSailNavRedirect)}, {"scope", QString::fromLatin1(kSailNavScopes)},
+      {"redirect_uri", QString::fromLatin1(kSailNavRedirect)}, {"scope", scopes},
       {"state", QString::fromLatin1(m_atlasfishState)}, {"code_challenge", QString::fromLatin1(challenge)},
       {"code_challenge_method", "S256"}});
   m_atlasfishLoginAge.start();
@@ -288,7 +338,8 @@ void OsmAccount::LoginWithCode(QString const & callback)
   QUrl const url(callback, QUrl::StrictMode);
   if (!url.isValid() || url.scheme() != QStringLiteral("atlasfish") ||
       url.authority() != QStringLiteral("oauth2") || url.path() != QStringLiteral("/osm/callback") ||
-      url.hasFragment() || callback.size() > 8192 || busy() || loggedIn() ||
+      url.hasFragment() || callback.size() > 8192 || m_loggingIn || m_uploading ||
+      (loggedIn() && !m_loginWithReviews) ||
       m_atlasfishState.isEmpty() || !m_atlasfishLoginAge.isValid())
     return;
   if (m_atlasfishLoginAge.elapsed() > 10 * 60 * 1000)
@@ -368,7 +419,7 @@ void OsmAccount::LoginWithCode(QString const & callback)
       (granted.contains(QStringLiteral("read_prefs")) && granted.contains(QStringLiteral("write_api")) && granted.contains(QStringLiteral("write_notes")));
     static const QRegularExpression tokenPattern(QStringLiteral("\\A[A-Za-z0-9._~+/=-]{1,8192}\\z"));
     if (!validReply || !scopeOK || type.compare(QStringLiteral("Bearer"), Qt::CaseInsensitive) != 0 ||
-        !tokenPattern.match(token).hasMatch() || loggedIn())
+        !tokenPattern.match(token).hasMatch() || (loggedIn() && !m_loginWithReviews))
     {
       emit busyChanged();
       QString reason;
@@ -402,16 +453,68 @@ void OsmAccount::LoginWithCode(QString const & callback)
       emit loginFailed(reason);
       return;
     }
+    if (m_loginWithReviews && m_reviews)
+    {
+      QString const idToken = result.value(QStringLiteral("id_token")).toString();
+      bool const openid = !result.contains(QStringLiteral("scope")) || granted.contains(QStringLiteral("openid"));
+      if (!openid || idToken.isEmpty() || idToken == token)
+      {
+        m_reviews->linkFailed("cmf_link_rejected");
+        if (loggedIn()) return;
+      }
+      else if (loggedIn())
+      {
+        // An upgrade must not overwrite the editor's existing token or upload
+        // pending edits with the browser's potentially different account.
+        return verifyExistingEditor(token, idToken);
+      }
+      else
+      {
+        m_loginWithReviews = false;
+        m_reviews->exchange(idToken, EditorBinding(token.toStdString()));
+      }
+    }
     // Only an owner-only encrypted secret is accepted; never fall back to plaintext.
     StoreToken(token, true);
   });
 }
 
-
+void OsmAccount::verifyExistingEditor(QString const & access, QString const & idToken)
+{
+  auto const serial = m_loginSerial;
+  // Ask OSM for the numeric account ID. Display names can change, and the
+  // opaque ID token is for the signer to validate, never for local authorisation.
+  QPointer<OsmAccount> self(this);
+  QElapsedTimer age;
+  age.start();
+  QTimer::singleShot(20000, this, [this, serial] {
+    if (m_reviews && m_loginWithReviews && serial == m_loginSerial) m_reviews->linkFailed();
+  });
+  GetPlatform().RunTask(Platform::Thread::Network,
+      [self, serial, age, access, idToken, original = m_token, knownId = m_profileId] {
+    quint64 current = knownId;
+    quint64 fresh = 0;
+    try
+    {
+      if (!current)
+        current = osm::ServerApi06(osm::OsmOAuth::ServerAuth(original)).GetUserPreferences().m_id;
+      fresh = osm::ServerApi06(osm::OsmOAuth::ServerAuth(access.toStdString())).GetUserPreferences().m_id;
+    }
+    catch (std::exception const &) {} // No personal data or provider responses in logs.
+    GetPlatform().RunTask(Platform::Thread::Gui, [self, serial, age, current, fresh, idToken] {
+      if (!self || !self->m_reviews || !self->m_loginWithReviews || serial != self->m_loginSerial) return;
+      if (!fresh || !current || age.elapsed() > 20000) return self->m_reviews->linkFailed();
+      if (fresh != current) return self->m_reviews->linkFailed("cmf_link_mismatch");
+      self->m_loginWithReviews = false;
+      self->m_reviews->exchange(idToken, EditorBinding(self->m_token));
+      emit self->busyChanged();
+    });
+  });
+}
 
 void OsmAccount::logout()
 {
-  if (busy()) return;
+  if (busy() || (m_reviews && !m_reviews->beginEditorLogout())) return;
   CancelSailNavLogin();
   using namespace Sailfish::Secrets;
   if (!m_secretManager) m_secretManager = new SecretManager(this);
@@ -428,12 +531,14 @@ void OsmAccount::logout()
     req->deleteLater(); m_loggingIn = false;
     if (removed) {
       m_token.clear();
+      m_profileId = 0;
       settings::Delete(kStored);
       settings::Delete(kToken);
       settings::Delete(kUserName);
       settings::Delete(kChangesets);
       settings::Delete(kImageUrl);
     } else emit loginFailed(QStringLiteral("Could not remove the saved OpenStreetMap session. Try again."));
+    if (m_reviews) m_reviews->finishEditorLogout(removed);
     emit busyChanged(); emit changed();
   });
   req->startRequest();
@@ -460,6 +565,7 @@ void OsmAccount::LoadProfile()
       // Logged out meanwhile.
       if (!self || self->m_token != token)
         return;
+      self->m_profileId = prefs.m_id;
       settings::Set(kUserName, prefs.m_displayName);
       settings::Set(kChangesets, static_cast<int>(prefs.m_changesets));
       settings::Delete(kImageUrl);

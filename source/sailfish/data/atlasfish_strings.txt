@@ -9834,3 +9834,107 @@
     uk = Оцінка
     ur = درجہ بندی
     vi = Xếp hạng
+
+  [cmf_link_connect]
+    en = Connect Mangrove reviews
+    es = Conectar reseñas de Mangrove
+    pt = Ligar avaliações do Mangrove
+    ca = Connectar ressenyes de Mangrove
+    de = Mangrove verbinden
+    fr = Associer les avis Mangrove
+
+  [cmf_link_consent]
+    en = Link this OpenStreetMap identity to Mangrove? AtlasFish will send Mangrove a short-lived ID token. Your editing token stays with OpenStreetMap.
+    es = ¿Vincular esta identidad de OpenStreetMap a Mangrove? AtlasFish enviará a Mangrove un token de identidad temporal. El token de edición se usará solo en OpenStreetMap.
+    pt = Associar esta identidade do OpenStreetMap ao Mangrove? O AtlasFish enviará ao Mangrove um token de identidade temporário. O token de edição só será utilizado no OpenStreetMap.
+    ca = Voleu vincular aquesta identitat de l’OpenStreetMap a Mangrove? L’AtlasFish enviarà a Mangrove un testimoni d’identitat temporal. El testimoni d’edició només s’usarà a l’OpenStreetMap.
+    de = Diese OpenStreetMap-Identität mit Mangrove verknüpfen? AtlasFish sendet Mangrove ein kurzlebiges ID-Token. Das Bearbeitungs-Token bleibt bei OpenStreetMap.
+    fr = Associer cette identité OpenStreetMap à Mangrove ? AtlasFish enverra un jeton d’identité temporaire à Mangrove. Le jeton de modification reste réservé à OpenStreetMap.
+
+  [cmf_link_edits]
+    en = This also signs you in for map editing. Pending edits may be uploaded. Reviews are only published when you choose Publish.
+    es = También iniciarás sesión para editar mapas. Se pueden subir cambios pendientes. Solo se publican reseñas al pulsar Publicar.
+    pt = Também iniciará sessão para editar mapas. As alterações pendentes poderão ser enviadas. As avaliações só são publicadas ao tocar em Publicar.
+    ca = També iniciareu sessió per editar mapes. Es poden enviar canvis pendents. Les ressenyes només es publiquen si toqueu Publica.
+    de = Sie melden sich auch für Kartenbearbeitungen an. Ausstehende Änderungen können hochgeladen werden. Rezensionen werden erst nach Ihrer Bestätigung veröffentlicht.
+    fr = Vous serez aussi connecté pour modifier la carte. Les modifications en attente pourront être envoyées. Seule l’action Publier rend un avis public.
+
+  [cmf_link_existing]
+    en = Confirm the same account in the browser. Your map login stays in place. No review will be published.
+    es = Confirma la misma cuenta en el navegador. Se mantiene la sesión del mapa. No se publicará ninguna reseña.
+    pt = Confirme a mesma conta no navegador. A sessão do mapa será mantida. Não será publicada nenhuma avaliação.
+    ca = Confirmeu el mateix compte al navegador. Es mantindrà la sessió del mapa. No es publicarà cap ressenya.
+    de = Bestätigen Sie im Browser dasselbe Konto. Die Kartenanmeldung bleibt bestehen. Es wird keine Rezension veröffentlicht.
+    fr = Confirmez le même compte dans le navigateur. La session de la carte reste active. Aucun avis ne sera publié.
+
+  [cmf_link_separate]
+    en = Sign in separately
+    es = Iniciar sesión por separado
+    pt = Iniciar sessão em separado
+    ca = Inicia la sessió per separat
+    de = Separat anmelden
+    fr = Connexion séparée
+
+  [cmf_link_separate_help]
+    en = For reviews only, sign in through Mangrove with OpenStreetMap. Your map login stays separate.
+    es = Para reseñas solamente, inicia sesión en Mangrove con OpenStreetMap. La sesión del mapa seguirá separada.
+    pt = Só para avaliações, inicie sessão no Mangrove com o OpenStreetMap. A sessão do mapa fica separada.
+    ca = Només per a ressenyes, inicieu sessió a Mangrove amb l’OpenStreetMap. La sessió del mapa es manté separada.
+    de = Für Rezensionen allein melden Sie sich über Mangrove mit OpenStreetMap an. Die Kartenanmeldung bleibt getrennt.
+    fr = Pour les avis uniquement, connectez-vous à Mangrove avec OpenStreetMap. La session de la carte reste indépendante.
+
+  [cmf_link_connected]
+    en = Signing out of OpenStreetMap also disconnects these reviews.
+    es = Cerrar sesión en OpenStreetMap también desconecta las reseñas.
+    pt = Terminar sessão no OpenStreetMap também desliga as avaliações.
+    ca = Tancar la sessió de l’OpenStreetMap també desconnecta les ressenyes.
+    de = Die Abmeldung bei OpenStreetMap trennt auch diese Rezensionen.
+    fr = Se déconnecter d’OpenStreetMap déconnecte aussi ces avis.
+
+  [cmf_link_failed]
+    en = Could not connect reviews. Retry or sign in separately.
+    es = No se pudieron conectar las reseñas. Reintenta o inicia sesión por separado.
+    pt = Não foi possível ligar as avaliações. Tente novamente ou inicie sessão em separado.
+    ca = No s’han pogut connectar les ressenyes. Torneu-ho a provar o inicieu sessió per separat.
+    de = Verbindung fehlgeschlagen. Erneut versuchen oder separat anmelden.
+    fr = Échec de la connexion aux avis. Réessayez ou connectez-vous séparément.
+
+  [cmf_link_registration]
+    en = Shared sign-in is unavailable for this app. Sign in separately for reviews.
+    es = El acceso compartido no está disponible. Inicia sesión por separado para las reseñas.
+    pt = O início de sessão partilhado está indisponível. Inicie sessão em separado para avaliações.
+    ca = L’accés compartit no està disponible. Inicieu sessió per separat per a les ressenyes.
+    de = Gemeinsame Anmeldung nicht verfügbar. Für Rezensionen separat anmelden.
+    fr = Connexion commune indisponible. Connectez-vous séparément pour les avis.
+
+  [cmf_link_rejected]
+    en = OpenStreetMap identity could not be verified. Authorise again or sign in separately.
+    es = No se pudo verificar la identidad de OpenStreetMap. Autoriza de nuevo o inicia sesión por separado.
+    pt = Não foi possível verificar a identidade do OpenStreetMap. Autorize novamente ou inicie sessão em separado.
+    ca = No s’ha pogut verificar la identitat de l’OpenStreetMap. Torneu a autoritzar o inicieu sessió per separat.
+    de = OpenStreetMap-Identität nicht bestätigt. Erneut autorisieren oder separat anmelden.
+    fr = Identité OpenStreetMap non vérifiée. Autorisez à nouveau ou connectez-vous séparément.
+
+  [cmf_link_mismatch]
+    en = Different OpenStreetMap account. Use the account shown above or sign in separately.
+    es = Cuenta de OpenStreetMap distinta. Usa la cuenta indicada o inicia sesión por separado.
+    pt = A conta do OpenStreetMap é diferente. Utilize a conta indicada ou inicie sessão em separado.
+    ca = Compte de l’OpenStreetMap diferent. Utilitzeu el compte indicat o inicieu sessió per separat.
+    de = Anderes OpenStreetMap-Konto. Angezeigtes Konto verwenden oder separat anmelden.
+    fr = Compte OpenStreetMap différent. Utilisez le compte indiqué ou connectez-vous séparément.
+
+  [cmf_link_unlock]
+    en = Unlock your OpenStreetMap profile before opening linked reviews.
+    es = Desbloquea el perfil de OpenStreetMap antes de abrir las reseñas vinculadas.
+    pt = Desbloqueie o perfil do OpenStreetMap antes de abrir as avaliações associadas.
+    ca = Desbloquegeu el perfil de l’OpenStreetMap abans d’obrir les ressenyes vinculades.
+    de = Entsperren Sie zuerst das verknüpfte OpenStreetMap-Profil.
+    fr = Déverrouillez votre profil OpenStreetMap avant d’ouvrir les avis associés.
+
+  [cmf_link_resume]
+    en = Unlock reviews
+    es = Desbloquear reseñas
+    pt = Desbloquear avaliações
+    ca = Desbloqueja les ressenyes
+    de = Rezensionen entsperren
+    fr = Déverrouiller les avis

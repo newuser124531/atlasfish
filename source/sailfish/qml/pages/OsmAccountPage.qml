@@ -28,7 +28,7 @@ Page {
 
             MenuItem {
                 text: appInfo.localized("logout")
-                enabled: !osmAccount.busy
+                enabled: !osmAccount.busy && !mangrove.busy
                 onClicked: Remorse.popupAction(page, appInfo.localized("logout"), function() { osmAccount.logout() })
             }
         }
@@ -78,6 +78,27 @@ Page {
                     anchors.centerIn: parent
                     size: BusyIndicatorSize.Medium
                     running: osmAccount.busy
+                }
+            }
+            Column {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2*x
+                visible: mangrove.automatic && (mangrove.linked ||
+                         (osmAccount.canLinkReviews && !mangrove.did && !mangrove.locked))
+                ReviewLabel {
+                    text: mangrove.linked ? appInfo.localized("cmf_link_connected") : ""
+                    secondary: true
+                }
+                SailNavAction {
+                    width: parent.width
+                    visible: !mangrove.linked
+                    enabled: !osmAccount.busy && !mangrove.busy && !mangrove.waiting && mangrove.online
+                    primary: false
+                    text: appInfo.localized("cmf_link_connect")
+                    onClicked: {
+                        errorLabel.text = ""
+                        pageStack.push(Qt.resolvedUrl("ReviewLoginPage.qml"))
+                    }
                 }
             }
             Label {

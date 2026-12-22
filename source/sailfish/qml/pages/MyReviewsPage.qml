@@ -20,15 +20,22 @@ Page {
                 width: parent.width - 2*x
                 spacing: Theme.paddingMedium
                 ReviewLabel { text: mangrove.account; color: Theme.highlightColor }
+                ReviewLabel {
+                    text: mangrove.linked ? appInfo.localized("cmf_link_connected") : ""
+                    secondary: true
+                }
                 Flow {
                     width: parent.width
                     spacing: Theme.paddingSmall
                     SailNavAction {
                         visible: !mangrove.did && !mangrove.waiting
                         enabled: !mangrove.busy && mangrove.automatic && mangrove.online
-                        text: appInfo.localized("rv_login")
+                        text: appInfo.localized(mangrove.locked ? "cmf_link_resume" : "rv_login")
                         width: parent.width
-                        onClicked: mangrove.login()
+                        onClicked: {
+                            if (mangrove.locked) mangrove.login()
+                            else pageStack.push(Qt.resolvedUrl("ReviewLoginPage.qml"))
+                        }
                     }
                     SailNavAction {
                         visible: !!mangrove.did || mangrove.locked

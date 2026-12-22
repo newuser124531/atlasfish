@@ -129,9 +129,14 @@ Page {
                     width: parent.width
                     enabled: page.score >= 1 && !!page.place && !mismatch.text && !mangrove.busy &&
                              !mangrove.waiting && mangrove.automatic && mangrove.online && opinion.text.length <= 1000
-                    text: appInfo.localized(mangrove.did ? "rv_publish" : "rv_login")
+                    text: appInfo.localized(mangrove.did ? "rv_publish" : mangrove.locked ? "cmf_link_resume" : "rv_login")
                     onClicked: {
                         if (!page.store()) return
+                        if (!mangrove.did) {
+                            if (mangrove.locked) mangrove.login()
+                            else pageStack.push(Qt.resolvedUrl("ReviewLoginPage.qml"))
+                            return
+                        }
                         page.sending = true
                         mangrove.publish(page.subject)
                         if (!mangrove.busy && !mangrove.waiting) page.sending = false

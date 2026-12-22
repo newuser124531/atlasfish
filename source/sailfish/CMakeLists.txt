@@ -107,7 +107,7 @@ add_library(${PROJECT_NAME}_lib SHARED ${SRC})
 # No unity build for the app, so compiler errors point at one source file.
 set_target_properties(${PROJECT_NAME}_lib PROPERTIES OUTPUT_NAME atlasfish AUTOMOC ON UNITY_BUILD OFF)
 target_compile_options(${PROJECT_NAME}_lib PRIVATE ${OMIM_WARNING_FLAGS})
-# The signer UUID is public. The unregistered build keeps offline and live reading enabled.
+# The public AtlasFish registration is the default. Forks may supply their own UUID.
 if(ATLASFISH_MANGROVE_CLIENT_ID)
   if(NOT ATLASFISH_MANGROVE_CLIENT_ID MATCHES "^[A-Fa-f0-9-]+$")
     message(FATAL_ERROR "Expected the public Mangrove client UUID")

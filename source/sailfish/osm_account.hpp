@@ -17,10 +17,12 @@
 
 namespace sailfish
 {
+class ReviewController;
 // Edits are kept locally and uploaded once logged in.
 class OsmAccount : public QObject
 {
   Q_OBJECT
+  Q_PROPERTY(bool canLinkReviews READ canLinkReviews NOTIFY changed)
   Q_PROPERTY(QString sailNavClientId READ sailNavClientId NOTIFY changed)
   Q_PROPERTY(bool loggedIn READ loggedIn NOTIFY changed)
   Q_PROPERTY(bool storedSession READ storedSession NOTIFY changed)
@@ -46,7 +48,7 @@ public:
   QString historyUrl() const;
   QString notesUrl() const;
   QString imageUrl() const;
-  bool busy() const { return m_loggingIn || m_uploading; }
+  bool busy() const { return m_loggingIn || m_uploading || m_loginWithReviews; }
   int pendingEdits() const { return m_pendingEdits; }
   QDateTime lastUpload() const { return m_lastUpload; }
   QString registrationUrl() const;
@@ -54,6 +56,9 @@ public:
   // The browser returns the OAuth2 code by a dedicated atlasfish:// link, for LoginWithCode().
   QString sailNavClientId() const;
   Q_INVOKABLE bool setSailNavClientId(QString const & client);
+  void setReviewController(ReviewController * controller);
+  bool canLinkReviews() const;
+  Q_INVOKABLE void loginWithReviews();
   Q_INVOKABLE void loginInBrowser();
   // Emits changed or loginFailed when done.
   void LoginWithCode(QString const & code);
@@ -82,7 +87,12 @@ private:
   QByteArray m_atlasfishVerifier;
 
   bool m_loggingIn = false;
-  bool m_browserLoginStarted = false;
+  void startBrowser(bool reviews);
+  void verifyExistingEditor(QString const & access, QString const & idToken);
+  ReviewController * m_reviews = nullptr;
+  bool m_loginWithReviews = false;
+  quint64 m_loginSerial = 0;
+  quint64 m_profileId = 0;
   bool m_uploading = false;
   int m_pendingEdits = 0;
   QDateTime m_lastUpload;

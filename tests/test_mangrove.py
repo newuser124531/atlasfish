@@ -45,7 +45,27 @@ for file in sf.glob('review_*.cpp'):
         assert banned not in body, file
 url = (sf/'url_handler.cpp').read_text()
 assert url.index('oauth2CodeReceived(candidate)') < url.index('controller->callback(candidate)') < url.index('urls.append(candidate)')
-assert 'url.hasFragment()' in (sf/'osm_account.cpp').read_text()
+osm = (sf/'osm_account.cpp').read_text()
+api = (sf/'review_api.cpp').read_text()
+assert 'url.hasFragment()' in osm
+assert 'if (reviews) scopes += QStringLiteral(" openid")' in osm
+assert 'code_challenge_method' in osm and 'code_verifier' in osm
+assert 'access_token' not in api and 'id_token' not in (sf/'osm_account.hpp').read_text()
+assert 'if (fresh != current)' in osm and 'cmf_link_mismatch' in osm
+assert 'idToken == token' in osm and 'verifyExistingEditor(token, idToken)' in osm
+assert 'Call::Exchange: endpoint = QByteArray(kSigner) + "/auth/osm-id-token"' in api
+assert 'OwnerOnlyMode' in api and 'ManualRedirectPolicy' in api
+assert 'osmAccount.setReviewController(&reviews)' in (sf/'app.cpp').read_text()
+consent = (sf/'qml/pages/ReviewLoginPage.qml').read_text()
+assert 'cmf_link_consent' in consent and 'osmAccount.loginWithReviews()' in consent
+assert 'cmf_link_separate' in consent and 'mangrove.login()' in consent
+for page in ('ReviewEditor','MyReviewsPage','OsmAccountPage'):
+    assert 'ReviewLoginPage.qml' in (sf/('qml/pages/'+page+'.qml')).read_text()
+for page in (sf/'qml').rglob('*.qml'):
+    contents = page.read_text()
+    assert 'id_token' not in contents and 'session_token' not in contents
+    if page.name != 'ReviewLoginPage.qml':
+        assert 'osmAccount.loginWithReviews()' not in contents
 assert 'write_api write_notes' in (sf/'osm_account.cpp').read_text()
 assert 'uploadChanges()' in (sf/'osm_account.cpp').read_text()
 assert 'reviewApp' not in (sf/'qml/pages/PlacePagePanel.qml').read_text()

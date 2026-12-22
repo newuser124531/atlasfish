@@ -90,9 +90,16 @@ Tap the rating on a place card to read reviews, newest first. **Copy text** copi
 
 On the reviews page, **Live** means the current place just received a successful update, **Cached** means the last saved Mangrove snapshot and **Offline map** means reviews included with the map. Use **Refresh** for a new check. Use **About AtlasFish → Diagnostics → Clear review cache** to return to downloaded reviews and keep your drafts.
 
-Open **Settings → My reviews → Drafts** to edit, locate or delete a draft. Cancel keeps edits as a draft. Reconnecting does not publish it. To contribute, enable Automatic, select **Sign in with OpenStreetMap** and return from the system browser. Check the account and text, then tap **Publish review**. An existing contribution opens for editing. Under **Published**, refresh to see contributions from the same reviewer identity on other devices. Deleting a review requires confirmation. A draft associated with a different account must be opened under that account to publish it.
+Open **Settings → My reviews → Drafts** to edit, locate or delete a draft. Cancel keeps changes as a draft. Reconnecting and signing in never publish a draft.
 
-An unregistered test build can read reviews and keep drafts. See [signer registration](mangrove.md) for enabling contributions.
+To contribute, enable **Automatic** and open **Settings → My reviews → Sign in with OpenStreetMap**.
+
+- **Connect Mangrove reviews** signs you in for map edits and reviews. Confirm your OpenStreetMap account in the browser. If you already edit maps, confirm that same account once to link it. Pending map edits may upload.
+- **Sign in separately** connects reviews through Mangrove without changing the map account. You can use this option if shared login is unavailable.
+
+After a restart, use **Unlock reviews**. If asked, unlock your OpenStreetMap profile first. Signing out of reviews keeps the map account. Signing out of the map account disconnects linked reviews. A separate review login stays independent.
+
+Check the account and text before tapping **Publish review**. An existing contribution opens for editing. Under **Published**, refresh to see contributions from the same reviewer identity on other devices. Deleting a review requires confirmation. Only the account associated with a draft can publish it. See [review sign-in](mangrove.md) for details.
 
 ## Read a place card
 

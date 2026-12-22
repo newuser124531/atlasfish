@@ -220,6 +220,7 @@ __attribute__((visibility("default"))) int AtlasFishMain(int argc, char * argv[]
   sailfish::ReviewController reviews(sailfish::review::createServices(),
       QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/reviews-v1");
   reviews.setParent(app.get());
+  osmAccount.setReviewController(&reviews);
   QObject::connect(&reviews, &sailfish::ReviewController::mapRequested, &reviews,
                    [&framework](double lat, double lon) {
     framework.StopLocationFollow();

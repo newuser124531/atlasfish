@@ -58,10 +58,17 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
     # their existing translations even when a new language is added.
     basic = set(storage) | {'cmf_location_approximate_label', 'cmf_location_last_known_label'}
     navigation = {'cmf_choose_travel_mode', 'cmf_map_results', 'cmf_repeat_turn', 'cmf_review_turn'}
-    local = basic | navigation
+    linking = {
+        'cmf_link_resume',
+        'cmf_link_connect', 'cmf_link_consent', 'cmf_link_edits',
+        'cmf_link_existing', 'cmf_link_separate', 'cmf_link_separate_help',
+        'cmf_link_connected', 'cmf_link_failed', 'cmf_link_registration',
+        'cmf_link_rejected', 'cmf_link_mismatch', 'cmf_link_unlock',
+    }
+    local = basic | navigation | linking
     for key in sorted(local):
         required = {'en', 'es', 'pt'}
-        if key in navigation:
+        if key in navigation or key in linking:
             required.update(('ca', 'de', 'fr'))
         values = data.get(key, {})
         missing = required.difference(values)

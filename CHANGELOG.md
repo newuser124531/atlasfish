@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.6.0-5 · in testing
+## 0.6.0-6 · in testing
+
+- Include the registered Mangrove client and offer consent-based sign-in with the OpenStreetMap editor. Keep an independent review login available.
+- Verify the existing editor account before linking, protect saved sessions with Sailfish Secrets and disconnect linked reviews on editor sign-out. Preserve drafts through cancelled, failed and expired logins.
+
+## 0.6.0-5
 
 - Label the map’s results button List. The first pill in either view names the view it opens.
 

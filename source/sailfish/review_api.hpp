@@ -8,7 +8,12 @@ namespace sailfish
 {
 namespace review
 {
-enum class Call { Reviews, Account, Sign, Submit, Revoke };
+// Public app registration, shared by the two sign-in paths. Only forks need an override.
+#ifndef ATLASFISH_MANGROVE_CLIENT_ID
+#define ATLASFISH_MANGROVE_CLIENT_ID "34505a6a-69ea-4c3b-9d7b-f694983231b0"
+#endif
+constexpr char kClientId[] = ATLASFISH_MANGROVE_CLIENT_ID;
+enum class Call { Reviews, Account, Sign, Submit, Revoke, Exchange };
 enum class SecretOp { Read, Store, Remove };
 using Reply = std::function<void(int, QByteArray const &)>;
 using SecretReply = std::function<void(bool, QByteArray const &)>;

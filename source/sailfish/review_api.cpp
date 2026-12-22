@@ -21,11 +21,6 @@ namespace review
 namespace
 {
 using namespace Sailfish::Secrets;
-// Replace only with the public UUID issued for this exact redirect. Never use an OAuth token here.
-#ifndef ATLASFISH_MANGROVE_CLIENT_ID
-#define ATLASFISH_MANGROVE_CLIENT_ID ""
-#endif
-constexpr char kClientId[] = ATLASFISH_MANGROVE_CLIENT_ID;
 constexpr char kSigner[] = "https://signer.mangrove.reviews";
 constexpr char kApi[] = "https://api.mangrove.reviews";
 class NativeServices final : public Services
@@ -80,11 +75,17 @@ public:
     {
     case Call::Reviews: endpoint = QByteArray(kApi) + "/reviews?" + data; break;
     case Call::Submit: endpoint = QByteArray(kApi) + "/submit"; break;
+    case Call::Exchange: endpoint = QByteArray(kSigner) + "/auth/osm-id-token"; break;
     case Call::Account: endpoint = QByteArray(kSigner) + "/account"; break;
     case Call::Sign: endpoint = QByteArray(kSigner) + "/reviews/sign"; break;
     case Call::Revoke: endpoint = QByteArray(kSigner) + "/auth/revoke"; break;
     }
     QNetworkRequest req(QUrl::fromEncoded(endpoint, QUrl::StrictMode));
+#if QT_VERSION >= QT_VERSION_CHECK(5, 9, 0)
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+#elif QT_VERSION >= QT_VERSION_CHECK(5, 6, 0)
+    req.setAttribute(QNetworkRequest::FollowRedirectsAttribute, false);
+#endif
     req.setRawHeader("User-Agent", "AtlasFish/0.6.0 (+https://github.com/newuser124531/atlasfish)");
     req.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
     req.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);

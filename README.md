@@ -24,7 +24,7 @@ coordinates and location-relative distances are covered in the images.
 - Regional offline transport data and saved journeys.
 - Editable route endpoints, one-tap origin/destination swapping, stops and calculated alternatives.
 - Local voice guidance, downloadable voices and independent language settings.
-- [Native Mangrove reviews](docs/mangrove.md), star filters, offline drafts and automatic updates for selected places. Choose **Settings → Reviews → Offline only** to disable live reviews. Publishing requires a registered signer build.
+- [Native Mangrove reviews](docs/mangrove.md), star filters, offline drafts and automatic updates for selected places. Choose **Settings → Reviews → Offline only** to disable live reviews. Sign in with OpenStreetMap for map editing and reviews together, or choose a separate review login.
 - Bookmarks, tracks, saved-label search and native sharing.
 
 Transport coverage, live information and offline features depend on the selected

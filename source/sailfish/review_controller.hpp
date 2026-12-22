@@ -26,6 +26,7 @@ class ReviewController : public QObject
   Q_PROPERTY(bool busy READ busy NOTIFY changed)
   Q_PROPERTY(bool loading READ loading NOTIFY changed)
   Q_PROPERTY(bool waiting READ waiting NOTIFY changed)
+  Q_PROPERTY(bool linked READ linked NOTIFY changed)
   Q_PROPERTY(bool locked READ locked NOTIFY changed)
   Q_PROPERTY(bool reviewed READ reviewed NOTIFY changed)
 
@@ -48,9 +49,17 @@ public:
   bool automatic() const { return m_auto; }
   bool online() const { return m_online; }
   QString sourceKey() const { return m_live ? "rv_live" : m_updated ? "rv_cached" : "rv_map"; }
-  bool busy() const { return m_busy; }
+  bool busy() const { return m_busy || m_editorLeaving; }
   bool loading() const { return m_loading; }
-  bool waiting() const { return !m_state.isEmpty(); }
+  bool waiting() const { return m_linking || !m_state.isEmpty(); }
+  bool linked() const { return m_linked; }
+  // Native boundary only. Credentials never enter the QML context.
+  bool beginLink();
+  void exchange(QString const & idToken, QString const & binding);
+  void editorReady(QString const & binding);
+  bool beginEditorLogout();
+  void finishEditorLogout(bool removed);
+  void linkFailed(QString const & key = QStringLiteral("cmf_link_failed"));
   bool reviewed() const { return !m_did.isEmpty() && !m_subject.isEmpty() && !own(m_subject).isEmpty(); }
   bool locked() const { return m_saved && m_did.isEmpty(); }
   void setAutomatic(bool enabled);
@@ -70,6 +79,7 @@ public:
 signals:
   void changed();
   void ratingsChanged();
+  void linkCancelled();
   void mapRequested(double lat, double lon);
   void submitted(QString subject);
 private:
@@ -78,7 +88,10 @@ private:
   void beginRead(QString const & sub, QString const & did, QVariantMap const & draft = {}, bool deleting = false);
   void write(std::shared_ptr<Fetch> const & job, QVariantList const & rows);
   void finish(std::shared_ptr<Fetch> const & job, QVariantList const & rows, QVariantMap const & result);
-  void authenticate(QString const & token, QString const & expectedDid, bool restoring);
+  void authenticate(QString const & token, QString const & expectedDid, bool restoring,
+                    QString const & binding = {});
+  void completeExchange();
+  void revoke(QString const & token);
   void expire();
   void present();
   void cancelRead();
@@ -98,9 +111,12 @@ private:
   QElapsedTimer m_clock;
   qint64 m_nextRequest = 0, m_nextAuto = 0;
   double m_updated = 0, m_stars = 0;
+  // An opaque session binding is only persisted inside the encrypted review secret.
+  QString m_editorBinding, m_expectedBinding, m_pendingToken, m_pendingDid;
+  bool m_linking = false, m_linked = false, m_editorLeaving = false, m_forget = false;
   bool m_reauthenticate = false;
   bool m_online = false, m_live = false;
   bool m_auto = true, m_busy = false, m_loading = false, m_saved = false;
-  quint64 m_generation = 0;
+  quint64 m_generation = 0, m_exchangeId = 0;
 };
 }

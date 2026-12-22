@@ -38,7 +38,10 @@ struct Service : Services
   QString state, user = alice;
   QByteArray vault;
   int posts = 0, signs = 0, reads = 0, responseCode = 200, signCode = 200;
-  bool hold = false, connected = true;
+  bool hold = false, connected = true, holdExchange = false, storeOK = true, removeOK = true;
+  int exchanges = 0, revokes = 0, accountChecks = 0, exchangeCode = 200, accountCode = 200;
+  Reply exchangeReply;
+  QByteArray exchangeResult = R"({"did":"did:plc:alice","session_token":"fixture","reviewer_id":"871fe1a8-a229-4306-815a-68688e8c9881"})";
   int cancelled = 0;
   bool online() const override { return connected; }
   void cancelRead() override { ++cancelled; }
@@ -49,6 +52,8 @@ struct Service : Services
   bool launch(QString const & value) override { state = value; return true; }
   void secret(SecretOp op, QByteArray const & bytes, SecretReply done) override
   {
+    if (op == SecretOp::Store && !storeOK) return done(false, {});
+    if (op == SecretOp::Remove && !removeOK) return done(false, {});
     if (op == SecretOp::Store) vault = bytes;
     if (op == SecretOp::Remove) vault.clear();
     done(true, vault);
@@ -64,7 +69,15 @@ struct Service : Services
       if (hold) {held = done; return;}
       if (bytes.contains("offset=50")) return done(200,response({}));
       return done(200,response(rows));
+    case Call::Exchange:
+      ++exchanges;
+      assert(obj.size() == 2 && obj.value("id_token") == "header.body.signature");
+      assert(obj.value("client_id") == "34505a6a-69ea-4c3b-9d7b-f694983231b0");
+      if (holdExchange) { exchangeReply = done; return; }
+      return done(exchangeCode, exchangeResult);
     case Call::Account:
+      ++accountChecks;
+      if (accountCode != 200) return done(accountCode, {});
       assert(obj.value("session_token") == "fixture");
       return done(200,QJsonDocument(QJsonObject{{"did",user},{"account_name","private"}}).toJson());
     case Call::Sign:
@@ -79,7 +92,7 @@ struct Service : Services
       assert(bytes.startsWith("a.b."));
       ++posts;
       return done(responseCode,{});
-    case Call::Revoke: return done(204,{});
+    case Call::Revoke: ++revokes; return done(204,{});
     }
   }
   QString callback() const
@@ -87,6 +100,126 @@ struct Service : Services
     return "atlasfish://oauth2/mangrove/callback#session_token=fixture&did=" + user + "&state=" + state;
   }
 };
+}
+// Only the fake signer sees this input. No ID or access token may reach disk.
+void linkedSessions(QString const & directory)
+{
+  QString const id = "header.body.signature";
+  QByteArray stored;
+  {
+    Service * net = new Service;
+    ReviewController c(net, directory);
+    c.exchange(id, "editor-a");
+    assert(net->exchanges == 0 && c.beginLink());
+    c.callback("atlasfish://oauth2/mangrove/callback#did=did:plc:alice&session_token=fixture");
+    assert(c.waiting() && !net->accountChecks);
+    c.cancel();
+    c.exchange(id, "editor-a");
+    assert(!net->exchanges && !c.waiting());
+    c.setAutomatic(false);
+    assert(!c.beginLink());
+    c.setAutomatic(true);
+    assert(c.beginLink());
+    c.exchange("opaque-access", "editor-a");
+    assert(!net->exchanges && !c.busy() && !c.waiting());
+    assert(c.beginLink());
+    c.exchange(id, "editor-a");
+    assert(c.busy() && !net->accountChecks && net->vault.isEmpty());
+    c.editorReady("editor-a");
+    assert(c.did() == alice && c.linked() && !c.busy() && !c.beginLink());
+    assert(net->accountChecks == 1 && net->posts == 0 && net->signs == 0);
+    stored = net->vault;
+    assert(stored.contains("editor-a") && !stored.contains("header.body"));
+    for (auto const & key : QSettings().allKeys())
+      assert(!QSettings().value(key).toString().contains("fixture"));
+  }
+  {
+    Service * net = new Service;
+    net->vault = stored;
+    ReviewController c(net, directory);
+    assert(c.locked() && c.linked());
+    c.login();
+    assert(c.locked() && !net->accountChecks);
+    c.editorReady("editor-a");
+    c.login();
+    assert(!c.locked() && c.linked() && c.did() == alice);
+    assert(c.beginEditorLogout());
+    c.finishEditorLogout(false);
+    assert(c.linked() && c.did() == alice);
+    assert(c.beginEditorLogout());
+    c.finishEditorLogout(true);
+    assert(!c.linked() && c.did().isEmpty() && net->revokes == 1 && net->vault.isEmpty());
+    c.editorReady("editor-b");
+    assert(c.beginLink());
+    c.exchange(id,"editor-b");
+    assert(c.linked());
+  }
+  {
+    Service * net = new Service;
+    net->vault = stored;
+    ReviewController c(net, directory);
+    c.editorReady("editor-c");
+    c.login();
+    assert(c.did().isEmpty() && !c.locked() && net->vault.isEmpty() && !net->accountChecks);
+    for (int code : {400,401,404,500,0})
+    {
+      net->exchangeCode = code;
+      assert(c.beginLink());
+      c.exchange(id,"editor-c");
+      assert(!c.busy() && !c.waiting() && c.did().isEmpty() && !c.message().isEmpty());
+    }
+    net->exchangeCode = 200;
+    net->user = bob;
+    assert(c.beginLink());
+    c.exchange(id,"editor-c");
+    assert(!c.linked() && net->vault.isEmpty() && net->revokes==1);
+    net->user = alice;
+    net->storeOK = false;
+    assert(c.beginLink());
+    c.exchange(id,"editor-c");
+    assert(!c.linked() && net->vault.isEmpty() && net->revokes==2);
+    net->storeOK = true;
+    net->accountCode = 401;
+    assert(c.beginLink());
+    c.exchange(id,"editor-c");
+    assert(!c.linked() && !c.locked() && c.did().isEmpty());
+    net->accountCode = 200;
+    net->holdExchange = true;
+    c.editorReady({});
+    assert(c.beginLink());
+    c.exchange(id,"editor-c");
+    c.editorReady({}); // The editor secret failed to save.
+    assert(!c.busy() && c.did().isEmpty());
+    net->exchangeReply(200, net->exchangeResult);
+    assert(!c.linked() && net->revokes == 3);
+    net->holdExchange = false;
+    assert(c.beginLink());
+    c.exchange(id, "editor-c");
+    assert(c.busy());
+    net->setOnline(false);
+    c.editorReady("editor-c");
+    assert(!c.busy() && !c.linked() && net->vault.isEmpty());
+    net->setOnline(true);
+    net->exchangeResult = R"({"did":"did:plc:alice","session_token":"fixture"})";
+    assert(c.beginLink());
+    c.exchange(id, "editor-c");
+    assert(!c.busy() && !c.linked() && net->vault.isEmpty());
+    c.login();
+    c.callback(net->callback());
+    assert(c.did() == alice && !c.linked());
+    assert(c.beginEditorLogout());
+    c.finishEditorLogout(true);
+    assert(c.did() == alice && !c.linked()); // Independent login survives.
+    net->removeOK = false;
+    c.logout();
+    assert(c.locked() && c.did().isEmpty());
+    c.login();
+    assert(c.locked() && c.did().isEmpty());
+    net->removeOK = true;
+    c.logout();
+    assert(!c.locked() && !c.busy() && !net->posts && !net->signs);
+  }
+  QSettings().clear();
 }
 int main(int argc, char **argv)
 {
@@ -97,6 +230,7 @@ int main(int argc, char **argv)
   QCoreApplication::setApplicationName("reviews");
   QSettings::setDefaultFormat(QSettings::IniFormat);
   QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());
+  linkedSessions(dir.path() + "/linked");
   auto const place = parse(sub);
   assert(place.valid() && place.name == QString::fromUtf8("Café Blue"));
   assert(!parse("geo:41,2?u=50").valid());
