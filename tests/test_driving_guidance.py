@@ -16,6 +16,8 @@ for filename, signatures in (
                       'void MapItem::InvalidateLocation()', 'void MapItem::OnLocationError(',
                       'void MapItem::SetLocationUnavailable(',
                       'void MapItem::OnLocationUpdated(', 'void MapItem::ShowApproximateLocation(',
+                      'location::GpsInfo const * MapItem::ApproximateLocation()',
+                      'void MapItem::RefreshApproximateLocation()',
                       'void MapItem::ClearApproximateLocation()', 'void MapItem::CenterOnApproximateLocation()')),
 ):
     source = (KIT/'source/sailfish'/filename).read_text()

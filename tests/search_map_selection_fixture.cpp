@@ -57,6 +57,7 @@ struct MapItem
   void clearSearchSelection();
   void UpdateSearchSelectionPixel();
   QPointF ProjectMapPoint(m2::PointD const & mercator) const;
+  m2::PointD const * ApproximateLocation() const { return m_approximateLocation ? &*m_approximateLocation : nullptr; }
   void UpdateApproximatePositionPixel() {}
   void OnMapFramePresented();
   void searchSelectionPixelChanged() { ++changes; }

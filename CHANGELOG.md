@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4-21
+
+- Show a labelled last known position or coarse estimate while waiting for a measured fix on Sailfish OS.
+- Keep an existing location request through short app switches and honour explicit locate requests during slow acquisition.
+
 ## 0.5.4-20
 
 - Keep the combined Sailfish location source running while requesting a satellite fix. Keep listening when the map times out waiting for a position.

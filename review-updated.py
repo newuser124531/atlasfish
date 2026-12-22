@@ -8,7 +8,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--online',action='store_true',required=True);p.add_argument('--rpm',type=pathlib.Path,required=True);a=p.parse_args();os.umask(0o077)
     kit=pathlib.Path(__file__).resolve().parent
     rpm=a.rpm.resolve(strict=True);out=rpm.parent
-    if rpm.name!='atlasfish-0.5.4-20.aarch64.rpm':raise ValueError('Unexpected package name')
+    if rpm.name!='atlasfish-0.5.4-21.aarch64.rpm':raise ValueError('Unexpected package name')
     plan=json.loads((kit/'docs/dependency-pins.json').read_text());r=json.loads((out/'dependency-security.json').read_text())
     expected={x['path']:x['commit'] for x in plan['components']};actual={x['path']:x['commit'] for x in r['components']}
     if expected!=actual or r['smoke']!='passed' or r.get('application_version')!='0.5.4':raise ValueError('Dependency report mismatch')

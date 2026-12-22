@@ -10,6 +10,8 @@ inline constexpr int kGuidanceAgeMs = 20000;
 inline constexpr int kMapAccuracyM = 100;
 inline constexpr int kGuidanceAccuracyM = 100;
 inline constexpr int kPlanningAccuracyM = 1500;
+inline constexpr int kLastKnownAgeMs = 300000;
+inline constexpr int kCoarsePreviewAccuracyM = 10000;
 
 inline bool Fresh(double stamp, double now, int maxAge)
 {

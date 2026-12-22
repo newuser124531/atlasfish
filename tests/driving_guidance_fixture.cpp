@@ -30,7 +30,11 @@ struct QString : std::string
 #define QStringLiteral(text) QString(text)
 #define LOG(level, arguments) do {} while (false)
 
-struct QDateTime { static int64_t currentMSecsSinceEpoch() { return 100000; } };
+struct QDateTime
+{
+  static inline int64_t now = 100000;
+  static int64_t currentMSecsSinceEpoch() { return now; }
+};
 
 QString VoiceLanguageName(std::string const & language)
 {
@@ -81,6 +85,7 @@ struct Framework
   unsigned modeSwitches = 0;
   unsigned pendingRequests = 0;
   unsigned approximateCenters = 0;
+  unsigned measuredCenters = 0;
   unsigned backgroundTransitions = 0;
   unsigned foregroundTransitions = 0;
   bool rendering = true;
@@ -89,7 +94,13 @@ struct Framework
   void OnLocationError(int) { fixed = false; }
   void SwitchMyPositionNextMode() { ++modeSwitches; }
   void StartPendingPositionMode() { ++pendingRequests; }
-  void SetViewportCenter(std::pair<double, double> const &, int) { ++approximateCenters; }
+  void SetViewportCenter(std::pair<double, double> const &, int zoom)
+  {
+    if (zoom == -1)
+      ++measuredCenters;
+    else
+      ++approximateCenters;
+  }
   void EnterForeground() { ++foregroundTransitions; }
   void EnterBackground() { ++backgroundTransitions; }
   void SetRenderingEnabled() { rendering = true; }
@@ -223,6 +234,7 @@ constexpr int kGuidanceReconnectMs = 12000;
 constexpr int kGuidanceIntervalMs = 1000;
 constexpr int kMapIntervalMs = 3000;
 constexpr int kSatelliteColdStartMs = 135000;
+constexpr int kBackgroundLocationGraceMs = 60000;
 #define emit
 
 QString Localized(char const * text) { return text; }
@@ -268,6 +280,7 @@ struct MapItem
   bool m_preciseLocation = false;
   bool m_locationLost = true;
   qint64 m_locateDeadlineMs = 0;
+  bool m_previewCentered = false;
   bool m_locationErrorShown = false;
   bool m_keepMapLocation = false;
   static constexpr int kLocationRetryMs = 60000;
@@ -278,6 +291,7 @@ struct MapItem
   Timer m_locationRetry;
   Timer m_locationRefine;
   Timer m_locationExpiry;
+  Timer m_locationGrace;
   Timer m_approximateExpiry;
   Timer m_planningRequest;
   unsigned connections = 0;
@@ -288,6 +302,8 @@ struct MapItem
   QVariantMap m_transitPosition;
   QVariantMap m_planningPosition;
   std::optional<location::GpsInfo> m_approximateLocation;
+  std::optional<location::GpsInfo> m_coarsePreview;
+  QString m_approximatePositionLabel;
   QVariantMap m_positionInfo;
   unsigned liveFixes = 0;
   location::GpsInfo lastFix;
@@ -312,6 +328,9 @@ struct MapItem
   void InvalidateLocation();
   void SetLocationUnavailable(bool unavailable);
   void ShowApproximateLocation(location::GpsInfo const & info, double now);
+  location::GpsInfo const * ApproximateLocation() const;
+  void RefreshApproximateLocation();
+  void approximatePositionLabelChanged() {}
   void ClearApproximateLocation();
   void UpdateApproximatePositionPixel() {}
   void CenterOnApproximateLocation();
@@ -414,7 +433,7 @@ int main()
   assert(map.m_locationRetry.remainingTime() == 120000);
 
   location::GpsInfo sample;
-  sample.m_timestamp = 60;
+  sample.m_timestamp = -300;
   sample.m_horizontalAccuracy = 10;
   map.OnLocationUpdated(sample);
   sample.m_timestamp = 110;
@@ -426,7 +445,7 @@ int main()
   sample.m_horizontalAccuracy = 0;
   map.OnLocationUpdated(sample);
   assert(map.m_locationLost && map.liveFixes == 0 && map.m_lastLocationStamp == 0);
-  assert(map.m_approximateLocation && map.m_approximateLocation->m_horizontalAccuracy == 0);
+  assert(map.ApproximateLocation() && map.ApproximateLocation()->m_horizontalAccuracy == 0);
 
   sample.m_timestamp = 98;
   sample.m_horizontalAccuracy = 800;
@@ -438,7 +457,7 @@ int main()
   sample.m_speed = std::numeric_limits<double>::infinity();
   map.OnLocationUpdated(sample);
   assert(!map.m_locationLost && map.liveFixes == 1 && map.lastFix.m_speed == -1);
-  assert(!map.m_approximateLocation && !map.m_approximateExpiry.isActive());
+  assert(!map.ApproximateLocation() && !map.m_approximateExpiry.isActive());
   assert(map.m_locationService->interval == kMapIntervalMs && !map.m_locationRefine.isActive());
   assert(map.m_locationExpiry.remainingTime() == 27000);
   map.OnLocationUpdated(sample);
@@ -513,21 +532,21 @@ int main()
   assert(acquisition.m_keepMapLocation && acquisition.m_locationActive && acquisition.connections == 1);
   acquisition.switchMyPositionMode();
   assert(acquisition.m_locationActive && acquisition.m_framework.modeSwitches == 0);
-  assert(acquisition.m_locationRefine.isActive() && !acquisition.m_locationService->satellites);
+  assert(!acquisition.m_locationRefine.isActive() && acquisition.m_locationService->satellites);
   sample.m_horizontalAccuracy = 0;
   sample.m_timestamp = 60;
   acquisition.OnLocationUpdated(sample);
-  assert(!acquisition.m_approximateLocation && acquisition.m_framework.approximateCenters == 0);
+  assert(!acquisition.ApproximateLocation() && acquisition.m_framework.approximateCenters == 0);
   sample.m_timestamp = 99;
   acquisition.OnLocationUpdated(sample);
   assert(acquisition.m_framework.approximateCenters == 1 && acquisition.liveFixes == 0 && acquisition.m_locationLost);
-  assert(acquisition.m_approximateLocation && acquisition.m_approximateExpiry.remainingTime() == 29000);
+  assert(acquisition.ApproximateLocation() && acquisition.m_approximateExpiry.remainingTime() == 29000);
   sample.m_horizontalAccuracy = 450;
   acquisition.OnLocationUpdated(sample);
-  assert(acquisition.m_approximateLocation->m_horizontalAccuracy == 450);
+  assert(acquisition.ApproximateLocation()->m_horizontalAccuracy == 450);
   sample.m_horizontalAccuracy = 0;
   acquisition.OnLocationUpdated(sample);
-  assert(acquisition.m_approximateLocation->m_horizontalAccuracy == 450);
+  assert(acquisition.ApproximateLocation()->m_horizontalAccuracy == 450);
   acquisition.PreferSatelliteLocation();
   assert(acquisition.connections == 1 && acquisition.m_locationService->satellites);
   assert(acquisition.m_locationRetry.remainingTime() == acquisition.kLocationRetryMs);
@@ -538,7 +557,7 @@ int main()
   sample.m_horizontalAccuracy = 80;
   acquisition.OnLocationUpdated(sample);
   assert(acquisition.liveFixes == 1 && !acquisition.m_locationLost);
-  assert(!acquisition.m_approximateLocation);
+  assert(!acquisition.ApproximateLocation());
   sample.m_horizontalAccuracy = 12;
   acquisition.OnLocationUpdated(sample);
   assert(acquisition.liveFixes == 2 && acquisition.lastFix.m_horizontalAccuracy == 12);
@@ -549,4 +568,68 @@ int main()
   disabled.switchMyPositionMode();
   assert(disabled.m_framework.modeSwitches == 0 && disabled.m_framework.pendingRequests == 2);
   assert(disabled.connections == 1 && disabled.m_locationActive);
+
+  MapItem warm;
+  warm.m_contextFactory = true;
+  warm.OnMyPositionModeChanged(location::PendingPosition);
+  warm.OnApplicationStateChanged(Qt::ApplicationHidden);
+  assert(warm.m_locationActive && warm.m_locationGrace.remainingTime() == kBackgroundLocationGraceMs);
+  warm.OnApplicationStateChanged(Qt::ApplicationActive);
+  assert(warm.m_locationActive && warm.connections == 1 && !warm.m_locationGrace.isActive());
+  warm.OnApplicationStateChanged(Qt::ApplicationHidden);
+  warm.m_locationGrace.stop();
+  warm.UpdateLocationService();
+  assert(!warm.m_locationActive);
+  warm.OnApplicationStateChanged(Qt::ApplicationActive);
+  assert(warm.connections == 2);
+
+  // A measured fix can take over 30 seconds. An explicit locate request must still be honoured.
+  warm.switchMyPositionMode();
+  QDateTime::now += 33000;
+  sample.m_timestamp = 132;
+  sample.m_horizontalAccuracy = 15;
+  warm.OnLocationUpdated(sample);
+  assert(warm.liveFixes == 1 && warm.m_framework.measuredCenters == 1);
+
+  // The trace has a useful cached fix followed by fresh, much wider network fixes.
+  QDateTime::now = 200000;
+  MapItem preview;
+  preview.m_contextFactory = true;
+  preview.OnMyPositionModeChanged(location::PendingPosition);
+  sample.m_timestamp = 84;
+  sample.m_horizontalAccuracy = 241;
+  preview.OnLocationUpdated(sample);
+  assert(preview.ApproximateLocation()->m_horizontalAccuracy == 241);
+  assert(preview.m_approximatePositionLabel.find("cmf_location_last_known_label") == 0);
+  assert(preview.m_locationLost && preview.m_planningPosition.isEmpty() && preview.liveFixes == 0);
+  preview.switchMyPositionMode();
+  assert(preview.m_framework.approximateCenters == 1);
+
+  sample.m_timestamp = 199;
+  sample.m_horizontalAccuracy = 9000;
+  preview.OnLocationUpdated(sample);
+  assert(preview.ApproximateLocation()->m_horizontalAccuracy == 241);
+  assert(preview.m_planningPosition.isEmpty() && preview.liveFixes == 0);
+  QDateTime::now = 384000;
+  sample.m_timestamp = 383;
+  preview.OnLocationUpdated(sample);
+  assert(preview.ApproximateLocation()->m_horizontalAccuracy == 9000);
+  assert(preview.m_approximatePositionLabel.find("cmf_location_approximate_label") == 0);
+  assert(preview.m_locationLost && preview.m_planningPosition.isEmpty() && preview.liveFixes == 0);
+  QDateTime::now = 413000;
+  preview.RefreshApproximateLocation();
+  assert(!preview.ApproximateLocation() && preview.m_approximatePositionLabel.isEmpty());
+
+  sample.m_timestamp = 412;
+  sample.m_horizontalAccuracy = 241;
+  preview.OnLocationUpdated(sample);
+  assert(preview.ApproximateLocation() && !preview.m_planningPosition.isEmpty() && preview.liveFixes == 0);
+  QDateTime::now = 442000;
+  preview.RefreshApproximateLocation();
+  assert(preview.m_approximatePositionLabel.find("cmf_location_last_known_label") == 0);
+  preview.switchMyPositionMode();
+  sample.m_timestamp = 441;
+  sample.m_horizontalAccuracy = 15;
+  preview.OnLocationUpdated(sample);
+  assert(!preview.ApproximateLocation() && preview.liveFixes == 1 && preview.m_framework.measuredCenters == 1);
 }

@@ -8234,10 +8234,15 @@
     es = Almacenamiento
     pt = Armazenamento
 
-  [cmf_location_approximate]
-    en = Showing an approximate position while GPS gets a fix.
-    es = Se muestra una posición aproximada mientras se obtiene la ubicación GPS.
-    pt = A mostrar uma posição aproximada enquanto o GPS obtém a localização.
+  [cmf_location_approximate_label]
+    en = Approximate position
+    es = Posición aproximada
+    pt = Posição aproximada
+
+  [cmf_location_last_known_label]
+    en = Last known position
+    es = Última posición conocida
+    pt = Última posição conhecida
 
   [cmf_storage_separate]
     en = Separate folders

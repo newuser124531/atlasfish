@@ -449,6 +449,7 @@ Page {
 
     // The navigation arrow appears only after a measured fix.
     Rectangle {
+        id: approximateMarker
         readonly property point pixel: map.approximatePositionPixel
         visible: map.locationLost && !map.locationUnavailable && pixel.x >= 0 && pixel.y >= 0
                  && pixel.x < map.width && pixel.y < map.height
@@ -458,7 +459,7 @@ Page {
         y: map.y + pixel.y - height / 2
         radius: width / 2
         color: Qt.rgba(0.1, 0.36, 0.66, 0.25)
-        Accessible.name: appInfo.localized("cmf_location_approximate")
+        Accessible.name: map.approximatePositionLabel
         Rectangle {
             anchors.centerIn: parent
             width: parent.width / 2
@@ -467,6 +468,26 @@ Page {
             color: "#2468A6"
             border.width: Math.max(1, Theme.paddingSmall / 4)
             border.color: "#FFFFFF"
+        }
+    }
+    Rectangle {
+        visible: approximateMarker.visible && map.approximatePositionLabel.length > 0
+        width: Math.min(previewLabel.implicitWidth + 2 * Theme.paddingSmall, page.width)
+        height: previewLabel.implicitHeight + Theme.paddingSmall
+        x: Math.max(0, Math.min(page.width - width, approximateMarker.x + (approximateMarker.width - width) / 2))
+        y: approximateMarker.y + approximateMarker.height + height <= page.height
+           ? approximateMarker.y + approximateMarker.height : approximateMarker.y - height
+        radius: Theme.paddingSmall
+        color: SailNavStyle.surface(Theme.colorScheme === Theme.LightOnDark)
+        Label {
+            id: previewLabel
+            anchors.centerIn: parent
+            width: parent.width - 2 * Theme.paddingSmall
+            text: map.approximatePositionLabel
+            textFormat: Text.PlainText
+            horizontalAlignment: Text.AlignHCenter
+            truncationMode: TruncationMode.Fade
+            font.pixelSize: SailNavStyle.detailSize()
         }
     }
 

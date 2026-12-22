@@ -70,6 +70,7 @@ class MapItem
   Q_PROPERTY(QVariantMap planningPosition READ planningPosition NOTIFY transitPositionChanged)
   Q_PROPERTY(QPointF searchSelectionPixel READ searchSelectionPixel NOTIFY searchSelectionPixelChanged)
   Q_PROPERTY(QPointF approximatePositionPixel READ approximatePositionPixel NOTIFY approximatePositionPixelChanged)
+  Q_PROPERTY(QString approximatePositionLabel READ approximatePositionLabel NOTIFY approximatePositionLabelChanged)
   // For testing without GPS (the ?navsim search command): the position stays where the map was, and drives along
   // the route while navigating.
   Q_PROPERTY(
@@ -135,6 +136,7 @@ public:
   Q_INVOKABLE void clearSearchSelection();
   QPointF searchSelectionPixel() const { return m_searchSelectionPixel; }
   QPointF approximatePositionPixel() const { return m_approximatePositionPixel; }
+  QString approximatePositionLabel() const { return m_approximatePositionLabel; }
   Q_INVOKABLE QVariantMap projectTransitRoutes();
   Q_INVOKABLE void setTransitPickEnabled(bool enabled) { m_transitPickEnabled = enabled; }
   bool transitGuiding() const { return m_transitGuiding; }
@@ -212,6 +214,7 @@ signals:
   void transitRouteTapped(int index);
   void searchSelectionPixelChanged();
   void approximatePositionPixelChanged();
+  void approximatePositionLabelChanged();
   void simulatingLocationChanged();
   void notice(QString const & message);
   // Contour lines need newer maps here.
@@ -257,6 +260,8 @@ private:
   void InvalidateLocation();
   void SetLocationUnavailable(bool unavailable);
   void ShowApproximateLocation(location::GpsInfo const & info, double now);
+  location::GpsInfo const * ApproximateLocation() const;
+  void RefreshApproximateLocation();
   void ClearApproximateLocation();
   void UpdateApproximatePositionPixel();
   void CenterOnApproximateLocation();
@@ -307,6 +312,7 @@ private:
   QTimer m_locationRetry;
   QTimer m_locationRefine;
   QTimer m_locationExpiry;
+  QTimer m_locationGrace;
   QTimer m_approximateExpiry;
   int m_locationRetryDelayMs = kLocationRetryMs;
   bool m_locationUnavailable = false;
@@ -314,11 +320,14 @@ private:
   bool m_locationErrorShown = false;
   bool m_locationLost = true;
   qint64 m_locateDeadlineMs = 0;
+  bool m_previewCentered = false;
   bool m_transitGuiding = false;
   QVariantMap m_transitPosition;
   QVariantMap m_planningPosition;
   std::optional<location::GpsInfo> m_approximateLocation;
+  std::optional<location::GpsInfo> m_coarsePreview;
   QPointF m_approximatePositionPixel{-1, -1};
+  QString m_approximatePositionLabel;
   QTimer m_planningRequest;
   QVariantList m_transitRoutes;
   std::optional<m2::PointD> m_searchSelection;
