@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.6.0-2 · in testing
+## 0.6.0-3 · in testing
+
+- Move Clear review cache to About AtlasFish → Diagnostics. Reviews and My reviews remain in Settings.
+
+## 0.6.0-2
 
 - Use Automatic for reviews unless you have already chosen a mode. Fall back to saved reviews without a connection and show the source on the reviews page.
 - Apply rating changes to the current results immediately, then look for more matches on the search worker. Read only the numbers needed for the average, reuse them across searches and skip unrated candidates early.

@@ -1,4 +1,6 @@
-# AtlasFish 0.6.0-2 · local test build
+# AtlasFish 0.6.0-3 · local test build
+
+**Clear review cache** is now under **About AtlasFish → Diagnostics**. The action keeps downloaded maps and drafts. Review preferences and **My reviews** stay in Settings.
 
 Search shows ratings and review counts from downloaded maps and cached reviews. Tap the star to combine a minimum rating with opening hours. Tap a place's rating to read its reviews.
 

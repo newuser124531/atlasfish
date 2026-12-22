@@ -132,6 +132,21 @@ Page {
                 text: page.issue || qsTr("Tap My position on the map first.")
                 wrapMode: Text.Wrap
             }
+            SectionHeader { text: appInfo.localized("rv_reviews") }
+            ValueButton {
+                label: appInfo.localized("rv_clear")
+                enabled: !mangrove.busy
+                onClicked: {
+                    mangrove.clearCache()
+                    cacheFeedback.text = appInfo.localized(mangrove.message)
+                }
+            }
+            ReviewLabel {
+                id: cacheFeedback
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                secondary: true
+            }
         }
         VerticalScrollDecorator {}
     }

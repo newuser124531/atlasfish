@@ -17,6 +17,11 @@ assert 'DiagnosticsPage.qml' in about and 'mapItem: page.mapItem' in about
 assert 'mapItem: page.mapPage.mapItem' in settings and 'mapItem: page.mapPage.mapItem' in files['ExploreToolsPage']
 assert 'mapItem: page.mapItem' in display and 'mapItem: page.map' in files['MenuPage']
 assert 'appSettings.logging' not in display and 'receiverStatus()' not in about
+assert 'ReviewMode {}' in settings and 'page.open("MyReviewsPage"' in settings
+assert 'label: appInfo.localized("rv_clear")' in diagnostics
+assert 'enabled: !mangrove.busy' in diagnostics and 'cacheFeedback.text = appInfo.localized(mangrove.message)' in diagnostics
+assert [name for name, body in files.items() if 'mangrove.clearCache()' in body] == ['DiagnosticsPage']
+assert '"rv_clear"' not in settings and '"rv_cleared"' not in settings
 for key in ('appSettings.logging', 'appSettings.logSize()', 'receiverStatus()', 'GPS receiver',
             'Location quality', 'Local comparison', 'comparePositions(', 'page.stats.beacon', 'page.stats.here'):
     assert key in diagnostics, key

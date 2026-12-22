@@ -270,5 +270,6 @@ int main(int argc, char **argv)
   spin();
   assert(c.did().isEmpty() && !c.drafts().isEmpty());
   c.clearCache();
+  assert(c.message()=="rv_cleared" && c.ratings().isEmpty() && c.sourceKey()=="rv_map");
   assert(c.stars()==3 && c.drafts().size()==1);
 }

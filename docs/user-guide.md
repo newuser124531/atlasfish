@@ -85,7 +85,7 @@ Tap the rating on a place card to read reviews, newest first. **Copy text** copi
 - **Automatic** is the default unless a choice is already saved. You see local reviews first. When connected, AtlasFish checks Mangrove for the selected public place if its reviews are missing or at least 15 minutes old. The service receives the place name and map coordinates. If you lose connectivity, you can keep reading and writing drafts. An open place can refresh when you reconnect.
 - **Offline only** always uses downloaded reviews and any complete snapshots already on the phone. It makes no review requests.
 
-On the reviews page, **Live** means the current place just received a successful update, **Cached** means the last saved Mangrove snapshot and **Offline map** means reviews included with the map. Use **Refresh** for a new check. **Clear review cache** returns to downloaded data and keeps your drafts.
+On the reviews page, **Live** means the current place just received a successful update, **Cached** means the last saved Mangrove snapshot and **Offline map** means reviews included with the map. Use **Refresh** for a new check. Use **About AtlasFish → Diagnostics → Clear review cache** to return to downloaded reviews and keep your drafts.
 
 Open **Settings → My reviews → Drafts** to edit, locate or delete a draft. Cancel keeps edits as a draft. Reconnecting does not publish it. To contribute, enable Automatic, select **Sign in with OpenStreetMap** and return from the system browser. Check the account and text, then tap **Publish review**. An existing contribution opens for editing. Under **Published**, refresh to see contributions from the same reviewer identity on other devices. Deleting a review requires confirmation. A draft associated with a different account must be opened under that account to publish it.
 
@@ -210,7 +210,7 @@ journey planner and requires Network Positioning access.
 
 Open **About AtlasFish → Diagnostics** for logging, GPS receiver state,
 satellite counts, the accepted location source, first fix, update gaps,
-online service status and the local comparison.
+online service status, the local comparison and review cache controls.
 
 ## Find a setting
 
@@ -227,9 +227,9 @@ online service status and the local comparison.
 | Saved journey | Reopen an available saved transport journey |
 | Reviews | Choose Automatic or Offline only for selected places |
 | My reviews | Manage drafts, sign in and manage published reviews |
-| Clear review cache | Remove live snapshots while retaining drafts and map files |
 | OpenStreetMap account | Configure the optional map-contribution account |
 | About AtlasFish | Application information, notices and Diagnostics |
+| About AtlasFish → Diagnostics → Clear review cache | Remove saved review snapshots while retaining drafts and map files |
 
 The [settings screenshots](screenshots/README.md#settings-and-downloads) show the
 menu in full. For installation and updates, see [installation](../INSTALL.md).
