@@ -7,7 +7,7 @@
     "native_port_commit": "cf7624006685c2c9bd6c94937939e7267a477c10",
     "target": "SailfishOS-5.1.0.11-aarch64",
     "application_version": "0.5.4",
-    "source_status": "0.5.4-23 independent Sailfish location acquisition"
+    "source_status": "0.5.4-23 independent Sailfish location acquisition with Qt 5.6 moc compatibility"
   },
   "files": [
     {
@@ -690,7 +690,7 @@
     "sailfish/location_policy.hpp": "8a6819e80ffcee2cc07c21bd07f7efccc0eb91b750204ba476098c3b36e828c2",
     "sailfish/gnss_location_source.cpp": "521e255875a2e242c710a892250721867192baa3c04c85efe40a04d8de900709",
     "sailfish/gnss_location_source.hpp": "0d7cc431e7934445e6f6f96f9110050ce0562030d5307a74d68e46f6e1859ae8",
-    "sailfish/location_worker.cpp": "8741110aa55a6d4fd895bf24b7986faec817d796346f409c321d8464b8113db2",
+    "sailfish/location_worker.cpp": "3164798aa336fbfde92447dde9f11e5d55bf87e0a6b3f6cd708db98a5b71d248",
     "sailfish/location_worker.hpp": "d7c75d6e62b16198a1fbb528ef4ee9e8c435148e3a3884ab9a20879375e60c31",
     "sailfish/qml/pages/MapSearchResults.qml": "28fdf9802efac3f87b0f0af0eda011b1a1b2d69fb02bbc0701dd0e1536d320a0",
     "sailfish/qml/pages/SailNavChoiceRow.qml": "9b10c2eb162281de24ce097da934b9c9e89caf18fe2cfe7297c6b9a7ea118e61",

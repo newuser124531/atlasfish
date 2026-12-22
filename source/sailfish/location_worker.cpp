@@ -2,19 +2,24 @@
 // Based on CoMaps and its native Sailfish port; see docs/provenance.md.
 
 #include "sailfish/location_worker.hpp"
+
+#include <QMetaType>
+#include <QThread>
+
+// Qt 5.6 moc only needs the QObject declarations. The logging headers
+// pull in C++20 library code that its parser cannot read.
+#ifndef Q_MOC_RUN
 #include "sailfish/gnss_location_source.hpp"
 
 #include "base/logging.hpp"
 #include "platform/location_service/qt_location_service.hpp"
-
-#include <QMetaType>
-#include <QThread>
 
 #include <atomic>
 #include <memory>
 
 Q_DECLARE_METATYPE(location::GpsInfo)
 Q_DECLARE_METATYPE(location::TLocationError)
+#endif
 
 namespace sailfish
 {

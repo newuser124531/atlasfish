@@ -45,7 +45,12 @@ private:
 };
 ''')
     (root / 'base').mkdir()
-    (root / 'base' / 'logging.hpp').write_text('#define LOG(level, arguments) do {} while (false)\n')
+    (root / 'base' / 'logging.hpp').write_text('''#pragma once
+#ifdef Q_MOC_RUN
+struct AtlasFishMocMustNotReadNativeDependencies {};
+#endif
+#define LOG(level, arguments) do {} while (false)
+''')
     (root / 'sailfish').mkdir()
     gnss = root / 'sailfish' / 'gnss_location_source.hpp'
     gnss.write_text('''#pragma once
@@ -68,7 +73,10 @@ signals:
     moc_header = root / 'moc_location_worker.cpp'
     moc_gnss = root / 'moc_gnss.cpp'
     subprocess.run([moc, str(WORKER.with_suffix('.hpp')), '-o', str(moc_header)], check=True)
-    subprocess.run([moc, str(WORKER.with_suffix('.cpp')), '-o', str(root / 'location_worker.moc')], check=True)
+    worker_moc = [moc, '-I'+str(root), '-I'+str(SOURCE), str(WORKER.with_suffix('.cpp'))]
+    preprocessed = subprocess.check_output([*worker_moc, '-E'], text=True)
+    assert 'AtlasFishMocMustNotReadNativeDependencies' not in preprocessed
+    subprocess.run([*worker_moc, '-o', str(root / 'location_worker.moc')], check=True)
     subprocess.run([moc, '-I'+str(root), str(gnss), '-o', str(moc_gnss)], check=True)
     flags = iter(shlex.split(subprocess.check_output(['pkg-config', '--cflags', 'Qt5Core'], text=True)))
     cflags = []
