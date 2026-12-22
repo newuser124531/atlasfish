@@ -67,6 +67,8 @@ for page in ['SearchPage','MapPage']:
 bar = (sf/'qml/pages/SearchFilterBar.qml').read_text()
 assert bar.count('RatingFilter {') == 1 and bar.count('OpeningFilterPage.qml') == 1
 assert 'sourceModel: bar.sourceModel' in bar
+assert 'bar.mapMode ? "list" : "cmf_ui_96"' in bar
+assert 'bar.mapMode ? "image://theme/icon-m-list" : "image://theme/icon-m-location"' in bar
 assert 'onSwitchView: page.openSearch()' in (sf/'qml/pages/MapPage.qml').read_text()
 assert 'onSwitchView: page.showOnMap()' in (sf/'qml/pages/SearchPage.qml').read_text()
 pill = (sf/'qml/pages/SailNavPill.qml').read_text()

@@ -56,8 +56,8 @@ need their respective service and a connection. See [known issues](../KNOWN_ISSU
 
 ## Search and opening hours
 
-Enter a place or select a category. Tap **Search** on the map to open the
-full list. **Map** returns to the map with the same filters. Tap a result to
+Enter a place or select a category. Tap **List** on the map to open the
+full results. **Map** returns to the map with the same filters. Tap a result to
 open its place card. For longer labels, scroll the row of pills sideways.
 
 By default, places can appear regardless of their hours. Tap **Open at…** and

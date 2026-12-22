@@ -7,7 +7,7 @@
     "native_port_commit": "cf7624006685c2c9bd6c94937939e7267a477c10",
     "target": "SailfishOS-5.1.0.11-aarch64",
     "application_version": "0.6.0",
-    "source_status": "0.6.0-4 single-line search controls, local test"
+    "source_status": "0.6.0-5 List and Map search controls, local test"
   },
   "files": [
     {
@@ -371,7 +371,7 @@
   "proposed_files": 388,
   "sha256": {
     ".gitmodules": "134f0fca7b5ad1392071bf13fa48df14699c53dc4083fc97fc4e297803e00a9c",
-    "atlasfish-dev/atlasfish.spec": "ff0d28b4ac119309173243be12ed7cfe33f1221c5e9fcd4a255bf756c50f7aa1",
+    "atlasfish-dev/atlasfish.spec": "e6ab660e1bc0b00705cf9bbb35a46cae21c219e1e3830fa6e8ef97dc2dabb394",
     "atlasfish-dev/dependency-pins.json": "16baa622db50149add6aa6149611ee4fc1f163dc6cb7710f4a8ebd434a48d8fa",
     "comapsfish-dev/comapsfish.spec": "9b6cca6fda164150bc2d8493dab43fc2c72330c25c2e4b80efdc25ba94492e90",
     "configure.sh": "b02b10495f9458bcb80f3424a00301299329b3f61a5e8bf3867ce1b3c76c7c00",
@@ -540,7 +540,7 @@
     "sailfish/qml/pages/SailNavSharePage.qml": "dbc3f9077aa347ca2bf219124775a5de268fae72cf807a356d3144a0b367e72a",
     "sailfish/qml/pages/SailNavStyle.js": "8f7e37c6c23c895e90e992dba9d1096f07a87c7d4649d7fdfcd4743fe6e5e4f1",
     "sailfish/qml/pages/SailNavVoicePage.qml": "f409915e42363555cfb31786114c2ddcc5dcfc79888622d3d63cdf5c7f42776a",
-    "sailfish/qml/pages/SearchFilterBar.qml": "3cebc7447148ab9e33d91c6db4b04b346e3c09e7ad5d05589fc80d24c3a29221",
+    "sailfish/qml/pages/SearchFilterBar.qml": "d462715612598d6914bad56babf6231f18889fc237b968509782d5a6675235ca",
     "sailfish/qml/pages/SearchPage.qml": "08c54889413218d1819249741465f1e8eaa65fc2ea0b76ff7a3cb23c9e364116",
     "sailfish/qml/pages/SettingsPage.qml": "07e07815674830d5fb3bfba282efe8c756ff46c30f8c4268bcabe9b8389e3c12",
     "sailfish/qml/pages/SheetHandle.qml": "21122a724191d3ec8469b8e441d8f41d16944e5f6a7739554d6b6dcddfaae8c5",

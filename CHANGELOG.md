@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.6.0-4 · in testing
+## 0.6.0-5 · in testing
+
+- Label the map’s results button List. The first pill in either view names the view it opens.
+
+## 0.6.0-4
 
 - Keep Search and Map in the first position in a single row of filters. Scroll sideways for longer labels.
 - Combine the opening-hours choices under Open at… and suggest Open now when no time is set. Only Done applies a change.

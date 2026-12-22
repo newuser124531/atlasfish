@@ -1,6 +1,6 @@
-# AtlasFish 0.6.0-4 · local test build
+# AtlasFish 0.6.0-5 · local test build
 
-The map and full-screen results share a single row of pills. Tap **Search** for the list or **Map** to return. **Open at…** suggests **Open now** and also offers a specific date and time. Tap **Done** to apply your choice or choose **Any time** to clear it. The selected category is highlighted on the map.
+The map and full-screen results share a single row of pills. Tap **List** to see all results or **Map** to return with the same filters. **Open at…** suggests **Open now** and also offers a specific date and time. Tap **Done** to apply your choice or choose **Any time** to clear it. The selected category is highlighted on the map.
 
 **Clear review cache** is now under **About AtlasFish → Diagnostics**. The action keeps downloaded maps and drafts. Review preferences and **My reviews** stay in Settings.
 

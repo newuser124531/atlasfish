@@ -27,7 +27,7 @@ See [route planning](routing.md) for endpoint defaults and swapping.
 
 Tap **Where to?** or a category such as **Restaurant** on the map. Scroll
 sideways to see more categories. The highlighted category follows the current
-search. Tap **Search** to open the full list or **Map** to return to the map.
+search. Tap **List** to open the full results or **Map** to return to the map.
 The smaller results panel on the map can still be expanded independently.
 
 The same hours and rating filters are available in both views. With no hours

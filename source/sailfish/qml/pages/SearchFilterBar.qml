@@ -35,8 +35,8 @@ Flickable {
             width: implicitWidth + bar.extra
             enabled: bar.mapMode || bar.canShowMap
             iconSource: bar.mapMode ? "image://theme/icon-m-list" : "image://theme/icon-m-location"
-            text: appInfo.localized(bar.mapMode ? "search" : "cmf_ui_96")
-            Accessible.name: bar.mapMode ? text + " · " + appInfo.localized("list") : appInfo.localized("search_show_on_map")
+            text: appInfo.localized(bar.mapMode ? "list" : "cmf_ui_96")
+            Accessible.name: bar.mapMode ? text : appInfo.localized("search_show_on_map")
             onClicked: bar.switchView()
         }
 
