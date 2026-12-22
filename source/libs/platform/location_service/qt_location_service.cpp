@@ -146,6 +146,15 @@ bool QtLocationService::PreferSatellite()
   return m_positionSource->preferredPositioningMethods() == satellite;
 }
 
+bool QtLocationService::PreferNetwork()
+{
+  auto const network = QGeoPositionInfoSource::NonSatellitePositioningMethods;
+  if (!m_positionSource || !(m_positionSource->supportedPositioningMethods() & network))
+    return false;
+  m_positionSource->setPreferredPositioningMethods(network);
+  return m_positionSource->preferredPositioningMethods() == network;
+}
+
 void QtLocationService::Start()
 {
   m_listening = true;

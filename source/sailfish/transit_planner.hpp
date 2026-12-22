@@ -59,6 +59,8 @@ public:
   QVariantList itineraries() const { return m_itineraries; }
   QVariantMap refreshed() const { return m_refreshed; }
   QString provider() const { return m_provider; }
+  // C++ only. The key stays out of scripts, settings and diagnostics.
+  QString positioningKey() const { return m_hereAllowed ? m_hereKey : QString(); }
   bool hasHereKey() const { return !m_hereKey.isEmpty(); }
   bool hereAllowed() const { return m_hereAllowed; }
   QString lastTiming() const { return m_lastTiming; }

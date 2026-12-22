@@ -51,6 +51,11 @@ set(SRC
   gnss_location_source.hpp
   helpers.cpp
   helpers.hpp
+  indoor_positioning.cpp
+  indoor_positioning.hpp
+  radio_observation.hpp
+  position_monitor.cpp
+  position_monitor.hpp
   location_policy.hpp
   location_worker.cpp
   location_worker.hpp
@@ -91,7 +96,7 @@ set(SRC
 )
 
 # The engine's fast-math flags may assume a fix cannot contain NaN. Qt uses NaN for missing measurements.
-set_source_files_properties(map_item.cpp PROPERTIES COMPILE_OPTIONS "-fno-finite-math-only")
+set_source_files_properties(map_item.cpp position_monitor.cpp indoor_positioning.cpp gnss_location_source.cpp location_worker.cpp PROPERTIES COMPILE_OPTIONS "-fno-finite-math-only")
 add_library(${PROJECT_NAME}_lib SHARED ${SRC})
 # No unity build for the app, so compiler errors point at one source file.
 set_target_properties(${PROJECT_NAME}_lib PROPERTIES OUTPUT_NAME atlasfish AUTOMOC ON UNITY_BUILD OFF)

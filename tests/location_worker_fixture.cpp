@@ -16,7 +16,8 @@ namespace
 {
 QSemaphore startPermission;
 QSemaphore satellitePermission;
-std::atomic<int> starts{0};
+std::atomic<int> starts{0}, netStarts{0}, netEnds{0};
+std::atomic<bool> netPosition{false};
 std::atomic<bool> failRefresh{false};
 std::atomic<int> satelliteRequests{0};
 std::atomic<int> refreshes{0};
@@ -53,13 +54,20 @@ QtLocationService::QtLocationService(location::LocationObserver & observer, char
 QtLocationService::~QtLocationService()
 {
   AssertWorkerThread();
-  ++destroyed;
+  if (m_network) ++netEnds; else ++destroyed;
 }
 
 void QtLocationService::Start()
 {
   AssertWorkerThread();
   m_started = true;
+  if (m_network)
+  {
+    ++netStarts;
+    if (netPosition)
+      m_observer.OnLocationUpdated({333, QDateTime::currentMSecsSinceEpoch() / 1000.0, 27});
+    return;
+  }
   auto const serial = ++starts;
   assert(startPermission.tryAcquire(1, 5000));
   if (m_satellite)
@@ -78,6 +86,7 @@ void QtLocationService::Refresh()
 {
   AssertWorkerThread();
   assert(m_started);
+  if (m_network) return;
   if (!m_satellite && failRefresh.exchange(false))
     m_observer.OnLocationError(location::ENotSupported);
   ++refreshes;
@@ -85,6 +94,14 @@ void QtLocationService::Refresh()
 
 void QtLocationService::Stop() { AssertWorkerThread(); }
 void QtLocationService::SetInterval(int) { AssertWorkerThread(); }
+
+bool QtLocationService::PreferNetwork()
+{
+  AssertWorkerThread();
+  assert(!m_started);
+  m_network = true;
+  return true;
+}
 
 bool QtLocationService::PreferSatellite()
 {
@@ -240,5 +257,20 @@ int main(int argc, char ** argv)
   WaitFor([&] { return original != 0; });
   assert(original == 200);
   cached->Stop();
-  WaitFor([] { return destroyed == 10; });
+  WaitFor([] { return destroyed == 10 && netStarts == 5 && netEnds == 5; });
+  // An indoor fix must arrive even when GNSS is unavailable and the
+  // combined source is blocked in its synchronous start call.
+  replayCache = false;
+  netPosition = true;
+  auto indoor = std::make_unique<sailfish::SailfishLocationService>();
+  bool gotNetwork = false;
+  QObject::connect(indoor.get(), &sailfish::SailfishLocationService::positionUpdated, &app,
+                   [&](location::GpsInfo const & fix, QString const & source) {
+    gotNetwork = source == "Network" && fix.serial == 333 && fix.m_horizontalAccuracy == 27;
+  });
+  indoor->Restart(1000);
+  WaitFor([&] { return gotNetwork && starts == 11; });
+  indoor->Stop();
+  startPermission.release();
+  WaitFor([] { return netEnds == 6 && destroyed == 11; });
 }

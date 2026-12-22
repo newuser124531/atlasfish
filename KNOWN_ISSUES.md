@@ -17,6 +17,13 @@ maintenance. Version history belongs in the [changelog](CHANGELOG.md).
 
 ## Location
 
+Additional radio lookups require a permitted scan or a readable serving LTE
+cell. Carrier, OS policy, API entitlement and database coverage can all
+limit results. An unchanged network estimate does not demonstrate movement.
+The system can use the same underlying database as a selected service.
+Android delivery logs often omit the coordinates sent to an individual app.
+The comparison lists those events separately from Android system fixes.
+
 Location availability and accuracy depend on Sailfish OS and the device. Without
 a usable position, choose a route origin manually. Existing manual endpoints
 remain editable when a position becomes available. The planned steps shown

@@ -182,3 +182,31 @@ and [release validation](docs/production-validation.md).
 
 Measure performance using the [battery testing procedure](docs/battery-testing.md)
 with comparable baseline conditions. Record failures as well as successful cases.
+
+## Indoor positioning in 0.5.4-29
+
+1. Close AtlasFish, keep Wi-Fi enabled, then launch it and tap My position.
+   Open Settings → Positioning. Record the first fresh fix, last source,
+   radius, age, count and longest gap after 90 seconds. Note the street
+   relative to a known map point. A small reported radius can still be wrong.
+2. Repeat in the same spot after selecting beaconDB, then optionally HERE.
+   Restart for a new session each time. HERE needs its Network Positioning
+   service enabled for the key saved under Transport services. Watch the
+   request count and any service error. A rejected or unavailable service
+   must leave native positioning running.
+3. Disable extra lookups during a request. No late response should be used.
+   Check background guidance and return to the map. Stop navigation and
+   minimise the app. Extra lookups should stop. Confirm disabling phone
+   location prevents new requests. A repeated 241 m sample must never count
+   as a precise update. Check that real turns advance only on a moving test.
+4. For a simultaneous comparison, leave HERE WeGo guiding. On the Mac run
+   `python3 "$(cat "$HOME/Developer/.atlasfish-0.5.4-29-workspace")/kit/compare-indoor.py"`.
+   Enter the Jolla SSH address. In AtlasFish tap My position, open
+   Settings → Positioning and choose Start comparison. Enter the developer
+   password for read-only AppSupport snapshots. Leave AtlasFish in front.
+   The report is printed and saved in Downloads on the phone. The session
+   ends automatically or when stopped in Settings.
+5. The comparison pairs fresh measurements within two seconds. A missing
+   per-app coordinate is explicitly reported. Delivery counts and Android
+   last-location snapshots cannot establish the position HERE used internally.
+   Agreement between two apps cannot establish absolute location accuracy.

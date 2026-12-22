@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.4-29
+
+- Start a separate network-only GeoClue client alongside GNSS and combined positioning.
+- Add optional beaconDB and HERE Network Positioning lookups from a completed Wi-Fi scan and serving LTE cell. Extra lookups are off by default.
+- Accept delayed precise fixes over newer coarse estimates within the existing freshness limit. Use motion observations to screen brief position jumps.
+- Show accepted source, reported radius, age, time to first fresh fix and update gaps under Settings → Positioning.
+- Support a two-minute, on-device diagnostic comparison with Android location data.
+
 ## 0.5.4-28
 
 - Read the first planned direction aloud when starting with an approximate position and voice enabled.

@@ -163,6 +163,64 @@ private:
   int m_interval = 0;
 };
 
+// AllPositioningMethods lets GeoClue choose one provider. A separate
+// network-only client keeps cellular and WLAN observations available even
+// while the master is waiting on a satellite provider. Its startup may block.
+class NetworkWorker final : public QObject, public location::LocationObserver
+{
+  Q_OBJECT
+
+public:
+  void Open(quint64 session)
+  {
+    if (m_provider && m_session == session && !m_failed)
+    {
+      m_provider->Refresh();
+      return;
+    }
+    Close();
+    m_session = session;
+    m_failed = false;
+    auto provider = std::make_unique<QtLocationService>(*this, "geoclue");
+    if (!provider->PreferNetwork())
+      return;
+    provider->SetInterval(3000);
+    m_provider = std::move(provider);
+    m_provider->Start();
+  }
+
+  void Close()
+  {
+    if (m_provider)
+      m_provider->Stop();
+    m_provider.reset();
+  }
+
+  void Shutdown()
+  {
+    Close();
+    QThread::currentThread()->quit();
+  }
+
+signals:
+  void positionUpdated(quint64 session, location::GpsInfo const & info);
+
+private:
+  void OnLocationUpdated(location::GpsInfo const & info) override
+  {
+    if (m_provider)
+      emit positionUpdated(m_session, info);
+  }
+  void OnLocationError(location::TLocationError error) override
+  {
+    // An unavailable optional source must never invalidate a working fix.
+    m_failed = error == location::EDenied || error == location::EGPSIsOff || error == location::ENotSupported;
+  }
+  quint64 m_session = 0;
+  bool m_failed = false;
+  std::unique_ptr<QtLocationService> m_provider;
+};
+
 // Keep the direct subscription independent of synchronous work in Qt's GeoClue plugin.
 class GnssWorker final : public QObject
 {
@@ -251,11 +309,11 @@ std::unique_ptr<SailfishLocationService> SailfishLocationService::TakeForMap()
   return std::unique_ptr<SailfishLocationService>(service);
 }
 
-void SailfishLocationService::Deliver(location::GpsInfo const & info)
+void SailfishLocationService::Deliver(location::GpsInfo const & info, QString const & source)
 {
   if (!m_launching)
   {
-    emit positionUpdated(info);
+    emit positionUpdated(info, source);
     return;
   }
   // A nested event loop can dispatch a fix before the map has connected.
@@ -284,6 +342,7 @@ void SailfishLocationService::Deliver(location::GpsInfo const & info)
     if (newRank < oldRank || (newRank == oldRank && !newer && !refined))
       return;
   }
+  m_launchSource = source;
   m_launchFix = std::make_unique<location::GpsInfo>(info);
 }
 
@@ -302,6 +361,15 @@ void SailfishLocationService::StartWorkers()
   qRegisterMetaType<location::TLocationError>("location::TLocationError");
   m_worker = new LocationWorker;
   auto * qtThread = WorkerThread(m_worker, QStringLiteral("AtlasFish location"));
+  auto * network = new NetworkWorker;
+  auto * networkThread = WorkerThread(network, QStringLiteral("AtlasFish network location"));
+  connect(this, &SailfishLocationService::gnssRequested, network, &NetworkWorker::Open, Qt::QueuedConnection);
+  connect(this, &SailfishLocationService::gnssStopped, network, &NetworkWorker::Close, Qt::QueuedConnection);
+  connect(this, &SailfishLocationService::shutdownRequested, network, &NetworkWorker::Shutdown, Qt::QueuedConnection);
+  connect(network, &NetworkWorker::positionUpdated, this, [this](quint64 session, location::GpsInfo const & info) {
+    if (m_active && session == m_session)
+      Deliver(info, QStringLiteral("Network"));
+  }, Qt::QueuedConnection);
   auto * gnssWorker = new GnssWorker;
   auto * gnssThread = WorkerThread(gnssWorker, QStringLiteral("AtlasFish GNSS"));
   connect(this, &SailfishLocationService::gnssRequested, gnssWorker, &GnssWorker::Open, Qt::QueuedConnection);
@@ -309,7 +377,7 @@ void SailfishLocationService::StartWorkers()
   connect(this, &SailfishLocationService::shutdownRequested, gnssWorker, &GnssWorker::Shutdown, Qt::QueuedConnection);
   connect(gnssWorker, &GnssWorker::positionUpdated, this, [this](quint64 session, location::GpsInfo const & info) {
     if (m_active && session == m_session)
-      Deliver(info);
+      Deliver(info, QStringLiteral("GNSS"));
   }, Qt::QueuedConnection);
   connect(gnssWorker, &GnssWorker::receiverChanged, this, [this](quint64 session, QVariantMap const & status) {
     if (m_active && session == m_session)
@@ -330,7 +398,7 @@ void SailfishLocationService::StartWorkers()
   connect(this, &SailfishLocationService::shutdownRequested, m_worker, &LocationWorker::Shutdown, Qt::QueuedConnection);
   connect(m_worker, &LocationWorker::positionUpdated, this, [this](quint64 generation, location::GpsInfo const & info) {
     if (IsCurrent(generation))
-      Deliver(info);
+      Deliver(info, QStringLiteral("GeoClue"));
   }, Qt::QueuedConnection);
   connect(m_worker, &LocationWorker::errorOccurred, this, [this](quint64 generation, location::TLocationError error) {
     if (!IsCurrent(generation))
@@ -350,6 +418,7 @@ void SailfishLocationService::StartWorkers()
     if (IsCurrent(generation))
       m_restartPending = false;
   }, Qt::QueuedConnection);
+  networkThread->start();
   gnssThread->start();
   qtThread->start();
 }
@@ -372,12 +441,14 @@ void SailfishLocationService::Restart(int interval)
       if (error != location::ENoError)
         emit errorOccurred(error);
       else if (first)
-        emit positionUpdated(*first);
+        emit positionUpdated(*first, m_launchSource);
     });
     return;
   }
   if (!m_worker)
     StartWorkers();
+  if (!m_active)
+    m_startedMs = QDateTime::currentMSecsSinceEpoch();
   bool const refresh = m_active && !m_replaceProvider;
   m_active = true;
   emit gnssRequested(m_session);

@@ -37,6 +37,10 @@ Page {
 
             SectionHeader { text: appInfo.localized("cmf_ui_65") }
             ValueButton {
+                label: qsTr("Positioning")
+                onClicked: page.open("PositioningPage", { mapItem: page.mapPage.mapItem, planner: page.planner })
+            }
+            ValueButton {
                 label: appInfo.localized("cmf_ui_6")
                 onClicked: page.open("TransitPreferencesPage", {planner: page.planner, persistentDefaults: true})
             }

@@ -25,6 +25,7 @@
 
 class Framework;
 class QCompass;
+class QAccelerometer;
 class ScreenBase;
 
 namespace sailfish
@@ -32,6 +33,8 @@ namespace sailfish
 class PlacePage;
 class Routing;
 class SailfishLocationService;
+class IndoorPositioning;
+class PositionMonitor;
 
 // Hosts the drape engine inside Qt Quick. Drape renders into offscreen framebuffers in
 // contexts shared through QOpenGLContext::globalShareContext(); the item shows the last
@@ -146,6 +149,9 @@ public:
   QVariantMap planningPosition() const;
   Q_INVOKABLE QVariantMap routePlanningPosition() const;
   Q_INVOKABLE QVariantMap receiverStatus() const;
+  Q_INVOKABLE void attachPositioning(QObject * planner);
+  Q_INVOKABLE void setPositioningProvider(int provider);
+  Q_INVOKABLE bool comparePositions(bool enabled);
 
   Q_INVOKABLE void setLayerEnabled(int layer, bool enabled);
   // Location keeps running in the background while recording.
@@ -210,6 +216,7 @@ signals:
   void trackRecordingChanged();
   void recordingStatsChanged();
   void positionInfoChanged();
+  void positioningProviderChanged();
   void locationLostChanged();
   void locationUnavailableChanged();
   void transitGuidingChanged();
@@ -283,11 +290,17 @@ private:
   // location::LocationObserver
   void OnLocationError(location::TLocationError errorCode) override;
   void OnLocationUpdated(location::GpsInfo const & info) override;
+  void OnMeasuredPosition(location::GpsInfo const & info, QString const & source);
+  void UpdateIndoorSources();
 
   Framework & m_framework;
   std::unique_ptr<qt::common::QtOGLContextFactory> m_contextFactory;
   std::unique_ptr<gui::Skin> m_skin;
   std::unique_ptr<SailfishLocationService> m_locationService;
+  std::unique_ptr<IndoorPositioning> m_indoor;
+  std::unique_ptr<PositionMonitor> m_monitor;
+  QAccelerometer * m_motion = nullptr;
+  QTimer m_motionPolicy;
   std::unique_ptr<PlacePage> m_placePage;
   std::unique_ptr<Routing> m_routing;
   bool m_choosingPosition = false;

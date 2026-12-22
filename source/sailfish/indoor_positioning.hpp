@@ -1,0 +1,60 @@
+// Copyright AtlasFish contributors (2026).
+// SPDX-License-Identifier: Apache-2.0
+#pragma once
+
+#ifndef Q_MOC_RUN
+#include "sailfish/radio_observation.hpp"
+#include "platform/location.hpp"
+#endif
+#include <QObject>
+#include <QTimer>
+#include <QPointer>
+#include <QElapsedTimer>
+#include <QVariantMap>
+#include <functional>
+
+class QNetworkAccessManager;
+class QNetworkReply;
+class QDBusMessage;
+
+namespace sailfish
+{
+class IndoorPositioning final : public QObject
+{
+  Q_OBJECT
+
+public:
+  IndoorPositioning();
+  ~IndoorPositioning() override;
+  void SetActive(bool active);
+  void Configure(int provider, QString const & key);
+  int Provider() const { return m_provider; }
+  void PreciseSatellite() { m_satellite.start(); }
+  QVariantMap Status() const;
+  static radio::Policy Policy();
+
+signals:
+  void positionUpdated(location::GpsInfo const & info, QString const & source);
+
+private:
+  void Cancel();
+  void Begin();
+  void ReadCell(QStringList paths);
+  void Submit();
+  void Finish(QString const & status, int retryMs);
+  void Call(QString const & service, QString const & path, QString const & iface, QString const & method,
+            int timeout, std::function<void(QDBusMessage const &)> done);
+  QNetworkAccessManager * m_http = nullptr;
+  QPointer<QNetworkReply> m_reply;
+  QTimer m_timer;
+  QElapsedTimer m_satellite, m_cycle, m_lastPost;
+  radio::Provider m_provider = radio::System;
+  radio::Cell m_cell;
+  QStringList m_macs;
+  QString m_key, m_status;
+  quint64 m_generation = 0;
+  qint64 m_stamp = 0;
+  int m_posts = 0;
+  bool m_active = false, m_wifiDone = false, m_cellDone = false;
+};
+}  // namespace sailfish

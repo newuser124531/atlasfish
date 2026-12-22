@@ -6,6 +6,7 @@ import tempfile
 KIT = Path(__file__).resolve().parents[1]
 methods = []
 for filename, signatures in (
+    ('position_monitor.cpp', ('bool PositionMonitor::Refines(', 'bool PositionMonitor::KeepCurrent(')),
     ('routing.cpp', ('Routing::VoiceSelection Routing::SelectVoice(', 'void Routing::SaveRouteForRestart()',
                      'bool Routing::ResumeDrivingAtPosition()', 'void Routing::UpdateDrivingProgress()')),
     ('map_item.cpp', ('void MapItem::switchMyPositionMode()', 'void MapItem::OnMyPositionModeChanged(',
@@ -15,7 +16,7 @@ for filename, signatures in (
                       'void MapItem::ReconnectLocation()',
                       'void MapItem::InvalidateLocation()', 'void MapItem::OnLocationError(',
                       'void MapItem::SetLocationUnavailable(',
-                      'void MapItem::OnLocationUpdated(', 'void MapItem::ShowApproximateLocation(',
+                      'void MapItem::OnLocationUpdated(', 'void MapItem::OnMeasuredPosition(', 'void MapItem::ShowApproximateLocation(',
                       'location::GpsInfo const * MapItem::ApproximateLocation()',
                       'void MapItem::RefreshApproximateLocation()',
                       'void MapItem::ClearApproximateLocation()', 'void MapItem::CenterOnApproximateLocation()')),

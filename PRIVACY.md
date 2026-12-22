@@ -25,6 +25,7 @@ availability.
 |---|---|
 | Map discovery and downloads | CoMaps metadata service and selected mirrors: map/version requests, application headers and network metadata |
 | Public transport and live updates | Transitous: endpoints, journey time, preferences and itinerary identifiers; position can be used for replacement journeys |
+| Optional indoor positioning | One service chosen by the user, beaconDB or HERE Network Positioning, receives nearby Wi-Fi access point MAC addresses and available LTE cell and network codes. HERE also receives the configured key. |
 | Optional HERE integration | HERE: routing inputs, location and the configured service key |
 | Offline transport data downloads | Selected dataset source: requested region and data |
 | Online postcode lookup | Postcodes.io: the complete postcode when local lookup does not resolve it |
@@ -52,6 +53,26 @@ are managed by the browser used for sign-in.
 Installed voice models synthesise speech locally. Downloading a model does not
 send navigation text to the model host. OpenStreetMap contributions are public;
 queued edits can upload when the account is signed in.
+
+## Positioning
+
+The default positioning clients use Sailfish location services under the
+phone's location policy. Sailfish can have its own online providers enabled.
+The additional service in Settings → Positioning is off by default. Choosing
+one permits HTTPS lookups in the foreground and during active guidance,
+including background guidance, up to five times per minute. Requests can reveal your location. The app
+excludes hidden networks, names ending in _nomap and locally administered
+addresses. It sends no Wi-Fi names, subscriber numbers or handset identifiers
+in the lookup. It never uploads observations to a mapping contribution service.
+Switch to Sailfish only to cancel pending extra lookups. The app does not
+change phone settings. Motion filtering runs locally.
+
+The optional two-minute comparison makes new accepted positions available
+over a local socket in a private directory to a process running as the same
+phone user. Only start it on a trusted device. Stop it on the Positioning
+page. The supplied diagnostic compares coordinates on the phone and prints
+only timing, accuracy, counts and relative distances. It does not collect
+credentials, raw location dumps or coordinates in the report.
 
 ## Diagnostics
 

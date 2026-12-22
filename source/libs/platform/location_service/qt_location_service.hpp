@@ -29,6 +29,7 @@ public:
   ~QtLocationService() override = default;
   void SetInterval(int milliseconds);
   bool PreferSatellite();
+  bool PreferNetwork();
   void Refresh();
   void Start() override;
   void Stop() override;

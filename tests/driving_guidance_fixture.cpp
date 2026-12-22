@@ -212,6 +212,7 @@ struct Timer
 
 struct SailfishLocationService
 {
+  qint64 startedMs() const { return 0; }
   unsigned & connections;
   int interval = 0;
   bool active = false;
@@ -276,8 +277,34 @@ struct QWindow
   Visibility visibility() const { return mode; }
 };
 
+struct PositionMonitor
+{
+  struct { bool isValid() const { return true; } qint64 elapsed() const { return 0; } } m_elapsed;
+  struct { bool Quiet(qint64) const { return false; } } m_motion;
+  double m_lat = 0, m_lon = 0, m_stamp = 0, m_accuracy = 0, m_lastGoodStamp = 0;
+  bool Refines(double stamp, double accuracy, double previous, double previousAccuracy, double now) const;
+  bool KeepCurrent(double lat, double lon, double stamp, double accuracy, double speed, double now) const;
+  void Begin(qint64) { m_stamp = m_accuracy = m_lastGoodStamp = 0; }
+  void End() { Begin(0); }
+  void Compare(bool) {}
+  void Accepted(QString const &, double lat, double lon, double stamp, double radius, double)
+  {
+    m_lat = lat;
+    m_lon = lon;
+    m_stamp = stamp;
+    m_accuracy = radius;
+    if (radius <= 100) m_lastGoodStamp = stamp;
+  }
+};
+
 struct MapItem
 {
+  PositionMonitor monitor;
+  PositionMonitor * m_monitor = &monitor;
+  struct Indoor { void PreciseSatellite() {} } indoor;
+  Indoor * m_indoor = &indoor;
+  void UpdateIndoorSources() {}
+  void OnMeasuredPosition(location::GpsInfo const & info, QString const & source);
   bool m_contextFactory = false;
   Framework m_framework;
   Routing route;
@@ -685,6 +712,25 @@ int main()
   assert(!draft.GuidancePositionReady() && draft.routePlanningPosition().isEmpty());
   assert(!draft.m_journeyEstimate);
 
+  // An accurate network response arrives after a newer coarse position.
+  // Its original timestamp controls expiry, including the wait for HTTP.
+  MapItem delayed;
+  delayed.m_contextFactory = true;
+  delayed.route.m_framework.manager.points = 2;
+  delayed.UpdateLocationService();
+  QDateTime::now = 450000;
+  sample.m_timestamp = 449;
+  sample.m_horizontalAccuracy = 241;
+  delayed.OnMeasuredPosition(sample, "Network");
+  sample.m_timestamp = 444;
+  sample.m_horizontalAccuracy = 24;
+  delayed.OnMeasuredPosition(sample, "HERE API");
+  assert(delayed.liveFixes == 2 && delayed.lastFix.m_horizontalAccuracy == 24);
+  assert(delayed.m_lastLocationStamp == 444000 && delayed.m_locationExpiry.remaining == 14000);
+  sample.m_timestamp = 443;
+  sample.m_horizontalAccuracy = 9;
+  delayed.OnMeasuredPosition(sample, "GNSS");
+  assert(delayed.liveFixes == 2);
   // Replay all 23 Mlsdb readings from the indoor trial with a fixed source clock.
   MapItem indoor;
   indoor.m_contextFactory = true;

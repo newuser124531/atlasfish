@@ -418,6 +418,7 @@ Page {
         }
     }
     Component.onCompleted: {
+        map.attachPositioning(onlinePlanner)
         appSettings.applyMapAppearance(mapIsDark)
         map.routing.restoreSavedRoute()
         // A recording goes on after a restart.

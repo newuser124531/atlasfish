@@ -1,21 +1,22 @@
-# AtlasFish 0.5.4-28
+# AtlasFish 0.5.4-29
 
-With a voice installed and enabled, **Start journey** reads out the first
-planned direction even when the phone only has a recent local estimate.
-Use the arrows on the map to review other turns, tap the speaker between
-them to repeat a direction, or choose a step in **Route overview**.
+This test build requests network positions independently while satellite
+positioning starts. Live route matching still requires a reading less than
+20 seconds old with reported horizontal uncertainty of 100 m or better.
 
-AtlasFish can update approximate directions from fresh network readings
-with reported uncertainty up to 350 m. An approximate turn change needs
-two observations showing forward movement on the same unambiguous stretch
-of the planned route. A repeated position or a reading that could fall
-on either side of a turn holds the current instruction. Approximate
-distances are marked with ≈.
+Open **Settings → Positioning** to see how quickly AtlasFish received a
+qualifying fix and how long it has gone between updates. The first-fix timer
+starts with the location session. Try **beaconDB** for a key-free lookup or
+**HERE** with your own compatible Network Positioning API key. Both options
+are off by default. Enabling one sends nearby Wi-Fi access point addresses
+and available serving LTE cell identifiers to the selected service during
+location use. Data and service charges may apply.
 
-A reading less than 20 seconds old with reported accuracy of 100 m or
-better enables precise route following automatically. Approximate readings
-cannot mark a stop as passed, declare arrival or add to the recorded track.
-A cached position alone cannot tell which way you are moving.
+Coverage varies. An Android navigation app and its vendor’s public API can
+give different results. This prerelease needs testing on Sailfish hardware.
+
+This build also includes the journey start, spoken preview and turn review
+changes from 0.5.4-27 and 0.5.4-28.
 
 Speech runtime source and notices are available in the
 [0.5.4 speech source archive](https://github.com/newuser124531/atlasfish/releases/download/v0.5.4/atlasfish-0.5.4-speech-sources.zip).

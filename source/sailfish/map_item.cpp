@@ -10,6 +10,9 @@
 #include "sailfish/framework_access.hpp"
 #include "sailfish/helpers.hpp"
 #include "sailfish/location_policy.hpp"
+#include "sailfish/indoor_positioning.hpp"
+#include "sailfish/position_monitor.hpp"
+#include "sailfish/transit_planner.hpp"
 #include "sailfish/location_worker.hpp"
 #include "sailfish/place_page.hpp"
 #include "sailfish/routing.hpp"
@@ -38,6 +41,7 @@
 #include "base/logging.hpp"
 #include "base/math.hpp"
 
+#include <QAccelerometer>
 #include <QCompass>
 #include <QDateTime>
 #include <QGuiApplication>
@@ -116,6 +120,8 @@ MapItem::MapItem(QQuickItem * parent)
   : QQuickItem(parent)
   , m_framework(GetFramework())
   , m_locationService(SailfishLocationService::TakeForMap())
+  , m_indoor(std::make_unique<IndoorPositioning>())
+  , m_monitor(std::make_unique<PositionMonitor>())
   , m_placePage(std::make_unique<PlacePage>(m_framework))
   , m_routing(std::make_unique<Routing>(m_framework, [this] { return routePlanningPosition(); },
                                         [this] { return GuidancePositionReady(); }))
@@ -139,7 +145,10 @@ MapItem::MapItem(QQuickItem * parent)
   m_locationGrace.setSingleShot(true);
   m_approximateExpiry.setSingleShot(true);
   m_approximateExpiry.setTimerType(Qt::PreciseTimer);
-  connect(m_locationService.get(), &SailfishLocationService::positionUpdated, this, &MapItem::OnLocationUpdated);
+  connect(m_locationService.get(), &SailfishLocationService::positionUpdated, this, &MapItem::OnMeasuredPosition);
+  connect(m_indoor.get(), &IndoorPositioning::positionUpdated, this, &MapItem::OnMeasuredPosition);
+  m_motionPolicy.setInterval(5000);
+  connect(&m_motionPolicy, &QTimer::timeout, this, &MapItem::UpdateIndoorSources);
   connect(m_locationService.get(), &SailfishLocationService::errorOccurred, this, &MapItem::OnLocationError);
   connect(&m_locationRetry, &QTimer::timeout, this, &MapItem::ReconnectLocation);
   connect(&m_locationExpiry, &QTimer::timeout, this, &MapItem::InvalidateLocation);
@@ -176,6 +185,11 @@ MapItem::~MapItem()
   m_locationExpiry.stop();
   m_planningRequest.stop();
   m_locationActive = false;
+  m_motionPolicy.stop();
+  if (m_motion)
+    m_motion->stop();
+  m_indoor->SetActive(false);
+  m_monitor->End();
   m_locationService.reset();
   if (!m_contextFactory)
     return;
@@ -399,7 +413,74 @@ bool MapItem::PickTransitRoute(QPointF const & point)
 
 QVariantMap MapItem::receiverStatus() const
 {
-  return m_locationService->receiverStatus();
+  auto status = m_locationService->receiverStatus();
+  auto const online = m_indoor->Status();
+  auto const measured = m_monitor->Status();
+  for (auto it = online.constBegin(); it != online.constEnd(); ++it)
+    status.insert(it.key(), it.value());
+  for (auto it = measured.constBegin(); it != measured.constEnd(); ++it)
+    status.insert(it.key(), it.value());
+  status.insert("active", m_locationActive && !simulatingLocation());
+  return status;
+}
+
+void MapItem::attachPositioning(QObject * object)
+{
+  auto * planner = qobject_cast<TransitPlanner *>(object);
+  if (!planner)
+    return;
+  auto const apply = [this, planner] {
+    int selected = 0;
+    settings::TryGet("AtlasFishRadioLookup", selected);
+    m_indoor->Configure(selected, planner->positioningKey());
+  };
+  connect(planner, &TransitPlanner::changed, this, apply);
+  connect(this, &MapItem::positioningProviderChanged, planner, apply);
+  connect(planner, &QObject::destroyed, this, [this] { m_indoor->Configure(0, {}); });
+  apply();
+}
+
+void MapItem::setPositioningProvider(int provider)
+{
+  if (provider >= 0 && provider <= 2)
+  {
+    settings::Set("AtlasFishRadioLookup", provider);
+    emit positioningProviderChanged();
+  }
+}
+
+bool MapItem::comparePositions(bool enabled)
+{
+  return m_monitor->Compare(enabled);
+}
+
+void MapItem::UpdateIndoorSources()
+{
+  // Extra radio lookups operate in the foreground or during active guidance.
+  bool const wanted = m_liveLocation && !m_locationUnavailable &&
+                      (!m_inBackground || m_routing->navigating() || m_transitGuiding);
+  m_indoor->SetActive(wanted);
+  if (wanted && !m_motionPolicy.isActive())
+    m_motionPolicy.start();
+  if (!wanted)
+    m_motionPolicy.stop();
+  if (!wanted || !IndoorPositioning::Policy().motion)
+  {
+    if (m_motion && m_motion->isActive())
+      m_motion->stop();
+    return;
+  }
+  if (!m_motion)
+  {
+    m_motion = new QAccelerometer(this);
+    m_motion->setDataRate(5);
+    connect(m_motion, &QAccelerometer::readingChanged, this, [this] {
+      if (auto * r = m_motion->reading())
+        m_monitor->Motion(r->x(), r->y(), r->z());
+    });
+  }
+  if (!m_motion->isActive())
+    m_motion->start();
 }
 
 QVariantMap MapItem::planningPosition() const
@@ -623,6 +704,7 @@ void MapItem::UpdateLocationService()
   {
     m_locationRetryDelayMs = kLocationInitialRetryMs;
     ReconnectLocation();
+    m_monitor->Begin(m_locationService->startedMs());
     if (precise)
       m_locationService->PreferSatellite();
   }
@@ -638,6 +720,7 @@ void MapItem::UpdateLocationService()
     m_locateDeadlineMs = 0;
     ClearApproximateLocation();
     m_locationService->Stop();
+    m_monitor->End();
     SetLocationUnavailable(false);
   }
 
@@ -652,6 +735,7 @@ void MapItem::UpdateLocationService()
     }
   }
 
+  UpdateIndoorSources();
   if (m_liveLocation && !m_inBackground)
     m_compass->start();
   else
@@ -704,7 +788,12 @@ void MapItem::InvalidateLocation()
 void MapItem::SetLocationUnavailable(bool unavailable)
 {
   if (std::exchange(m_locationUnavailable, unavailable) != unavailable)
+  {
+    UpdateIndoorSources();
+    if (unavailable)
+      m_monitor->Compare(false);
     emit locationUnavailableChanged();
+  }
 }
 
 void MapItem::OnLocationError(location::TLocationError errorCode)
@@ -741,6 +830,11 @@ void MapItem::OnLocationError(location::TLocationError errorCode)
 
 void MapItem::OnLocationUpdated(location::GpsInfo const & info)
 {
+  OnMeasuredPosition(info, QStringLiteral("GeoClue"));
+}
+
+void MapItem::OnMeasuredPosition(location::GpsInfo const & info, QString const & source)
+{
   if (!m_locationActive || simulatingLocation() || !info.IsValid())
     return;
 
@@ -751,6 +845,12 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
   if (!std::isfinite(stamp) || stamp <= 0 || stamp > now ||
       !std::isfinite(info.m_latitude) || !std::isfinite(info.m_longitude) ||
       std::abs(info.m_latitude) > 90 || std::abs(info.m_longitude) > 180)
+    return;
+
+  if (source == "GNSS" && positioning::NewReceiverFix(stamp, accuracy, m_locationService->startedMs(), now) &&
+      accuracy <= 40 && age < 5000)
+    m_indoor->PreciseSatellite();
+  if (!m_locationLost && m_monitor->KeepCurrent(info.m_latitude, info.m_longitude, stamp, accuracy, info.m_speed, now))
     return;
 
   // Keep the latest useful origin when a less precise source wins the next
@@ -811,8 +911,7 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
   auto const previousAccuracy = m_transitPosition.value("accuracy").toDouble();
   // GeoClue timestamps have one-second resolution. A network response
   // can race ahead of the satellite observation from the same interval.
-  bool const refined = accuracy < previousAccuracy && (stamp == m_lastLocationStamp ||
-      (precise && previousAccuracy > positioning::kGuidanceAccuracyM && stamp >= m_lastLocationStamp - 2000));
+  bool const refined = m_monitor->Refines(stamp, accuracy, m_lastLocationStamp, previousAccuracy, now);
   if (!refined && !positioning::Newer(stamp, m_lastLocationStamp, now))
     return;
   if (m_locationLost || (precise && previousAccuracy > positioning::kGuidanceAccuracyM))
@@ -844,6 +943,7 @@ void MapItem::OnLocationUpdated(location::GpsInfo const & info)
   }
   if (!std::isfinite(fix.m_verticalAccuracy))
     fix.m_verticalAccuracy = -1;
+  m_monitor->Accepted(source, fix.m_latitude, fix.m_longitude, stamp, accuracy, now);
   UpdateLocation(fix);
   if (centerOnFix)
     m_framework.SetViewportCenter(mercator::FromLatLon(fix.m_latitude, fix.m_longitude), -1);
