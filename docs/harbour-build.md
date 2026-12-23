@@ -12,7 +12,9 @@ Sailfish OS 5.2.0.15 ARM64 image, validates the final RPM with the pinned Jolla
 validator, and runs the native dependency and downloadable voice checks.
 The local SDK build leaves the validator log and the SDK library receipt in
 `build/output/`. After a failed build, rerun from the same extraction folder
-to reuse the verified source and bootstrap downloads.
+to reuse the verified source and bootstrap downloads. A dependency metadata
+repair can also reuse the compiled package staging tree from the validator log
+when the managed source manifest matches.
 
 The script publishes `v1.0.1` as a GitHub prerelease after verifying the uploaded
 RPM, source ZIP, and checksums. It pushes the release tag from the verified

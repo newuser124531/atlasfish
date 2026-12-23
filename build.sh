@@ -4,7 +4,10 @@
 set -euo pipefail
 umask 077
 unset PYTHONOPTIMIZE
-[[ $# -eq 1 || $# -eq 2 ]] || { echo 'Usage: bash build.sh WORKSPACE_WITH_SOURCE_DIRECTORY [EXISTING_PACKAGE_DIRECTORY]' >&2; exit 1; }
+if [[ $# -ne 1 && $# -ne 2 && ( $# -ne 3 || $3 != --repackage ) ]]; then
+  echo 'Usage: bash build.sh WORKSPACE_WITH_SOURCE_DIRECTORY [EXISTING_PACKAGE_DIRECTORY [--repackage]]' >&2
+  exit 1
+fi
 WORK=$(cd "$1" && pwd)
 KIT=$(cd "$(dirname "$0")" && pwd)
 source "$KIT/ci/package-layout.sh"
@@ -31,13 +34,18 @@ done < "$repos"
 export GIT_CONFIG_COUNT=$count
 rm -f "$repos"
 test "$(git -C "$WORK/source" rev-parse HEAD)" = cf7624006685c2c9bd6c94937939e7267a477c10
-if [[ $# -eq 2 ]]; then
+if [[ $# -ge 2 ]]; then
   PKG=$(cd "$2" && pwd)
   if [[ ${PKG%/*} != "$WORK" || ! ${PKG##*/} =~ ^packaging-1\.0\.1-([0-9]{8}-[0-9]{6}-[0-9]+)$ ]]; then
     echo 'Choose a packaging directory from this build workspace.' >&2
     exit 1
   fi
-  bash "$KIT/package-rpm.sh" "$WORK" "$PKG" "${BASH_REMATCH[1]}" "$MARKERS" --existing-rpm
+  inputs_stamp=${BASH_REMATCH[1]}
+  if [[ $# -eq 3 ]]; then
+    bash "$KIT/package-rpm.sh" "$WORK" "$PKG" "$inputs_stamp" "$MARKERS"
+  else
+    bash "$KIT/package-rpm.sh" "$WORK" "$PKG" "$inputs_stamp" "$MARKERS" --existing-rpm
+  fi
   exit
 fi
 for cmd in git python3 cmake ninja c++ rpmbuild; do command -v "$cmd"; done

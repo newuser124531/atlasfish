@@ -28,6 +28,7 @@ docker run --rm --pull=never --platform linux/arm64 --entrypoint /bin/bash -i \
   --env "ATLASFISH_JOBS=${ATLASFISH_JOBS:-2}" "$image" -s <<'CONTAINER'
 set -euo pipefail
 cd /work
+repackage=()
 if [[ "$ATLASFISH_HARBOUR" == 1 && -s bootstrap-inputs.json && -d source/.git ]]; then
   echo 'Resuming with the existing verified AtlasFish build inputs.'
   sha256sum -c <<'CHECKSUMS'
@@ -36,6 +37,16 @@ if [[ "$ATLASFISH_HARBOUR" == 1 && -s bootstrap-inputs.json && -d source/.git ]]
 CHECKSUMS
   if ! python3 /kit/verify_source.py source; then
     python3 /kit/ci/update-prepared-source.py kit/source-manifest.json /kit source
+  fi
+  if [[ -s output/harbour-validation.log ]] && cmp -s kit/source-manifest.json /kit/source-manifest.json; then
+    previous_manifest=$(sha256sum < kit/release-payload.json)
+    previous_rpm=$(sed -n 's/^Validation failed: //p' output/harbour-validation.log)
+    if { [[ "${previous_manifest%% *}" == f03a742b98617c867492bf3f28298bc38d8c2811cab2c00a2abf1db2a6918941 ]] ||
+         cmp -s kit/release-payload.json /kit/release-payload.json; } &&
+       [[ "$previous_rpm" =~ ^/work/packaging-1\.0\.1-[0-9]{8}-[0-9]{6}-[0-9]+/harbour-atlasfish-1\.0\.1-1\.aarch64\.rpm$ ]] &&
+       [[ -s "$previous_rpm" && -d "${previous_rpm%/*}/stage" ]]; then
+      repackage=("${previous_rpm%/*}" --repackage)
+    fi
   fi
   cp -a /kit/. kit/
 else
@@ -62,8 +73,12 @@ fi
 # The 5.2.0.15 image has an unsigned hotfix index. Use the other official repos in this container.
 zypper --non-interactive modifyrepo --disable hotfixes
 if [ "$ATLASFISH_RELEASE_CHECKS" = 1 ] || [ "$ATLASFISH_HARBOUR" = 1 ]; then
-  echo 'Compiling and running the native RPM release checks.'
-  exec bash /work/kit/ci/build-native.sh /work/kit /work/output
+  if (( ${#repackage[@]} )); then
+    echo 'Repackaging the compiled Harbour application and rerunning validation.'
+  else
+    echo 'Compiling and running the native RPM release checks.'
+  fi
+  exec bash /work/kit/ci/build-native.sh /work/kit /work/output "${repackage[@]}"
 fi
 
 python3 kit/tests/test_locales.py

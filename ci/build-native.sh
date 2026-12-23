@@ -8,11 +8,15 @@ case "$#" in
     mkdir "$KIT"
     git -c safe.directory=/kit -C /kit archive HEAD | tar -xf - -C "$KIT"
     ;;
-  2|3)
+  2|3|4)
     KIT=$1
     OUTPUT=$2
+    if [[ $# -eq 4 && $4 != --repackage ]]; then
+      echo 'Expected --repackage with an existing package directory.' >&2
+      exit 1
+    fi
     ;;
-  *) echo 'Usage: build-native.sh [PREPARED_KIT OUTPUT [EXISTING_PACKAGE_DIRECTORY]]' >&2; exit 1 ;;
+  *) echo 'Usage: build-native.sh [PREPARED_KIT OUTPUT [EXISTING_PACKAGE_DIRECTORY [--repackage]]]' >&2; exit 1 ;;
 esac
 source "$KIT/ci/package-layout.sh"
 export PATH="$WORK/build-tools/bin:$PATH"
@@ -52,7 +56,7 @@ if int(version.split('.')[0]) < 13:
     raise SystemExit('The native source requires GCC 13 or newer.')
 PY
 python3 "$KIT/verify_source.py" "$WORK/source"
-if [[ $# -ne 3 ]]; then
+if [[ $# -lt 3 ]]; then
   cd "$WORK/source"
   bash configure.sh --skip-map-download --skip-generate-symbols --skip-generate-drules
 fi
@@ -69,9 +73,9 @@ if command -v dbus-run-session >/dev/null && command -v dbus-daemon >/dev/null; 
 else
   echo 'Private D-Bus test skipped because the builder lacks a session daemon.'
 fi
-if [[ $# -eq 3 ]]; then
+if [[ $# -ge 3 ]]; then
   package=$3
-  bash "$KIT/build.sh" "$WORK" "$package"
+  bash "$KIT/build.sh" "$WORK" "${@:3}"
 else
   receipt=$(mktemp "$WORK/.atlasfish-package.XXXXXXXX")
   trap 'rm -f "$receipt"' EXIT

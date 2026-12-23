@@ -24,13 +24,35 @@ if [[ $# -eq 4 ]]; then
   rpm_args=()
   if [[ $harbour == ON ]]; then
     spec="$WORK/source/atlasfish-dev/harbour-atlasfish.spec"
-    rpm_args=(--undefine vendor --define "atlasfish_private_requires $(cat harbour-private-requires.txt)"
+    # Harbour accepts the unversioned D-Bus and LZMA SONAME requirements.
+    # Check their exact symbol versions in the SDK before omitting only
+    # these three automatically generated RPM capabilities.
+    sdk_symbols=('libdbus-1.so.3(LIBDBUS_1_3)(64bit)'
+                 'liblzma.so.5(XZ_5.0)(64bit)' 'liblzma.so.5(XZ_5.2)(64bit)')
+    requires_filter=$(cat harbour-private-requires.txt)
+    for capability in "${sdk_symbols[@]}"; do
+      rpm -q --whatprovides "$capability" >/dev/null
+      pattern=${capability//./[.]}
+      pattern=${pattern//\(/[(]}
+      pattern=${pattern//\)/[)]}
+      requires_filter+="|^${pattern}$"
+    done
+    rpm_args=(--undefine vendor --define "atlasfish_private_requires $requires_filter"
               --define "atlasfish_harbour_license $(cat harbour-licence.txt)")
   fi
   rpmbuild -bb "${rpm_args[@]}" --define "_topdir $PWD/rpmbuild" --define "atlasfish_stage $PWD/stage" --define "_buildhost atlasfish-build" "$spec"
 else
   rpm -K "$p"
   python3 "$KIT/privacy_audit.py" "$PWD/stage" --mode stage --markers-file "$MARKERS" --fail-hard > payload-privacy.json
+fi
+if [[ $harbour == ON ]]; then
+  requirements=$(rpm -qp --qf '[%{REQUIRES}\n]' "$p")
+  for dependency in libdbus-1.so.3 liblzma.so.5; do
+    if ! grep -Fxq "$dependency()(64bit)" <<< "$requirements"; then
+      printf 'Missing Harbour platform dependency: %s\n' "$dependency" >&2
+      exit 1
+    fi
+  done
 fi
 identity=$(rpm -qp --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}.rpm' "$p")
 if [[ "$identity" != "${p##*/}" ]]; then
