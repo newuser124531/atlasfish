@@ -3,6 +3,7 @@
 
 #include <QUrl>
 #include "sailfish/url_handler.hpp"
+#include "sailfish/desktop_activation.hpp"
 #include "sailfish/review_controller.hpp"
 
 #include "sailfish/bookmarks_io.hpp"
@@ -14,10 +15,8 @@
 
 #include "base/logging.hpp"
 
-#include <QDBusAbstractAdaptor>
 #include <QDBusConnection>
 #include <QDBusMessage>
-#include <QVariantMap>
 
 #include <utility>
 
@@ -36,23 +35,20 @@ QString ApplicationObjectPath()
 }
 }  // namespace
 
-// Sailfish's launcher can hand off a URL through org.freedesktop.Application.
-// Keep the legacy ContentAction entry point for browsers and other apps using it.
-class DesktopActivation : public QDBusAbstractAdaptor
+DesktopActivation::DesktopActivation(DBusInbox & inbox)
+  : QDBusAbstractAdaptor(&inbox)
+  , m_inbox(inbox)
+{}
+
+void DesktopActivation::Activate(QVariantMap const &)
 {
-  Q_OBJECT
-  Q_CLASSINFO("D-Bus Interface", "org.freedesktop.Application")
+  m_inbox.openUrl({});
+}
 
-public:
-  explicit DesktopActivation(DBusInbox & inbox) : QDBusAbstractAdaptor(&inbox), m_inbox(inbox) {}
-
-public slots:
-  void Activate(QVariantMap const &) { m_inbox.openUrl({}); }
-  void Open(QStringList const & uris, QVariantMap const &) { m_inbox.openUrl(uris); }
-
-private:
-  DBusInbox & m_inbox;
-};
+void DesktopActivation::Open(QStringList const & uris, QVariantMap const &)
+{
+  m_inbox.openUrl(uris);
+}
 
 UrlHandler::UrlHandler(Framework & framework, BookmarksIO & bookmarksIO, QObject * parent)
   : QObject(parent)
@@ -220,5 +216,3 @@ void UrlHandler::Process(QString const & url)
   }
 }
 }  // namespace sailfish
-
-#include "url_handler.moc"

@@ -13,6 +13,7 @@ remote=https://github.com/$repo.git
 rpm=atlasfish-$version.aarch64.rpm
 source_zip=atlasfish-$version-source.zip
 bundle="$work/publisher/atlasfish.bundle"
+build_fix="$work/publisher/build-fix.bundle"
 out="$work/build/output"
 
 stop() { printf '%s\n' "$*" >&2; exit 1; }
@@ -36,8 +37,16 @@ tracking_ref=refs/remotes/origin/main
 [[ "$("${git_cmd[@]}" rev-parse "$base_ref^{commit}")" == "$base" ]] || stop "Unexpected base tag."
 "${git_cmd[@]}" bundle verify "$bundle"
 "${git_cmd[@]}" fetch --no-tags "$bundle" HEAD
+if [[ -f "$build_fix" ]]; then
+  # The small recovery ZIP only contains the commit following the original kit.
+  original=8133e5d2986b7a4f3476d30defef849d2ac7c40f
+  [[ "$("${git_cmd[@]}" rev-parse FETCH_HEAD)" == "$original" ]] || stop "Unexpected recovery base."
+  "${git_cmd[@]}" bundle verify "$build_fix"
+  "${git_cmd[@]}" fetch --no-tags "$build_fix" HEAD
+  [[ "$("${git_cmd[@]}" rev-parse "$expected^")" == "$original" ]] || stop "Unexpected recovery parent."
+fi
 [[ "$("${git_cmd[@]}" rev-parse FETCH_HEAD)" == "$expected" ]] || stop "Unexpected source commit."
-[[ "$("${git_cmd[@]}" rev-parse "$expected^")" == "$base" ]] || stop "Unexpected release parent."
+"${git_cmd[@]}" merge-base --is-ancestor "$base" "$expected" || stop "Unexpected release ancestry."
 "${git_cmd[@]}" merge-base --is-ancestor "$tracking_ref" "$expected" ||
   stop "GitHub main has advanced outside this release. Review its new commits before publishing."
 "${git_cmd[@]}" show "$expected:release-payload.json" | cmp - "$kit/release-payload.json"

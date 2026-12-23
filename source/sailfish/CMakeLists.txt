@@ -42,6 +42,7 @@ set(SRC
   bundled_html.hpp
   countries_model.cpp
   countries_model.hpp
+  desktop_activation.hpp
   elevation.cpp
   elevation.hpp
   file_log.cpp

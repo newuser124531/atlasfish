@@ -2,6 +2,7 @@
 
 ## 0.6.0-9 · stable
 
+- Compile the desktop D-Bus adapter with Sailfish’s Qt 5.6 tools. Its meta-object generation runs without the CoMaps engine headers.
 - Accept browser returns through both Sailfish desktop D-Bus entry points. Keep pending review sign-in through a temporary bearer change and show waiting, verification and timeout states.
 - Publish the illustrated 0.6.0 guide, including Mangrove reviews, driving guidance and adding stops.
 - Standardise the README and document installation via Harpoon and GitHub.

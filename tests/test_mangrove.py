@@ -20,6 +20,7 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-reviews-') as name:
     work = Path(name)
     output = work/'moc_reviews.cpp'
     subprocess.run([moc, str(sf/'review_controller.hpp'), '-o', str(output)], check=True)
+    subprocess.run([moc, str(sf/'desktop_activation.hpp'), '-o', str(work/'moc_activation.cpp')], check=True)
     binary = work/'reviews'
     subprocess.run(['c++','-std=c++17','-Wall','-Wextra','-Werror','-fPIC','-I'+str(src),
                     str(sf/'review_store.cpp'),str(sf/'review_controller.cpp'),str(output),
@@ -47,9 +48,14 @@ url = (sf/'url_handler.cpp').read_text()
 assert url.index('oauth2CodeReceived(candidate)') < url.index('controller->callback(candidate)') < url.index('urls.append(candidate)')
 desktop = (sf/'comaps.desktop.in').read_text()
 assert 'X-DBusActivatable=true' in desktop and 'Exec=@APP_NAME@\n' in desktop
-assert 'Q_CLASSINFO("D-Bus Interface", "org.freedesktop.Application")' in url
+activation = (sf/'desktop_activation.hpp').read_text()
+assert 'Q_CLASSINFO("D-Bus Interface", "org.freedesktop.Application")' in activation
+assert 'desktop_activation.hpp' in (sf/'CMakeLists.txt').read_text()
+assert 'Q_OBJECT' not in url and 'url_handler.moc' not in url
+assert 'map/framework.hpp' not in activation
 assert 'QDBusConnection::ExportAdaptors' in url and 'QDBusConnection::ExportScriptableSlots' in url
-assert 'void Open(QStringList const & uris, QVariantMap const &) { m_inbox.openUrl(uris); }' in url
+assert 'void DesktopActivation::Open(QStringList const & uris, QVariantMap const &)' in url
+assert 'm_inbox.openUrl(uris);' in url
 
 osm = (sf/'osm_account.cpp').read_text()
 api = (sf/'review_api.cpp').read_text()
