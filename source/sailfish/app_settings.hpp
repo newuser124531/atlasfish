@@ -33,7 +33,6 @@ class AppSettings : public QObject
   Q_PROPERTY(QString mapLanguageName READ mapLanguageName NOTIFY changed)
   // Map languages as {code, name}.
   Q_PROPERTY(QVariantList mapLanguages READ mapLanguages CONSTANT)
-  Q_PROPERTY(QString donateUrl READ donateUrl CONSTANT)
   Q_PROPERTY(bool buildings3d READ buildings3d WRITE setBuildings3d NOTIFY changed)
   Q_PROPERTY(bool autoDownload READ autoDownload WRITE setAutoDownload NOTIFY changed)
   Q_PROPERTY(bool autoMapUpdates READ autoMapUpdates WRITE setAutoMapUpdates NOTIFY changed)
@@ -115,7 +114,6 @@ public:
   void setMapLanguage(QString const & code);
   QString mapLanguageName() const;
   QVariantList mapLanguages() const;
-  QString donateUrl() const;
   bool buildings3d() const;
   void setBuildings3d(bool enabled);
   bool autoDownload() const { return IsAutoDownloadEnabled(); }

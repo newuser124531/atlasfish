@@ -8,14 +8,14 @@ The port includes the CoMaps core and its inherited notices. Sources:
 
 ## File-level results
 
-[provenance.tsv](provenance.tsv) inventories all 529 files in `source/`, with
+[provenance.tsv](provenance.tsv) inventories all 495 files in `source/`, with
 their SHA-256, classification and, where applicable, upstream path and Git blob.
 
 | Classification | Files | Meaning |
 |---|---:|---|
 | Unchanged upstream | 1 | `LICENSE`, byte-for-byte identical to the pinned port |
 | Modified upstream | 107 | Existing upstream files changed for AtlasFish |
-| Added by AtlasFish | 421 | Application modules, translations, artwork, and build metadata at additional paths |
+| Added by AtlasFish | 387 | Application modules, translations, artwork, and build metadata at additional paths |
 
 Each modified upstream file now carries an explicit **Modified by AtlasFish
 contributors (2026)** notice. The managed sources retain upstream copyright and

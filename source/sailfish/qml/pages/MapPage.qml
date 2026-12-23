@@ -928,7 +928,8 @@ Page {
         }
         visible: map.trackRecording && !page.fullscreen
         highlighted: true
-        source: Qt.resolvedUrl("glyphs/track-recording.svg")
+        source: "image://theme/icon-cover-record"
+        monochrome: false
         description: appInfo.localized("track_recording")
         onClicked: recordingPanel.open = !recordingPanel.open
 
@@ -977,6 +978,7 @@ Page {
                 // ic_routing_search_off on Android.
                 source: quickSearch.key !== "" ? quickSearch.icon(quickSearch.key)
                       : search.query !== "" ? "image://theme/icon-m-clear" : "image://theme/icon-m-search"
+                monochrome: quickSearch.key === ""
                 description: appInfo.localized("search")
                 highlighted: search.query !== "" || quickSearch.expanded
                 onClicked: {
@@ -995,6 +997,7 @@ Page {
 
                 MapButton {
                     source: quickSearch.icon(modelData)
+                    monochrome: false
                     description: appInfo.localized(modelData)
                     onClicked: quickSearch.start(modelData)
                 }
@@ -1044,7 +1047,7 @@ Page {
         property bool expanded
 
         function icon(categoryKey) {
-            return Icons.category(categoryKey)
+            return Icons.category(categoryKey, Theme.colorScheme === Theme.LightOnDark)
         }
         function start(categoryKey) {
             var categories = search.categories()

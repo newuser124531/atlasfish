@@ -91,13 +91,20 @@ CoverBackground {
         }
         Icon {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: cover.mode === "recording" || cover.mode === "download"
+            visible: cover.mode === "download"
             width: Theme.iconSizeLarge
             height: width
             sourceSize: Qt.size(width, height)
-            source: cover.mode === "recording" ? "../pages/glyphs/track-recording.svg"
-                                               : "image://theme/icon-m-cloud-download"
-            color: cover.mode === "recording" ? Theme.errorColor : Theme.primaryColor
+            source: "image://theme/icon-m-cloud-download"
+            color: Theme.primaryColor
+        }
+        Image {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: cover.mode === "recording"
+            width: Theme.iconSizeLarge
+            height: width
+            sourceSize: Qt.size(width, height)
+            source: "image://theme/icon-cover-record"
         }
         Label {
             width: parent.width

@@ -76,13 +76,14 @@ Column {
             id: myPositionButton
             readonly property var positionIcons: [
                 "image://theme/icon-m-whereami",
-                Qt.resolvedUrl("glyphs/location-off.svg"),
+                "image://theme/icon-m-browser-location",
                 "image://theme/icon-m-whereami",
                 Qt.resolvedUrl("glyphs/location-follow.svg"),
                 Qt.resolvedUrl("glyphs/location-rotate.svg")
             ]
             description: appInfo.localized("core_my_position")
             source: positionIcons[controls.mapItem.myPositionMode] || positionIcons[0]
+            crossedOut: controls.mapItem.myPositionMode === MapItem.NotFollowNoPosition
             highlighted: controls.mapItem.myPositionMode === MapItem.Follow || controls.mapItem.myPositionMode === MapItem.FollowAndRotate
             busy: controls.mapItem.myPositionMode === MapItem.PendingPosition && !controls.mapItem.locationUnavailable
             onClicked: controls.mapItem.switchMyPositionMode()

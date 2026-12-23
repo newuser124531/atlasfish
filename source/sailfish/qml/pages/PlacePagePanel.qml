@@ -507,7 +507,7 @@ MapPanel {
                 visible: placePage.wikiDescription !== "" || placePage.wikiUrl !== ""
 
                 MenuRow {
-                    icon: "image://theme/icon-m-website"
+                    icon: "../../icons/placepage/ic_wiki.svg"
                     text: appInfo.localized("read_in_wikipedia")
                     enabled: placePage.wikiUrl !== ""
                     onClicked: Qt.openUrlExternally(placePage.wikiUrl)

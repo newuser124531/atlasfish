@@ -208,13 +208,13 @@ void AddContactDetails(QVariantList & details, place_page::Info const & info)
   }
   if (auto const commons = info.GetMetadata(Metadata::FMD_WIKIMEDIA_COMMONS); !commons.empty())
   {
-    AddDetail(details, "image://theme/icon-m-website", Localized("wikimedia_commons"),
+    AddDetail(details, "placepage/ic_wikimedia_commons.svg", Localized("wikimedia_commons"),
               QString::fromStdString(Metadata::ToWikimediaCommonsURL(std::string(commons))));
   }
   // A street-level picture of the place.
   if (auto const panoramax = info.GetMetadata(Metadata::FMD_PANORAMAX); !panoramax.empty())
   {
-    AddDetail(details, "image://theme/icon-m-camera", Localized("panoramax"),
+    AddDetail(details, "placepage/ic_panoramax.svg", Localized("panoramax"),
               QString::fromStdString(osm::socialContactToURL(Metadata::FMD_PANORAMAX, panoramax)));
   }
 }
@@ -256,10 +256,10 @@ void AddAmenityDetails(QVariantList & details, place_page::Info const & info)
               Localized(internet == feature::Internet::No ? "no_available" : "yes_available"));
   // An ATM inside a bank or a shop.
   if (feature::HasAtm(info.GetTypes()))
-    AddDetail(details, "outline/atm.svg",
+    AddDetail(details, "categories/ic_category_atm.svg",
               QString::fromStdString(platform::GetLocalizedTypeName("amenity-atm")));
   if (info.GetMetadata(Metadata::FMD_DRIVE_THROUGH) == "yes")
-    AddDetail(details, "outline/drive-through.svg", Localized("drive_through"));
+    AddDetail(details, "image://theme/icon-m-car", Localized("drive_through"));
   if (auto const selfService = info.GetMetadata(Metadata::FMD_SELF_SERVICE); !selfService.empty())
     AddDetail(details, "outline/self-service.svg",
               QString::fromStdString(platform::GetLocalizedTypeName("self_service-" + std::string(selfService))));

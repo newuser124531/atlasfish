@@ -68,18 +68,13 @@ Page {
                 }
             }
             MenuRow {
-                visible: appSettings.donateUrl !== ""
-                icon: "../../icons/outline/donate.svg"
-                text: appInfo.localized("donate") + " · CoMaps"
-                onClicked: Qt.openUrlExternally(appSettings.donateUrl)
-            }
-            MenuRow {
                 icon: "image://theme/icon-m-setting"
                 text: appInfo.localized("settings")
                 onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"), { routing: map.routing, mapItem: page.map })
             }
             MenuRow {
-                icon: map.trackRecording ? "glyphs/track-recording.svg" : "glyphs/track-record.svg"
+                icon: map.trackRecording ? "image://theme/icon-cover-record" : "glyphs/track-record.svg"
+                monochrome: !map.trackRecording
                 text: map.trackRecording ? appInfo.localized("stop_track_recording")
                                          : appInfo.localized("start_track_recording")
                 // While recording it shows the recording.

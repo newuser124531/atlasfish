@@ -235,10 +235,18 @@ Item {
             }
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter
-                icon.source: panel.recording ? "glyphs/track-recording.svg" : "glyphs/track-record.svg"
+                icon.source: panel.recording ? "" : "glyphs/track-record.svg"
                 icon.sourceSize: Qt.size(Theme.iconSizeMedium, Theme.iconSizeMedium)
                 Accessible.name: appInfo.localized(panel.recording ? "stop_track_recording" : "start_track_recording")
                 onClicked: panel.recordClicked()
+                Image {
+                    anchors.centerIn: parent
+                    width: Theme.iconSizeMedium
+                    height: width
+                    sourceSize: Qt.size(width, height)
+                    visible: panel.recording
+                    source: visible ? "image://theme/icon-cover-record" : ""
+                }
             }
         }
     }

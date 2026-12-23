@@ -391,12 +391,4 @@ void AppSettings::setShowBookmarkLabels(bool show)
   emit changed();
 }
 
-QString AppSettings::donateUrl() const
-{
-  // The server can set another page, like on Android and iOS.
-  std::string url;
-  if (settings::Get(settings::kDonateUrl, url) && !url.empty())
-    return QString::fromStdString(url);
-  return QStringLiteral("https://comaps.app/donate/");
-}
 }  // namespace sailfish

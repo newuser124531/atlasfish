@@ -29,10 +29,11 @@ Dialog {
     readonly property var fieldIcons: ({
         ic_address: "location", ic_opening_hours: "clock", ic_website: "website",
         ic_phone: "phone", ic_email: "mail",
-        ic_floor: "levels", ic_level_white: "levels", ic_operator: "person", ic_wifi: "wlan"
+        ic_floor: "levels", ic_level_white: "levels", ic_operator: "person", ic_wifi: "wlan",
+        ic_drive_through_white: "car"
     })
     readonly property var fieldOutlines: ({
-        ic_cuisine: "dining", ic_website_menu: "restaurant-menu", ic_drive_through_white: "drive-through",
+        ic_cuisine: "dining", ic_website_menu: "restaurant-menu",
         ic_outdoor_seating: "outdoor-seating", ic_self_service: "self-service"
     })
     // For the field delegates: TextField has an "editor" property of its own that hides the id.

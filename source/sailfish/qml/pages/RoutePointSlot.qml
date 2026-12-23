@@ -9,6 +9,7 @@ ListItem {
     id: slot
 
     property string icon
+    property bool preserveIconColors: false
     property alias text: label.text
     property bool empty
     property bool accent
@@ -26,10 +27,19 @@ ListItem {
         width: Theme.iconSizeSmallPlus
         height: width
         sourceSize: Qt.size(width, height)
-        source: slot.icon
+        source: slot.preserveIconColors ? "" : slot.icon
         opacity: slot.empty ? Theme.opacityHigh : 1.0
+        visible: !slot.preserveIconColors
         color: Style.ink(Theme.colorScheme === Theme.LightOnDark)
         highlighted: slot.accent || slot.highlighted
+    }
+    HighlightImage {
+        anchors.fill: slotIcon
+        sourceSize: Qt.size(width, height)
+        source: slot.preserveIconColors ? slot.icon : ""
+        visible: slot.preserveIconColors
+        highlighted: slot.accent || slot.highlighted
+        opacity: slotIcon.opacity
     }
     Label {
         id: label

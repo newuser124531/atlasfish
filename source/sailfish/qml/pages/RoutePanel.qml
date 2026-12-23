@@ -269,10 +269,11 @@ MapPanel {
 
                             RoutePointSlot {
                                 id: pointSlot
-                                icon: modelData.isMyPosition ? "glyphs/location-follow.svg"
+                                icon: modelData.isMyPosition ? "../../icons/routing/ic_location_arrow_blue.svg"
                                     : modelData.type === Routing.Start ? "../../icons/outline/route-start.svg"
                                     : modelData.type === Routing.Finish ? "../../icons/outline/route-finish.svg"
                                     : "../../icons/outline/stop-" + Math.max(1, Math.min(index, 9)) + ".svg"
+                                preserveIconColors: !!modelData.isMyPosition
                                 text: modelData.title
 
                                 menu: ContextMenu {

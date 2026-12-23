@@ -144,28 +144,28 @@ bool IsRoundabout(routing::turns::CarDirection turn)
          turn == CarDirection::StayOnRoundAbout;
 }
 
-// The same outline artwork is used on the map, cover and directions list.
+// Same arrows as CarDirection and PedestrianTurnDirection on Android.
 QString TurnIcon(routing::turns::CarDirection turn)
 {
   using routing::turns::CarDirection;
   switch (turn)
   {
-  case CarDirection::TurnRight: return QStringLiteral("ic_turn_right.svg");
-  case CarDirection::TurnSharpRight: return QStringLiteral("ic_turn_right_sharp.svg");
-  case CarDirection::TurnSlightRight: return QStringLiteral("ic_turn_right_slight.svg");
-  case CarDirection::TurnLeft: return QStringLiteral("ic_turn_left.svg");
-  case CarDirection::TurnSharpLeft: return QStringLiteral("ic_turn_left_sharp.svg");
-  case CarDirection::TurnSlightLeft: return QStringLiteral("ic_turn_left_slight.svg");
-  case CarDirection::UTurnLeft: return QStringLiteral("ic_turn_uleft.svg");
-  case CarDirection::UTurnRight: return QStringLiteral("ic_turn_uright.svg");
+  case CarDirection::TurnRight: return QStringLiteral("ic_turn_right.png");
+  case CarDirection::TurnSharpRight: return QStringLiteral("ic_turn_right_sharp.png");
+  case CarDirection::TurnSlightRight: return QStringLiteral("ic_turn_right_slight.png");
+  case CarDirection::TurnLeft: return QStringLiteral("ic_turn_left.png");
+  case CarDirection::TurnSharpLeft: return QStringLiteral("ic_turn_left_sharp.png");
+  case CarDirection::TurnSlightLeft: return QStringLiteral("ic_turn_left_slight.png");
+  case CarDirection::UTurnLeft: return QStringLiteral("ic_turn_uleft.png");
+  case CarDirection::UTurnRight: return QStringLiteral("ic_turn_uright.png");
   case CarDirection::EnterRoundAbout:
   case CarDirection::LeaveRoundAbout:
   // The exit number is shown over it, see roundaboutExit.
-  case CarDirection::StayOnRoundAbout: return QStringLiteral("ic_turn_round.svg");
-  case CarDirection::ReachedYourDestination: return QStringLiteral("ic_turn_finish.svg");
-  case CarDirection::ExitHighwayToLeft: return QStringLiteral("ic_exit_highway_to_left.svg");
-  case CarDirection::ExitHighwayToRight: return QStringLiteral("ic_exit_highway_to_right.svg");
-  default: return QStringLiteral("ic_turn_straight.svg");
+  case CarDirection::StayOnRoundAbout: return QStringLiteral("ic_turn_round.png");
+  case CarDirection::ReachedYourDestination: return QStringLiteral("ic_turn_finish.png");
+  case CarDirection::ExitHighwayToLeft: return QStringLiteral("ic_exit_highway_to_left.png");
+  case CarDirection::ExitHighwayToRight: return QStringLiteral("ic_exit_highway_to_right.png");
+  default: return QStringLiteral("ic_turn_straight.png");
   }
 }
 
@@ -174,30 +174,30 @@ QString TurnIcon(routing::turns::PedestrianDirection turn)
   using routing::turns::PedestrianDirection;
   switch (turn)
   {
-  case PedestrianDirection::TurnRight: return QStringLiteral("ic_turn_right.svg");
-  case PedestrianDirection::TurnLeft: return QStringLiteral("ic_turn_left.svg");
-  case PedestrianDirection::ReachedYourDestination: return QStringLiteral("ic_turn_finish.svg");
-  default: return QStringLiteral("ic_turn_straight.svg");
+  case PedestrianDirection::TurnRight: return QStringLiteral("ic_turn_right.png");
+  case PedestrianDirection::TurnLeft: return QStringLiteral("ic_turn_left.png");
+  case PedestrianDirection::ReachedYourDestination: return QStringLiteral("ic_turn_finish.png");
+  default: return QStringLiteral("ic_turn_straight.png");
   }
 }
 
-// Lane guidance reuses the turn artwork.
+// Same arrows as LaneWay on Android.
 QString LaneIcon(routing::turns::lanes::LaneWay way)
 {
   using routing::turns::lanes::LaneWay;
   switch (way)
   {
-  case LaneWay::ReverseLeft: return QStringLiteral("ic_turn_uleft.svg");
-  case LaneWay::SharpLeft: return QStringLiteral("ic_turn_left_sharp.svg");
-  case LaneWay::Left: return QStringLiteral("ic_turn_left.svg");
+  case LaneWay::ReverseLeft: return QStringLiteral("ic_turn_uleft.png");
+  case LaneWay::SharpLeft: return QStringLiteral("ic_turn_left_sharp.png");
+  case LaneWay::Left: return QStringLiteral("ic_turn_left.png");
   case LaneWay::MergeToLeft:
-  case LaneWay::SlightLeft: return QStringLiteral("ic_turn_left_slight.svg");
+  case LaneWay::SlightLeft: return QStringLiteral("ic_turn_left_slight.png");
   case LaneWay::SlightRight:
-  case LaneWay::MergeToRight: return QStringLiteral("ic_turn_right_slight.svg");
-  case LaneWay::Right: return QStringLiteral("ic_turn_right.svg");
-  case LaneWay::SharpRight: return QStringLiteral("ic_turn_right_sharp.svg");
-  case LaneWay::ReverseRight: return QStringLiteral("ic_turn_uright.svg");
-  default: return QStringLiteral("ic_turn_straight.svg");
+  case LaneWay::MergeToRight: return QStringLiteral("ic_turn_right_slight.png");
+  case LaneWay::Right: return QStringLiteral("ic_turn_right.png");
+  case LaneWay::SharpRight: return QStringLiteral("ic_turn_right_sharp.png");
+  case LaneWay::ReverseRight: return QStringLiteral("ic_turn_uright.png");
+  default: return QStringLiteral("ic_turn_straight.png");
   }
 }
 

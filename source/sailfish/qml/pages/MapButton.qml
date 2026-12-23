@@ -19,6 +19,7 @@ Rectangle {
     property bool highlighted
     // False for full color icons, which the theme color would turn into a light gray blob.
     property bool monochrome: true
+    property bool crossedOut: false
     // A rounded square instead of a circle, for the buttons along the bottom edge.
     property bool square
     property bool flat
@@ -49,19 +50,44 @@ Rectangle {
     CmfIcon {
         id: fallbackIcon
         anchors.centerIn:parent
-        visible:!!button.iconMatch && status === Image.Ready
-        name:button.iconMatch?button.iconMatch[1]:""
+        visible:button.monochrome && !!button.iconMatch && status === Image.Ready
+        name:button.monochrome && button.iconMatch ? button.iconMatch[1] : ""
         selected:button.highlighted || tap.pressed
         width:button.glyphSize; height:width
     }
     Icon {
         anchors.centerIn:parent
-        visible:!button.iconMatch || fallbackIcon.status === Image.Error
+        visible:button.monochrome && (!button.iconMatch || fallbackIcon.status === Image.Error)
         width:button.glyphSize; height:width
         source:visible?button.source:""
         sourceSize:Qt.size(width,height)
-        color:button.monochrome?(button.highlighted?Style.accent(Theme.colorScheme===Theme.LightOnDark):Style.ink(Theme.colorScheme===Theme.LightOnDark)):undefined
+        color:button.highlighted?Style.accent(Theme.colorScheme===Theme.LightOnDark):Style.ink(Theme.colorScheme===Theme.LightOnDark)
         highlighted:false
+    }
+    Image {
+        anchors.centerIn: parent
+        width: button.glyphSize
+        height: width
+        sourceSize: Qt.size(width, height)
+        fillMode: Image.PreserveAspectFit
+        source: button.monochrome ? "" : button.source
+        visible: !button.monochrome
+    }
+    Rectangle {
+        anchors.centerIn: parent
+        width: button.glyphSize * .68
+        height: Math.max(3, button.glyphSize * .095)
+        radius: height / 2
+        rotation: 45
+        color: button.color
+        visible: button.crossedOut
+        Rectangle {
+            anchors.centerIn: parent
+            width: parent.width
+            height: Math.max(1, button.glyphSize * .035)
+            radius: height / 2
+            color: Style.ink(Theme.colorScheme === Theme.LightOnDark)
+        }
     }
     MouseArea {
         id:tap; anchors.fill:parent

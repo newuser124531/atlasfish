@@ -43,7 +43,7 @@ MouseArea {
         width: overlay.arrowSize
         height: width
         sourceSize: Qt.size(width, height)
-        source: "../../icons/outline/direction.svg"
+        source: "../../icons/outline/bearing-full.svg"
         color: "white"
         rotation: Math.max(0, overlay.placePage.azimuth)
         opacity: overlay.placePage.azimuth >= 0 ? 1.0 : Theme.opacityLow

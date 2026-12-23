@@ -26,13 +26,20 @@ ListItem {
             leftMargin: Theme.horizontalPageMargin
             verticalCenter: parent.verticalCenter
         }
-        source: row.icon
+        source: row.monochrome ? row.icon : ""
         // Theme icons already have this size; SVG files would otherwise render at their nominal size.
         width: row.compact ? Theme.iconSizeSmallPlus : Theme.iconSizeMedium
         height: width
         sourceSize: Qt.size(width, height)
-        color: row.monochrome ? Style.ink(Theme.colorScheme===Theme.LightOnDark) : undefined
+        color: Style.ink(Theme.colorScheme===Theme.LightOnDark)
         highlighted: row.highlighted
+    }
+    Image {
+        anchors.fill: rowIcon
+        source: row.monochrome ? "" : row.icon
+        sourceSize: Qt.size(width, height)
+        fillMode: Image.PreserveAspectFit
+        visible: !row.monochrome
     }
 
     Label {

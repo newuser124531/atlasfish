@@ -207,7 +207,8 @@ Page {
         }
 
         delegate: MenuRow {
-            icon: Icons.category(modelData.key)
+            icon: Icons.category(modelData.key, Theme.colorScheme === Theme.LightOnDark)
+            monochrome: false
             text: modelData.key==="cmf_restaurant"?appInfo.localized("cmf_ui_53"):modelData.key==="cmf_cafe"?appInfo.localized("cmf_ui_54"):modelData.key==="cmf_bar"?appInfo.localized("cmf_ui_55"):modelData.key==="cmf_pub"?appInfo.localized("cmf_ui_56"):modelData.name
             onClicked: {
                 search.searchCategory(modelData.name)
