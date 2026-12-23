@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Build locally. Publish the reviewed Git history under a tag and four named assets.
+# Build locally, advance main to the reviewed source and publish a verified stable release.
 set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1 GH_HOST=github.com GIT_TERMINAL_PROMPT=0
 unset ATLASFISH_MANGROVE_CLIENT_ID PYTHONOPTIMIZE
 kit=$(cd "$(dirname "$0")/.." && pwd)
 work=$(dirname "$kit")
-version=0.6.0-7
+version=0.6.0-8
 tag=v$version
-base=5eb9b17baa9e5b2414641b95cbdf2b13c696a13a
+base=2c97f3db2bee6f487cf102626fc24fdaabbbdc7d
 repo=newuser124531/atlasfish
 remote=https://github.com/$repo.git
 rpm=atlasfish-$version.aarch64.rpm
@@ -25,17 +25,21 @@ expected=$(cat "$work/publisher/source-commit.txt")
 
 # Use a private staging directory outside the Docker mount. Do not reuse any
 # user checkout or change a branch, Git identity, credential store or remote.
-stage=$(mktemp -d "$work/prerelease.XXXXXXXX")
+stage=$(mktemp -d "$work/release.XXXXXXXX")
 git init --bare --quiet "$stage/git"
 git_cmd=(git --git-dir="$stage/git" -c credential.helper= -c 'credential.helper=!gh auth git-credential'
          -c fetch.fsckObjects=true -c push.followTags=false)
-base_ref=refs/tags/v0.5.4-30
-"${git_cmd[@]}" fetch --depth=1 --no-tags "$remote" "$base_ref:$base_ref"
+base_ref=refs/tags/v0.6.0-7
+main_ref=refs/heads/main
+tracking_ref=refs/remotes/origin/main
+"${git_cmd[@]}" fetch --no-tags "$remote" "$base_ref:$base_ref" "$main_ref:$tracking_ref"
 [[ "$("${git_cmd[@]}" rev-parse "$base_ref^{commit}")" == "$base" ]] || stop "Unexpected base tag."
 "${git_cmd[@]}" bundle verify "$bundle"
 "${git_cmd[@]}" fetch --no-tags "$bundle" HEAD
 [[ "$("${git_cmd[@]}" rev-parse FETCH_HEAD)" == "$expected" ]] || stop "Unexpected source commit."
-"${git_cmd[@]}" merge-base --is-ancestor "$base" "$expected"
+[[ "$("${git_cmd[@]}" rev-parse "$expected^")" == "$base" ]] || stop "Unexpected release parent."
+"${git_cmd[@]}" merge-base --is-ancestor "$tracking_ref" "$expected" ||
+  stop "GitHub main has advanced outside this release. Review the new commits before publishing."
 "${git_cmd[@]}" show "$expected:release-payload.json" | cmp - "$kit/release-payload.json"
 
 # A missing tag is safe to create after the build. A different tag or a failed
@@ -60,23 +64,27 @@ cmp "$work/build/kit/release-payload.json" "$kit/release-payload.json"
 "${git_cmd[@]}" archive --format=zip --prefix="atlasfish-$version/" --output="$stage/$source_zip" "$expected"
 cp "$out/$rpm" "$out/$rpm.sha256" "$stage/"
 (cd "$stage" && shasum -a 256 -c "$rpm.sha256" && shasum -a 256 "$rpm" "$rpm.sha256" "$source_zip" > SHA256SUMS)
+# A normal atomic push requires a fast-forward of main and leaves both refs
+# alone if another push or an existing tag conflicts.
+refs=("$expected:$main_ref")
 if [[ ! -s "$stage/tag" ]]; then
-  "${git_cmd[@]}" push "$remote" "$expected:refs/tags/$tag"
+  refs+=("$expected:refs/tags/$tag")
 fi
+"${git_cmd[@]}" push --atomic "$remote" "${refs[@]}"
 check_tag
 [[ -s "$stage/tag" ]] || stop "Could not verify the published tag."
 
 if ! gh release view "$tag" --repo "$repo" --json isDraft > "$stage/state" 2> "$stage/error"; then
   grep -Eiq 'release not found|HTTP 404' "$stage/error" || { cat "$stage/error" >&2; exit 1; }
-  gh release create "$tag" --repo "$repo" --verify-tag --draft --prerelease --latest=false \
+  gh release create "$tag" --repo "$repo" --verify-tag --draft --prerelease=false \
     --title "AtlasFish $version" --notes-file "$kit/RELEASE_NOTES.md"
 fi
 state=$(gh release view "$tag" --repo "$repo" --json isPrerelease,isDraft \
-  --jq 'if .isPrerelease then (if .isDraft then "draft" else "published" end) else "stable" end')
-[[ "$state" == draft || "$state" == published ]] || stop "Refusing to change a stable release."
+  --jq 'if .isPrerelease then "prerelease" elif .isDraft then "draft" else "published" end')
+[[ "$state" == draft || "$state" == published ]] || stop "This version already exists as a prerelease."
 
 # Resume an interrupted draft without overwriting any asset. A published
-# prerelease is read-only, even when a local rebuild produces different bytes.
+# stable release is read-only, even when a local rebuild produces different bytes.
 assets=("$rpm" "$rpm.sha256" "$source_zip" SHA256SUMS)
 printf '%s\n' "${assets[@]}" | LC_ALL=C sort > "$stage/expected"
 names=$(gh release view "$tag" --repo "$repo" --json assets --jq '.assets[].name')
@@ -96,9 +104,9 @@ done
 check_tag
 [[ -s "$stage/tag" ]] || stop "Missing release tag."
 if [[ "$state" == draft ]]; then
-  gh release edit "$tag" --repo "$repo" --verify-tag --draft=false --prerelease --latest=false \
+  gh release edit "$tag" --repo "$repo" --verify-tag --draft=false --prerelease=false --latest \
     --title "AtlasFish $version" --notes-file "$kit/RELEASE_NOTES.md"
 fi
 gh release view "$tag" --repo "$repo" --json url,isPrerelease,isDraft \
-  --jq 'select(.isPrerelease and (.isDraft | not)) | .url' | grep -F "https://github.com/$repo/releases/tag/$tag"
-printf 'Verified %s. In Harpoon, open AtlasFish, enable Include prereleases, then choose Check now and Update.\n' "$tag"
+  --jq 'select((.isPrerelease or .isDraft) | not) | .url' | grep -F "https://github.com/$repo/releases/tag/$tag"
+printf 'Verified %s. In Harpoon, open AtlasFish, choose Check now, then Update.\n' "$tag"

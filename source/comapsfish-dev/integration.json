@@ -7,7 +7,7 @@
     "native_port_commit": "cf7624006685c2c9bd6c94937939e7267a477c10",
     "target": "SailfishOS-5.1.0.11-aarch64",
     "application_version": "0.6.0",
-    "source_status": "0.6.0-7 Silica list icons, prerelease"
+    "source_status": "0.6.0-8 stable Mangrove reviews"
   },
   "files": [
     {
@@ -375,7 +375,7 @@
   "proposed_files": 388,
   "sha256": {
     ".gitmodules": "134f0fca7b5ad1392071bf13fa48df14699c53dc4083fc97fc4e297803e00a9c",
-    "atlasfish-dev/atlasfish.spec": "3acd8c2907a4f9210b52f29c13469c9745b7a51d0cc53d2fb145f7df8b0fae4d",
+    "atlasfish-dev/atlasfish.spec": "03e794ef12c860481a515214877d3c0c66320cf67e3668e70e141c7230465541",
     "atlasfish-dev/dependency-pins.json": "16baa622db50149add6aa6149611ee4fc1f163dc6cb7710f4a8ebd434a48d8fa",
     "comapsfish-dev/comapsfish.spec": "9b6cca6fda164150bc2d8493dab43fc2c72330c25c2e4b80efdc25ba94492e90",
     "configure.sh": "b02b10495f9458bcb80f3424a00301299329b3f61a5e8bf3867ce1b3c76c7c00",

@@ -28,20 +28,20 @@ local modifications. Use a separate development tree for changes in progress.
 
 ## Local ARM64 build
 
-Extract the source ZIP into a new directory under `~/Developer`. Run `bash ci/build-local.sh` from the extracted project. The parent directory receives `build/output/atlasfish-0.6.0-7.aarch64.rpm`, the checksum and the release review archive. The script verifies the distributed files, reuses a copy of a compatible verified build when available, or prepares the pinned checkout in the existing image. Network access is required for SDK repositories, missing dependencies and validation. The official 5.2.0.15 hotfix index is disabled in the disposable container. The script never uploads the build.
+Extract the source ZIP into a new directory under `~/Developer`. Run `bash ci/build-local.sh` from the extracted project. The parent directory receives `build/output/atlasfish-0.6.0-8.aarch64.rpm`, the checksum and the release review archive. The script verifies the distributed files, reuses a copy of a compatible verified build when available, or prepares the pinned checkout in the existing image. Network access is required for SDK repositories, missing dependencies and validation. The official 5.2.0.15 hotfix index is disabled in the disposable container. The script never uploads the build.
 
 The [registered AtlasFish client](docs/mangrove.md) is compiled in by default. Leave `ATLASFISH_MANGROVE_CLIENT_ID` unset for standard builds. Forks can override the public UUID in a fresh extraction. Never pass an access token or personal credential to the build.
 
-### Publishing the 0.6.0-7 prerelease
+### Publishing the 0.6.0-8 stable release
 
-The maintainer ZIP includes a sibling `publisher/` directory containing the
-commit ID and an incremental Git bundle based on `v0.5.4-30`. Extract both
-directories together. With GitHub CLI authenticated for this repository, run
-`bash ci/publish-prerelease.sh` from the source directory. It builds locally,
-checks the package reports, then pushes only the numeric version tag. It
-compares the RPM, checksum, public source ZIP and checksum list with the
-downloaded draft assets before publishing. The stable channel and `main`
-remain unchanged. Rerun from the same workspace to resume an interrupted upload.
+The maintainer ZIP includes a sibling `publisher/` directory with the release
+commit ID and an incremental Git bundle based on `v0.6.0-7`. Extract both
+directories together. Sign in to GitHub CLI with write access to the
+repository and run `bash ci/publish-release.sh` from the source directory.
+The script builds and verifies the ARM64 RPM in the existing local SDK image.
+It fast-forwards `main`, pushes the release tag and publishes the GitHub draft
+as stable after comparing the downloaded assets with the local files.
+Rerun from the same workspace to resume a partial upload.
 
 The public GitHub source ZIP contains the tagged source and the local build
 scripts. It excludes the maintainer bundle, private reports and build cache.
@@ -101,7 +101,7 @@ has read access to repository contents and retains the package and reports as an
 artifact for seven days. **Publish validated AtlasFish RPM** runs after a successful
 `main` build. It checks the exact RPM checksum, final package reports and real
 voice synthesis results, creates a draft with the RPM and downloadable ZIPs,
-verifies downloaded asset checksums, then publishes it as a prerelease for this version. Existing tags and release
+verifies downloaded asset checksums, then publishes it as stable. Existing tags and release
 assets are never replaced. The publication workflow can also take a successful
 build run ID manually. Update its release identifiers when preparing a new version.
 

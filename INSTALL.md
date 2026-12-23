@@ -1,42 +1,45 @@
 # Installation and updates
 
-AtlasFish packages target ARM64 Sailfish OS devices. Download the RPM and its
-matching SHA-256 file from the [releases page](https://github.com/newuser124531/atlasfish/releases).
+## Compatibility
 
-## Update with Harpoon
+The GitHub package targets ARM64 (`aarch64`) Sailfish OS phones. Build checks
+use the Sailfish OS 5.2.0.15 ARM64 SDK. See the [device validation record](docs/production-validation.md)
+for the hardware, software and package tested, and [Known issues](KNOWN_ISSUES.md)
+for limitations that affect everyday use.
 
-1. Open AtlasFish in Harpoon. To add it, use the [GitHub repository](https://github.com/newuser124531/atlasfish).
-2. For test builds, enable **Include prereleases** in AtlasFish’s Harpoon settings.
-3. Select **Check now**, confirm the version and ARM64 package, then tap **Update**.
+## Install with Harpoon
 
-The 0.6.0-7 prerelease uses tag `v0.6.0-7` and package
-`atlasfish-0.6.0-7.aarch64.rpm`. The stable channel stays separate.
+1. On the phone, install the package that matches your Sailfish OS version and
+   architecture from the [Harpoon releases](https://github.com/JuhaniLehtimaeki/Harpoon/releases/latest).
+2. Open **Harpoon → Add app** and enter `https://github.com/newuser124531/atlasfish`.
+3. Open **AtlasFish**, check the package details and choose **Install**. For an
+   update, choose **Check now** and **Update**.
 
-## Install a package manually
+Stable updates are available with the default release setting. Enable
+**Include prereleases** only if you want early test builds.
 
-For example, verify the 0.6.0-7 prerelease with both files in one directory.
+## Install directly from GitHub
+
+Open the [latest stable release](https://github.com/newuser124531/atlasfish/releases/latest)
+and download the `.aarch64.rpm`. Download its matching `.sha256` file to verify
+the package on your computer before transferring it to the phone. For 0.6.0-8,
+run the following from the directory containing both files.
 
 ```bash
-shasum -a 256 -c atlasfish-0.6.0-7.aarch64.rpm.sha256
+shasum -a 256 -c atlasfish-0.6.0-8.aarch64.rpm.sha256
 ```
 
-Open the RPM on the phone and follow Sailfish OS's installation prompts.
-Alternatively, use your preferred GitHub release installer with the project URL.
-Updates retain application settings, downloaded maps, saved places and voices.
+Open the RPM on the phone and follow Sailfish OS’s installation prompts. If
+the phone asks to allow manually installed software, find the setting under
+**Settings → Untrusted software**. Updates installed over AtlasFish retain
+downloaded maps, settings, saved places, voices and review drafts.
 
 ## First launch
 
 Allow location access when you want directions from your current position.
-Download the maps you need, review the navigation preferences and preview the
-selected voice. When location is unavailable, choose a route origin manually.
+Download a region under **Settings → Offline maps**. Open a place card to
+read its reviews, or tap **Route to** and choose a travel mode. Online
+transport, map downloads and live review refresh need connectivity.
 
-The [illustrated user guide](docs/user-guide.md) shows the map controls,
-**Settings → Offline maps**, voice selection and route planning screens.
-
-Online public transport and map downloads need connectivity. HERE and
-OpenStreetMap features use their respective account or provider settings.
-
-Keep enough free storage for downloaded archives, extracted models and map
-updates. See [migration](docs/migration.md) for data from the earlier application,
-[routing](docs/routing.md) for directions and [known issues](KNOWN_ISSUES.md) for
-current limitations.
+See the [illustrated user guide](docs/user-guide.md) and [review guide](docs/mangrove.md).
+If you are coming from the earlier CoMaps-based app, follow the [migration guide](docs/migration.md).

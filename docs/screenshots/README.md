@@ -8,9 +8,7 @@ solid opaque boxes. Images retain their original dimensions and unchanged pixels
 outside those boxes. The original files are not included.
 
 Start with the [illustrated user guide](../user-guide.md) for instructions.
-The [privacy checklist](../sharing-screenshots.md) explains remaining visible
-content and how to prepare future examples. The [manifest](redactions.json)
-records pixel masks and final-image checksums without any removed text.
+The [manifest](redactions.json) records the masks and checksums for these images.
 
 Map data: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 AtlasFish builds on [CoMaps](https://codeberg.org/comaps/comaps) and its native

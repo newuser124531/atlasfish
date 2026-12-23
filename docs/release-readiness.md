@@ -28,9 +28,11 @@ branch head and reviewed source manifest before creating a version tag.
 Prepare a draft release with the RPM, its SHA-256 file and a source kit exported
 from the tagged tree. Include the required third-party source and notices for all
 bundled components, including `docs/provenance.md` and `docs/provenance.tsv`.
-Compare every uploaded file with the local copy before publishing. For a test
-build, use a numeric version tag and the GitHub prerelease flag. Keep the
-existing stable release marked as latest.
+Compare every uploaded file with the local copy before publishing. Use a
+numeric version tag matching the RPM. Mark stable releases as latest and use
+the GitHub prerelease flag for test builds. The [maintainer ZIP workflow](../BUILDING.md#publishing-the-060-8-stable-release)
+builds locally, fast-forwards the default branch and verifies the draft before
+publication.
 
 Use a new version for a corrected package. Do not replace existing release assets
 or move an existing tag. Future commits and releases accumulate normally in the

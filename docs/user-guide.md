@@ -4,11 +4,8 @@ AtlasFish combines offline maps, place search, route planning and public
 transport in a map-first Sailfish OS interface. This guide follows the supplied
 English-language screenshots. Labels can vary with language and app version.
 
-Images show captured UI states, not current service information or additional
-device-test results. Solid dark boxes hide private saved-place details,
-coordinates and location-relative distances.
-Public landmarks and map labels remain visible. See the
-[full gallery](screenshots/README.md) and [screenshot privacy guide](sharing-screenshots.md).
+The screenshots show an earlier interface. This guide describes the current
+controls, including Mangrove reviews. [Screenshot gallery](screenshots/README.md)
 
 ## Start with the map
 

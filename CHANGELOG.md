@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0-8 · stable
+
+- Release native Mangrove reviews, local rating filters, offline drafts and optional OpenStreetMap account linking on the stable channel.
+- Update the installation, user and maintenance guides. Add Harpoon instructions, refresh known issues and thank Sailfish OS forum testers.
+
 ## 0.6.0-7 · prerelease
 
 - Restore the missing icons on the **List** search control and the **Reviews** shortcut using the Sailfish theme. The **Map** control retains its pin.
