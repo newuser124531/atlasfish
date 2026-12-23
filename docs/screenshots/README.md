@@ -9,16 +9,6 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 See [Third-party notices](../../THIRD_PARTY_NOTICES.md) for map, review and other
 component attribution.
 
-## Mangrove reviews
-
-| Rating and opening hours in search | Place card with review score | Review editor with local drafts |
-| --- | --- | --- |
-| <img src="review-rating-results.webp" alt="Rating and opening hours in search" width="220"> | <img src="review-place-card.webp" alt="Place card with review score" width="220"> | <img src="review-editor.webp" alt="Review editor with local drafts" width="220"> |
-
-| Mangrove sign-in choices | Automatic and Offline only review modes | Minimum rating selector |
-| --- | --- | --- |
-| <img src="review-sign-in.webp" alt="Mangrove sign-in choices" width="220"> | <img src="review-settings.webp" alt="Automatic and Offline only review modes" width="220"> | <img src="rating-filter.webp" alt="Minimum rating selector" width="220"> |
-
 ## Map and search
 
 | Map and category shortcuts | Search results over the map | Full-screen search results |
@@ -78,6 +68,16 @@ component attribution.
 | Transport services and optional HERE credentials | OpenStreetMap profile and link to Mangrove |
 | --- | --- |
 | <img src="transport-services.webp" alt="Transport services and optional HERE credentials" width="220"> | <img src="osm-account.webp" alt="OpenStreetMap profile and link to Mangrove" width="220"> |
+
+## Mangrove reviews
+
+| Rating and opening hours in search | Place card with review score | Review editor with local drafts |
+| --- | --- | --- |
+| <img src="review-rating-results.webp" alt="Rating and opening hours in search" width="220"> | <img src="review-place-card.webp" alt="Place card with review score" width="220"> | <img src="review-editor.webp" alt="Review editor with local drafts" width="220"> |
+
+| Mangrove sign-in choices | Automatic and Offline only review modes | Minimum rating selector |
+| --- | --- | --- |
+| <img src="review-sign-in.webp" alt="Mangrove sign-in choices" width="220"> | <img src="review-settings.webp" alt="Automatic and Offline only review modes" width="220"> | <img src="rating-filter.webp" alt="Minimum rating selector" width="220"> |
 
 ## Earlier screenshots
 

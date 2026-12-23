@@ -1,19 +1,16 @@
 # AtlasFish
 
-Offline maps, voice navigation, public transport directions and **Mangrove place
-reviews** for ARM64 Sailfish OS devices.
+Offline maps, voice navigation and public transport directions for ARM64
+Sailfish OS devices.
 
 <p>
-  <img src="docs/screenshots/review-rating-results.webp" alt="Place search with rating and opening-hours filters" width="210">
-  <img src="docs/screenshots/review-place-card.webp" alt="Place details with a Mangrove rating" width="210">
+  <img src="docs/screenshots/map.webp" alt="Street map with a search bar and category shortcuts" width="210">
   <img src="docs/screenshots/driving-guidance.webp" alt="Driving guidance with turn and lane instructions" width="210">
+  <img src="docs/screenshots/transit-compact.webp" alt="Public transport journey with a route map, travel time and transfers" width="210">
 </p>
 
 ## Features
 
-- **Mangrove reviews.** Read reviews from downloaded maps, refresh the place you
-  open, filter results by rating, and write drafts offline. Sign in with
-  OpenStreetMap to publish and manage reviews.
 - **Offline maps and search.** Download regions, find addresses and saved places,
   and switch between map and full-screen results with the same filters.
 - **Navigation.** Plan driving, cycling and walking routes offline, add stops
@@ -22,6 +19,9 @@ reviews** for ARM64 Sailfish OS devices.
   integration, check departures and use available offline transport data.
 - **Save, share and edit.** Keep favourite places and tracks, share locations and
   journeys, and sign in to OpenStreetMap to improve the map.
+- **Mangrove reviews.** Read reviews from downloaded maps, refresh the place you
+  open, filter results by rating, and write drafts offline. Sign in with
+  OpenStreetMap to publish and manage reviews.
 
 ## Installation
 
@@ -33,10 +33,11 @@ reviews** for ARM64 Sailfish OS devices.
 
 ## Getting Started
 
-Download a region in **Settings → Offline maps**. Try the **Rating** filter in
-search or open a place card to read reviews. The illustrated guide covers
-[reviews](docs/user-guide.md#find-and-write-reviews), [adding a stop](docs/user-guide.md#add-a-stop)
-and [transport planning](docs/user-guide.md#compare-public-transport-journeys).
+Download a region in **Settings → Offline maps**, then tap **Where to?** to find
+a place or start planning a route. The illustrated guide covers
+[map search](docs/user-guide.md#search-and-opening-hours),
+[route planning](docs/user-guide.md#plan-a-route) and
+[public transport](docs/user-guide.md#compare-public-transport-journeys).
 
 ## Development and maintenance
 
