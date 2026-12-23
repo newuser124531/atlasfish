@@ -280,7 +280,7 @@ QVariantList MakeDetails(place_page::Info const & info)
   }
   AddDetail(details, "outline/dining.svg", QString::fromStdString(info.FormatCuisines()));
   AddDetail(details, "outline/leaf.svg", QString::fromStdString(info.GetOrganic()));
-  AddDetail(details, "outline/secondhand.svg", QString::fromStdString(info.GetSecondHand()));
+  AddDetail(details, "categories/ic_category_secondhand.svg", QString::fromStdString(info.GetSecondHand()));
   AddDetail(details, "outline/entrance.svg", ToQString(info.GetMetadata(Metadata::FMD_FLATS)));
   if (auto const op = info.GetMetadata(Metadata::FMD_OPERATOR); !op.empty())
     AddDetail(details, "image://theme/icon-m-person", Localized("operator", {ToQString(op)}));

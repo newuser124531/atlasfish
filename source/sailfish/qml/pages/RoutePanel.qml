@@ -112,7 +112,7 @@ MapPanel {
         Label { width:Math.max(0,parent.width-closeRoute.width-nativeOptions.width-(shareRoute.visible?shareRoute.width+parent.spacing:0)-2*parent.spacing); anchors.verticalCenter:parent.verticalCenter; text:!routing.modeSelected?appInfo.localized("cmf_choose_travel_mode"):routing.building?appInfo.localized("cmf_ui_21"):panel.onlineTransit?appInfo.localized("cmf_ui_23"):panel.routeChoices.length>1?appInfo.localized("cmf_ui_routes_count",[String(panel.routeChoices.length)]):appInfo.localized("cmf_ui_22"); font.pixelSize:SailNavStyle.detailSize(); font.weight:Font.DemiBold; color:SailNavStyle.ink(Theme.colorScheme===Theme.LightOnDark); truncationMode:TruncationMode.Fade }
         MapButton { id:nativeOptions; size:Theme.itemSizeSmall; flat:true; source:Qt.resolvedUrl("cmf-icons/options.svg"); description:appInfo.localized("cmf_ui_5"); onClicked:pageStack.push(Qt.resolvedUrl("RoutingOptionsPage.qml"),{routing:routing}) }
         MapButton { id:shareRoute; size:Theme.itemSizeSmall; flat:true; visible:panel.hasStart&&panel.hasFinish; enabled:routing.modeSelected; source:Qt.resolvedUrl("cmf-icons/share.svg"); description:appInfo.localized("cmf_ui_50"); onClicked:panel.shareRequested() }
-        MapButton { id:closeRoute; size:Theme.itemSizeSmall; flat:true; source:Qt.resolvedUrl("cmf-icons/close.svg"); description:appInfo.localized("close"); onClicked:routing.close() }
+        MapButton { id:closeRoute; size:Theme.itemSizeSmall; flat:true; source:"image://theme/icon-m-cancel"; description:appInfo.localized("close"); onClicked:routing.close() }
     }
     SilicaFlickable {
         id:routeBody

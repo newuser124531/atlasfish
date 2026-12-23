@@ -560,7 +560,7 @@ Rectangle {
                 size:Theme.itemSizeSmall
                 flat: true
                 anchors.verticalCenter: parent.verticalCenter
-                source:Qt.resolvedUrl("cmf-icons/close.svg")
+                source:"image://theme/icon-m-cancel"
                 description:appInfo.localized("cmf_ui_88")
                 visible: !panel.guiding
                 onClicked: panel.stop()

@@ -10,6 +10,7 @@ import "bookmarks.js" as Bookmarks
 import "clipboard.js" as ClipboardHelper
 import "colors.js" as Colors
 import "downloads.js" as Downloads
+import "icons.js" as Icons
 import "routepoints.js" as RoutePoints
 import "notices.js" as Toast
 import "share.js" as Share
@@ -539,7 +540,10 @@ MapPanel {
                 model: placePage.details
 
                 MenuRow {
-                    icon: modelData.icon.indexOf("image://") === 0 ? modelData.icon : "../../icons/" + modelData.icon
+                    readonly property var categoryMatch: /^categories\/ic_(category_[a-z0-9_]+)\.svg$/.exec(modelData.icon)
+                    icon: categoryMatch ? Icons.category(categoryMatch[1], Theme.colorScheme === Theme.LightOnDark)
+                          : modelData.icon.indexOf("image://") === 0 ? modelData.icon : "../../icons/" + modelData.icon
+                    monochrome: !categoryMatch
                     text: modelData.text
                     onClicked: {
                         if (modelData.url !== "")
