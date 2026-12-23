@@ -540,7 +540,7 @@ Rectangle {
                 compact: true
                 anchors.verticalCenter: parent.verticalCenter
                 visible: panel.guiding
-                symbol: panel.sheetExpanded ? "⌄" : "⌃"
+                iconSource: panel.sheetExpanded ? "image://theme/icon-m-down" : "image://theme/icon-m-up"
                 text: appInfo.localized("cmf_ui_25")
                 onClicked: panel.toggleSheet(!panel.sheetExpanded)
             }
@@ -786,7 +786,7 @@ Rectangle {
             Row {
                 x: Theme.horizontalPageMargin; width: parent.width-2*x; spacing: Theme.paddingSmall
                 visible: !!panel.journey && panel.sheetExpanded
-                SailNavAction { primary:false; width: parent.width; compact:true; symbol:"↓"; text: panel.guiding ? "Save progress" : appInfo.localized("cmf_ui_87"); enabled: panel.journey && (panel.journey.provider === "Transitous" || panel.journey.localTimetable || panel.journey.networkOnly); onClicked: panel.saveOffline() }
+                SailNavAction { primary:false; width: parent.width; compact:true; iconSource:"image://theme/icon-m-downloads"; text: panel.guiding ? "Save progress" : appInfo.localized("cmf_ui_87"); enabled: panel.journey && (panel.journey.provider === "Transitous" || panel.journey.localTimetable || panel.journey.networkOnly); onClicked: panel.saveOffline() }
             }
             Column {
                 x: Theme.horizontalPageMargin; width: parent.width-2*x
@@ -824,7 +824,7 @@ Rectangle {
             spacing: Theme.paddingSmall
             visible: panel.comparing
             SailNavAction { id:replanAction; primary:false; visible:!panel.readyToStart && (!panel.freshFix || !!panel.connectionWarning || (panel.journey && !panel.journey.offline && panel.journey.departureEpoch<=panel.now-5*60000)); width: parent.width * 0.38; text: panel.freshFix ? appInfo.localized("cmf_ui_81") : appInfo.localized("cmf_ui_80"); enabled: !panel.planner.busy; onClicked: panel.freshFix ? panel.replan() : panel.mapItem.requestSailNavLocation() }
-            SailNavAction { width: parent.width * 0.31; primary:false; visible:!replanAction.visible; symbol:panel.sheetExpanded?"⌄":"⌃"; text:appInfo.localized("cmf_ui_25"); onClicked:panel.toggleSheet(!panel.sheetExpanded) }
+            SailNavAction { width: parent.width * 0.31; primary:false; visible:!replanAction.visible; iconSource:panel.sheetExpanded ? "image://theme/icon-m-down" : "image://theme/icon-m-up"; text:appInfo.localized("cmf_ui_25"); onClicked:panel.toggleSheet(!panel.sheetExpanded) }
             SailNavAction { width: replanAction.visible ? parent.width * 0.62 - parent.spacing : parent.width * 0.69-parent.spacing; text: panel.journey && panel.journey.offline ? appInfo.localized("cmf_ui_19") : appInfo.localized("cmf_ui_18"); enabled: !!panel.journey && !panel.planner.busy && (panel.readyToStart || (!panel.journey.offline && !panel.connectionWarning && panel.journey.arrivalEpoch>panel.now && panel.journey.departureEpoch>=panel.now-5*60000)); onClicked: panel.requestStart() }
         }
         SailNavAction {

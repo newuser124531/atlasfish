@@ -38,6 +38,7 @@ def main():
     parser.add_argument('package', type=Path)
     parser.add_argument('--stage', type=Path, help='Existing staging tree; outputs are written only to package')
     parser.add_argument('--markers-file', type=Path, required=True)
+    parser.add_argument('--harbour', action='store_true')
     args = parser.parse_args()
     source, build, package = (p.resolve(strict=True) for p in (args.source,args.build,args.package))
     markers = tuple(m.strip().lower() for m in args.markers_file.read_bytes().splitlines()
@@ -54,8 +55,9 @@ def main():
         destination.chmod(0o644)
 
     stage = args.stage.resolve(strict=True) if args.stage else package/'stage'
-    voice = stage/'usr/share/atlasfish/voice'
-    runtime = stage/'usr/bin/atlasfish-neural-tts'
+    data = stage/'usr/share'/('harbour-atlasfish' if args.harbour else 'atlasfish')
+    voice = data/'voice'
+    runtime = (data/'libexec' if args.harbour else stage/'usr/bin')/'atlasfish-neural-tts'
     if not runtime.is_file() or runtime.is_symlink():
         raise ValueError('Bundled speech runtime missing')
     models = []

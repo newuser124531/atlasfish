@@ -1,3 +1,4 @@
+#include "sailfish/install_paths.hpp"
 #include "sailfish/voice_packs.hpp"
 #include "sailfish/offline_storage.hpp"
 #include <QDir>
@@ -12,9 +13,9 @@
 #include <algorithm>
 namespace sailfish {
 namespace {
-QString const kSharedData=QStringLiteral("/usr/share/atlasfish/voice/model/espeak-ng-data");
-QString const kEngine=QStringLiteral("/usr/bin/atlasfish-neural-tts");
-QString const kInstaller=QStringLiteral("/usr/bin/atlasfish-voice-install");
+QString const kSharedData=QStringLiteral(ATLASFISH_DATA_DIR "/voice/model/espeak-ng-data");
+QString const kEngine=QStringLiteral(ATLASFISH_VOICE_EXEC_DIR "/atlasfish-neural-tts");
+QString const kInstaller=QStringLiteral(ATLASFISH_VOICE_EXEC_DIR "/atlasfish-voice-install");
 QString S(QVariantMap const & m,char const * k){return m.value(QString::fromLatin1(k)).toString();}
 bool Safe(QString const & v){static QRegularExpression const re(QStringLiteral("^[A-Za-z0-9_.-]{1,240}$"));return v!="."&&v!=".."&&re.match(v).hasMatch();}
 bool Sha(QString const & v){static QRegularExpression const re(QStringLiteral("^[0-9a-f]{64}$"));return re.match(v).hasMatch();}
@@ -35,7 +36,7 @@ QVariantMap Receipt(QString const & dir){return QJsonDocument::fromJson(Read(dir
 VoicePacks::VoicePacks(QObject * parent)
   : QObject(parent), m_root(offline_storage::ActivePath(offline_storage::Kind::Voices))
 {
-  auto raw=QJsonDocument::fromJson(Read(QStringLiteral("/usr/share/atlasfish/voice/catalogue.json"),512*1024).toUtf8()).toVariant().toList();
+  auto raw=QJsonDocument::fromJson(Read(QStringLiteral(ATLASFISH_DATA_DIR "/voice/catalogue.json"),512*1024).toUtf8()).toVariant().toList();
   QSet<QString> codes;
   for(auto const & value:raw){auto r=value.toMap();auto code=S(r,"code"),pack=S(r,"pack"),kind=S(r,"kind");
     if(!Safe(code)||!Safe(pack)||codes.contains(code)|| (kind!="piper"&&kind!="lexicon"&&kind!="supertonic"))continue;
@@ -61,7 +62,7 @@ bool VoicePacks::Check(QVariantMap const & r,QString const & dir,bool receipt)co
   if(S(r,"kind")=="piper"){auto data=QFileInfo(dir+"/espeak-ng-data");if(data.isSymLink()||(!data.isDir()&&!QFileInfo(kSharedData).isDir()))return false;}
   return true;
 }
-bool VoicePacks::Available(QString const & code)const{auto r=Row(code);return QFileInfo(kEngine).isExecutable()&&QFileInfo(QStringLiteral("/usr/bin/atlasfish-voice-player")).isExecutable()&&Check(r,Directory(r),true);}
+bool VoicePacks::Available(QString const & code)const{auto r=Row(code);return QFileInfo(kEngine).isExecutable()&&QFileInfo(QStringLiteral(ATLASFISH_VOICE_EXEC_DIR "/atlasfish-voice-player")).isExecutable()&&Check(r,Directory(r),true);}
 bool VoicePacks::Road(QString const & code)const{return Row(code).value("road").toBool();}
 QString VoicePacks::Name(QString const & code)const{return S(Row(code),"name");}
 QString VoicePacks::Sample(QString const & code)const{return S(Row(code),"sample");}

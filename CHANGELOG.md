@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 Harbour prerelease
+
+- Unified review rating, voice status, and transport action icons with the Sailfish theme.
+- Added a Harbour RPM variant with private voice helpers and their required libraries.
+- Kept original search category artwork, route markers, and lane arrows.
+
+
 ## 1.0.0 · stable
 
 - Organise the map toolbar, position controls, and layers panel into separate components.

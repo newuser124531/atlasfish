@@ -92,7 +92,8 @@ def upgrade_source(previous_manifest, kit, source):
     new = json.loads((kit / 'source-manifest.json').read_text())
     retired = old['sha256'].keys() - new['sha256'].keys()
     allowed = {'sailfish/qml/pages/'+name+'.qml' for name in (
-        'OfflinePacksPage', 'PositioningPage', 'ReviewLoginPage', 'ReviewMode', 'SailNavAccountSetupPage')}
+        'OfflinePacksPage', 'PositioningPage', 'ReviewLoginPage', 'ReviewMode', 'SailNavAccountSetupPage',
+        'RouteTopBar')}
     if old['upstream_commit'] != new['upstream_commit'] or not retired <= allowed:
         raise SystemExit('The previous build uses a different managed source layout.')
     for name, digest in old['sha256'].items():

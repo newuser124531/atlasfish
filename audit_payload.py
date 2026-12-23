@@ -12,8 +12,14 @@ def exact(stream,n):
     if len(b)!=n: raise ValueError('Truncated cpio stream')
     return b
 
-def allowed(name):
-    return (name in {'usr/bin/atlasfish','usr/bin/atlasfish-neural-tts','usr/bin/atlasfish-voice-player','usr/bin/atlasfish-voice-install','usr/share/applications/atlasfish.desktop','etc/sailjail/permissions/atlasfish.profile','usr/share/atlasfish'} or name.startswith('usr/share/atlasfish/') or re.fullmatch(r'usr/share/icons/hicolor/(86|108|128|172)x(86|108|128|172)/apps/atlasfish\.png',name) is not None)
+def allowed(name, app):
+    data = f'usr/share/{app}'
+    shared = {f'usr/bin/{app}', f'usr/share/applications/{app}.desktop', data}
+    if app == 'atlasfish':
+        shared.update({'usr/bin/atlasfish-neural-tts', 'usr/bin/atlasfish-voice-player',
+                       'usr/bin/atlasfish-voice-install', 'etc/sailjail/permissions/atlasfish.profile'})
+    return (name in shared or name.startswith(data + '/') or
+            re.fullmatch(rf'usr/share/icons/hicolor/(86|108|128|172)x(86|108|128|172)/apps/{app}\.png', name) is not None)
 
 def path_name(raw):
     if not raw.endswith(b'\0') or b'\0' in raw[:-1]:raise ValueError('Malformed cpio name')
@@ -22,8 +28,14 @@ def path_name(raw):
     if not name or '\\' in name or any(c in ('','..','.') for c in name.split('/')) or any(ord(c)<32 for c in name):raise ValueError('Unsafe cpio path')
     return name
 
-def inspect(stream,markers=()):
-    entries={};findings=[];archives=[];total=0;required={'usr/share/atlasfish/voice/catalogue.json','usr/bin/atlasfish','usr/share/applications/atlasfish.desktop'}
+def inspect(stream,markers=(),app='atlasfish'):
+    data = f'usr/share/{app}'
+    catalogue = f'{data}/voice/catalogue.json'
+    required = {catalogue, f'usr/bin/{app}', f'usr/share/applications/{app}.desktop'}
+    if app == 'harbour-atlasfish':
+        required.update(f'{data}/libexec/atlasfish-{helper}' for helper in ('neural-tts', 'voice-player', 'voice-install'))
+        required.update(f'{data}/lib/{library}' for library in ('libarchive.so.13', 'libresourceqt5.so.1'))
+    entries={};findings=[];archives=[];total=0
     while True:
         header=exact(stream,110)
         if header[:6] not in (b'070701',b'070702'):raise ValueError('Unsupported cpio format')
@@ -36,7 +48,7 @@ def inspect(stream,markers=()):
             break
         total+=size
         if total>MAX_TOTAL or len(entries)>=MAX_ENTRIES or name in entries:raise ValueError('Duplicate or oversized payload')
-        if not allowed(name):raise ValueError('Unexpected installed path')
+        if not allowed(name,app):raise ValueError('Unexpected installed path')
         kind=stat.S_IFMT(mode);entries[name]=kind
         hits=set()
         if markers and any(m in name.encode().lower() for m in markers):hits.add('local-personal-marker')
@@ -45,7 +57,7 @@ def inspect(stream,markers=()):
             if links!=1: hits.add('unexpected-hardlink')
             if not mode & 0o004: hits.add('unreadable-public-file')
             if name in required and size==0:hits.add('empty-required-file')
-            if name=='usr/share/atlasfish/voice/catalogue.json' and stat.S_IMODE(mode)!=0o644:hits.add('wrong-catalogue-mode')
+            if name==catalogue and stat.S_IMODE(mode)!=0o644:hits.add('wrong-catalogue-mode')
             if name.endswith(ARCHIVE_SUFFIXES):archives.append(name)
             hits.update(scan_stream(stream,size,markers))
         elif kind==stat.S_IFDIR:
@@ -55,7 +67,7 @@ def inspect(stream,markers=()):
             if size>4096:raise ValueError('Oversized link')
             target=exact(stream,size).decode('utf-8','strict')
             dest=posixpath.normpath(posixpath.join(posixpath.dirname(name),target))
-            if target.startswith('/') or not allowed(dest) or dest==name or '\\' in target or any(ord(c)<32 for c in target):hits.add('unsafe-symlink')
+            if target.startswith('/') or not allowed(dest,app) or dest==name or '\\' in target or any(ord(c)<32 for c in target):hits.add('unsafe-symlink')
             if markers and any(m in target.encode().lower() for m in markers):hits.add('local-personal-marker')
         else:raise ValueError('Special files are not permitted in the package')
         exact(stream,(-size)%4)
@@ -80,12 +92,12 @@ def filehash(p):
     return h.hexdigest()
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('rpm');p.add_argument('--markers-file',type=pathlib.Path);p.add_argument('--fail-hard',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('rpm');p.add_argument('--markers-file',type=pathlib.Path);p.add_argument('--harbour',action='store_true');p.add_argument('--fail-hard',action='store_true');a=p.parse_args()
     markers=tuple(x.strip().lower() for x in a.markers_file.read_bytes().splitlines() if 4<=len(x.strip())<=2048) if a.markers_file else ()
     digest=filehash(a.rpm)
     child=subprocess.Popen(['rpm2cpio',a.rpm],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
     try:
-        r=inspect(child.stdout,markers)
+        r=inspect(child.stdout,markers,'harbour-atlasfish' if a.harbour else 'atlasfish')
         if child.wait(timeout=30)!=0:raise ValueError('RPM decompression failed')
     finally:
         if child.poll() is None:child.kill();child.wait()

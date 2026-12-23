@@ -14,6 +14,7 @@ case "$#" in
     ;;
   *) echo 'Usage: build-native.sh [PREPARED_KIT OUTPUT [EXISTING_PACKAGE_DIRECTORY]]' >&2; exit 1 ;;
 esac
+source "$KIT/ci/package-layout.sh"
 export PATH="$WORK/build-tools/bin:$PATH"
 test "$(uname -m)" = aarch64
 python3 "$KIT/tests/test_locales.py"
@@ -26,6 +27,16 @@ zypper --non-interactive install --no-recommends \
   'pkgconfig(Qt5Sensors)' 'pkgconfig(Qt5Positioning)' \
   'pkgconfig(libpulse-simple)' 'pkgconfig(libresourceqt5)' 'pkgconfig(libarchive)' 'pkgconfig(libcurl)' \
   'pkgconfig(openssl)' 'pkgconfig(zlib)' 'pkgconfig(libpng)' 'pkgconfig(glesv2)'
+if [[ $harbour == ON && ! -d "$WORK/harbour-validator" ]]; then
+  validator_commit=f4f085718c419cae10a1102f9e6b9894fcc25f29
+  zypper --non-interactive install --no-recommends file cpio
+  git init -q "$WORK/validator-source"
+  git -C "$WORK/validator-source" -c fetch.fsckObjects=true fetch --depth=1 --no-tags \
+    https://github.com/sailfishos/sdk-harbour-rpmvalidator.git "$validator_commit"
+  test "$(git -C "$WORK/validator-source" rev-parse FETCH_HEAD)" = "$validator_commit"
+  mkdir "$WORK/harbour-validator"
+  git -C "$WORK/validator-source" archive "$validator_commit" | tar -xf - -C "$WORK/harbour-validator"
+fi
 python3 -m pip install --disable-pip-version-check --no-cache-dir \
   --prefix "$WORK/build-tools" cmake==3.31.10 ninja==1.13.2
 export PYTHONPATH="$(find "$WORK/build-tools" -type d -name site-packages -print | paste -sd: -)${PYTHONPATH:+:$PYTHONPATH}"
@@ -61,26 +72,39 @@ if [[ $# -eq 3 ]]; then
 else
   bash "$KIT/build.sh" "$WORK"
 fi
-python3 - "$KIT" "$OUTPUT" "${3:-}" <<'PY'
+python3 - "$KIT" "$OUTPUT" "${3:-}" "$rpm_name" "$harbour" <<'PY'
 from pathlib import Path
 import hashlib,json,shutil,subprocess,sys,tempfile
 work=Path('/work');kit,out=map(Path,sys.argv[1:3])
-name='atlasfish-1.0.0-1.aarch64.rpm'
+name = sys.argv[4]
+harbour = sys.argv[5] == 'ON'
+variant = ['--harbour'] if harbour else []
 if sys.argv[3]:
     package=Path(sys.argv[3])
 else:
-    packages=[p for p in work.glob('packaging-1.0.0-*') if (p/name).is_file()]
+    packages=[p for p in work.glob('packaging-1.0.1-*') if (p/name).is_file()]
     if len(packages)!=1:raise SystemExit('Expected exactly one successful native build')
     package=packages[0]
 out.mkdir(exist_ok=True)
+if harbour:
+    validator = work/'harbour-validator'
+    with (out/'harbour-validation.log').open('w') as report:
+        command = ['bash', str(validator/'rpmvalidation.sh'), '--no-color',
+                   '--config-dir', str(validator), str(package/name)]
+        run = subprocess.run(command, cwd=work, stdout=report, stderr=subprocess.STDOUT)
+    if run.returncode:
+        print((out/'harbour-validation.log').read_text(), file=sys.stderr)
+        raise SystemExit('Harbour validator rejected the package')
+    shutil.copyfile(package/'harbour-sdk-libraries.json', out/'harbour-sdk-libraries.json')
+    (out/'harbour-validation.sha256').write_text(hashlib.sha256((package/name).read_bytes()).hexdigest() + '\n')
 with tempfile.TemporaryDirectory(prefix='voice-install-smoke-',dir=work) as smoke:
     subprocess.run(['python3',str(kit/'ci/check-voice-install.py'),'--stage',str(package/'stage'),
-                    '--work',str(Path(smoke)/'work'),'--report',str(out/'voice-install-smoke.json')],check=True)
-subprocess.run(['python3',str(kit/'review-updated.py'),'--online','--rpm',str(package/name)],check=True)
+                    '--work',str(Path(smoke)/'work'),'--report',str(out/'voice-install-smoke.json'), *variant],check=True)
+subprocess.run(['python3',str(kit/'review-updated.py'),'--online','--rpm',str(package/name), *variant],check=True)
 with tempfile.TemporaryDirectory(prefix='release-review-',dir=out) as temporary:
-    review=Path(temporary)/'atlasfish-1.0.0-release-review.zip'
+    review=Path(temporary)/'atlasfish-1.0.1-release-review.zip'
     subprocess.run(['python3',str(kit/'collect_review.py'),'--rpm',str(package/name),
-                    '--output',str(review)],check=True)
+                    '--output',str(review), *variant],check=True)
     review.replace(out/review.name)
 for report in (name,'final-rpm-headers.json',
                'final-rpm-privacy.json','dependency-security.json','updated-advisories.json'):
@@ -94,4 +118,4 @@ for report in ('final-rpm-headers.json','final-rpm-privacy.json','dependency-sec
 shutil.copyfile(work/'bootstrap-inputs.json',out/'bootstrap-inputs.json')
 print('NATIVE RPM BUILD AND FINAL CHECKS: PASS',flush=True)
 PY
-python3 "$KIT/ci/verify-rpm-artifact.py" "$OUTPUT"
+python3 "$KIT/ci/verify-rpm-artifact.py" "$OUTPUT" "${audit_args[@]}"

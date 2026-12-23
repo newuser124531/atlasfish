@@ -41,7 +41,7 @@ def header(stream):
     return rows, data, prefix + indexes + data
 
 
-def inspect(stream, markers=(), version='1.0.0', release='1'):
+def inspect(stream, markers=(), version='1.0.1', release='1', app='atlasfish'):
     lead = exact(stream, 96)
     if lead[:6] != b'\xed\xab\xee\xdb\x03\x00':
         raise ValueError('Unsupported RPM lead')
@@ -59,11 +59,14 @@ def inspect(stream, markers=(), version='1.0.0', release='1'):
         if end < 0:
             raise ValueError('Unterminated RPM identity field')
         fields[name] = data[offset:end].decode('utf-8', 'strict')
-    expected = {'name':'atlasfish','version':version,'release':release,'arch':'aarch64',
+    expected = {'name':app,'version':version,'release':release,'arch':'aarch64',
                 'buildhost':'atlasfish-build','vendor':'AtlasFish','packager':'AtlasFish contributors',
                 'license':'Apache-2.0 AND CC-BY-3.0','url':'https://github.com/newuser124531/atlasfish'}
     findings = []
     for name, wanted in expected.items():
+        if name == 'license' and app == 'harbour-atlasfish':
+            if fields[name].startswith(wanted + ' AND '):
+                continue
         if fields[name] != wanted:
             findings.append({'field':name,'checks':['unexpected-rpm-identity']})
     if any(tag in SIGNATURES and entry[2] for tag, entry in signatures.items()):
@@ -82,6 +85,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('rpm', type=Path)
     parser.add_argument('--markers-file', type=Path)
+    parser.add_argument('--harbour', action='store_true')
     parser.add_argument('--fail-hard', action='store_true')
     args = parser.parse_args()
     markers = tuple(x.strip().lower() for x in args.markers_file.read_bytes().splitlines()
@@ -91,7 +95,7 @@ def main():
         for block in iter(lambda:stream.read(1048576), b''):
             digest.update(block)
         stream.seek(0)
-        result = inspect(stream, markers)
+        result = inspect(stream, markers, app='harbour-atlasfish' if args.harbour else 'atlasfish')
     result['rpm_sha256'] = digest.hexdigest()
     print(json.dumps(result, indent=2))
     return 2 if args.fail_hard and any(set(f['checks']) &

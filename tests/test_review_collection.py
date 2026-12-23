@@ -56,14 +56,14 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-review-test-') as temporary:
     (source/'extra.cmake').write_text('private-fixture-marker\n')
     assert subprocess.run(command,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode!=0
 
-    rpm=package/'atlasfish-1.0.0-1.aarch64.rpm';rpm.write_bytes(b'fixture rpm')
+    rpm=package/'atlasfish-1.0.1-1.aarch64.rpm';rpm.write_bytes(b'fixture rpm')
     checksum=review.digest(rpm)
     for name in review.REPORTS:
         path=package/name
         if not path.exists():path.write_text('{}\n' if name.endswith('.json') else 'Fixture report\n')
     for name in ('dependency-security.json','final-rpm-privacy.json','final-rpm-headers.json','updated-advisories.json'):
         (package/name).write_text(json.dumps({'rpm_sha256':checksum,'findings':[],'smoke':'passed'}))
-    (package/'integration.json').write_text(json.dumps({'upstream':{'application_version':'1.0.0'}}))
+    (package/'integration.json').write_text(json.dumps({'upstream':{'application_version':'1.0.1'}}))
     exported=package/'atlasfish-managed-source-review.tar.gz'
     with tarfile.open(exported,'w:gz') as archive:
         data=b'Fixture source\n';info=tarfile.TarInfo('source/app.cpp');info.size=len(data);archive.addfile(info,io.BytesIO(data))

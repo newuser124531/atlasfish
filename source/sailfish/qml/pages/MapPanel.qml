@@ -23,7 +23,7 @@ DockedPanel {
     property bool showHandle: true
     property bool compactable
     property bool compact
-    // The RouteTopBar's height, which the panel leaves free.
+    // Space reserved above the panel.
     property real topBarHeight
     // In landscape the sheet takes the left half, so the map stays visible beside it rather than above it.
     readonly property bool landscape: parent.width > parent.height

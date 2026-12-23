@@ -1,3 +1,4 @@
+#include "sailfish/install_paths.hpp"
 #include "sailfish/transit_planner.hpp"
 #include "sailfish/offline_storage.hpp"
 #include <Secrets/storesecretrequest.h>
@@ -882,7 +883,7 @@ void TransitPlanner::downloadPack(QString const & key)
   auto const generation = m_packGeneration;
   m_packBody.clear(); m_packMessage = QStringLiteral("Downloading timetable...");
   QNetworkRequest request(url);
-  request.setRawHeader("User-Agent", "AtlasFish/1.0.0");
+  request.setRawHeader("User-Agent", "AtlasFish/1.0.1");
   request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
   request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
   request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
@@ -1036,7 +1037,7 @@ namespace
 {
 QString BundledNetworkPath(QString const & city)
 {
-  return QStringLiteral("/usr/share/atlasfish/qml/pages/city_catalogue/") + city + QStringLiteral(".qz");
+  return QStringLiteral(ATLASFISH_DATA_DIR "/qml/pages/city_catalogue/") + city + QStringLiteral(".qz");
 }
 constexpr qint64 kCityRawLimit = 24 * 1024 * 1024;
 bool CityFileReady(QFileInfo const & info, qint64 limit)
@@ -1654,7 +1655,7 @@ void TransitPlanner::Fetch(QUrl const & url, int mode, bool refreshing, bool her
   request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
   request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
   request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
-  request.setRawHeader("User-Agent", selectedProvider == "Transitous" ? QByteArray("AtlasFish/1.0.0 (+") + QByteArray(kTransitousContact) + ")" : QByteArray("AtlasFish/1.0.0"));
+  request.setRawHeader("User-Agent", selectedProvider == "Transitous" ? QByteArray("AtlasFish/1.0.1 (+") + QByteArray(kTransitousContact) + ")" : QByteArray("AtlasFish/1.0.1"));
   request.setRawHeader("Accept", "application/json");
   // Do not accept TLS errors or forward location to another host.
 #if QT_VERSION >= QT_VERSION_CHECK(5, 9, 0)

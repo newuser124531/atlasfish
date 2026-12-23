@@ -1,6 +1,7 @@
 // Modified by AtlasFish contributors (2026).
 // Based on CoMaps and its native Sailfish port; see docs/provenance.md.
 
+#include "sailfish/install_paths.hpp"
 #include "sailfish/routing.hpp"
 
 #include "sailfish/app_settings.hpp"
@@ -60,7 +61,6 @@
 #include <utility>
 #include <vector>
 
-#include <sailfishapp.h>
 
 namespace sailfish
 {
@@ -1569,7 +1569,7 @@ void Routing::UpdateLiveNavigation(double speedMps)
   }
   // The core takes the speed cameras setting into account.
   if (manager.GetSpeedCamManager().ShouldPlayBeepSignal())
-    m_beep.Play(SailfishApp::pathTo(QStringLiteral("sounds/speed_cams_beep.wav")).toLocalFile());
+    m_beep.Play(QStringLiteral(ATLASFISH_DATA_DIR "/sounds/speed_cams_beep.wav"));
   if (manager.IsRouteFinished())
   {
     // Without stopping the voice, so that the arrival is heard.

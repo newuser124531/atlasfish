@@ -29,6 +29,26 @@ rejects(entry('./usr/share/atlasfish/fifo',b'',stat.S_IFIFO|0o644))
 try:rpm.inspect(io.BytesIO(b''.join(required)+trailer+b'wrong'))
 except ValueError:pass
 else:raise AssertionError('trailing data accepted')
+harbour = 'harbour-atlasfish'
+harbour_data = f'./usr/share/{harbour}'
+harbour_payload = [
+    entry(f'./usr/bin/{harbour}', b'ELF', stat.S_IFREG | 0o755),
+    entry(f'./usr/share/applications/{harbour}.desktop', b'[Desktop Entry]'),
+    entry(f'{harbour_data}/voice/catalogue.json', b'[]'),
+    *(entry(f'{harbour_data}/libexec/atlasfish-{name}', b'ELF', stat.S_IFREG | 0o755)
+      for name in ('neural-tts', 'voice-player', 'voice-install')),
+    *(entry(f'{harbour_data}/lib/{name}', b'ELF') for name in ('libarchive.so.13', 'libresourceqt5.so.1')),
+]
+assert not rpm.inspect(io.BytesIO(b''.join(harbour_payload) + trailer), app=harbour)['findings']
+for package in (harbour_payload[:-1], harbour_payload + [
+        entry('./etc/sailjail/permissions/atlasfish.profile', b'profile')]):
+    try:
+        rpm.inspect(io.BytesIO(b''.join(package) + trailer), app=harbour)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('Harbour payload accepted without private libraries or with a custom profile')
+
 with tempfile.TemporaryDirectory() as tmp:
     root=pathlib.Path(tmp)/'root';root.mkdir()
     def git(*args):return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.DEVNULL)
@@ -42,7 +62,7 @@ with tempfile.TemporaryDirectory() as tmp:
     m=root/'manifest.json';m.write_text(json.dumps({'sha256':{'tracked.txt':h(root/'tracked.txt')}}));ir=root/'identity.json';trans=[]
     for n in source.HTTP:
         p=root/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('fixture HTTP');trans.append({'path':n,'atlasfish_sha256':h(p)})
-    ir.write_text(json.dumps({'transports':trans,'app_version':'1.0.0'}));lock=root/'lock.json';lock.write_text('{}');out=root/'export.tar.gz'
+    ir.write_text(json.dumps({'transports':trans,'app_version':'1.0.1'}));lock=root/'lock.json';lock.write_text('{}');out=root/'export.tar.gz'
     result=source.export(root,out,m,ir,lock,[b'private-example']);assert not result['findings']
     with tarfile.open(out) as t:
         assert 'source/tracked.txt' in t.getnames() and 'source/untracked.txt' not in t.getnames();assert all(x.uid==0 and x.gid==0 and x.mtime==0 for x in t.getmembers());assert all(x.isfile() for x in t.getmembers())

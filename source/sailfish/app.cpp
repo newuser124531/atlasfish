@@ -1,6 +1,7 @@
 // Modified by AtlasFish contributors (2026).
 // Based on CoMaps and its native Sailfish port; see docs/provenance.md.
 
+#include "sailfish/install_paths.hpp"
 #include "sailfish/app_info.hpp"
 #include "sailfish/app_settings.hpp"
 #include "sailfish/bookmark_editor.hpp"
@@ -92,7 +93,7 @@ QString MoveDownloads()
     return sailfish::MapsStorage::ApplyPendingMove([](double) {});
 
   std::unique_ptr<QQuickView> view(SailfishApp::createView());
-  view->setSource(SailfishApp::pathTo(QStringLiteral("qml/MovingMaps.qml")));
+  view->setSource(QUrl::fromLocalFile(QStringLiteral(ATLASFISH_DATA_DIR "/qml/MovingMaps.qml")));
   view->show();
   std::atomic<double> progress{0};
   QString dir;
@@ -113,7 +114,7 @@ QString MoveDownloads()
 void SetupPlatform()
 {
   // Platform reads these on first use; the defaults match the installed RPM layout and Sailjail.
-  SetEnvIfUnset("MWM_RESOURCES_DIR", SailfishApp::pathTo(QStringLiteral("data")).toLocalFile());
+  SetEnvIfUnset("MWM_RESOURCES_DIR", QStringLiteral(ATLASFISH_DATA_DIR "/data"));
   QString writableDir = MoveDownloads();
   if (writableDir.isEmpty())
     writableDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
@@ -173,7 +174,7 @@ __attribute__((visibility("default"))) int AtlasFishMain(int argc, char * argv[]
   app->setOrganizationName(QStringLiteral("app.atlasfish"));
   app->setApplicationName(QStringLiteral("atlasfish"));
   app->setApplicationDisplayName(QStringLiteral("AtlasFish"));
-  app->setApplicationVersion(QStringLiteral("1.0.0"));
+  app->setApplicationVersion(QStringLiteral("1.0.1"));
 
   QStringList const urls = app->arguments().mid(1);
   // Single instance: a second one would write the same settings, bookmarks and edits.
@@ -274,7 +275,7 @@ __attribute__((visibility("default"))) int AtlasFishMain(int argc, char * argv[]
   view->rootContext()->setContextProperty(QStringLiteral("downloads"), &downloads);
   view->rootContext()->setContextProperty(QStringLiteral("worldDownload"), &worldDownload);
   // A local file loads synchronously.
-  view->setSource(SailfishApp::pathToMainQml());
+  view->setSource(QUrl::fromLocalFile(QStringLiteral(ATLASFISH_DATA_DIR "/qml/" SAILFISH_APP_NAME ".qml")));
   if (view->status() != QQuickView::Ready)
   {
     for (auto const & error : view->errors())

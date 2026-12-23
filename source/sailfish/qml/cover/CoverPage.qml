@@ -149,18 +149,33 @@ CoverBackground {
             maximumLineCount: 2
             elide: Text.ElideRight
         }
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: cover.mode === "navigation" && !!navigation.arrival
+            spacing: Theme.paddingSmall / 2
+
+            Image {
+                source: "../../icons/routing/route_finish.png"
+                width: Theme.iconSizeSmall
+                height: width
+                anchors.verticalCenter: parent.verticalCenter
+                fillMode: Image.PreserveAspectFit
+            }
+
+            Label {
+                text: navigation.arrival || ""
+                font.pixelSize: Style.detailSize()
+                color: Theme.secondaryHighlightColor
+                anchors.verticalCenter: parent.verticalCenter
+            }
+        }
         Label {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            visible: text !== ""
-            text: {
-                switch (cover.mode) {
-                case "navigation": return navigation.arrival ? "⚑ " + navigation.arrival : ""
-                case "idle":
-                    return [position.altitude, position.speed].filter(function(part) { return !!part }).join("   ")
-                default: return ""
-                }
-            }
+            visible: cover.mode === "idle" && text !== ""
+            text: cover.mode === "idle"
+                  ? [position.altitude, position.speed].filter(function(part) { return !!part }).join("   ")
+                  : ""
             font.pixelSize: Style.detailSize()
             color: Theme.secondaryHighlightColor
         }

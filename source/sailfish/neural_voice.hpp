@@ -1,5 +1,6 @@
 #pragma once
 
+#include "sailfish/install_paths.hpp"
 #include "sailfish/voice_player_status.hpp"
 
 #include <QFileInfo>
@@ -114,8 +115,8 @@ public:
   }
 
 private:
-  static QString Engine() { return QStringLiteral("/usr/bin/atlasfish-neural-tts"); }
-  static QString Player() { return QStringLiteral("/usr/bin/atlasfish-voice-player"); }
+  static QString Engine() { return QStringLiteral(ATLASFISH_VOICE_EXEC_DIR "/atlasfish-neural-tts"); }
+  static QString Player() { return QStringLiteral(ATLASFISH_VOICE_EXEC_DIR "/atlasfish-voice-player"); }
   QProcess * NewProcess(std::shared_ptr<QTemporaryDir> const & dir)
   {
     auto * process = new QProcess(this);

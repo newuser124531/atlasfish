@@ -24,7 +24,8 @@ SailNavPill {
                     Repeater {
                         model: [0, 2, 3, 4, 5]
                         SailNavChoiceRow {
-                            text: modelData ? modelData + (modelData < 5 ? "+ ★" : " ★") : appInfo.localized("rv_any")
+                            text: modelData ? modelData + (modelData < 5 ? "+" : "") : appInfo.localized("rv_any")
+                            iconSource: modelData ? "image://theme/icon-m-favorite-selected" : ""
                             selected: modelData === button.sourceModel.minimumStars
                             onClicked: {
                                 button.sourceModel.minimumStars = modelData

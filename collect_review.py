@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a local review archive from the exact successful 1.0.0 build receipt."""
+"""Create a local review archive from the exact successful 1.0.1 build receipt."""
 import argparse
 import hashlib
 import io
@@ -12,7 +12,7 @@ import tarfile
 import zipfile
 from privacy_audit import scan_stream, HARD
 
-VERSION = '1.0.0'
+VERSION = '1.0.1'
 RELEASE = '1'
 REPORTS = ('dependency-security.json','final-rpm-privacy.json','final-rpm-headers.json',
            'dependency-evidence.json','runtime-review.json','extra-source-overrides.json',
@@ -117,6 +117,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path)
     parser.add_argument('--rpm',type=Path,help='Exact RPM from a standalone SDK build; otherwise use the Mac receipt')
+    parser.add_argument('--harbour', action='store_true')
     args = parser.parse_args()
     os.umask(0o077)
     if args.rpm:
@@ -127,7 +128,7 @@ def main():
         rpm = Path(receipt.read_text().strip()).resolve(strict=True)
         if rpm.parent.parent != root:
             raise ValueError('Unexpected successful-build directory')
-    if rpm.name != 'atlasfish-'+VERSION+'-'+RELEASE+'.aarch64.rpm':
+    if rpm.name != ('harbour-' if args.harbour else '')+'atlasfish-'+VERSION+'-'+RELEASE+'.aarch64.rpm':
         raise ValueError('Unexpected successful-build receipt')
     kit = Path(__file__).resolve().parent
     data = subprocess.check_output([sys.executable,str(kit/'local_markers.py')])

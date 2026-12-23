@@ -23,8 +23,9 @@ def check_advisories(linked, advisory):
                                  ' in updated-advisories.json before publishing')
 
 
-def verify(root, voice_lock):
-    rpm = root/'atlasfish-1.0.0-1.aarch64.rpm'
+def verify(root, voice_lock, harbour=False):
+    app = 'harbour-atlasfish' if harbour else 'atlasfish'
+    rpm = root/f'{app}-1.0.1-1.aarch64.rpm'
     digest = hashlib.sha256(rpm.read_bytes()).hexdigest()
     if (root/(rpm.name+'.sha256')).read_text().strip() != digest+'  '+rpm.name:
         raise ValueError('RPM checksum does not match its sidecar')
@@ -38,6 +39,10 @@ def verify(root, voice_lock):
         if name.startswith('final-rpm') and report['findings']:
             raise ValueError('Unresolved RPM finding: ' + name)
         reports[name] = report
+    if harbour and ((root/'harbour-validation.sha256').read_text().strip() != digest
+                    or not (root/'harbour-validation.log').stat().st_size
+                    or reports['final-rpm-headers.json']['expected_identity']['name'] != app):
+        raise ValueError('Harbour validator result does not match the candidate')
     linked = reports['dependency-security.json']
     if linked['smoke'] != 'passed':
         raise ValueError('Dependency smoke test failed')
@@ -56,10 +61,11 @@ def verify(root, voice_lock):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--harbour', action='store_true')
     args = parser.parse_args()
     voice_lock = Path(__file__).resolve().parents[1]/'voice-assets.lock.json'
     try:
-        verify(args.output, voice_lock)
+        verify(args.output, voice_lock, args.harbour)
     except (OSError, ValueError, KeyError) as error:
         raise SystemExit('Publication stopped: ' + str(error))
     print('Native RPM and release evidence verified.')

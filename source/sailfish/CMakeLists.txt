@@ -3,7 +3,7 @@
 
 project(atlasfish_sailfish)
 
-option(SAILFISH_HARBOUR "Build the Jolla Harbour package: harbour- name, no Sailjail profile and no voice" OFF)
+option(SAILFISH_HARBOUR "Build the Jolla Harbour package with standard Sailjail permissions" OFF)
 # libsailfishapp finds the data, desktop file and main QML by the executable name; Harbour requires its prefix.
 if (SAILFISH_HARBOUR)
   set(APP_NAME harbour-atlasfish)
@@ -12,6 +12,11 @@ else()
 endif()
 include(GNUInstallDirs)
 set(APP_DATA_DIR share/${APP_NAME})
+if (SAILFISH_HARBOUR)
+  set(VOICE_EXEC_DIR ${APP_DATA_DIR}/libexec)
+else()
+  set(VOICE_EXEC_DIR bin)
+endif()
 # The launcher's openUrl and the notification actions; Sailjail requires OrganizationName.ApplicationName.
 set(DBUS_SERVICE app.atlasfish.atlasfish)
 set(DBUS_PATH /app/atlasfish)
@@ -118,7 +123,7 @@ if(ATLASFISH_MANGROVE_CLIENT_ID)
 endif()
 target_compile_definitions(${PROJECT_NAME}_lib PRIVATE "SAILFISH_APP_NAME=\"${APP_NAME}\""
                            "SAILFISH_DBUS_SERVICE=\"${DBUS_SERVICE}\"" "SAILFISH_DBUS_PATH=\"${DBUS_PATH}\""
-                           $<$<BOOL:${SAILFISH_HARBOUR}>:OMIM_SAILFISH_HARBOUR>)
+                           "ATLASFISH_VOICE_EXEC_DIR=\"${CMAKE_INSTALL_PREFIX}/${VOICE_EXEC_DIR}\"")
 # Keep the bundled 3party libraries (FreeType, ICU, ...) from interposing the system copies Qt uses.
 target_link_options(${PROJECT_NAME}_lib PRIVATE -Wl,--exclude-libs,ALL)
 # The bundled ICU keeps its (empty) stub data in icui18n, which comes before icuuc that needs it; GNU ld only looks
@@ -187,7 +192,8 @@ install(FILES data/types_strings.txt data/strings.txt data/atlasfish_strings.txt
 install(TARGETS ${PROJECT_NAME} DESTINATION bin)
 install(TARGETS ${PROJECT_NAME}_lib LIBRARY DESTINATION ${APP_DATA_DIR}/lib)
 install(DIRECTORY sounds DESTINATION ${APP_DATA_DIR})
-install(DIRECTORY qml DESTINATION ${APP_DATA_DIR} PATTERN comaps.qml EXCLUDE)
+install(DIRECTORY qml DESTINATION ${APP_DATA_DIR} PATTERN comaps.qml EXCLUDE
+        PATTERN RouteTopBar.qml EXCLUDE PATTERN ModeBar.qml EXCLUDE)
 install(FILES qml/comaps.qml DESTINATION ${APP_DATA_DIR}/qml RENAME ${APP_NAME}.qml)
 # SVG icons converted from the Android vector drawables, the iOS symbols and a few map symbols.
 set(SVG_ICONS_DIR "${CMAKE_CURRENT_BINARY_DIR}/icons")
@@ -232,9 +238,6 @@ endif()
 
 
 # AtlasFish application-owned services, independent of map generation.
-if (SAILFISH_HARBOUR)
-  message(FATAL_ERROR "AtlasFish requires the non-Harbour native build")
-endif()
 find_package(ZLIB REQUIRED)
 target_sources(${PROJECT_NAME}_lib PRIVATE transit_planner.cpp transit_planner.hpp regional_transit.cpp regional_transit.hpp)
 target_link_libraries(${PROJECT_NAME}_lib PRIVATE ZLIB::ZLIB Qt5::Positioning PkgConfig::CMF_SECRETS)
@@ -246,14 +249,14 @@ add_executable(atlasfish-voice-player voice_player.cpp)
 set_target_properties(atlasfish-voice-player PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
 target_link_libraries(atlasfish-voice-player PRIVATE Qt5::Core PkgConfig::VOICE_PLAYER)
 add_dependencies(${PROJECT_NAME} atlasfish-voice-player)
-install(TARGETS atlasfish-voice-player DESTINATION bin)
-install(PROGRAMS voice_runtime/comapsfish-neural-tts DESTINATION bin RENAME atlasfish-neural-tts)
+install(TARGETS atlasfish-voice-player DESTINATION ${VOICE_EXEC_DIR})
+install(PROGRAMS voice_runtime/comapsfish-neural-tts DESTINATION ${VOICE_EXEC_DIR} RENAME atlasfish-neural-tts)
 install(DIRECTORY voice_runtime/model/espeak-ng-data DESTINATION ${APP_DATA_DIR}/voice/model)
 install(DIRECTORY voice_runtime/notices DESTINATION ${APP_DATA_DIR}/voice)
 install(FILES icons/branding/atlasfish.png icons/branding/atlasfish.svg icons/branding/atlasfish-wordmark.svg icons/branding/atlasfish-wordmark.png DESTINATION ${APP_DATA_DIR}/icons/branding)
 # Install our distinct icon after upstream's application icon rule.
 foreach(size 86 108 128 172)
-  install(FILES icons/${size}x${size}/atlasfish.png DESTINATION share/icons/hicolor/${size}x${size}/apps)
+  install(FILES icons/${size}x${size}/atlasfish.png DESTINATION share/icons/hicolor/${size}x${size}/apps RENAME ${APP_NAME}.png)
 endforeach()
 
 # Voice packs: model data only, downloaded with HTTPS and unpacked in private staging.
@@ -264,4 +267,10 @@ add_executable(atlasfish-voice-install voice_pack_install.cpp)
 target_include_directories(atlasfish-voice-install PRIVATE ${OMIM_ROOT})
 target_link_libraries(atlasfish-voice-install PRIVATE PkgConfig::CMF_VOICE_ARCHIVE CURL::libcurl OpenSSL::Crypto)
 add_dependencies(${PROJECT_NAME} atlasfish-voice-install)
-install(TARGETS atlasfish-voice-install DESTINATION bin)
+if (SAILFISH_HARBOUR)
+  foreach(helper atlasfish-voice-install atlasfish-voice-player)
+    set_target_properties(${helper} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/${APP_DATA_DIR}/lib")
+    target_link_options(${helper} PRIVATE -Wl,--disable-new-dtags)
+  endforeach()
+endif()
+install(TARGETS atlasfish-voice-install DESTINATION ${VOICE_EXEC_DIR})

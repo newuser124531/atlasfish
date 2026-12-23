@@ -82,11 +82,33 @@ Page {
                             onClicked:pageStack.push(Qt.resolvedUrl("VoicePackDetailPage.qml"),{routing:page.routing,code:modelData.code})
                             Column {
                                 anchors.left:parent.left;anchors.leftMargin:Theme.horizontalPageMargin
-                                anchors.right:stateLabel.left;anchors.rightMargin:Theme.paddingMedium;anchors.verticalCenter:parent.verticalCenter
+                                anchors.right:voiceState.left;anchors.rightMargin:Theme.paddingMedium;anchors.verticalCenter:parent.verticalCenter
                                 Label { width:parent.width;text:modelData.name;color:Style.ink(page.dark);font.pixelSize:Style.bodySize();truncationMode:TruncationMode.Fade;textFormat:Text.PlainText }
                                 Label { width:parent.width;text:modelData.voice+(!modelData.road ? " · "+appInfo.localized("cmf_voice_transit_only") : "");color:Style.muted(page.dark);font.pixelSize:Style.detailSize();truncationMode:TruncationMode.Fade;textFormat:Text.PlainText }
                             }
-                            Label { id:stateLabel;anchors.right:parent.right;anchors.rightMargin:Theme.horizontalPageMargin;anchors.verticalCenter:parent.verticalCenter;color:Style.accent(page.dark);font.pixelSize:Style.detailSize();text:modelData.installed ? (routing.voiceLanguage===modelData.code && routing.naturalVoice ? "✓" : "›") : modelData.downloadable ? Math.ceil(modelData.bytes/1048576)+" MB  ↓" : "—" }
+                            Row {
+                                id: voiceState
+                                anchors.right: parent.right
+                                anchors.rightMargin: Theme.horizontalPageMargin
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: Theme.paddingSmall
+                                Label {
+                                    visible: !modelData.installed
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: Style.accent(page.dark)
+                                    font.pixelSize: Style.detailSize()
+                                    text: modelData.downloadable ? Math.ceil(modelData.bytes / 1048576) + " MB" : "—"
+                                }
+                                Icon {
+                                    visible: modelData.installed || modelData.downloadable
+                                    width: Theme.iconSizeSmall
+                                    height: width
+                                    color: Style.accent(page.dark)
+                                    source: !modelData.installed ? "image://theme/icon-m-downloads" :
+                                            routing.voiceLanguage === modelData.code && routing.naturalVoice ?
+                                            "image://theme/icon-s-accept" : "image://theme/icon-m-enter-next"
+                                }
+                            }
                         }
                     }
                 }
@@ -98,7 +120,14 @@ Page {
             Column {
                 width:parent.width;visible:!routing.preferNaturalVoice;spacing:Theme.paddingSmall
                 SailNavSectionHeader { text:appInfo.localized("pref_tts_voice_title");visible:routing.voices.length>0 }
-                Repeater { model:routing.voices;ListItem { width:parent.width;contentHeight:Theme.itemSizeMedium;onClicked:routing.voice=modelData.id;Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;anchors.verticalCenter:parent.verticalCenter;text:(routing.voice===modelData.id ? "✓  " : "")+modelData.name;truncationMode:TruncationMode.Fade;textFormat:Text.PlainText } } }
+                Repeater {
+                    model: routing.voices
+                    SailNavChoiceRow {
+                        text: modelData.name
+                        selected: routing.voice === modelData.id
+                        onClicked: routing.voice = modelData.id
+                    }
+                }
                 SailNavAction { anchors.horizontalCenter:parent.horizontalCenter;width:parent.width-2*Theme.horizontalPageMargin;primary:false;text:"Speech Note";visible:routing.speechNoteInstalled;onClicked:routing.openSpeechNote() }
             }
             Item { width:1;height:Theme.paddingLarge }

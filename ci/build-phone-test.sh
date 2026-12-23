@@ -2,6 +2,7 @@
 set -euo pipefail
 
 kit="$(cd "$(dirname "$0")/.." && pwd)"
+source "$kit/ci/package-layout.sh"
 build_dir=$1
 image_id=sha256:3238a8434d0c678a3865ea38f2e55c78cca1d86e8deb9a07c0603cb314787008
 
@@ -16,6 +17,7 @@ docker run --rm --pull=never --platform linux/arm64 --entrypoint /bin/bash -i \
   --mount "type=bind,source=$kit,target=/kit,readonly" \
   --mount "type=bind,source=$build_dir,target=/work" \
   --env "ATLASFISH_MANGROVE_CLIENT_ID=${ATLASFISH_MANGROVE_CLIENT_ID:-}" --env "ATLASFISH_RELEASE_CHECKS=${ATLASFISH_RELEASE_CHECKS:-0}" \
+  --env "ATLASFISH_HARBOUR=${ATLASFISH_HARBOUR:-0}" \
   --env "ATLASFISH_JOBS=${ATLASFISH_JOBS:-2}" "$image" -s <<'CONTAINER'
 set -euo pipefail
 cd /work
@@ -39,7 +41,7 @@ python3 kit/ci/prepare-inputs.py bootstrap /work --resources
 
 # The 5.2.0.15 image has an unsigned hotfix index. Use the other official repos in this container.
 zypper --non-interactive modifyrepo --disable hotfixes
-if [ "$ATLASFISH_RELEASE_CHECKS" = 1 ]; then
+if [ "$ATLASFISH_RELEASE_CHECKS" = 1 ] || [ "$ATLASFISH_HARBOUR" = 1 ]; then
   echo 'Compiling and running the native RPM release checks.'
   exec bash /work/kit/ci/build-native.sh /work/kit /work/output
 fi
@@ -70,13 +72,13 @@ python3 kit/tests/test_offline_storage.py
 echo "Compiling the Sailfish ARM64 RPM."
 bash kit/build.sh /work
 
-package_name=atlasfish-1.0.0-1.aarch64.rpm
+package_name=atlasfish-1.0.1-1.aarch64.rpm
 shopt -s nullglob
-packages=(packaging-1.0.0-*/"$package_name")
+packages=(packaging-1.0.1-*/"$package_name")
 test "${#packages[@]}" -eq 1
 install -m 0644 "${packages[0]}" "output/$package_name"
 (cd output && sha256sum "$package_name" > "$package_name.sha256")
 CONTAINER
 
-test -s "$build_dir/output/atlasfish-1.0.0-1.aarch64.rpm"
-printf 'Built %s/output/atlasfish-1.0.0-1.aarch64.rpm\n' "$build_dir"
+test -s "$build_dir/output/$rpm_name"
+printf 'Built %s/output/%s\n' "$build_dir" "$rpm_name"

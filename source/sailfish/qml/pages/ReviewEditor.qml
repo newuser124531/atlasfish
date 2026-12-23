@@ -82,12 +82,29 @@ Page {
                             enabled: !page.sending && !page.otherAccount
                             icon.source: "image://theme/icon-m-favorite" + (page.score >= index + 1 ? "-selected" : "")
                             icon.color: page.score >= index + 1 ? Theme.highlightColor : Theme.secondaryColor
-                            Accessible.name: (index + 1) + " / 5 ★"
+                            Accessible.name: (index + 1) + " / 5"
                             onClicked: { page.score = index + 1; page.remember() }
                         }
                     }
                 }
-                ReviewLabel { text: page.score ? page.score.toLocaleString(Qt.locale(), "f", 1) + " ★" : appInfo.localized("rv_stars"); secondary: true }
+                Row {
+                    width: parent.width
+                    spacing: Theme.paddingSmall / 2
+                    Icon {
+                        visible: page.score > 0
+                        width: Theme.iconSizeSmall
+                        height: width
+                        anchors.verticalCenter: scoreLabel.verticalCenter
+                        source: "image://theme/icon-m-favorite-selected"
+                        color: Theme.secondaryColor
+                    }
+                    ReviewLabel {
+                        id: scoreLabel
+                        width: parent.width - (page.score > 0 ? Theme.iconSizeSmall + parent.spacing : 0)
+                        text: page.score ? page.score.toLocaleString(Qt.locale(), "f", 1) : appInfo.localized("rv_stars")
+                        secondary: true
+                    }
+                }
             }
             TextArea {
                 id: opinion

@@ -6,7 +6,7 @@ from pathlib import Path
 import stat
 
 
-def prepare(stage):
+def prepare(stage, app="atlasfish"):
     if stage.is_symlink() or not stage.is_dir():
         raise ValueError('Expected a real package staging directory')
     directories = []
@@ -18,7 +18,7 @@ def prepare(stage):
             if not stat.S_ISDIR(path.lstat().st_mode):
                 raise ValueError('Unexpected staged directory type')
             directories.append(path)
-    notices = [stage/'usr/share/atlasfish/licences'/name for name in ('LICENSE', 'NOTICE')]
+    notices = [stage/'usr/share'/app/'licences'/name for name in ('LICENSE', 'NOTICE')]
     for path in notices:
         parent = path.parent
         while parent != stage:
@@ -37,8 +37,9 @@ def prepare(stage):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('stage', type=Path)
+    parser.add_argument('--harbour', action='store_true')
     args = parser.parse_args()
-    count = prepare(args.stage)
+    count = prepare(args.stage, 'harbour-atlasfish' if args.harbour else 'atlasfish')
     print('Installed permissions: %d directories at 0755; original notices at 0644.' % count)
 
 

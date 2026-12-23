@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import shlex
 import subprocess
@@ -13,6 +14,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--stage', type=Path, required=True)
 parser.add_argument('--work', type=Path, required=True)
 parser.add_argument('--report', type=Path, required=True)
+parser.add_argument('--harbour', action='store_true')
 args = parser.parse_args()
 stage = args.stage.resolve(strict=True)
 work = args.work.resolve()
@@ -26,8 +28,11 @@ subprocess.run(['c++', '-std=c++17', '-fPIC', '-I'+str(KIT/'source'),
                 str(KIT/'tests/voice_pack_args_fixture.cpp'), str(KIT/'source/sailfish/voice_packs.cpp'),
                 str(KIT/'source/sailfish/offline_storage.cpp'),
                 str(moc), '-o', str(helper), *flags], check=True)
-installer = stage/'usr/bin/atlasfish-voice-install'
-runtime = stage/'usr/bin/atlasfish-neural-tts'
+app_data = stage/'usr/share'/('harbour-atlasfish' if args.harbour else 'atlasfish')
+helpers = app_data/'libexec' if args.harbour else stage/'usr/bin'
+installer = helpers/'atlasfish-voice-install'
+runtime = helpers/'atlasfish-neural-tts'
+installer_env = dict(os.environ, LD_LIBRARY_PATH=str(app_data/'lib')) if args.harbour else None
 rows = json.loads((KIT/'voice-catalogue.json').read_text())
 assets = json.loads((KIT/'voice-assets.lock.json').read_text())['assets']
 downloaded = {}
@@ -40,7 +45,7 @@ for code in ('en', 'pt', 'es', 'ja', 'ko'):
     if pack not in downloaded:
         target.mkdir()
         subprocess.run([str(installer), pack, str(asset['size']), asset['sha256'],
-                        str(work/(pack+'.tar.bz2')), str(target), *row['files']], check=True, timeout=1920)
+                        str(work/(pack+'.tar.bz2')), str(target), *row['files']], check=True, timeout=1920, env=installer_env)
         assert (target/'archive.sha256').read_text().strip() == asset['sha256']
         downloaded[pack] = target
     config = work/(code+'.json')

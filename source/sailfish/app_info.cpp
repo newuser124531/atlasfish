@@ -20,7 +20,7 @@ namespace sailfish
 {
 QString AppInfo::version() const
 {
-  return QStringLiteral("1.0.0");
+  return QStringLiteral("1.0.1");
 }
 
 QStringList AppInfo::bookmarkColors() const
