@@ -77,10 +77,13 @@ done
 test -f stage/usr/share/atlasfish/lib/libatlasfish.so
 test -f stage/usr/share/atlasfish/qml/atlasfish.qml
 # Check that a cached native build also stages the updated map and its components.
-for page in SearchFilterBar.qml PlacePagePanel.qml MapPage.qml MapLayersPanel.qml MapPositionControls.qml MapToolbar.qml CmfIcon.qml DirectionOverlay.qml RoutePointSlot.qml VisibilityButton.qml icons.js; do
+for page in SearchFilterBar.qml PlacePagePanel.qml MapPage.qml MapLayersPanel.qml MapPositionControls.qml MapToolbar.qml CmfIcon.qml RoutePointSlot.qml VisibilityButton.qml icons.js; do
   cmp "$KIT/source/sailfish/qml/pages/$page" "stage/usr/share/atlasfish/qml/pages/$page"
 done
 diff -qr "$KIT/source/sailfish/icons/outline" "stage/usr/share/atlasfish/icons/outline"
+for icon in routing/route_point_start.png routing/route_finish.png placepage/ic_direction_pagepreview.png placepage/ic_direction_fullscreen.png; do
+  test -s "stage/usr/share/atlasfish/icons/$icon"
+done
 for size in 86 108 128 172; do cmp "$WORK/source/sailfish/icons/${size}x${size}/atlasfish.png" "stage/usr/share/icons/hicolor/${size}x${size}/apps/atlasfish.png"; done
 for name in atlasfish.svg atlasfish-wordmark.svg atlasfish.png atlasfish-wordmark.png; do cmp "$WORK/source/sailfish/icons/branding/$name" "stage/usr/share/atlasfish/icons/branding/$name"; done
 if grep -R -nE 'app\.comapsfish|comapsfish://|/usr/(bin|share)/comapsfish|icons/branding/comapsfish' stage/usr/share/atlasfish/qml; then echo "Legacy runtime identity found in staged QML" >&2; exit 1; fi

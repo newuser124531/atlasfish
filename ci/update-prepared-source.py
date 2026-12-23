@@ -36,6 +36,8 @@ MANIFESTS = (
 )
 
 PINNED_UPSTREAM = {
+    'sailfish/qml/pages/VisibilityButton.qml': '6524975dc890711a97c75f7e5c4ccb8bb5c7e167cca4867306f26bca7b831615',
+    'sailfish/qml/pages/icons.js': '6421068a8f41135b6baf5250cb9fdd11aeb00e6a6e0d9b8f7a1ccb759637d50c',
     'libs/indexer/reviews_loader.cpp': '83f965e5f92d5c98d00d1eb22cbf9ebcf441cbe9d40e23cbd28da64c3595c2a1',
     'libs/indexer/reviews_loader.hpp': 'c4a964c5da5452bca3a98d74a4f0fbf4272ef1682c84113bb49c83662017344c',
     'libs/indexer/reviews_serdes.hpp': 'f3cdeb37fdd34a1eb92e59acfcb128ec2ba6f6613ae3f12446554c4a1bb45984',

@@ -259,7 +259,8 @@ MapPanel {
                         RoutePointSlot {
                             visible: !panel.hasStart
                             empty: true
-                            icon: "../../icons/outline/route-start.svg"
+                            icon: "../../icons/routing/route_point_start.png"
+                            preserveIconColors: true
                             text: appInfo.localized("cmf_from_placeholder")
                             onClicked: {routing.startPick(Routing.Start, -1);panel.searchClicked()}
                         }
@@ -270,10 +271,11 @@ MapPanel {
                             RoutePointSlot {
                                 id: pointSlot
                                 icon: modelData.isMyPosition ? "../../icons/routing/ic_location_arrow_blue.svg"
-                                    : modelData.type === Routing.Start ? "../../icons/outline/route-start.svg"
-                                    : modelData.type === Routing.Finish ? "../../icons/outline/route-finish.svg"
+                                    : modelData.type === Routing.Start ? "../../icons/routing/route_point_start.png"
+                                    : modelData.type === Routing.Finish ? "../../icons/routing/route_finish.png"
                                     : "../../icons/outline/stop-" + Math.max(1, Math.min(index, 9)) + ".svg"
-                                preserveIconColors: !!modelData.isMyPosition
+                                preserveIconColors: !!modelData.isMyPosition || modelData.type === Routing.Start ||
+                                                    modelData.type === Routing.Finish
                                 text: modelData.title
 
                                 menu: ContextMenu {
@@ -310,7 +312,8 @@ MapPanel {
                         RoutePointSlot {
                             visible: !panel.hasFinish
                             empty: true
-                            icon: "../../icons/outline/route-finish.svg"
+                            icon: "../../icons/routing/route_finish.png"
+                            preserveIconColors: true
                             text: appInfo.localized("cmf_to_placeholder")
                             onClicked: {routing.startPick(Routing.Finish, -1);panel.searchClicked()}
                         }

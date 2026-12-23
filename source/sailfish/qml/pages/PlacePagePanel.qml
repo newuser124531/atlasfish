@@ -224,13 +224,12 @@ MapPanel {
                     spacing: Theme.paddingSmall
                     visible: placePage.distance !== ""
 
-                    Icon {
+                    Image {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Theme.iconSizeSmall
                         height: width
                         sourceSize: Qt.size(width, height)
-                        source: "../../icons/outline/direction.svg"
-                        color: Style.accent(Theme.colorScheme === Theme.LightOnDark)
+                        source: "../../icons/placepage/ic_direction_pagepreview.png"
                         rotation: placePage.azimuth
                         visible: placePage.azimuth >= 0
                     }
