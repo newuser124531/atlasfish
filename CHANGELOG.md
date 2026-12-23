@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 · stable
+
+- Recover HERE key saves when the inactive Sailfish Secrets entry is inaccessible and the selected entry is empty.
+- Log the D-Bus error name when the system GPS provider cannot be reached.
+- Refresh the screenshot gallery, document the Harbour package switch, and publish the Harbour RPM on Harpoon's stable channel.
+
 ## 1.0.1 Harbour prerelease
 
 - Unified review rating, voice status, and transport action icons with the Sailfish theme.

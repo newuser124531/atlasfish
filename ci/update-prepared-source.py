@@ -7,7 +7,10 @@ import sys
 
 
 # The first Harbour test ZIP predates the package metadata correction.
-HARBOUR_RESUME_MANIFEST = '4cd872ef4109b8a716299f64230d873fd3fd9ee2a9278640e12cc4d083c4dfb7'
+HARBOUR_SOURCE_MANIFESTS = {
+    '4cd872ef4109b8a716299f64230d873fd3fd9ee2a9278640e12cc4d083c4dfb7',
+    '3c4f85215db647479a803f1a8b9f6c3521c8e04049a568b2fcc239b275ea3a3b',
+}
 
 MANIFESTS = (
     ('0.6.0-13', 'd93380c5efd3a633d2206b61faf5407c0ed06e9dd8ebd023544c5f1889ad450a'),
@@ -89,7 +92,7 @@ def upgrade_source(previous_manifest, kit, source):
     from verify_source import verify
 
     previous = previous_manifest.read_bytes()
-    verified_manifests = {digest for _, digest in MANIFESTS} | {HARBOUR_RESUME_MANIFEST}
+    verified_manifests = {digest for _, digest in MANIFESTS} | HARBOUR_SOURCE_MANIFESTS
     if sha256(previous) not in verified_manifests:
         raise SystemExit('The previous build does not match a supported source manifest.')
     old = json.loads(previous)

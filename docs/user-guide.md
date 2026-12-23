@@ -65,7 +65,7 @@ Recorded hours can be incomplete or outdated.
 
 | Search list | Choose a time | Filtered results |
 |---|---|---|
-| <img src="screenshots/search-list.webp" alt="Restaurant results in list view" width="210"> | <img src="screenshots/opening-hours.webp" alt="Opening hours dialog with a specific date and time" width="210"> | <img src="screenshots/search-open-at.webp" alt="Places recorded as open at the selected time" width="210"> |
+| <img src="screenshots/search-list.webp" alt="Restaurant results in list view" width="210"> | <img src="screenshots/opening-hours.webp" alt="Opening hours filter with choices for now or a specific time" width="210"> | <img src="screenshots/search-open-at.webp" alt="Places recorded as open at the selected time" width="210"> |
 
 **Search saved labels** also searches your favourite-place labels. These results
 are excluded while an opening-hours filter is active because saved labels have

@@ -1,4 +1,4 @@
-# Harbour prerelease
+# Build and publish the Harbour release
 
 The Harbour package uses `harbour-atlasfish` for the RPM, launcher, and installed
 application files. The Qt settings, OpenStreetMap callback, and Sailfish Secrets
@@ -16,20 +16,23 @@ to reuse the verified source and bootstrap downloads. A dependency metadata
 repair can also reuse the compiled package staging tree from the validator log
 when the managed source manifest matches.
 
-The script publishes `v1.0.1` as a GitHub prerelease after verifying the uploaded
-RPM, source ZIP, and checksums. It pushes the release tag from the verified
-source commit. GitHub's default release stays stable. It can resume an
-interrupted upload from the same build folder.
+After the native checks pass, the script fast-forwards `main` and tags the
+verified source as `v1.0.2`. It downloads the GitHub draft assets again and
+checks that they match the local build before marking the release as the latest
+stable release. Rerun it from the same folder to resume an interrupted upload.
+The public source ZIP contains the tagged source and build scripts. The maintainer
+ZIP also includes the Git bundle needed to push the verified source commit.
 
 ## Device checks
 
-1. In Harpoon, enable prereleases for AtlasFish. Select the ARM64 Harbour RPM.
+1. Install the ARM64 Harbour RPM. For the first switch, follow the [Harpoon migration instructions](../INSTALL.md#switch-from-the-original-atlasfish-package).
 2. Start AtlasFish from the launcher. Check saved places, offline search,
    OpenStreetMap sign-in, review refresh, and route planning.
 3. Download a voice. With your usual music player active, test a voice prompt
    and listen for playback to resume. Verify a real guidance prompt as well.
 4. Check location outdoors and indoors and compare a Transitous journey.
    Check account callbacks and file sharing, including a file on a memory card.
+5. Save a HERE key, close and reopen AtlasFish, and plan a journey using HERE.
 
 The Harbour build uses Sailfish's standard permissions. The native package's
 additional profile grants the direct Speech Note and MPRIS integrations extra

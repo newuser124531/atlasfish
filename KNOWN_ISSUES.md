@@ -64,9 +64,10 @@ may not support the permissions required for private bookmark backups.
 
 ## Validation record
 
-The maintainer reported that AtlasFish 0.6.0-13 worked on their Jolla before the
-1.0.0 release preparation. The 1.0.0 package needs its own build and device
-record. [Device validation](docs/production-validation.md) tracks the evidence.
+The AtlasFish 1.0.1 ARM64 Harbour package passed Jolla’s RPM validator. The
+maintainer confirmed voice navigation, music pause and resume, and HERE journey
+planning after retrying the saved-key operation. [Device validation](docs/production-validation.md)
+tracks the checks for each package.
 
 AtlasFish 0.5.4 passed native ARM64 compilation, linked dependency API checks and
 final RPM checks. Installation, launch, maps, routing, and voice were reported

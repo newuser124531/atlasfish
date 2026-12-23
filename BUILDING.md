@@ -1,6 +1,6 @@
 # Building AtlasFish
 
-For the 1.0.1 Harbour test package, see [Harbour prerelease](docs/harbour-build.md).
+For the stable Harbour package, see [Build and publish the Harbour release](docs/harbour-build.md).
 
 AtlasFish uses Qt 5, Silica, and the native CoMaps rendering and routing core.
 Build the ARM64 application inside a Sailfish SDK target with GCC 13 or newer,
@@ -30,22 +30,9 @@ local modifications. Use a separate development tree for changes in progress.
 
 ## Local ARM64 build
 
-Extract the source ZIP into a new directory under `~/Developer`. Run `bash ci/build-local.sh` from the extracted project. The parent directory receives `build/output/atlasfish-1.0.1-1.aarch64.rpm`, the checksum, and the release review archive. The script verifies the distributed files, reuses a copy of a compatible verified build when available, or prepares the pinned checkout in the existing image. Network access is required for SDK repositories, missing dependencies and validation. The official 5.2.0.15 hotfix index is disabled in the disposable container. The script never uploads the build.
+Extract the source ZIP into a new directory under `~/Developer`. Run `bash ci/build-local.sh` from the extracted project. The parent directory receives `build/output/atlasfish-1.0.2-1.aarch64.rpm`, the checksum, and the release review archive. The script verifies the distributed files, reuses a copy of a compatible verified build when available, or prepares the pinned checkout in the existing image. Network access is required for SDK repositories, missing dependencies and validation. The official 5.2.0.15 hotfix index is disabled in the disposable container. The script never uploads the build.
 
 The [registered AtlasFish client](docs/mangrove.md) is compiled in by default. Leave `ATLASFISH_MANGROVE_CLIENT_ID` unset for standard builds. Forks can override the public UUID in a fresh extraction. Never pass an access token or personal credential to the build.
-
-### Publishing the archived 1.0.0 stable release
-
-The 1.0.0 maintainer ZIP includes a sibling `publisher/` directory with the release
-commit ID and a Git bundle based on `v0.6.0-10`. Extract both directories together.
-With GitHub CLI authenticated for this repository, run `bash ci/publish-release.sh`
-from the source directory. It verifies the local ARM64 build, fast-forwards
-`main`, and pushes `v1.0.0` for RPM version `1.0.0-1`. The GitHub draft becomes stable once the
-downloaded assets match the local files. Rerun from the same workspace to
-resume an interrupted upload.
-
-The public GitHub source ZIP contains the tagged source and the local build
-scripts. It excludes the maintainer bundle, private reports, and build cache.
 
 ## Speech and generated resources
 
@@ -89,7 +76,7 @@ stages resources and notices, runs native library API checks, and creates the RP
 It then scans the final package headers and decompressed payload. A failed final
 check stops the build and retains its report in the packaging directory.
 
-The workspace receives `build/` and a timestamped `packaging-1.0.1-*` directory.
+The workspace receives `build/` and a timestamped `packaging-1.0.2-*` directory.
 The package directory contains the RPM, source and dependency records, licence
 inventory and final audit reports. Installed directories use mode 0755 and
 notices use mode 0644; private review reports retain the build's restrictive umask.

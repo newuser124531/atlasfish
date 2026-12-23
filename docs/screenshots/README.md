@@ -13,9 +13,9 @@ component attribution.
 | --- | --- | --- |
 | <img src="map.webp" alt="Map and category shortcuts" width="220"> | <img src="search-map.webp" alt="Search results over the map" width="220"> | <img src="search-list.webp" alt="Full-screen search results" width="220"> |
 
-| Opening hours for a chosen date and time | Results filtered by the selected time | Rating filter applied on the map |
+| Opening hours filter | Results filtered by the selected time | Rating filter applied on the map |
 | --- | --- | --- |
-| <img src="opening-hours.webp" alt="Opening hours for a chosen date and time" width="220"> | <img src="search-open-at.webp" alt="Results filtered by the selected time" width="220"> | <img src="search-map-rating.webp" alt="Rating filter applied on the map" width="220"> |
+| <img src="opening-hours.webp" alt="Opening hours filter with Open now and time choices" width="220"> | <img src="search-open-at.webp" alt="Results filtered by the selected time" width="220"> | <img src="search-map-rating.webp" alt="Rating filter applied on the map" width="220"> |
 
 | Map appearance controls | Pharmacy results with Open now enabled | Pharmacy information and review actions |
 | --- | --- | --- |
@@ -45,9 +45,9 @@ component attribution.
 | --- | --- | --- |
 | <img src="route-options.webp" alt="Public transport route preferences" width="220"> | <img src="transit-time.webp" alt="Departure and arrival time choices" width="220"> | <img src="transit-guidance.webp" alt="Walking to a stop during a transport journey" width="220"> |
 
-| Journey details and recovery controls | Departure board at a public stop | Street place card with edit and departures actions |
+| Journey details and recovery controls | Departures around a map point | Street place card with edit and departures actions |
 | --- | --- | --- |
-| <img src="transit-guidance-details.webp" alt="Journey details and recovery controls" width="220"> | <img src="departures.webp" alt="Departure board at a public stop" width="220"> | <img src="street-place.webp" alt="Street place card with edit and departures actions" width="220"> |
+| <img src="transit-guidance-details.webp" alt="Journey details and recovery controls" width="220"> | <img src="departures.webp" alt="Departures around a map point" width="220"> | <img src="street-place.webp" alt="Street place card with edit and departures actions" width="220"> |
 
 ## Saved places, sharing and settings
 
@@ -88,6 +88,10 @@ component attribution.
 | Minimum rating selector | Account pull-down menu |
 | --- | --- |
 | <img src="rating-filter.webp" alt="Minimum rating selector" width="220"> | <img src="osm-logout.webp" alt="OpenStreetMap account with the Log Out menu open" width="220"> |
+
+| Restaurant place card | Live place reviews | Switch the journey provider |
+| --- | --- | --- |
+| <img src="restaurant-place.webp" alt="Restaurant with hours, contact details, and review actions" width="220"> | <img src="place-review-refresh.webp" alt="Place reviews with the refresh action" width="220"> | <img src="transit-provider-comparison.webp" alt="Public transport results with Use HERE and Save offline" width="220"> |
 
 ## Earlier screenshots
 

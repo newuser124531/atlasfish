@@ -30,7 +30,7 @@ std::string Fetch(std::string const & pack, unsigned long long size,std::string 
   std::unique_ptr<CURL,decltype(&curl_easy_cleanup)> curl(curl_easy_init(),curl_easy_cleanup);if(!curl)throw std::runtime_error("Network initialization failed");
   // The URL is constructed only from a validated catalogue basename, not a URL supplied by QML or a server.
   auto url="https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"+pack+".tar.bz2";
-  curl_easy_setopt(curl.get(),CURLOPT_URL,url.c_str());curl_easy_setopt(curl.get(),CURLOPT_USERAGENT,"AtlasFish/1.0.1 voice download");
+  curl_easy_setopt(curl.get(),CURLOPT_URL,url.c_str());curl_easy_setopt(curl.get(),CURLOPT_USERAGENT,"AtlasFish/1.0.2 voice download");
   curl_easy_setopt(curl.get(),CURLOPT_FOLLOWLOCATION,1L);curl_easy_setopt(curl.get(),CURLOPT_MAXREDIRS,4L);
 #if LIBCURL_VERSION_NUM >= 0x075500
   curl_easy_setopt(curl.get(),CURLOPT_PROTOCOLS_STR,"https");curl_easy_setopt(curl.get(),CURLOPT_REDIR_PROTOCOLS_STR,"https");

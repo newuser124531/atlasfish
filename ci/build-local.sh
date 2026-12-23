@@ -7,7 +7,7 @@ developer="$HOME/Developer"
 work=$(cd "$kit/.." && pwd)
 build="$work/build"
 image=sha256:3238a8434d0c678a3865ea38f2e55c78cca1d86e8deb9a07c0603cb314787008
-rpm=atlasfish-1.0.1-1.aarch64.rpm
+rpm=atlasfish-1.0.2-1.aarch64.rpm
 if [[ -n "${ATLASFISH_MANGROVE_CLIENT_ID:-}" && ! "$ATLASFISH_MANGROVE_CLIENT_ID" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
   echo 'Expected the public client UUID from the Open Reviews Association.' >&2
   exit 1
@@ -68,7 +68,7 @@ sha256sum -c <<'CHECKSUMS'
 2c41c1fad6b2b5665389605cda9088997cf3ef90ae42086c98a155aa81e532df  atlasfish-0.5.4.rpm
 CHECKSUMS
 zypper --non-interactive modifyrepo --disable hotfixes
-packages=(/work/packaging-1.0.1-*/rpmbuild/RPMS/aarch64/"$rpm")
+packages=(/work/packaging-1.0.2-*/rpmbuild/RPMS/aarch64/"$rpm")
 if (( ${#packages[@]} == 1 )); then
   exec bash /work/kit/ci/build-native.sh /work/kit /work/output "${packages[0]%/rpmbuild/RPMS/aarch64/*}"
 fi
@@ -83,7 +83,7 @@ import sys
 from zipfile import ZipFile
 
 output, kit = map(Path, sys.argv[1:])
-with ZipFile(output/'atlasfish-1.0.1-release-review.zip') as review:
+with ZipFile(output/'atlasfish-1.0.2-release-review.zip') as review:
     if review.read('integration.json') != (kit/'source/comapsfish-dev/integration.json').read_bytes():
         raise SystemExit('The RPM review does not match the candidate source.')
 PY

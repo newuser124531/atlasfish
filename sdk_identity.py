@@ -14,7 +14,7 @@ from prepare_source import payload
 from source_utils import checked
 
 PIN = 'cf7624006685c2c9bd6c94937939e7267a477c10'
-VERSION = '1.0.1'
+VERSION = '1.0.2'
 TRANSPORTS = ('libs/platform/http_client_libcurl.cpp',
               'libs/platform/http_thread_qt.cpp')
 

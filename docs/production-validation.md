@@ -1,5 +1,27 @@
 # AtlasFish validation
 
+## AtlasFish 1.0.2
+
+Host fixtures cover saving a HERE key when the inactive entry cannot be removed,
+restoring the saved key after restarting AtlasFish, and preserving an existing
+key. The release script runs the native build and Jolla Harbour validator on the
+final 1.0.2 RPM. On-device results below apply to the package named in each record.
+
+## AtlasFish 1.0.1 Harbour validation
+
+| Check | Result |
+|---|---|
+| Package | `harbour-atlasfish-1.0.1-1.aarch64.rpm` |
+| Native ARM64 build and Jolla Harbour RPM validator | Passed |
+| Download, extraction, and synthesis | Passed for English, Portuguese, Spanish, Japanese, and Korean |
+| Voice navigation on a Jolla | Confirmed by the maintainer |
+| Music pause and resume during voice guidance | Confirmed by the maintainer |
+| Outdoor positioning follow-up | Direct receiver showed **No connection**, and the map position stayed missing or stale. GPS power was on. The GeoClue Hybris provider timed out over SSH. Restarting it restored the provider response and the maintainer confirmed that positioning worked again. |
+| HERE key and journey planning | Confirmed after retrying the save with the cleared credential slot |
+
+The [published build](https://github.com/newuser124531/atlasfish/releases/tag/v1.0.1)
+is the package used for these tests.
+
 ## 1.0.0 release preparation
 
 The maintainer reported on 23 December 2026 that the preceding 0.6.0-13 build

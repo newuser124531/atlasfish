@@ -16,8 +16,19 @@ for current limitations.
 3. Open **AtlasFish**, review the package and choose **Install**. For an update,
    choose **Check now** and **Update**.
 
-The default release setting follows stable updates. Enable **Include prereleases**
-if you want test builds.
+Harpoon follows stable releases by default. The [tested 1.0.1 Harbour build](https://github.com/newuser124531/atlasfish/releases/tag/v1.0.1) remains available in the release history.
+
+### Switch from the original AtlasFish package
+
+Jolla’s Harbour package naming rules required the change from `atlasfish` to
+`harbour-atlasfish`. This is a one-time switch.
+
+1. Back up or export your saved places and tracks in AtlasFish, then uninstall
+   the original `atlasfish` app.
+2. Open the **AtlasFish** entry in Harpoon. Go to **App settings → Show advanced
+   settings → Allow a different package name**, and enable it.
+3. Choose **Check now**, then **Install**. The ARM64 Harbour release uses the
+   `harbour-atlasfish` package name.
 
 ## Install directly from GitHub
 
@@ -27,12 +38,13 @@ Verify both files from the same directory on your computer, then transfer the
 RPM to the phone and open it to install.
 
 ```bash
-shasum -a 256 -c atlasfish-1.0.0-1.aarch64.rpm.sha256
+shasum -a 256 -c harbour-atlasfish-*.aarch64.rpm.sha256
 ```
 
 If Sailfish prompts you to allow manually installed software, the setting is
-under **Settings → Untrusted software**. An update installed over AtlasFish keeps
-downloaded maps, settings, saved places, voices, and review drafts.
+under **Settings → Untrusted software**. Updates using the same package name
+keep downloaded maps, settings, saved places, voices, and review drafts. Follow
+the backup and uninstall steps above when changing package names.
 
 ## First launch
 

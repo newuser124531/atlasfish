@@ -161,7 +161,7 @@ void GnssLocationSource::EnsureReference()
       // before another attempt on the same connection.
       if (reply->error().type() == QDBusError::NoReply || reply->error().type() == QDBusError::Timeout)
         m_bus.send(Call(kProvider, QStringLiteral("RemoveReference")));
-      LOG(LWARNING, ("Direct Sailfish GNSS reference unavailable"));
+      LOG(LWARNING, ("Direct Sailfish GNSS reference unavailable", reply->error().name().toStdString()));
       OnStatus(-2);
       emit referenceUnavailable();
       return;

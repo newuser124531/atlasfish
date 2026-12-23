@@ -39,6 +39,7 @@ struct Secret
 };
 QMap<QString, QByteArray> records;
 bool denyWrite = false, denyRemoval = false;
+QString protectedSlot;
 int writes = 0;
 struct Request : QObject
 {
@@ -89,7 +90,7 @@ struct DeleteSecretRequest : Request
   using Request::Request;
   void startRequest() override
   {
-    if (denyRemoval) return complete(Result::PermissionsError);
+    if (denyRemoval || name == protectedSlot) return complete(Result::PermissionsError);
     complete(records.remove(name) ? Result::NoError : Result::InvalidSecretError);
   }
 };
@@ -144,4 +145,25 @@ int main(int argc, char ** argv)
   assert(config.open(QIODevice::ReadOnly) && !config.readAll().contains("fixture_key"));
   next.forgetHereKey();
   assert(records.isEmpty());
+
+  // A stale inactive key can belong to the previous package. After Forget,
+  // recover by filling the cleared slot and keep the active preference.
+  bool const active = HereSlot();
+  protectedSlot = HereSecretId(!active).name;
+  records[protectedSlot] = "fixture_key_stale";
+  next.forgetHereKey();
+  assert(next.m_hereKey.isEmpty() && records.size() == 1);
+  assert(next.storeHereKey("fixture_key_recovered"));
+  assert(HereSlot() == active && records.value(protectedSlot) == "fixture_key_stale");
+  TransitPlanner restarted;
+  restarted.loadHereKey(false);
+  assert(restarted.m_hereKey == "fixture_key_recovered");
+
+  // If the active key has not loaded, a fallback still cannot overwrite it.
+  TransitPlanner unloaded;
+  assert(unloaded.storeHereKey("fixture_key_replacement"));
+  assert(unloaded.m_hereKey.isEmpty() && !unloaded.m_credentialBusy);
+  assert(unloaded.m_credentialMessage.contains(QString::number(Result::SecretAlreadyExistsError)));
+  assert(records.value(HereSecretId(active).name) == "fixture_key_recovered");
+  assert(records.value(protectedSlot) == "fixture_key_stale");
 }

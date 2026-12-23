@@ -10,8 +10,10 @@ repo=newuser124531/atlasfish
 remote=https://github.com/$repo.git
 tag=v$version
 ref=refs/tags/$tag
-base_ref=refs/tags/v1.0.0
-base=542fe307b6d80ef434e05fe665c6816145f91692
+base_ref=refs/tags/v1.0.1
+base=2c5a6353a603aada37004546636627336149cae8
+main_ref=refs/heads/main
+upstream_main=refs/remotes/origin/main
 source_zip=atlasfish-$version-source.zip
 publisher="$work/publisher"
 build="$work/build"
@@ -28,16 +30,28 @@ expected=$(cat "$publisher/source-commit.txt")
   stop "The active GitHub account needs write access to $repo."
 
 stage=$(mktemp -d "$work/harbour-release.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
 git init --bare -q "$stage/git"
 git_cmd=(git --git-dir="$stage/git" -c credential.helper= -c 'credential.helper=!gh auth git-credential'
          -c fetch.fsckObjects=true -c push.followTags=false)
-"${git_cmd[@]}" fetch --no-tags "$remote" "$base_ref:$base_ref"
-[[ "$("${git_cmd[@]}" rev-parse "$base_ref^{commit}")" == "$base" ]] || stop 'Unexpected v1.0.0 base tag.'
+"${git_cmd[@]}" fetch --no-tags "$remote" "$base_ref:$base_ref" "$main_ref:$upstream_main"
+[[ "$("${git_cmd[@]}" rev-parse "$base_ref^{commit}")" == "$base" ]] || stop 'Unexpected v1.0.1 base tag.'
 "${git_cmd[@]}" bundle verify "$publisher/atlasfish.bundle"
 "${git_cmd[@]}" fetch --no-tags "$publisher/atlasfish.bundle" HEAD
 [[ "$("${git_cmd[@]}" rev-parse FETCH_HEAD)" == "$expected" ]] || stop 'Unexpected source commit.'
 "${git_cmd[@]}" merge-base --is-ancestor "$base" "$expected" || stop 'Unexpected release ancestry.'
 "${git_cmd[@]}" show "$expected:release-payload.json" | cmp - "$kit/release-payload.json"
+
+check_main() {
+  "${git_cmd[@]}" fetch --no-tags "$remote" "$main_ref:$upstream_main"
+  if "${git_cmd[@]}" merge-base --is-ancestor "$expected" "$upstream_main"; then
+    advance_main=false
+  elif "${git_cmd[@]}" merge-base --is-ancestor "$upstream_main" "$expected"; then
+    advance_main=true
+  else
+    stop 'GitHub main has changes outside this release history.'
+  fi
+}
 
 check_tag() {
   local status
@@ -50,7 +64,7 @@ check_tag() {
 }
 release_state() {
   if gh release view "$tag" --repo "$repo" --json isPrerelease,isDraft \
-    --jq 'if .isDraft and .isPrerelease then "draft" elif .isPrerelease then "published" else "stable" end' \
+    --jq 'if .isPrerelease then "prerelease" elif .isDraft then "draft" else "published" end' \
     > "$stage/state" 2> "$stage/error"; then
     cat "$stage/state"
   else
@@ -59,8 +73,9 @@ release_state() {
   fi
 }
 check_tag
+check_main
 state=$(release_state)
-[[ "$state" != stable ]] || stop "$tag already exists as a stable release."
+[[ "$state" != prerelease ]] || stop "$tag already exists as a prerelease."
 
 python3 - "$kit" <<'PY'
 import hashlib
@@ -89,20 +104,28 @@ cp "$out/$rpm_name" "$out/$rpm_name.sha256" "$out/harbour-sdk-libraries.json" "$
   shasum -a 256 "$rpm_name" "$rpm_name.sha256" "$source_zip" harbour-sdk-libraries.json > SHA256SUMS)
 
 check_tag
+check_main
+push_refs=()
+if [[ "$advance_main" == true ]]; then
+  push_refs+=("$expected:$main_ref")
+fi
 if [[ ! -s "$stage/tag" ]]; then
-  "${git_cmd[@]}" push "$remote" "$expected:$ref"
+  push_refs+=("$expected:$ref")
+fi
+if (( ${#push_refs[@]} )); then
+  "${git_cmd[@]}" push --atomic "$remote" "${push_refs[@]}"
 fi
 check_tag
 [[ -s "$stage/tag" ]] || stop 'Release tag could not be verified.'
 state=$(release_state)
 case "$state" in
   absent)
-    gh release create "$tag" --repo "$repo" --verify-tag --draft --prerelease --latest=false \
-      --title "AtlasFish $version Harbour" --notes-file "$kit/docs/harbour-release-notes.md"
+    gh release create "$tag" --repo "$repo" --verify-tag --draft --latest=false \
+      --title "AtlasFish $version" --notes-file "$kit/RELEASE_NOTES.md"
     state=draft
     ;;
   draft|published) ;;
-  *) stop "$tag already exists as a stable release." ;;
+  *) stop "$tag already exists as a prerelease." ;;
 esac
 
 assets=("$rpm_name" "$rpm_name.sha256" "$source_zip" harbour-sdk-libraries.json SHA256SUMS)
@@ -125,8 +148,8 @@ check_tag
 [[ -s "$stage/tag" ]] || stop 'Release tag is missing.'
 if [[ "$state" == draft ]]; then
   [[ "$(release_state)" == draft ]] || stop 'GitHub release state changed during verification.'
-  gh release edit "$tag" --repo "$repo" --verify-tag --draft=false --prerelease --latest=false
+  gh release edit "$tag" --repo "$repo" --verify-tag --draft=false --prerelease=false --latest
 fi
-[[ "$(release_state)" == published ]] || stop 'GitHub did not report a published prerelease.'
+[[ "$(release_state)" == published ]] || stop 'GitHub did not report a published stable release.'
 gh release view "$tag" --repo "$repo" --json url --jq .url
 printf 'Verified local RPM: %s/%s\n' "$out" "$rpm_name"

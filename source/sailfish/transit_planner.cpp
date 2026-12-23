@@ -883,7 +883,7 @@ void TransitPlanner::downloadPack(QString const & key)
   auto const generation = m_packGeneration;
   m_packBody.clear(); m_packMessage = QStringLiteral("Downloading timetable...");
   QNetworkRequest request(url);
-  request.setRawHeader("User-Agent", "AtlasFish/1.0.1");
+  request.setRawHeader("User-Agent", "AtlasFish/1.0.2");
   request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
   request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
   request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
@@ -1349,9 +1349,14 @@ Secret::Identifier HereSecretId(bool slot)
                             QString(), SecretManager::DefaultStoragePluginName);
 }
 
-using Completion = std::function<void(bool)>;
+using SecretCompletion = std::function<void(Result const &)>;
 
-void RemoveSlot(QObject * owner, SecretManager * manager, bool slot, bool interactive, Completion done)
+bool SlotRemoved(Result const & result)
+{
+  return result.code() == Result::Succeeded || result.errorCode() == Result::InvalidSecretError;
+}
+
+void RemoveSlot(QObject * owner, SecretManager * manager, bool slot, bool interactive, SecretCompletion done)
 {
   auto * req = new DeleteSecretRequest(owner);
   req->setManager(manager);
@@ -1361,12 +1366,13 @@ void RemoveSlot(QObject * owner, SecretManager * manager, bool slot, bool intera
     if (req->status() != Request::Finished) return;
     auto const result = req->result();
     req->deleteLater();
-    done(result.code() == Result::Succeeded || result.errorCode() == Result::InvalidSecretError);
+    done(result);
   });
   req->startRequest();
 }
 
-void WriteSlot(QObject * owner, SecretManager * manager, bool slot, QString const & key, bool retry, Completion done)
+void WriteSlot(QObject * owner, SecretManager * manager, bool slot, QString const & key,
+               bool replaceInactive, SecretCompletion done)
 {
   auto * req = new StoreSecretRequest(owner);
   Secret secret{HereSecretId(slot)};
@@ -1383,19 +1389,17 @@ void WriteSlot(QObject * owner, SecretManager * manager, bool slot, QString cons
     if (req->status() != Request::Finished) return;
     auto const result = req->result();
     req->deleteLater();
-    // Interrupted cleanup can leave an inactive record. Never delete on a
-    // permission error, device lock, cancelled prompt or unrelated failure.
-    if (retry && result.errorCode() == Result::SecretAlreadyExistsError && HereSlot() != slot)
+    if (replaceInactive && result.errorCode() == Result::SecretAlreadyExistsError && HereSlot() != slot)
     {
-      RemoveSlot(owner, manager, slot, true, [=](bool removed) {
-        if (removed && HereSlot() != slot)
+      RemoveSlot(owner, manager, slot, true, [=](Result const & removal) {
+        if (SlotRemoved(removal) && HereSlot() != slot)
           WriteSlot(owner, manager, slot, key, false, done);
         else
-          done(false);
+          done(SlotRemoved(removal) ? result : removal);
       });
       return;
     }
-    done(result.code() == Result::Succeeded);
+    done(result);
   });
   req->startRequest();
 }
@@ -1446,27 +1450,48 @@ bool TransitPlanner::storeHereKey(QString const & value)
   m_credentialMessage = QStringLiteral("Saving securely…");
   emit changed();
   bool const old = HereSlot();
-  WriteSlot(this, m_secretManager, !old, key, true, [this, old, key](bool written) {
-    if (!written)
-      return FinishCredential(QStringLiteral("Could not save the key. Check Sailfish Secrets and try again."));
+  auto const finish = [this, old, key](bool slot, Result const & result) {
+    if (result.code() != Result::Succeeded)
+    {
+      return FinishCredential(QStringLiteral("Could not save the HERE key. Sailfish Secrets error %1.")
+                                  .arg(static_cast<int>(result.errorCode())));
+    }
+
+    if (slot == old)
+    {
+      m_hereKey = key;
+      return FinishCredential(QStringLiteral("Key saved in secure storage."));
+    }
 
     QSettings settings(TransitSettingsFile(), QSettings::IniFormat);
-    settings.setValue("hereSlot", !old);
+    settings.setValue("hereSlot", slot);
     settings.sync();
     if (settings.status() != QSettings::NoError)
     {
       settings.setValue("hereSlot", old);
-      return RemoveSlot(this, m_secretManager, !old, false, [this](bool removed) {
-        FinishCredential(removed ? QStringLiteral("Could not switch keys. The previous key is unchanged.")
-                                 : QStringLiteral("Could not switch keys or clean up the new record."));
+      return RemoveSlot(this, m_secretManager, slot, false, [this](Result const & removal) {
+        FinishCredential(SlotRemoved(removal) ? QStringLiteral("Could not switch keys. The previous key is unchanged.")
+                                             : QStringLiteral("Could not switch keys or clean up the new record."));
       });
     }
     m_hereKey = key;
     emit changed();
-    RemoveSlot(this, m_secretManager, old, false, [this](bool removed) {
-      FinishCredential(removed ? QStringLiteral("Key saved in secure storage.")
-                               : QStringLiteral("Key saved. The inactive key could not be removed."));
+    RemoveSlot(this, m_secretManager, old, false, [this](Result const & removal) {
+      FinishCredential(SlotRemoved(removal) ? QStringLiteral("Key saved in secure storage.")
+                                           : QStringLiteral("Key saved. The inactive key could not be removed."));
     });
+  };
+  WriteSlot(this, m_secretManager, !old, key, true, [this, old, key, finish](Result const & result) {
+    bool const inactiveBlocked = result.errorCode() == Result::PermissionsError ||
+                                 result.errorCode() == Result::SecretAlreadyExistsError;
+    if (inactiveBlocked && m_hereKey.isEmpty() && HereSlot() == old)
+    {
+      // A standalone store fails if the slot already exists. With cleanup
+      // disabled it can only fill an empty slot, even if a key could not load.
+      return WriteSlot(this, m_secretManager, old, key, false,
+                       [old, finish](Result const & fallback) { finish(old, fallback); });
+    }
+    finish(!old, result);
   });
   return true;
 }
@@ -1487,13 +1512,13 @@ void TransitPlanner::forgetHereKey()
   m_credentialMessage = QStringLiteral("Removing stored key…");
   emit changed();
   bool const active = HereSlot();
-  RemoveSlot(this, m_secretManager, active, true, [this, active](bool removed) {
-    if (!removed)
+  RemoveSlot(this, m_secretManager, active, true, [this, active](Result const & removal) {
+    if (!SlotRemoved(removal))
       return FinishCredential(QStringLiteral("Could not remove the key from secure storage."));
     m_hereKey.clear();
     emit changed();
-    RemoveSlot(this, m_secretManager, !active, true, [this](bool cleaned) {
-      FinishCredential(cleaned ? QStringLiteral("Key removed.")
+    RemoveSlot(this, m_secretManager, !active, true, [this](Result const & cleanup) {
+      FinishCredential(SlotRemoved(cleanup) ? QStringLiteral("Key removed.")
                                : QStringLiteral("Active key removed. Retry to remove the inactive key."));
     });
   });
@@ -1655,7 +1680,7 @@ void TransitPlanner::Fetch(QUrl const & url, int mode, bool refreshing, bool her
   request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
   request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
   request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
-  request.setRawHeader("User-Agent", selectedProvider == "Transitous" ? QByteArray("AtlasFish/1.0.1 (+") + QByteArray(kTransitousContact) + ")" : QByteArray("AtlasFish/1.0.1"));
+  request.setRawHeader("User-Agent", selectedProvider == "Transitous" ? QByteArray("AtlasFish/1.0.2 (+") + QByteArray(kTransitousContact) + ")" : QByteArray("AtlasFish/1.0.2"));
   request.setRawHeader("Accept", "application/json");
   // Do not accept TLS errors or forward location to another host.
 #if QT_VERSION >= QT_VERSION_CHECK(5, 9, 0)

@@ -41,14 +41,14 @@
       "width": 465,
       "height": 1024,
       "redactions": [],
-      "sha256": "7a26010fc4a605b390ef45bd70e85d650bc92d7d293f0a3bdd67e3956692ad85"
+      "sha256": "d3679c5faa3ba82b3ad5139086f4ef0935d98f1ad33379383c4fcce079387e04"
     },
     {
       "file": "departures.webp",
       "width": 727,
       "height": 1600,
       "redactions": [],
-      "sha256": "59db637320e62f5f65973092a2658917f6cf97ef3c1402f331acd4c11d1e42d6"
+      "sha256": "6740305b6e74b1b0cc271bdab645f43334f38e558a3e5d6d7f542ef490786f99"
     },
     {
       "file": "diagnostics.webp",
@@ -62,49 +62,56 @@
       "width": 727,
       "height": 1600,
       "redactions": [],
-      "sha256": "2762e446762bc0fd3355242c2a39b05d7f68f44f7fe0cf6839940beecdfe1bb3"
+      "sha256": "66323dedf330968ed45137e7b18df43bf0517810a37db6377d4a55a1e9a2310f"
     },
     {
       "file": "driving-guidance.webp",
       "width": 727,
       "height": 1600,
       "redactions": [],
-      "sha256": "4192bc11c4b24d69e641ffa17b1b8b784ffb8f931130686528593e0e200de580"
+      "sha256": "8567a8b58c5f1ddb11f2ef41bb3c83baed8e65cf9dd9ee4bec83f436885c8e26"
+    },
+    {
+      "file": "driving-options.webp",
+      "width": 727,
+      "height": 1600,
+      "redactions": [],
+      "sha256": "39e2b167bb2915956207b5fc4816e43d666fb4996026bd7950ffa46bfa563af4"
     },
     {
       "file": "driving-overview.webp",
       "width": 465,
       "height": 1024,
       "redactions": [],
-      "sha256": "422be2c0fcac0acb169eebad1fe250a7ffe9be0eaeb6fe52af5ac2ad1e9a43cb"
+      "sha256": "09c61b67cae3a55d764dbdf085abf4e383d747bfa7c500c46bf7a98e34c31816"
     },
     {
       "file": "driving-route.webp",
       "width": 727,
       "height": 1600,
       "redactions": [],
-      "sha256": "b8f8c36e29580936f003f8e4381ecebd10744256e8bee50a0971c083fdc7d3f0"
+      "sha256": "c1fd83b67dc6b9578b78a3811760a88b2fef1f581e6c4a84a30b003268a0dc74"
     },
     {
       "file": "driving-stop-added.webp",
       "width": 727,
       "height": 1600,
       "redactions": [],
-      "sha256": "ffe9f773dbca9832f4037bc81f261c2c956190aff700cd90eedf55ad087d60ec"
+      "sha256": "459f24efc717137aa40646ab20b537e1d330e9c259887797f6fa6b68c61a449e"
     },
     {
       "file": "driving-stop-picker.webp",
       "width": 727,
       "height": 1600,
       "redactions": [],
-      "sha256": "8566616176144ee9c2f34f5bec6ac709d298f4c82eaa8d7d0e80b4a1bd0b95c0"
+      "sha256": "833785816ea8d7875000e636de3d7158479f9e6f14bc061112180aaad54ac527"
     },
     {
       "file": "favourites.webp",
       "width": 727,
       "height": 1600,
       "redactions": [],
-      "sha256": "1ed15865c3723fe84fe5cc16e469020fd95104c092a6c7ac7afe7fefa61177d6"
+      "sha256": "4710805efa5c9611d7aebc66ff2fe6f3d13ed92dec7203f2482078b752ea7289"
     },
     {
       "file": "home-work.webp",
@@ -124,14 +131,14 @@
           357
         ]
       ],
-      "sha256": "7e789d031f02294290959b32ffc40c99849f3ee3d5dc8909bf5ad1967e9eafae"
+      "sha256": "8e9baec865530220f309dbfa5ae16289e9d05d2fbfa9aa80cc889914c330873b"
     },
     {
       "file": "language.webp",
       "width": 465,
       "height": 1024,
       "redactions": [],
-      "sha256": "eabb3a8f145e25c275640cfd415519eb8c275e8bad042809e6b7a99ee2e4162b"
+      "sha256": "96f56c2753b5c922c4a98ed6d7e7a84bc315c874bcb3920d17f4095363de412d"
     },
     {
       "file": "map-appearance.webp",
@@ -141,46 +148,166 @@
       "sha256": "bf43e93295c19c80d0edf6c219732e9cf017df77a2d7a5a6eebb021ec0547300"
     },
     {
-      "file": "map-display.webp",
+      "file": "map-display-appearance.webp",
       "width": 465,
       "height": 1024,
       "redactions": [],
-      "sha256": "c3314101bf8c78971e379b857cebd08a0295b7bdca4bdf9d55a7793aa717eecc"
+      "sha256": "ef3d4bf19e34832f1a0e085109b08304eacb313fd35caefeee774e28c8451e19"
+    },
+    {
+      "file": "map-display.webp",
+      "width": 465,
+      "height": 1024,
+      "redactions": [
+        [
+          275,
+          90,
+          397,
+          123
+        ]
+      ],
+      "sha256": "d33070388078c594959625fc6a9e7fb543677918c853dfa9c9eb11d2a3678cb8"
+    },
+    {
+      "file": "map-language.webp",
+      "width": 465,
+      "height": 1024,
+      "redactions": [],
+      "sha256": "f1df474e9c45a508311a19d8543edd2a572f97b7e0c3df23ee2aeef7d2709cc3"
     },
     {
       "file": "map.webp",
       "width": 465,
       "height": 1024,
       "redactions": [],
-      "sha256": "6163d8bf394b01cfc5fc7e5208ad7a51f669fb37963e03259f07288ef6f91055"
+      "sha256": "2252bab9658ccc4144b43bd1a5186ff7f63c26230783926aab557bfd78932994"
+    },
+    {
+      "file": "measurement-units.webp",
+      "width": 465,
+      "height": 1024,
+      "redactions": [],
+      "sha256": "1657debfe4b58080ffec67149c5872ade8c0c2b739f0eee10158d709350b4016"
+    },
+    {
+      "file": "my-review-actions.webp",
+      "width": 727,
+      "height": 1600,
+      "redactions": [
+        [
+          25,
+          196,
+          206,
+          245
+        ],
+        [
+          25,
+          362,
+          206,
+          423
+        ],
+        [
+          25,
+          535,
+          206,
+          593
+        ],
+        [
+          25,
+          624,
+          206,
+          680
+        ]
+      ],
+      "sha256": "66442e0d748c77711d1c0926c823678e3bb9772748958b89c0dd116e5285a27e"
+    },
+    {
+      "file": "my-reviews.webp",
+      "width": 727,
+      "height": 1600,
+      "redactions": [
+        [
+          25,
+          196,
+          204,
+          239
+        ],
+        [
+          25,
+          373,
+          188,
+          412
+        ],
+        [
+          25,
+          461,
+          188,
+          503
+        ],
+        [
+          25,
+          547,
+          188,
+          588
+        ]
+      ],
+      "sha256": "e4b1862aca224277e8e304f692cfbe8bffada4e1317cf53306ca34c6eb68d3a7"
     },
     {
       "file": "navigation-display.webp",
       "width": 465,
       "height": 1024,
       "redactions": [],
-      "sha256": "9fef3a36a880da59ff65f5986e6c0d670b3d0a29f37739ca42f02fb233c8a310"
+      "sha256": "20e302783839bc71d7bfeb2ea1c83b3f4d44e1b22e9e8c02e572903665a26c6e"
+    },
+    {
+      "file": "offline-map-updates.webp",
+      "width": 465,
+      "height": 1024,
+      "redactions": [],
+      "sha256": "4b84063cd7054ea98ffb8150cad2b4587f005e2715c0f230ab6972baf8242d54"
     },
     {
       "file": "offline-maps.webp",
       "width": 465,
       "height": 1024,
       "redactions": [],
-      "sha256": "3330757c495aaa10cba64fe4922786a087272ea95efb57db90fdae7fc85335d1"
+      "sha256": "3681f6a1466b5d4131e8720feaf1ee58fa107eeaf5a17807fff439d9e85ec5c6"
     },
     {
       "file": "opening-hours.webp",
-      "width": 465,
-      "height": 1024,
+      "width": 727,
+      "height": 1600,
       "redactions": [],
-      "sha256": "9fff210a31575b98df78c8442bd919afcb2dc385976a885b5c25eb1fc72427f2"
+      "sha256": "93069d39d7f2a71b8929b3b51469c755359dc160504bd8ddb961065e05d2cbc0"
     },
     {
       "file": "osm-account.webp",
       "width": 465,
       "height": 1024,
-      "redactions": [],
-      "sha256": "7694f48efda7e4eef846fd89be5258f4ca76bc8bd8ab86abd34aeb990dc434e5"
+      "redactions": [
+        [
+          15,
+          196,
+          159,
+          230
+        ]
+      ],
+      "sha256": "1e4b3bbe23d981f047b28f3aa3d7f74ccb05c07d1c95180cd8886ec00869e4cd"
+    },
+    {
+      "file": "osm-logout.webp",
+      "width": 465,
+      "height": 1024,
+      "redactions": [
+        [
+          14,
+          343,
+          172,
+          380
+        ]
+      ],
+      "sha256": "12da6dd2966328f928020cb3ab35662abe0c92c5fd0ad5560c41e32b1f7c02f8"
     },
     {
       "file": "pharmacy-place.webp",
@@ -197,6 +324,13 @@
       "sha256": "de670a564258ea955f31a000e049a644209ef1f53bc4f9ffc163ae25e6fd26e4"
     },
     {
+      "file": "place-review-refresh.webp",
+      "width": 727,
+      "height": 1600,
+      "redactions": [],
+      "sha256": "8bfab70784a9137b2fed605e617c27aff2df76aa5d56dc507b3abe8bea26cf48"
+    },
+    {
       "file": "rating-filter.webp",
       "width": 727,
       "height": 1600,
@@ -204,11 +338,18 @@
       "sha256": "15362b3e03bd459b5da3c288fa44322613c132806d12870bc76b7c0883cc022a"
     },
     {
-      "file": "review-editor.webp",
-      "width": 465,
-      "height": 1024,
+      "file": "restaurant-place.webp",
+      "width": 727,
+      "height": 1600,
       "redactions": [],
-      "sha256": "9e9accc0b65ebd587bcc4525bda0ab1f24049f527c0adde8b8d5e4bdbdd96be0"
+      "sha256": "ed2b823fc222ee2965737f3eb08bf57847c4f8890a64f1cb0fbc949363bce647"
+    },
+    {
+      "file": "review-editor.webp",
+      "width": 727,
+      "height": 1600,
+      "redactions": [],
+      "sha256": "3610023f6cc4d6a659becbeba82969cad647b4f21027b4e1df88ae21464fb7c4"
     },
     {
       "file": "review-place-card.webp",
@@ -243,7 +384,7 @@
       "width": 465,
       "height": 1024,
       "redactions": [],
-      "sha256": "aa1ebff1cfc7a913934026a012f74fbb94f847beb2846442747df40ff60233b2"
+      "sha256": "ee165f77bf781a586c1c25173a0c4897894914614d8e9fe341d98e67d94aff80"
     },
     {
       "file": "search-list.webp",
@@ -254,17 +395,17 @@
     },
     {
       "file": "search-map-rating.webp",
-      "width": 727,
-      "height": 1600,
-      "redactions": [],
-      "sha256": "1d58b73c0e6484e5209ea2f25a35ca9cc620b9decacddfa7923362acf92bceb2"
-    },
-    {
-      "file": "search-map.webp",
       "width": 465,
       "height": 1024,
       "redactions": [],
-      "sha256": "118cd04bd18d027a0aec16eb6e2b5908227e4c9ffcdea4988498af4af5fdc1fe"
+      "sha256": "b6000f426eb6bf7cfd9119d0a0b20c85ed246747cc5b50f483b011124f0c9af4"
+    },
+    {
+      "file": "search-map.webp",
+      "width": 727,
+      "height": 1600,
+      "redactions": [],
+      "sha256": "5129d7b3ab46ae6304eef62ff51372f1286e40c3c799d06daa15e2ea00e44743"
     },
     {
       "file": "search-open-at.webp",
@@ -278,14 +419,14 @@
       "width": 465,
       "height": 1024,
       "redactions": [],
-      "sha256": "854ec19d40c792e3524fe0cbf76b665dfe32b288b08ce5e438b41d00682f3a8e"
+      "sha256": "e68e676e2575423c46bb31d244b78abe1c730e8817d389eae204fbb79f2065cb"
     },
     {
       "file": "share-location.webp",
       "width": 727,
       "height": 1600,
       "redactions": [],
-      "sha256": "c0a56423aa0819afdb5772a25cec7218ed08a5be8ee9ee0490597b271be36fd1"
+      "sha256": "1441189b04bf379e14744a536849ec194ae08977b6c522fba9a9a6dc0b71c77b"
     },
     {
       "file": "storage.webp",
@@ -293,13 +434,13 @@
       "height": 1024,
       "redactions": [
         [
-          110,
-          465,
-          249,
-          506
+          94,
+          327,
+          250,
+          359
         ]
       ],
-      "sha256": "9032cd33369e3bc73a641d9ac96ed93dc87d80816eeedd17a978627b69c44054"
+      "sha256": "e50e209dc843b4eacbaba93781dfff719e39685bcf49bccd1d1d9ee4084f45a0"
     },
     {
       "file": "street-place.webp",
@@ -320,14 +461,14 @@
       "width": 727,
       "height": 1600,
       "redactions": [],
-      "sha256": "a413e9f9f1920be85327c739a705b90e3b93de1ca9efbca0b3e6f5c101c9c7c9"
+      "sha256": "ca933d2deb7c4a88c0ced4270939a749f5129cd64e1fab0bc1bfb4097980c9fc"
     },
     {
       "file": "transit-compact.webp",
       "width": 727,
       "height": 1600,
       "redactions": [],
-      "sha256": "91276e922f834b58051930d595ca593197fc022f6c08b9c8da21213e956ab663"
+      "sha256": "03195baf1ea99e7586387a28892692de76188ae1cc5fda92494a7a54356652e0"
     },
     {
       "file": "transit-guidance-details.webp",
@@ -341,14 +482,21 @@
       "width": 465,
       "height": 1024,
       "redactions": [],
-      "sha256": "a5cf50044ff60e113d894c87eac939eaed8f4fb8bb691404958d81bc31d8f21c"
+      "sha256": "2b970acf1d0f9e5a7b53467d8b88540978554f71e39c210b7225abcc019c02ab"
     },
     {
       "file": "transit-planner.webp",
       "width": 727,
       "height": 1600,
       "redactions": [],
-      "sha256": "5ee3d766e13d44cac279e46ddd6c03bae7544860ec2a345daabce1396502314f"
+      "sha256": "7088fedd9eb41bf11476dc82bf56cf7d40bcd95565877762268605cb635e7cda"
+    },
+    {
+      "file": "transit-provider-comparison.webp",
+      "width": 727,
+      "height": 1600,
+      "redactions": [],
+      "sha256": "882e98a6bc02c179d5fee06762093be51720ee7d7b76712d7726d1411f2310cc"
     },
     {
       "file": "transit-time.webp",
@@ -358,18 +506,25 @@
       "sha256": "0aba5a86a74661b186f20b1c9c3b97f9942f44b446d3d98826b6e86b63d5651b"
     },
     {
+      "file": "transport-provider.webp",
+      "width": 727,
+      "height": 1600,
+      "redactions": [],
+      "sha256": "08602a12f18f2a1bcbf90bc4e798f2c27a6e385ad568850be3a923198dc9b86c"
+    },
+    {
       "file": "transport-services.webp",
       "width": 465,
       "height": 1024,
       "redactions": [],
-      "sha256": "f0f10e764b60a45b054e2cdb64816044fbd229cd5beb131a0eb689d0352f78a4"
+      "sha256": "24399d1ad7b3ceb62680a3304f5b1c5db854e7d73ec03dd19aa9891ddc29e0cb"
     },
     {
       "file": "voice-audio.webp",
       "width": 465,
       "height": 1024,
       "redactions": [],
-      "sha256": "a93c885a66b832258e46c2998a339780132105ca2a043c69f0d93586ca6f9e32"
+      "sha256": "7f88d3fd9f4fff6482bbb7a26946d53423bd987210326728db2d22d135ced768"
     }
   ]
 }

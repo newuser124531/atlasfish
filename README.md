@@ -1,7 +1,8 @@
 # AtlasFish
 
 Offline maps, voice navigation, and public transport directions for ARM64
-Sailfish OS devices.
+Sailfish OS devices. The 1.0.1 Harbour build passed Jolla’s package validator,
+and submission to the Jolla Store is in progress.
 
 <p>
   <img src="docs/screenshots/map.webp" alt="Street map with a search bar and category shortcuts" width="210">
@@ -13,7 +14,7 @@ Sailfish OS devices.
 
 - **Offline maps and search.** Download regions, find addresses and saved places,
   and switch between map and full-screen results with the same filters.
-- **Navigation.** Plan driving, cycling, and walking routes offline, add stops
+- **Navigation.** Plan driving, cycling, and walking routes offline, add stops,
   and download voices for spoken guidance.
 - **Public transport.** Compare journeys with Transitous or optional HERE
   integration, check departures, and use available offline transport data.
@@ -28,6 +29,8 @@ Sailfish OS devices.
 - **Harpoon.** Install the package for your phone from the [Harpoon releases](https://github.com/JuhaniLehtimaeki/Harpoon/releases/latest).
   In Harpoon, choose **Add app**, enter `https://github.com/newuser124531/atlasfish`
   and choose **Install**. For updates, tap **Check now** and **Update**.
+  If you already have the original `atlasfish` package, follow the
+  [one-time switch to the Harbour package](INSTALL.md#switch-from-the-original-atlasfish-package).
 - **GitHub.** Download the `.aarch64.rpm` from the [latest stable release](https://github.com/newuser124531/atlasfish/releases/latest)
   and open it on the phone. See [Installation and updates](INSTALL.md) for package verification.
 
