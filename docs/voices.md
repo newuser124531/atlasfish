@@ -1,6 +1,6 @@
 # Voice guidance
 
-Open Settings → Voice and audio to download, preview and select a voice. English
+Open Settings → Voice and audio to download, preview, and select a voice. English
 Cori is an optional pack. Visual guidance starts as soon as a route is ready,
 and spoken instructions are available once a compatible voice is installed.
 
@@ -85,7 +85,7 @@ The build locks release metadata in `voice-assets.lock.json` and stages the publ
 catalogue in the RPM. The current runtime is the pinned Sherpa-ONNX executable;
 model-family support and layouts must match that runtime.
 
-Model cards, notices and training-data terms need review for the intended use.
+Model cards, notices, and training-data terms need review for the intended use.
 Refer to the [model release](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models)
 and [runtime documentation](https://k2-fsa.github.io/sherpa/onnx/tts/all/).
 The bundled and downloaded notices are available through the application.

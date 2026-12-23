@@ -27,12 +27,12 @@ Verify both files from the same directory on your computer, then transfer the
 RPM to the phone and open it to install.
 
 ```bash
-shasum -a 256 -c atlasfish-0.6.0-11.aarch64.rpm.sha256
+shasum -a 256 -c atlasfish-0.6.0-12.aarch64.rpm.sha256
 ```
 
 If Sailfish prompts you to allow manually installed software, the setting is
 under **Settings → Untrusted software**. An update installed over AtlasFish keeps
-downloaded maps, settings, saved places, voices and review drafts.
+downloaded maps, settings, saved places, voices, and review drafts.
 
 ## First launch
 

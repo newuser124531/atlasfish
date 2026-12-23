@@ -27,12 +27,6 @@ Page {
                 title: appInfo.localized("cmf_storage_title")
             }
             PageLabel {
-                text: appInfo.localized("cmf_storage_summary")
-                font.pixelSize: Style.detailSize()
-                color: Theme.secondaryHighlightColor
-                bottomPadding: Theme.paddingLarge
-            }
-            PageLabel {
                 visible: text.length > 0
                 text: mapsStorage.currentFolder
                 textFormat: Text.PlainText

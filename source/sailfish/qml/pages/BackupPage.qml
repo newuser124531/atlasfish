@@ -24,12 +24,6 @@ Page {
             PageHeader {
                 title: appInfo.localized("backup")
             }
-            PageLabel {
-                text: appInfo.localized("backup_description")
-                font.pixelSize: Style.detailSize()
-                color: Theme.secondaryHighlightColor
-                bottomPadding: Theme.paddingLarge
-            }
             // Set only when chosen, so that loading the page keeps a period not offered here.
             ComboBox {
                 id: periodBox

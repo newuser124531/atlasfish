@@ -4,6 +4,7 @@
 #include <QElapsedTimer>
 #include <QTimer>
 #include <memory>
+#include <utility>
 
 namespace sailfish
 {
@@ -21,7 +22,6 @@ class ReviewController : public QObject
   Q_PROPERTY(QString message READ message NOTIFY changed)
   Q_PROPERTY(int storageError READ storageError NOTIFY changed)
   Q_PROPERTY(double updated READ updated NOTIFY changed)
-  Q_PROPERTY(bool automatic READ automatic WRITE setAutomatic NOTIFY changed)
   Q_PROPERTY(bool online READ online NOTIFY changed)
   Q_PROPERTY(QString sourceKey READ sourceKey NOTIFY changed)
   Q_PROPERTY(bool busy READ busy NOTIFY changed)
@@ -48,7 +48,6 @@ public:
   QString message() const { return m_message; }
   int storageError() const { return m_storageError; }
   double updated() const { return m_updated; }
-  bool automatic() const { return m_auto; }
   bool online() const { return m_online; }
   QString sourceKey() const { return m_live ? "rv_live" : m_updated ? "rv_cached" : "rv_map"; }
   bool busy() const { return m_busy || m_editorLeaving; }
@@ -56,7 +55,8 @@ public:
   bool waiting() const { return m_linking || !m_state.isEmpty(); }
   bool linked() const { return m_linked; }
   // Native boundary only. Credentials never enter the QML context.
-  bool beginLink();
+  bool beginLink(bool renewEditor = false);
+  bool resumeSaved(bool interactive);
   bool editorCallbackAccepted();
   void exchange(QString const & idToken, QString const & binding);
   void editorReady(QString const & binding);
@@ -65,7 +65,6 @@ public:
   void linkFailed(QString const & key = QStringLiteral("cmf_link_failed"));
   bool reviewed() const { return !m_did.isEmpty() && !m_subject.isEmpty() && !own(m_subject).isEmpty(); }
   bool locked() const { return m_saved && m_did.isEmpty(); }
-  void setAutomatic(bool enabled);
 
   Q_INVOKABLE void login();
   Q_INVOKABLE void cancel();
@@ -74,18 +73,18 @@ public:
   Q_INVOKABLE void refreshMine();
   Q_INVOKABLE void clearCache();
   Q_INVOKABLE bool canManage(QVariantMap const & row) const;
+  void setPlaceOpener(std::function<bool(review::Place const &)> open) { m_openPlace = std::move(open); }
   Q_INVOKABLE QVariantMap editor(QString const & subject, QString const & root = QString()) const;
   Q_INVOKABLE bool save(QString const & subject, double stars, QString const & text, QString const & name,
                         QString const & root = QString());
   Q_INVOKABLE void discard(QString const & subject);
   Q_INVOKABLE void publish(QString const & subject);
   Q_INVOKABLE void remove(QString const & subject, QString const & root);
-  Q_INVOKABLE void locate(QString const & subject);
+  Q_INVOKABLE bool locate(QString const & subject);
 signals:
   void changed();
   void ratingsChanged();
   void linkCancelled();
-  void mapRequested(double lat, double lon);
   void submitted(QString subject);
 private:
   struct Fetch;
@@ -94,7 +93,7 @@ private:
   void write(std::shared_ptr<Fetch> const & job, QVariantList const & rows);
   void finish(std::shared_ptr<Fetch> const & job, QVariantList const & rows, QVariantMap const & result);
   void authenticate(QString const & token, QString const & expectedDid, bool restoring,
-                    QString const & binding = {});
+                    QString const & binding = {}, bool quiet = false);
   void completeExchange();
   void revoke(QString const & token);
   void expire();
@@ -110,6 +109,7 @@ private:
   QVariantMap findOwn(QVariantList const & rows, QString const & sub, QString const & root = {}) const;
   bool known(QString const & sub) const;
   review::Services * m_services;
+  std::function<bool(review::Place const &)> m_openPlace;
   review::Store m_store;
   review::Index m_index;
   QString m_subject, m_title, m_message, m_state, m_token, m_account, m_did;
@@ -126,7 +126,7 @@ private:
   bool m_linking = false, m_linked = false, m_editorLeaving = false, m_forget = false;
   bool m_reauthenticate = false;
   bool m_online = false, m_live = false;
-  bool m_auto = true, m_busy = false, m_loading = false, m_saved = false;
+  bool m_busy = false, m_loading = false, m_saved = false;
   quint64 m_generation = 0, m_exchangeId = 0;
 };
 }

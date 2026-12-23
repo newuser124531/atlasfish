@@ -8,7 +8,7 @@ journey cards and public transport settings in the app.
 
 ## Request directions
 
-Select a place on the map, in search results or in saved places, then choose a
+Select a place on the map, in search results, or in saved places, then choose a
 direction action. Directions use these defaults:
 
 | Action | Origin | Destination | Next step |
@@ -39,7 +39,7 @@ is unavailable while a native route is being calculated.
 
 Saved-place labels are available in endpoint search. See [search and saved
 places](search.md) for matching and filters. See the [illustrated Add Stop steps](user-guide.md#add-a-stop). Intermediate stops can also be
-added, removed or reordered through route-point controls. The ruler uses
+added, removed, or reordered through route-point controls. The ruler uses
 explicitly selected points for measurement.
 
 ## Choose a route
@@ -48,7 +48,7 @@ Compare the available routes, then select the one you want. Alternative routes
 come from actual calculations; some journeys have one result. Route-specific
 preferences apply to that journey, while saved defaults are managed in Settings.
 
-Offline driving, walking and cycling use downloaded map data. Online public
+Offline driving, walking, and cycling use downloaded map data. Online public
 transport uses the selected service. Regional offline results depend on installed
 timetable or network packs; network estimates are labelled and do not contain a
 live departure schedule.
@@ -58,7 +58,7 @@ live departure schedule.
 Choose **Transit**, then use the journey time control to select when to travel.
 For **Depart at** or **Arrive by**, set the date and time before choosing
 **Find journeys**. Open **Route options** to review transport preferences,
-transfers, walking and accessibility choices. Service coverage determines which
+transfers, walking, and accessibility choices. Service coverage determines which
 preferences can be honoured.
 
 Expand **Service options** to see the active service and its settings. The
@@ -67,7 +67,7 @@ the default is managed under **Settings → Transport services**. HERE requires
 your own configured credentials.
 
 Journey cards show the total duration, departure/arrival times, walking and
-transport legs. Expand the sheet to compare alternatives, select a card and use
+transport legs. Expand the sheet to compare alternatives, select a card, and use
 **Details** to inspect the itinerary before **Start journey**. Displayed times
 are examples of the selected query, not a guarantee of current service.
 

@@ -170,7 +170,7 @@ bool appendPage(QByteArray const & data, QString const & subject, QString const 
     versions[root] = QVariantMap{{"subject", sub}, {"name", title}, {"time", epoch},
       {"root", root}, {"signature", sig}, {"did", owner}, {"issuer", issuer}, {"author", author}, {"opinion", opinion},
       {"stars", rated ? 1.0 + raw / 25.0 : 0.0}, {"removed", action == "delete"},
-      {"license", license}, {"mappable", place.valid() && std::abs(place.lat) < 85.1}};
+      {"license", license}, {"mappable", parse(sub).valid() && std::abs(place.lat) < 85.1}};
   }
   return true;
 }

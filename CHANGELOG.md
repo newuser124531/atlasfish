@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0-12 · stable
+
+- Use one OpenStreetMap sign-in for editing and Mangrove. Restore saved sessions, and keep MapComplete linking under OpenStreetMap account.
+- Open named map features from My reviews. Fetch reviews online and use downloaded or cached results offline.
+- Remove redundant UI descriptions and use Oxford commas in English interface text and documentation.
+
 ## 0.6.0-11 · stable
 
 - Give My reviews single-line entries and a compact action row. Keep the published and draft controls together.
@@ -12,14 +18,14 @@
 ## 0.6.0-9 · stable
 
 - Compile the desktop D-Bus adapter with Sailfish’s Qt 5.6 tools. Its meta-object generation runs without the CoMaps engine headers.
-- Accept browser returns through both Sailfish desktop D-Bus entry points. Keep pending review sign-in through a temporary bearer change and show waiting, verification and timeout states.
-- Publish the illustrated 0.6.0 guide, including Mangrove reviews, driving guidance and adding stops.
+- Accept browser returns through both Sailfish desktop D-Bus entry points. Keep pending review sign-in through a temporary bearer change and show waiting, verification, and timeout states.
+- Publish the illustrated 0.6.0 guide, including Mangrove reviews, driving guidance, and adding stops.
 - Standardise the README and document installation via Harpoon and GitHub.
 
 ## 0.6.0-8 · stable
 
-- Release native Mangrove reviews, local rating filters, offline drafts and optional OpenStreetMap account linking on the stable channel.
-- Update the installation, user and maintenance guides. Add Harpoon instructions, refresh known issues and thank Sailfish OS forum testers.
+- Release native Mangrove reviews, local rating filters, offline drafts, and optional OpenStreetMap account linking on the stable channel.
+- Update the installation, user, and maintenance guides. Add Harpoon instructions, refresh known issues, and thank Sailfish OS forum testers.
 
 ## 0.6.0-7 · prerelease
 
@@ -29,7 +35,7 @@
 ## 0.6.0-6
 
 - Include the registered Mangrove client and offer consent-based sign-in with the OpenStreetMap editor. Keep an independent review login available.
-- Verify the existing editor account before linking, protect saved sessions with Sailfish Secrets and disconnect linked reviews on editor sign-out. Preserve drafts through cancelled, failed and expired logins.
+- Verify the existing editor account before linking, protect saved sessions with Sailfish Secrets, and disconnect linked reviews on editor sign-out. Preserve drafts through cancelled, failed, and expired logins.
 
 ## 0.6.0-5
 
@@ -48,22 +54,22 @@
 ## 0.6.0-2
 
 - Use Automatic for reviews unless you have already chosen a mode. Fall back to saved reviews without a connection and show the source on the reviews page.
-- Apply rating changes to the current results immediately, then look for more matches on the search worker. Read only the numbers needed for the average, reuse them across searches and skip unrated candidates early.
+- Apply rating changes to the current results immediately, then look for more matches on the search worker. Read only the numbers needed for the average, reuse them across searches, and skip unrated candidates early.
 - Update affected ratings in the list and on the map when a selected place refreshes. Searching never requests reviews from the network.
 
 ## 0.6.0-1
 
 - Read native Mangrove reviews from downloaded maps. Opt in to automatic refresh for the selected place, or clear the public cache without losing drafts.
 - Show stars and counts in full-screen and map search. Combine the minimum score and opening hours before the result limit, and keep hotel classification separate.
-- Compose offline, resume multiple private drafts and open their places from My reviews. Registered builds can sign in with OpenStreetMap through the Open Reviews signer and publish, edit or delete owned reviews.
+- Compose offline, resume multiple private drafts, and open their places from My reviews. Registered builds can sign in with OpenStreetMap through the Open Reviews signer and publish, edit, or delete owned reviews.
 - Add review strings for all 47 supported languages, mocked integration checks, privacy guidance and a [device test plan](docs/mangrove.md).
 
 ## 0.5.4-30
 
 - Use one scan for beaconDB and enabled HERE positioning alongside Sailfish. Each online service handles failures and rate limits independently.
 - Replace saved HERE keys without forgetting the working key first. Unlock stored keys in Transport services.
-- Collect logging, GPS receiver status, location quality and local comparison under About AtlasFish → Diagnostics.
-- Remove the duplicate Offline transport shortcut. Keep offline maps, timetable data and departure boards.
+- Collect logging, GPS receiver status, location quality, and local comparison under About AtlasFish → Diagnostics.
+- Remove the duplicate Offline transport shortcut. Keep offline maps, timetable data, and departure boards.
 - Identify the OpenStreetMap profile in Map and display.
 
 ## 0.5.4-29
@@ -71,7 +77,7 @@
 - Start a separate network-only GeoClue client alongside GNSS and combined positioning.
 - Add optional beaconDB and HERE Network Positioning lookups from a completed Wi-Fi scan and serving LTE cell. Extra lookups are off by default.
 - Accept delayed precise fixes over newer coarse estimates within the existing freshness limit. Use motion observations to screen brief position jumps.
-- Show accepted source, reported radius, age, time to first fresh fix and update gaps under Settings → Positioning.
+- Show accepted source, reported radius, age, time to first fresh fix, and update gaps under Settings → Positioning.
 - Support a two-minute, on-device diagnostic comparison with Android location data.
 
 ## 0.5.4-28
@@ -79,12 +85,12 @@
 - Read the first planned direction aloud when starting with an approximate position and voice enabled.
 - Use fresh network observations with up to 350 m reported uncertainty for approximate directions on unambiguous stretches of the route.
 - Allow review and replay of steps while precise positioning is unavailable. Browsing leaves automatic progress unchanged.
-- Keep arrival, road matching, rerouting and recording on the precise location path.
+- Keep arrival, road matching, rerouting, and recording on the precise location path.
 
 ## 0.5.4-27
 
 - Start a journey from an estimate less than five minutes old with reported uncertainty of 350 m or better.
-- Show planned manoeuvres and the route overview during acquisition for driving, cycling and walking.
+- Show planned manoeuvres and the route overview during acquisition for driving, cycling, and walking.
 - Keep the positioning subscriptions active through retries. Preserve the original timestamp of cached readings.
 - Recalculate from the first fresh, precise position and follow the route automatically with the chosen options and stops.
 - Freeze progress and silence prompts on location loss. Discard delayed results when the journey is closed.
@@ -93,12 +99,12 @@
 
 - Start the Sailfish GNSS and Qt requests before the map engine loads. Transfer the running session and any early fix to the map.
 - Check whether a silent native receiver has actually started. Retry an inactive request and keep an acquiring receiver running.
-- Show the receiver state, satellite counts when available and time to the first fresh navigation-quality GNSS reading under Settings → About AtlasFish.
+- Show the receiver state, satellite counts when available, and time to the first fresh navigation-quality GNSS reading under Settings → About AtlasFish.
 
 ## 0.5.4-25
 
 - Use the latest validated position directly when planning a route. Keep looking for a missing origin and provide retry and map selection controls.
-- Start a journey with a fresh local reading. Show its measured uncertainty and reserve turn prompts, route matching and track recording for more precise fixes.
+- Start a journey with a fresh local reading. Show its measured uncertainty and reserve turn prompts, route matching, and track recording for more precise fixes.
 - Request satellite positions alongside combined positioning when starting a route or when the native receiver is silent. Preserve responsive network subscriptions and retry stalled receivers.
 
 ## 0.5.4-24
@@ -131,7 +137,7 @@
 ## 0.5.4-19
 
 - Use the bidirectional arrow in the English route swap label.
-- Standardize theme-scaled headings, body text and details across menus, map controls, search, place cards and guidance.
+- Standardize theme-scaled headings, body text, and details across menus, map controls, search, place cards, and guidance.
 
 ## 0.5.4-18
 
@@ -156,13 +162,13 @@
 
 ## 0.5.4-14
 
-- Follow the active Ambience across pages, sheets, controls and pickers. Use Silica icons for common actions while retaining navigation artwork.
+- Follow the active Ambience across pages, sheets, controls, and pickers. Use Silica icons for common actions while retaining navigation artwork.
 - Wait for a travel mode on new route drafts. Keep explicit shortcuts and saved-journey recovery.
 - Browse and select search results in a collapsible list over the map.
 
 ## 0.5.4-13
 
-- Keep the map responsive while GeoClue starts, reconnects, changes positioning methods or releases its client.
+- Keep the map responsive while GeoClue starts, reconnects, changes positioning methods, or releases its client.
 - Discard fixes and errors from an ended or replaced positioning session.
 
 ## 0.5.4-12
@@ -172,22 +178,22 @@
 
 ## 0.5.4-11
 
-- Share one device location subscription across map browsing, route planning, navigation and track recording. Accuracy and freshness requirements follow the active task, and guidance reconnects if usable fixes stop arriving.
+- Share one device location subscription across map browsing, route planning, navigation, and track recording. Accuracy and freshness requirements follow the active task, and guidance reconnects if usable fixes stop arriving.
 - Coalesce map download progress refreshes and avoid extra search work when clearing the query.
 - Bring Storage to the top level of Settings. Use Silica controls for Settings and Storage and adapt navigation overlays to the active Ambience.
 
 ## 0.5.4-10
 
-- Choose one folder for maps, voices and offline transport. AtlasFish checks every copy before switching locations, including when upgrading from separate folders.
+- Choose one folder for maps, voices, and offline transport. AtlasFish checks every copy before switching locations, including when upgrading from separate folders.
 
 ## 0.5.4-9
 
 - Make the English Cori voice an optional, verified download. The speech runtime stays installed, and visual navigation works without a voice pack.
-- Choose separate phone folders or microSD locations for maps, voices and offline transport data. AtlasFish moves each selected library on restart.
+- Choose separate phone folders or microSD locations for maps, voices, and offline transport data. AtlasFish moves each selected library on restart.
 
 ## 0.5.4-8
 
-- Reconnect to the system location provider during normal map use, navigation and recording.
+- Reconnect to the system location provider during normal map use, navigation, and recording.
 - Use fresh, measured fixes for live location and show a waiting message during guidance if the fix expires.
 
 ## 0.5.4-7
@@ -219,28 +225,28 @@
 ## 0.5.4-3
 
 - Use the revised AtlasFish icon on the diagonal Sailfish template background.
-- Update launcher exports at 86, 108, 128 and 172 px and the application wordmark.
-- Include editable artwork, export instructions and Jolla template attribution.
+- Update launcher exports at 86, 108, 128, and 172 px and the application wordmark.
+- Include editable artwork, export instructions, and Jolla template attribution.
 - Retain the verified voice installation fix from 0.5.4-2.
 
 ## 0.5.4-2
 
 - Fix downloaded voice installation rejecting the upstream eSpeak `Mr serious` filename.
-- Retain strict archive path, link, checksum and required-file validation.
-- Check real Portuguese, Spanish, Japanese and Korean downloads and synthesis during native builds.
+- Retain strict archive path, link, checksum, and required-file validation.
+- Check real Portuguese, Spanish, Japanese, and Korean downloads and synthesis during native builds.
 - Accept revision 2 in RPM identity and release review and publish verified RPM and source downloads after a successful build.
 
 ## 0.5.4
 
 Initial public release, bringing together offline maps and navigation,
-public transport planning, local speech, saved places and editable route endpoints.
+public transport planning, local speech, saved places, and editable route endpoints.
 
 - Include five upstream Expat fixes after the 2.11.0 release.
 - Preserve current-position defaults and endpoint editing during guidance.
 - Swap origin and destination in planning and guidance, including fresh online transit options.
 - Search saved-place labels before map results, with a remembered include/exclude switch.
 - Add package-header privacy checks and neutral package metadata.
-- Provide application source, pinned build inputs, notices and release tools.
+- Provide application source, pinned build inputs, notices, and release tools.
 - Consolidate the native build and remove superseded update and recovery tools.
 - Record Jolla Phone (2026), Sailfish OS 5.2.0.22 functional validation.
 

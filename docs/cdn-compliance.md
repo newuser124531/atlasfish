@@ -2,7 +2,7 @@
 
 AtlasFish uses the CoMaps-based map distribution path and retains upstream map
 attribution and notices. It is an independent application with its own name,
-icon, OAuth identity and storage.
+icon, OAuth identity, and storage.
 
 ## Request identification
 
@@ -18,7 +18,7 @@ mirrors are selected from metadata-service responses.
 ## Validation
 
 Review `http-identity.json` and `cdn-audit.txt` for source-level evidence. Verify
-actual metadata, world/regional map, delta and redirect requests in an authorised
+actual metadata, world/regional map, delta, and redirect requests in an authorised
 test setup. The record should cover outbound headers, mirror discovery and
 service failures without collecting private credentials or journeys.
 

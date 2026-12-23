@@ -82,7 +82,7 @@ MapPanel {
             routing.start()
             return
         }
-        var message = "Follow local laws, road signs and actual conditions. Routes and times are estimates; check services, closures and access restrictions. Stay alert and use the app only when safe."
+        var message = "Follow local laws, road signs, and actual conditions. Routes and times are estimates; check services, closures, and access restrictions. Stay alert and use the app only when safe."
         pageStack.push(Qt.resolvedUrl("MessageDialog.qml"), {
             title: appInfo.localized("dialog_routing_disclaimer_title"),
             message: message,

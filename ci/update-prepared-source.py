@@ -7,6 +7,7 @@ import sys
 
 
 MANIFESTS = (
+    ('0.6.0-11', '9eeebde0b605e4975a3766b68a813d4272efef2f66f90081dde1860c120d829b'),
     ('0.6.0-10', '3e7584996e29918cd862cb918eff6a5064a3f4e569f3f655004a952fb363ae1f'),
     ('0.6.0-9', 'c69bf7ae06a22418ad7a72d4a46eea9d3b3ea8285e5057dc3c3eb5e10a167b2a'),
     ('0.6.0-9', 'e47d6d12d0f6cb1a064f23d598e145eb05fff511d0a0a6fe04ee846b4772d367'),
@@ -86,7 +87,8 @@ def upgrade_source(previous_manifest, kit, source):
     old = json.loads(previous)
     new = json.loads((kit / 'source-manifest.json').read_text())
     retired = old['sha256'].keys() - new['sha256'].keys()
-    allowed = {'sailfish/qml/pages/OfflinePacksPage.qml', 'sailfish/qml/pages/PositioningPage.qml'}
+    allowed = {'sailfish/qml/pages/'+name+'.qml' for name in (
+        'OfflinePacksPage', 'PositioningPage', 'ReviewLoginPage', 'ReviewMode', 'SailNavAccountSetupPage')}
     if old['upstream_commit'] != new['upstream_commit'] or not retired <= allowed:
         raise SystemExit('The previous build uses a different managed source layout.')
     for name, digest in old['sha256'].items():

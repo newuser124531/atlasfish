@@ -112,7 +112,6 @@ Page {
                 placeholderText: label
                 onTextChanged: page.remember()
             }
-            ReviewMode { visible: !mangrove.automatic }
             Column {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2*x
@@ -129,13 +128,12 @@ Page {
                 SailNavAction {
                     width: parent.width
                     enabled: page.score >= 1 && !!page.place && !mismatch.text && !mangrove.busy &&
-                             !mangrove.waiting && mangrove.automatic && mangrove.online && opinion.text.length <= 1000
-                    text: appInfo.localized(mangrove.did ? "rv_publish" : mangrove.locked ? "cmf_link_resume" : "rv_login")
+                             !mangrove.waiting && mangrove.online && opinion.text.length <= 1000
+                    text: appInfo.localized(mangrove.did ? "rv_publish" : "osm_account")
                     onClicked: {
                         if (!page.store()) return
                         if (!mangrove.did) {
-                            if (mangrove.locked) mangrove.login()
-                            else pageStack.push(Qt.resolvedUrl("ReviewLoginPage.qml"))
+                            pageStack.push(Qt.resolvedUrl("OsmAccountPage.qml"))
                             return
                         }
                         page.sending = true

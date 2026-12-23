@@ -92,7 +92,7 @@ Page {
                 value: page.stats.count > 0 ? (page.stats.gap / 1000).toFixed(1) + " s" : "—"
             }
             PageLabel {
-                text: qsTr("These are provider estimates. Repeated timestamps do not count as new fixes. A gap of 20 seconds interrupts live guidance.")
+                text: qsTr("Guidance pauses after 20 seconds without a new fix.")
                 wrapMode: Text.Wrap
                 color: Theme.secondaryColor
                 font.pixelSize: Style.detailSize()

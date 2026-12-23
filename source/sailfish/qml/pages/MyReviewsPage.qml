@@ -13,7 +13,7 @@ Page {
     onStatusChanged: loadAccount()
     function loadAccount() {
         if (status !== PageStatus.Active || !mangrove.did || mangrove.busy ||
-                !mangrove.automatic || !mangrove.online || loadedIdentity === mangrove.did) return
+                !mangrove.online || loadedIdentity === mangrove.did) return
         loadedIdentity = mangrove.did
         drafts = false
         mangrove.refreshMine()
@@ -32,14 +32,6 @@ Page {
         id: list
         anchors.fill: parent
         model: page.drafts ? mangrove.drafts : mangrove.published
-        PullDownMenu {
-            MenuItem {
-                visible: !!mangrove.did
-                enabled: mangrove.online && !mangrove.busy
-                text: appInfo.localized("cmf_link_mapcomplete")
-                onClicked: Qt.openUrlExternally("https://signer.mangrove.reviews/mapcomplete")
-            }
-        }
         header: Column {
             width: list.width
             spacing: Theme.paddingSmall
@@ -65,16 +57,19 @@ Page {
                     SailNavPill {
                         id: logout
                         subtle: true
-                        enabled: !mangrove.busy
+                        enabled: !mangrove.busy && (!mangrove.linked || !osmAccount.busy)
                         text: appInfo.localized("logout")
-                        onClicked: mangrove.logout()
+                        onClicked: {
+                            if (mangrove.linked) osmAccount.logout()
+                            else mangrove.logout()
+                        }
                     }
                     IconButton {
                         id: refresh
                         visible: !!mangrove.did
                         width: Theme.itemSizeSmall
                         height: Theme.itemSizeSmall
-                        enabled: !mangrove.busy && mangrove.automatic && mangrove.online
+                        enabled: !mangrove.busy && mangrove.online
                         icon.source: "image://theme/icon-m-refresh"
                         Accessible.name: appInfo.localized("rv_refresh")
                         onClicked: { page.drafts = false; mangrove.refreshMine() }
@@ -82,15 +77,11 @@ Page {
                 }
                 SailNavAction {
                     visible: !mangrove.did && !mangrove.waiting
-                    enabled: !mangrove.busy && mangrove.automatic && mangrove.online
-                    text: appInfo.localized(mangrove.locked ? "cmf_link_resume" : "rv_login")
+                    enabled: !mangrove.busy && mangrove.online
+                    text: appInfo.localized("osm_account")
                     width: parent.width
-                    onClicked: {
-                        if (mangrove.locked) mangrove.login()
-                        else pageStack.push(Qt.resolvedUrl("ReviewLoginPage.qml"))
-                    }
+                    onClicked: pageStack.push(Qt.resolvedUrl("OsmAccountPage.qml"))
                 }
-                ReviewLabel { text: mangrove.automatic ? "" : appInfo.localized("rv_enable"); secondary: true }
                 ReviewStatus {}
                 Row {
                     width: parent.width

@@ -1,23 +1,23 @@
 # Release process
 
-Build each release from reviewed source, pinned dependencies and the matching
-native ARM64 package. Retain the source manifest, package checksum and validation
+Build each release from reviewed source, pinned dependencies, and the matching
+native ARM64 package. Retain the source manifest, package checksum, and validation
 evidence used for publication.
 
 ## Review
 
 1. Run the relevant regression checks and native SDK build.
-2. Check linked dependency revisions, archive hashes and native API results.
+2. Check linked dependency revisions, archive hashes, and native API results.
 3. Scan the final RPM headers and decompressed payload for credentials, personal
-   metadata, unexpected paths, permissions and package scripts.
+   metadata, unexpected paths, permissions, and package scripts.
 4. Review dependency advisories, bundled speech assets, source availability and
    third-party licence notices. Resolve findings or document their applicability.
    Run `python3 audit_provenance.py`; refresh the file inventory against the
    pinned native port when managed sources change.
-5. Record the device, OS, exact package and tested features. Update the user guides,
-   changelog, known issues and validation record.
+5. Record the device, OS, exact package, and tested features. Update the user guides,
+   changelog, known issues, and validation record.
 
-Private marker lists, full build logs, SDK checkouts and device data are local
+Private marker lists, full build logs, SDK checkouts, and device data are local
 review inputs. Exclude them from release assets. Keep third-party notices intact.
 
 ## Publish

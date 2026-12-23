@@ -10,7 +10,7 @@ build maintenance do not change its application code or package bytes.
 | Package | `atlasfish-0.5.4-1.aarch64.rpm` |
 | SHA-256 | `2c41c1fad6b2b5665389605cda9088997cf3ef90ae42086c98a155aa81e532df` |
 | Native build | Passed; GCC 13.4.0, Release configuration |
-| Native API checks | Expat, FreeType and HarfBuzz passed against the linked static archives |
+| Native API checks | Expat, FreeType, and HarfBuzz passed against the linked static archives |
 | RPM headers | Expected application identity; no unresolved privacy findings |
 | RPM payload | 1,320 entries; 189,457,704 file bytes scanned; no unresolved findings or nested archives |
 | Package scripts | None |
@@ -64,11 +64,11 @@ diagnostics or establish a warning-free build.
 | Sailfish OS | 5.2.0.22 |
 | Application | AtlasFish 0.5.4 ARM64 |
 | Installation and launch | Reported working |
-| Maps, routing and voice | Reported working |
+| Maps, routing, and voice | Reported working |
 | Confirmation | User confirmed all listed features working on 13 December 2026 |
 
 This is a user-reported functional check. It does not record separate results for
-every provider, voice model, language, interruption scenario or import format.
+every provider, voice model, language, interruption scenario, or import format.
 Battery consumption and long-session performance have not been measured for
 this record. Use the [regression checklist](../TESTING.md) for subsequent releases.
 

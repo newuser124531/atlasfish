@@ -10,8 +10,8 @@ The proportions follow the [Sailfish app-icon guidance](https://sailfishos.org/d
 and its linked icon story and template. Check the 86 px version at actual size
 and on light and dark backgrounds after changing the artwork.
 
-To regenerate all four launcher sizes (86, 108, 128 and 172 px), the 512 px
-branding image, the SVG copies and the wordmark, run from the repository root
+To regenerate all four launcher sizes (86, 108, 128, and 172 px), the 512 px
+branding image, the SVG copies, and the wordmark, run from the repository root
 with Python 3, Inkscape 1.x and DejaVu Sans installed:
 
 ```sh

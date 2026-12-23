@@ -1,6 +1,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import "SailNavStyle.js" as Style
+import "notices.js" as Toast
 
 Column {
     id: row
@@ -65,7 +66,7 @@ Column {
                 { label: "search_show_on_map", icon: "location", available: !!row.mapPage && row.record.mappable !== false },
                 { label: "edit", icon: "edit", available: row.editable && !mangrove.busy },
                 { label: "delete", icon: "delete", available: row.editable && !mangrove.busy &&
-                   (row.draft || (mangrove.automatic && mangrove.online)) }
+                   (row.draft || (mangrove.online)) }
             ]
             IconButton {
                 width: Math.min(Theme.itemSizeSmall, row.width / 4)
@@ -79,9 +80,10 @@ Column {
                     if (index === 0) {
                         Clipboard.text = "https://api.mangrove.reviews/review/" + row.record.signature
                     } else if (index === 1) {
-                        var subject = row.record.subject
-                        pageStack.pop(row.mapPage, PageStackAction.Immediate)
-                        mangrove.locate(subject)
+                        if (mangrove.locate(row.record.subject))
+                            pageStack.pop(row.mapPage, PageStackAction.Immediate)
+                        else
+                            Toast.showLong(qsTr("Place not found in downloaded maps."))
                     } else if (index === 2) {
                         pageStack.push(Qt.resolvedUrl("ReviewEditor.qml"), {
                             subject: row.record.subject, reviewRoot: row.draft ? "" : row.record.root

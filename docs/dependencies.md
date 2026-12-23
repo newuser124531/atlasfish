@@ -16,15 +16,15 @@ The current source kits retain these exact commits:
 | FreeType's nested dlg | Pinned Git revision | `395ccad2c1e0daae535c4d20bb0a3f2424648e17` |
 
 [dependency-pins.json](dependency-pins.json) records the fetch sources, release
-references, original gitlinks and notice paths. The build checks those inputs
+references, original gitlinks, and notice paths. The build checks those inputs
 and refuses unexpected or dirty dependency trees. The map-generation-only
 `tools/osmctools` checkout is an explicit client-build exclusion.
 
 ## Build evidence
 
 `dependency-security.json` records the linked static archives and their hashes,
-compiler dependency coverage, native API/version smoke results and the final RPM
-checksum. The smoke program exercises XML parsing, font rendering and text
+compiler dependency coverage, native API/version smoke results, and the final RPM
+checksum. The smoke program exercises XML parsing, font rendering, and text
 shaping against the actual archives used by the application.
 
 The source inventory records intentional dependency overrides separately from the
@@ -36,7 +36,7 @@ additional system dependencies. The bundled speech runtime needs its own review.
 Run `python3 review-updated.py --online --rpm PACKAGE` from the matching source kit to query the
 pinned revisions. Results are kept in `updated-advisories.json` beside the package.
 The release check requires a result for each of the four linked revisions.
-Missing results, mismatched revisions and reported advisories stop publication
+Missing results, mismatched revisions, and reported advisories stop publication
 for review. This check covers the listed pins only.
 
 The 12 December 2026 query returned five matches for the 2.11.0 release

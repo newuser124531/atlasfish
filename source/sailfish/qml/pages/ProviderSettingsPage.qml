@@ -41,14 +41,12 @@ Page {
             TextSwitch {
                 width: parent.width
                 text: appInfo.localized("cmf_live_updates")
-                description: appInfo.localized("cmf_live_updates_detail")
                 automaticCheck: false
                 checked: planner.liveJourneyUpdates
                 onClicked: planner.liveJourneyUpdates = !checked
             }
             SailNavSettingItem {
                 title: qsTr("HERE credentials")
-                detail: page.advanced ? qsTr("Hide") : qsTr("Configure")
                 onClicked: page.advanced = !page.advanced
             }
             Column {
@@ -58,7 +56,7 @@ Page {
                 TextSwitch {
                     width: parent.width
                     text: qsTr("Enable HERE")
-                    description: qsTr("Use the saved key for transport and online positioning. Charges may apply.")
+                    description: qsTr("Charges may apply.")
                     automaticCheck: false
                     checked: planner.hereAllowed
                     enabled: page.editable

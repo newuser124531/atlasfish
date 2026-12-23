@@ -64,7 +64,7 @@ Column {
         SailNavAction {
             visible: row.draft || row.owned
             compact: true
-            text: row.draft && row.record.stars >= 1 && mangrove.automatic
+            text: row.draft && row.record.stars >= 1
                   ? appInfo.localized("edit") + " · " + appInfo.localized("rv_publish")
                   : appInfo.localized("edit")
             onClicked: pageStack.push(Qt.resolvedUrl("ReviewEditor.qml"), {
@@ -73,7 +73,7 @@ Column {
         }
         SailNavAction {
             visible: row.draft || row.owned
-            enabled: !mangrove.busy && (row.draft || (mangrove.automatic && mangrove.online))
+            enabled: !mangrove.busy && (row.draft || (mangrove.online))
             compact: true
             destructive: true
             primary: false

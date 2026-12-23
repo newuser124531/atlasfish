@@ -40,8 +40,8 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                text: page.packs.length ? "Installed local packs remain available without a connection. Import updated packs before their coverage ends."
-                                        : page.planner ? appInfo.localized("cmf_storage_timetable_folder", [page.planner.localPackDirectory()]) : ""
+                visible: !page.packs.length && text.length > 0
+                text: page.planner ? appInfo.localized("cmf_storage_timetable_folder", [page.planner.localPackDirectory()]) : ""
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
                 font.pixelSize: Style.detailSize()

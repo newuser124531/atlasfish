@@ -46,8 +46,8 @@ Page {
                     visible: !!mangrove.subject
                     width: parent.width
                     primary: false
-                    enabled: mangrove.automatic && mangrove.online && !mangrove.loading && !mangrove.busy
-                    text: appInfo.localized(mangrove.automatic ? "rv_refresh" : "rv_offline")
+                    enabled: mangrove.online && !mangrove.loading && !mangrove.busy
+                    text: appInfo.localized("rv_refresh")
                     onClicked: mangrove.refresh()
                 }
                 ReviewStatus {}

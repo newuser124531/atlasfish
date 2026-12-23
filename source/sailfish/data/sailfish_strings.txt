@@ -74,7 +74,7 @@ uk = Speech Note озвучує підказки природними голос
 [speech_note_other_synthesizers]
 comment = Sailfish OS: voice instructions settings, eSpeak NG, mimic and flite are app names
 tags = sailfish
-en = eSpeak NG, mimic or flite also work, with plainer voices.
+en = eSpeak NG, mimic, or flite also work, with plainer voices.
 de = eSpeak NG, mimic oder flite funktionieren auch, mit einfacheren Stimmen.
 es = eSpeak NG, mimic o flite también funcionan, con voces más sencillas.
 fr = eSpeak NG, mimic ou flite fonctionnent aussi, avec des voix plus simples.

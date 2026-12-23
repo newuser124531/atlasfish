@@ -7,7 +7,7 @@ reporting when it is available; otherwise use the project's established private
 contact channel. Include the affected version, device and OS, feature, impact and
 a minimal reproduction.
 
-Redact credentials, OAuth callbacks, private locations and personal account data.
+Redact credentials, OAuth callbacks, private locations, and personal account data.
 Use synthetic inputs instead of live tokens or complete device backups.
 
 ## Application controls
@@ -19,7 +19,7 @@ checksums and bounded extraction before preparation.
 
 The application uses restrictive defaults for private files, bounded incoming
 links and redacted application diagnostics. The build checks managed source,
-package paths, file permissions and the final RPM payload. Release publication
+package paths, file permissions, and the final RPM payload. Release publication
 binds the evidence to the package checksum.
 
 ## Review scope

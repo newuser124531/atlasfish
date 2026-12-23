@@ -1,8 +1,8 @@
 # Building AtlasFish
 
-AtlasFish uses Qt 5, Silica and the native CoMaps rendering and routing core.
+AtlasFish uses Qt 5, Silica, and the native CoMaps rendering and routing core.
 Build the ARM64 application inside a Sailfish SDK target with GCC 13 or newer,
-CMake 3.22.1 or newer, Ninja and the platform development packages listed in
+CMake 3.22.1 or newer, Ninja, and the platform development packages listed in
 [ci/build-native.sh](ci/build-native.sh). The core requires C++23.
 
 ## Prepare the source
@@ -28,11 +28,11 @@ local modifications. Use a separate development tree for changes in progress.
 
 ## Local ARM64 build
 
-Extract the source ZIP into a new directory under `~/Developer`. Run `bash ci/build-local.sh` from the extracted project. The parent directory receives `build/output/atlasfish-0.6.0-11.aarch64.rpm`, the checksum and the release review archive. The script verifies the distributed files, reuses a copy of a compatible verified build when available, or prepares the pinned checkout in the existing image. Network access is required for SDK repositories, missing dependencies and validation. The official 5.2.0.15 hotfix index is disabled in the disposable container. The script never uploads the build.
+Extract the source ZIP into a new directory under `~/Developer`. Run `bash ci/build-local.sh` from the extracted project. The parent directory receives `build/output/atlasfish-0.6.0-12.aarch64.rpm`, the checksum, and the release review archive. The script verifies the distributed files, reuses a copy of a compatible verified build when available, or prepares the pinned checkout in the existing image. Network access is required for SDK repositories, missing dependencies and validation. The official 5.2.0.15 hotfix index is disabled in the disposable container. The script never uploads the build.
 
 The [registered AtlasFish client](docs/mangrove.md) is compiled in by default. Leave `ATLASFISH_MANGROVE_CLIENT_ID` unset for standard builds. Forks can override the public UUID in a fresh extraction. Never pass an access token or personal credential to the build.
 
-### Publishing the 0.6.0-11 stable release
+### Publishing the 0.6.0-12 stable release
 
 The maintainer ZIP includes a sibling `publisher/` directory with the release
 commit ID and a Git bundle based on `v0.6.0-10`. Extract both directories together.
@@ -43,7 +43,7 @@ downloaded assets match the local files. Rerun from the same workspace to
 resume an interrupted upload.
 
 The public GitHub source ZIP contains the tagged source and the local build
-scripts. It excludes the maintainer bundle, private reports and build cache.
+scripts. It excludes the maintainer bundle, private reports, and build cache.
 
 ## Speech and generated resources
 
@@ -57,7 +57,7 @@ assets from the public 0.5.4 RPM, verifies its SHA-256 before extraction and
 records the copied files in `bootstrap-inputs.json`. The same inputs can be
 prepared locally with `ci/prepare-inputs.py` after extracting the verified RPM.
 Application code is compiled from source. The build replaces the bootstrap map
-catalogue, type tables, drawing rules and symbol sheets using the separately
+catalogue, type tables, drawing rules, and symbol sheets using the separately
 verified [map resource archive](docs/map-data.md).
 
 For a local build, generate the remaining resources with the pinned native
@@ -83,7 +83,7 @@ bash /path/to/atlasfish/build.sh /path/to/atlasfish-work
 ```
 
 `build.sh` verifies the current source and dependencies, compiles the application,
-stages resources and notices, runs native library API checks and creates the RPM.
+stages resources and notices, runs native library API checks, and creates the RPM.
 It then scans the final package headers and decompressed payload. A failed final
 check stops the build and retains its report in the packaging directory.
 
@@ -94,7 +94,7 @@ notices use mode 0644; private review reports retain the build's restrictive uma
 
 ## Automated build
 
-Changes to native source, voice inputs, tests or build tooling on `main` run
+Changes to native source, voice inputs, tests, or build tooling on `main` run
 **Build AtlasFish RPM** automatically; it can also be started manually. The build
 has read access to repository contents and retains the package and reports as an
 artifact for seven days. **Publish validated AtlasFish RPM** runs after a successful

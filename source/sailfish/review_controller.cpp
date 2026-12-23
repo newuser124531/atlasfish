@@ -25,7 +25,6 @@ QByteArray json(QVariantMap const & fields)
 QString const kSaved = "reviews/session";
 QString const kLinked = "reviews/linked";
 QString const kForget = "reviews/forget";
-QString const kAuto = "reviews/automatic";
 constexpr int kBrowserTimeoutMs = 5 * 60 * 1000;
 }
 struct ReviewController::Fetch
@@ -43,7 +42,6 @@ ReviewController::ReviewController(Services * services, QString const & dir)
   services->setParent(this);
   setObjectName("atlasfishReviews");
   m_clock.start();
-  m_auto = QSettings().value(kAuto, true).toBool();
   m_saved = QSettings().value(kSaved, false).toBool();
   m_forget = QSettings().value(kForget, false).toBool();
   m_saved = m_saved || m_forget;
@@ -99,12 +97,13 @@ void ReviewController::updateNetwork()
   }
   scheduleRefresh();
   emit changed();
+  if (m_online && m_linked && !m_editorBinding.isEmpty()) resumeSaved(false);
 }
 void ReviewController::scheduleRefresh()
 {
   m_refreshTimer.stop();
   m_networkCheck.stop();
-  if (!m_auto || m_subject.isEmpty()) return;
+  if (m_subject.isEmpty()) return;
   if (!m_online)
   {
     // Local checks only, also covering devices with no connectivity change signals.
@@ -113,19 +112,6 @@ void ReviewController::scheduleRefresh()
   }
   if (!Store::fresh(m_store.snapshot(m_subject), now()))
     m_refreshTimer.start(static_cast<int>(qMax<qint64>(350, m_nextAuto - m_clock.elapsed())));
-}
-void ReviewController::setAutomatic(bool enabled)
-{
-  if (busy()) return;
-  QSettings().setValue(kAuto, enabled);
-  if (enabled == m_auto) return;
-  cancelRead();
-  m_auto = enabled;
-  m_live = false;
-  if (!enabled) cancel();
-  m_online = m_services->online();
-  scheduleRefresh();
-  status({});
 }
 void ReviewController::present()
 {
@@ -172,9 +158,10 @@ void ReviewController::clearCache()
 
 // Link consent lasts for a single authorisation. A browser-only session is
 // independent of the editor and may belong to another OpenStreetMap account.
-bool ReviewController::beginLink()
+bool ReviewController::beginLink(bool renewEditor)
 {
-  if (busy() || waiting() || m_saved || !m_did.isEmpty() || !m_auto || !m_online) return false;
+  if (busy() || waiting() || !m_online) return false;
+  if (m_linked ? (!renewEditor || !m_editorBinding.isEmpty()) : (m_saved && m_did.isEmpty())) return false;
   cancelRead();
   m_linking = true;
   m_browserExpires = m_clock.elapsed() + kBrowserTimeoutMs;
@@ -219,7 +206,7 @@ void ReviewController::exchange(QString const & idToken, QString const & binding
   static QRegularExpression const jwt(QStringLiteral("\\A[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\z"));
   m_online = m_services->online();
   if (!m_online) return linkFailed("rv_disconnected");
-  if (!m_auto || binding.isEmpty() || (!m_editorBinding.isEmpty() && binding != m_editorBinding) ||
+  if (binding.isEmpty() || (!m_editorBinding.isEmpty() && binding != m_editorBinding) ||
       idToken.size() > 32768 || !jwt.match(idToken).hasMatch())
     return linkFailed();
 
@@ -252,6 +239,12 @@ void ReviewController::exchange(QString const & idToken, QString const & binding
       {
         if (code == 200) revoke(token);
         return linkFailed();
+      }
+      if (!m_did.isEmpty() && m_did != did)
+      {
+        // Keep an independent session until a replacement for the same reviewer is saved.
+        revoke(token);
+        return linkFailed("cmf_link_mismatch");
       }
       m_pendingToken = token;
       m_pendingDid = did;
@@ -297,30 +290,45 @@ void ReviewController::finishEditorLogout(bool removed)
   emit changed();
 }
 
+bool ReviewController::resumeSaved(bool interactive)
+{
+  if (!m_saved || busy() || waiting() || !m_did.isEmpty() || !m_online) return false;
+  if (!interactive && (m_forget || !m_linked || m_editorBinding.isEmpty())) return false;
+  if (m_forget)
+  {
+    expire();
+    return true;
+  }
+  cancelRead();
+  m_busy = true;
+  status({});
+  m_services->secret(interactive ? SecretOp::Read : SecretOp::ReadQuiet, {},
+    [this, interactive](int error, QByteArray const & data) {
+    auto const saved = QJsonDocument::fromJson(data).object();
+    if (error || !identity(saved.value("did").toString()))
+      return fail(interactive ? "rv_unlock" : "", interactive ? error : 0);
+    auto const binding = saved.value("editor").toString();
+    if (m_linked || saved.contains("editor"))
+    {
+      if (m_editorBinding.isEmpty()) return fail(interactive ? "cmf_link_unlock" : "");
+      if (binding != m_editorBinding)
+      {
+        if (!interactive) return fail({});
+        m_reauthenticate = true;
+        return expire();
+      }
+    }
+    authenticate(saved.value("token").toString(), saved.value("did").toString(), true, binding, !interactive);
+  });
+  return true;
+}
+
 void ReviewController::login()
 {
   if (busy() || waiting() || !m_did.isEmpty()) return;
-  if (m_forget) return expire();
-  if (!m_auto) return status("rv_enable");
   if (!m_online) return;
+  if (m_saved) { resumeSaved(true); return; }
   cancelRead();
-  if (m_saved)
-  {
-    m_busy = true;
-    status({});
-    m_services->secret(SecretOp::Read, {}, [this](int error, QByteArray const & data) {
-      auto const saved = QJsonDocument::fromJson(data).object();
-      if (error || !identity(saved.value("did").toString())) return fail("rv_unlock", error);
-      auto const binding = saved.value("editor").toString();
-      if (m_linked || saved.contains("editor"))
-      {
-        if (m_editorBinding.isEmpty()) return fail("cmf_link_unlock");
-        if (binding != m_editorBinding) { m_reauthenticate = true; return expire(); }
-      }
-      authenticate(saved.value("token").toString(), saved.value("did").toString(), true, binding);
-    });
-    return;
-  }
   QFile file("/dev/urandom");
   if (!file.open(QIODevice::ReadOnly)) return status("rv_failed");
   auto bytes = file.read(32);
@@ -377,21 +385,22 @@ void ReviewController::callback(QString const & link)
 
 void ReviewController::revoke(QString const & token)
 {
-  if (m_auto && m_online && !token.isEmpty() && token.size() <= 4096)
+  if (m_online && !token.isEmpty() && token.size() <= 4096)
     m_services->request(Call::Revoke, json({{"session_token",token}}), [](int, QByteArray const &){});
 }
 
 void ReviewController::authenticate(QString const & token, QString const & expected, bool restoring,
-                                    QString const & binding)
+                                    QString const & binding, bool quiet)
 {
   if (!m_online || token.isEmpty() || token.size() > 4096 || !identity(expected)) return fail("rv_failed");
   m_busy = true;
   status({});
   m_services->request(Call::Account, json({{"session_token",token}}),
-    [this, token, expected, restoring, binding](int code, QByteArray const & data) {
+    [this, token, expected, restoring, binding, quiet](int code, QByteArray const & data) {
       if (code == 401)
       {
         if (!restoring) return fail(binding.isEmpty() ? "rv_failed" : "cmf_link_rejected");
+        if (quiet) return fail({});
         m_reauthenticate = true;
         return expire();
       }
@@ -399,17 +408,20 @@ void ReviewController::authenticate(QString const & token, QString const & expec
       if (code != 200 || account.value("did").toString() != expected)
       {
         if (!restoring) revoke(token);
-        return fail("rv_failed");
+        return fail(quiet ? "" : "rv_failed");
       }
       auto name = account.value("account_name").toString();
       auto const signerKey = account.value("public_key").toString();
       auto ready = [this, token, expected, name, binding, signerKey](int error, QByteArray const &) {
         if (error) { revoke(token); return fail("cmf_link_storage", error); }
+        if (m_token != token) revoke(m_token);
         m_saved = true;
+        m_forget = false;
         m_linked = !binding.isEmpty();
         QSettings settings;
         settings.setValue(kSaved, true);
         settings.setValue(kLinked, m_linked);
+        settings.setValue(kForget, false);
         m_token = token;
         m_did = expected;
         m_signerKey = signerKey.size() <= 2048 ? signerKey.simplified().remove(' ') : QString();
@@ -532,19 +544,18 @@ void ReviewController::discard(QString const & sub)
 {
   if (!busy()) status(m_store.discard(sub) ? QString() : QString("disk_error"));
 }
-void ReviewController::locate(QString const & sub)
+bool ReviewController::locate(QString const & sub)
 {
-  auto const place = parse(sub, true);
-  if (place.valid() && known(sub) && std::abs(place.lat) < 85.1) emit mapRequested(place.lat, place.lon);
+  auto const place = parse(sub);
+  return m_openPlace && place.valid() && known(sub) && std::abs(place.lat) < 85.1 && m_openPlace(place);
 }
 void ReviewController::publish(QString const & sub)
 {
   if (busy() || waiting()) return;
   auto draft = m_store.draft(sub);
   if (draft.isEmpty() || draft.value("stars").toDouble() < 1) return status("rv_stars");
-  if (!m_auto) return status("rv_enable");
   if (!m_online) return;
-  if (m_did.isEmpty()) return login(); // Never publish as a side effect of a callback.
+  if (m_did.isEmpty()) return status("rv_login");
   if (!draft.value("did").toString().isEmpty() && draft.value("did") != m_did) return status("rv_other");
   if (draft.value("did").toString().isEmpty())
   {
@@ -562,16 +573,15 @@ void ReviewController::remove(QString const & sub, QString const & root)
 }
 void ReviewController::refresh()
 {
-  if (m_auto && m_online && !m_loading && !busy() && !waiting() && !m_subject.isEmpty()) beginRead(m_subject, {});
+  if (m_online && !m_loading && !busy() && !waiting() && !m_subject.isEmpty()) beginRead(m_subject, {});
 }
 void ReviewController::refreshMine()
 {
-  if (m_auto && !busy() && !waiting() && !m_did.isEmpty()) beginRead({}, m_did);
+  if (!busy() && !waiting() && !m_did.isEmpty()) beginRead({}, m_did);
 }
 
 void ReviewController::beginRead(QString const & sub, QString const & did, QVariantMap const & draft, bool deleting)
 {
-  if (!m_auto) return status("rv_enable");
   if (!m_online) return;
   if (m_clock.elapsed() < m_nextAuto) return status("rv_failed");
   cancelRead();

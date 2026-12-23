@@ -6,19 +6,30 @@ with the services listed below.
 
 ## Mangrove place reviews
 
-**Automatic** is the default for a new installation or an upgrade with no saved choice. AtlasFish keeps an existing preference. Without a connection it shows downloaded or cached reviews and can refresh the current place when connectivity returns. Reconnecting never publishes a draft.
-
-Choose **Settings → Reviews → Offline only** to prevent review lookups. The reviews feature makes no network requests in this mode. Search and map results read installed maps and any previously saved review snapshots locally. Switching to Offline only stops new requests. It cannot recall a request already sent.
-
-**Automatic** sends the selected eligible map feature's public name, coordinates and uncertainty to `api.mangrove.reviews`. These requests can reveal places of interest and the network address making the request. They do not include the phone's GPS position, Home or Work labels, bookmark names or the contents of drafts. My reviews requests geographic contributions by the connected reviewer identifier. **About AtlasFish → Diagnostics → Clear review cache** removes public snapshots and keeps downloaded maps, drafts and credentials.
+When online, AtlasFish fetches reviews for the eligible place you open. It sends
+the public place name, coordinates, and uncertainty to `api.mangrove.reviews`.
+These requests can reveal places of interest and the network address making the
+request. They do not include your GPS position, saved locations, or drafts.
+**My reviews** looks up contributions by the signed-in Mangrove identity.
+Offline, AtlasFish shows downloaded or cached reviews. Reconnecting never
+publishes a draft. **About AtlasFish → Diagnostics → Clear review cache** removes
+public snapshots and keeps downloaded maps, drafts, and credentials.
 
 Drafts include a public place identifier, score, text, optional chosen name, edit time and, when available, the associated reviewer identifier. They remain in the application's private data directory after sign-out. These files are protected by filesystem permissions and are not separately encrypted. Delete individual drafts in **My reviews**. Drafts are never automatically submitted.
 
-Review sign-in is optional. Choosing **Connect Mangrove reviews** authorises map editing and links your OpenStreetMap identity to a persistent reviewer identity. Pending map edits can upload. AtlasFish sends a short-lived OpenStreetMap ID token and its public client identifier to `signer.mangrove.reviews`. An existing map account is checked against the numeric OpenStreetMap user ID before linking. The editing token stays with OpenStreetMap. AtlasFish does not save the ID token. **Sign in separately** opens the signer and OpenStreetMap in your browser without connecting the editor session.
+Signing in to OpenStreetMap authorises map editing and connects Mangrove reviews.
+AtlasFish sends Mangrove a short-lived OpenStreetMap ID token and the public
+signer client identifier. AtlasFish does not save the ID token. Pending map edits
+can upload. For an existing editor session, AtlasFish checks the numeric account
+ID before connecting reviews. **Link MapComplete reviews** opens the official
+Mangrove page to associate an existing key with your reviewer identity.
 
-The review session uses a separate owner-only Sailfish Secret. For linked accounts that secret also contains a local fingerprint of the editor credential to prevent unlocking reviews with a different session. The fingerprint stays on the device. Signing out of OpenStreetMap disconnects linked reviews. Signing out of reviews clears the local session and attempts remote revocation when Automatic is enabled and the session is unlocked and online. If removal fails, retry sign-out. A locked or unreachable remote session may remain valid until expiry. Signing out does not delete contributions.
+The editor and review sessions use separate owner-only Sailfish Secrets. A
+linked review secret also contains a local binding to the editor session.
+Signing out of OpenStreetMap clears linked reviews and requests review-session
+revocation when the session is unlocked and online.
 
-Publishing sends the public place, chosen rating, optional text and chosen nickname to the signer and the signed review to Mangrove. New reviews use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Edits retain the existing licence. Public records can be linked by reviewer identity and reused by other applications. Edits and deletions are signed actions. Older copies can remain in downloaded maps, archives and third-party services. See [Open Reviews data terms](https://open-reviews.net/about/open-data/). Copying a review or its link places it on the system clipboard. Avoid sharing unredacted screenshots or browser callback links.
+Publishing sends the public place, chosen rating, optional text, and chosen nickname to the signer and the signed review to Mangrove. New reviews use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Edits retain the existing licence. Public records can be linked by reviewer identity and reused by other applications. Edits and deletions are signed actions. Older copies can remain in downloaded maps, archives, and third-party services. See [Open Reviews data terms](https://open-reviews.net/about/open-data/). Copying a review or its link places it on the system clipboard. Avoid sharing unredacted screenshots or browser callback links.
 
 ## Local storage and accounts
 
@@ -39,13 +50,13 @@ availability.
 
 | Feature | Service and request data |
 |---|---|
-| Map discovery and downloads | CoMaps metadata service and selected mirrors: map/version requests, application headers and network metadata |
-| Public transport and live updates | Transitous: endpoints, journey time, preferences and itinerary identifiers; position can be used for replacement journeys |
+| Map discovery and downloads | CoMaps metadata service and selected mirrors: map/version requests, application headers, and network metadata |
+| Public transport and live updates | Transitous: endpoints, journey time, preferences, and itinerary identifiers; position can be used for replacement journeys |
 | Online positioning | beaconDB and, with an enabled and unlocked key, HERE receive nearby Wi-Fi access point addresses and available LTE cell and network codes. Only HERE receives its API key. |
-| Optional HERE integration | HERE: routing inputs, location and the configured service key |
+| Optional HERE integration | HERE: routing inputs, location, and the configured service key |
 | Offline transport data downloads | Selected dataset source: requested region and data |
 | Online postcode lookup | Postcodes.io: the complete postcode when local lookup does not resolve it |
-| OpenStreetMap sign-in and contributions | OpenStreetMap: authorisation, profile and submitted edits or notes |
+| OpenStreetMap sign-in and contributions | OpenStreetMap: authorisation, profile and submitted edits, or notes |
 | Voice downloads | Official release delivery services: requested model asset and network metadata |
 | Sharing and external applications | The information selected for the receiving application |
 
@@ -84,24 +95,24 @@ at most five requests per minute. A recent precise satellite fix pauses scans.
 
 Both services can infer your position. AtlasFish excludes hidden networks,
 names ending in _nomap and locally administered addresses. It sends no
-Wi-Fi names, subscriber numbers or handset identifiers in the lookup.
+Wi-Fi names, subscriber numbers, or handset identifiers in the lookup.
 The app does not change phone settings. Motion filtering runs locally.
 
 The optional two-minute comparison makes new accepted positions available
 over a local socket in a private directory to a process running as the same
 phone user. Only start it on a trusted device. Stop it under **About AtlasFish → Diagnostics**. The supplied diagnostic compares coordinates on the phone and prints
-only timing, accuracy, counts and relative distances. It does not collect
-credentials, raw location dumps or coordinates in the report.
+only timing, accuracy, counts, and relative distances. It does not collect
+credentials, raw location dumps, or coordinates in the report.
 
 ## Diagnostics
 
 Application diagnostics are opt-in and record event metadata instead of raw
 message text. Helper processes and inherited components can produce additional
 output. Review logs and screenshots before sharing them. Screenshots can reveal
-Home/Work labels, coordinates, current-position routes and distances to public
+Home/Work labels, coordinates, current-position routes, and distances to public
 places.
 
-Build reports, source-review exports, private marker lists and device samples
+Build reports, source-review exports, private marker lists, and device samples
 remain local to the development workflow. Repository history and historic release
 assets are reviewed separately before a change in distribution. See
 [release evidence](docs/audit-workflow.md).

@@ -42,7 +42,7 @@ struct Service : Services
   int exchanges = 0, revokes = 0, accountChecks = 0, exchangeCode = 200, accountCode = 200;
   Reply exchangeReply;
   QByteArray exchangeResult = R"({"did":"did:plc:alice","session_token":"fixture","reviewer_id":"871fe1a8-a229-4306-815a-68688e8c9881"})";
-  int cancelled = 0;
+  int cancelled = 0, quietReads = 0;
   bool online() const override { return connected; }
   void cancelRead() override { ++cancelled; }
   void setOnline(bool value) { connected = value; networkChanged(); }
@@ -53,6 +53,7 @@ struct Service : Services
   bool launch(QString const & value) override { state = value; return true; }
   void secret(SecretOp op, QByteArray const & bytes, SecretReply done) override
   {
+    if (op == SecretOp::ReadQuiet) ++quietReads;
     if (op == SecretOp::Store && !storeOK) return done(42, {});
     if (op == SecretOp::Remove && !removeOK) return done(42, {});
     if (op == SecretOp::Store) vault = bytes;
@@ -120,9 +121,9 @@ void linkedSessions(QString const & directory)
     c.cancel();
     c.exchange(id, "editor-a");
     assert(!net->exchanges && !c.waiting());
-    c.setAutomatic(false);
+    net->setOnline(false);
     assert(!c.beginLink());
-    c.setAutomatic(true);
+    net->setOnline(true);
     assert(c.beginLink());
     c.exchange("opaque-access", "editor-a");
     assert(!net->exchanges && !c.busy() && !c.waiting());
@@ -148,11 +149,16 @@ void linkedSessions(QString const & directory)
     net->vault = stored;
     ReviewController c(net, directory);
     assert(c.locked() && c.linked());
-    c.login();
-    assert(c.locked() && !net->accountChecks);
+    assert(!c.resumeSaved(false) && !net->accountChecks && !net->quietReads);
     c.editorReady("editor-a");
-    c.login();
-    assert(!c.locked() && c.linked() && c.did() == alice);
+    assert(c.resumeSaved(false));
+    assert(!c.locked() && c.linked() && c.did() == alice && net->quietReads == 1 && net->state.isEmpty());
+    assert(!c.beginLink(true));
+    c.editorReady({});
+    assert(c.beginLink(true));
+    c.exchange(id, "editor-renewed");
+    c.editorReady("editor-renewed");
+    assert(c.linked() && c.did() == alice && net->vault.contains("editor-renewed"));
     assert(c.beginEditorLogout());
     c.finishEditorLogout(false);
     assert(c.linked() && c.did() == alice);
@@ -291,10 +297,11 @@ int main(int argc, char **argv)
     Service * net = new Service;
     net->connected = false;
     net->rows = {original};
+    QSettings().setValue("reviews/automatic", false); // The retired preference no longer suppresses online reviews.
     ReviewController test(net, temp.path());
     int changes = 0;
     QObject::connect(&test, &ReviewController::ratingsChanged, [&] { ++changes; });
-    assert(test.automatic() && !test.online());
+    assert(!test.online());
     test.select(sub,place.name,{QVariantMap{{"stars",3.0}}});
     test.refresh();
     test.login();
@@ -308,7 +315,7 @@ int main(int argc, char **argv)
     spin(430);
     assert(net->reads==2 && changes==1);
     net->setOnline(false);
-    assert(test.sourceKey()=="rv_cached" && test.stars()==4 && test.automatic());
+    assert(test.sourceKey()=="rv_cached" && test.stars()==4 && !test.online());
     net->setOnline(true);
     spin(430);
     assert(net->reads==2); // fresh snapshot
@@ -325,23 +332,22 @@ int main(int argc, char **argv)
     assert(net->reads==4 && test.loading());
     net->held(0,{});
     assert(!test.loading() && test.message().isEmpty() && test.sourceKey()=="rv_map");
-    test.setAutomatic(false);
     net->setOnline(false);
-    net->setOnline(true);
     spin(430);
-    assert(net->reads==4 && !test.automatic());
+    assert(net->reads==4 && !test.online());
   }
   Service * s=new Service;
+  s->connected = false;
   ReviewController c(s, dir.path());
   assert(c.drafts().size()==2 && c.editor(sub)["opinion"]=="first");
   c.discard(other);
   c.select(sub,place.name,{QVariantMap{{"stars",3.0}}});
   c.refresh();
-  assert(c.stars()==3 && s->reads==0 && !c.automatic());
+  assert(c.stars()==3 && s->reads==0 && !c.online());
   assert(!c.save("geo:1,2?q=Private&u=10",5,"",""));
   assert(c.save(sub,4,"<a>plain</a>",""));
   s->hold=true;
-  c.setAutomatic(true);
+  s->setOnline(true);
   spin(430);
   assert(c.loading());
   c.select(other,"Cafe Blue",{});
@@ -350,6 +356,8 @@ int main(int argc, char **argv)
   s->hold=false;
   c.select(sub,place.name,{QVariantMap{{"stars",3.0}}});
   c.publish(sub);
+  assert(c.message()=="rv_login" && !c.waiting());
+  c.login();
   assert(c.waiting());
   c.callback(s->callback()+"bad");
   assert(c.waiting());
@@ -416,10 +424,16 @@ int main(int argc, char **argv)
       linked["did"] = alice;
       foundLegacy = !c.canManage(record) && !c.canManage(linked);
     }
-    if (root == QString(86,'f')) foundUnnamed = record.value("mappable").toBool() && !c.canManage(record);
+    if (root == QString(86,'f')) foundUnnamed = !record.value("mappable").toBool() && !c.canManage(record);
     if (root == QString(86,'g')) foundWebsite = !record.value("mappable").toBool() && !c.canManage(record);
   }
   assert(foundExternal && foundLegacy && foundWebsite && foundUnnamed);
+  // Reviews only open an exact, named feature through the map's place opener.
+  assert(!c.locate(sub));
+  bool openedPlace = false;
+  c.setPlaceOpener([&](Place const & item) { return openedPlace = item.name == place.name; });
+  assert(!c.locate("geo:41,2") && !openedPlace);
+  assert(c.locate(sub) && openedPlace);
   assert(c.save(sub,5,"Edited in AtlasFish","",QString(86,'d')));
   assert(c.drafts().front().toMap().value("root") == QString(86,'d'));
   c.discard(sub);

@@ -121,8 +121,8 @@ public:
     bool const active = secretSlot();
     if (op == SecretOp::Store)
       return saveSecret(active, data, true, done);
-    if (op == SecretOp::Read)
-      return secretRequest(op, active, {}, true, done);
+    if (op == SecretOp::Read || op == SecretOp::ReadQuiet)
+      return secretRequest(SecretOp::Read, active, {}, op == SecretOp::Read, done);
     // Logout removes both review records, including any interrupted rotation.
     secretRequest(op, active, {}, true, [this, active, done](int error, QByteArray const &) {
       if (error) return done(error, {});

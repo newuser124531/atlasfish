@@ -46,7 +46,6 @@ Page {
             }
             ComboBox {
                 label: appInfo.localized("measurement_units")
-                description: appInfo.localized("measurement_units_summary")
                 currentIndex: appSettings.units
                 menu: ContextMenu {
                     onActivated: appSettings.units = index
@@ -56,7 +55,6 @@ Page {
             }
             TextSwitch {
                 text: appInfo.localized("pref_zoom_title")
-                description: appInfo.localized("pref_zoom_summary")
                 automaticCheck: false
                 checked: appSettings.zoomButtons
                 onClicked: appSettings.zoomButtons = !checked
@@ -102,7 +100,6 @@ Page {
             }
             ComboBox {
                 label: appInfo.localized("mobile_data")
-                description: appInfo.localized("mobile_data_description")
                 currentIndex: appSettings.mobileData
                 menu: ContextMenu {
                     onActivated: appSettings.mobileData = index
@@ -117,7 +114,6 @@ Page {
                                                 AppSettings.PowerAuto]
 
                 label: appInfo.localized("power_managment_title")
-                description: appInfo.localized("power_managment_description")
                 currentIndex: Math.max(0, schemes.indexOf(appSettings.powerScheme))
                 menu: ContextMenu {
                     onActivated: appSettings.powerScheme = powerSchemeBox.schemes[index]
@@ -134,7 +130,6 @@ Page {
             }
             TextSwitch {
                 text: appInfo.localized("enable_keep_screen_on")
-                description: appInfo.localized("enable_keep_screen_on_description")
                 automaticCheck: false
                 checked: appSettings.keepScreenOn
                 onClicked: appSettings.keepScreenOn = !checked
@@ -205,7 +200,7 @@ Page {
             TextSwitch {
                 visible: !!page.mapItem
                 text: qsTr("Online positioning")
-                description: qsTr("Share nearby Wi-Fi and cell IDs with beaconDB and, when enabled, HERE.")
+                description: qsTr("Shares Wi-Fi and cell IDs with beaconDB and optional HERE.")
                 automaticCheck: false
                 checked: !!page.mapItem && page.mapItem.onlinePositioning
                 onClicked: page.mapItem.onlinePositioning = !checked
@@ -213,7 +208,7 @@ Page {
 
             TextSwitch {
                 text: qsTr("Online postcode lookup")
-                description: qsTr("Send complete UK postcodes to Postcodes.io when offline search finds no exact result.")
+                description: qsTr("Sends unmatched UK postcodes to Postcodes.io.")
                 automaticCheck: false
                 checked: appSettings.onlinePostcodes
                 onClicked: appSettings.onlinePostcodes = !checked

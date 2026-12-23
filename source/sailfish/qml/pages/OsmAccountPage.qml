@@ -39,23 +39,31 @@ Page {
             spacing: Theme.paddingMedium
 
             SailNavHeader {
-                title: appInfo.localized(osmAccount.loggedIn ? "osm_account" : "login")
+                title: appInfo.localized("osm_account")
             }
 
             PageLabel {
-                visible: !osmAccount.loggedIn
-                text: appInfo.localized("login_to_make_edits_visible")
+                visible: !osmAccount.loggedIn && osmAccount.canUnlock && text !== ""
+                text: osmAccount.userName
+                textFormat: Text.PlainText
                 color: Style.accent(Theme.colorScheme===Theme.LightOnDark)
             }
             PageLabel {
-                visible: !osmAccount.loggedIn
-                text: appInfo.localized("login_osm_presentation")
+                visible: !osmAccount.busy && osmAccount.canLinkReviews && mangrove.online &&
+                         !mangrove.locked && !mangrove.linked
+                text: appInfo.localized("cmf_link_consent")
                 font.pixelSize: Style.detailSize()
                 color: Theme.secondaryHighlightColor
             }
             PageLabel {
+                visible: !osmAccount.loggedIn && !osmAccount.busy && osmAccount.pendingEdits > 0
+                text: qsTr("Pending edits may be uploaded.")
+                font.pixelSize: Style.detailSize()
+            }
+            PageLabel {
                 id: errorLabel
                 visible: text !== ""
+                textFormat: Text.PlainText
                 color: Theme.errorColor
             }
             // The browser returns to the app when done.
@@ -68,7 +76,8 @@ Page {
                     id: loginButton
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: !osmAccount.busy
-                    text: osmAccount.storedSession ? appInfo.localized("login") : appInfo.localized("login_osm")
+                    enabled: !mangrove.busy
+                    text: osmAccount.canUnlock ? qsTr("Unlock OpenStreetMap") : appInfo.localized("login_osm")
                     onClicked: {
                         errorLabel.text = ""
                         osmAccount.loginInBrowser()
@@ -77,41 +86,47 @@ Page {
                 BusyIndicator {
                     anchors.centerIn: parent
                     size: BusyIndicatorSize.Medium
-                    running: osmAccount.busy
+                    running: osmAccount.busy && !osmAccount.waitingForBrowser
+                }
+                Button {
+                    anchors.centerIn: parent
+                    visible: osmAccount.waitingForBrowser
+                    text: appInfo.localized("cancel")
+                    onClicked: osmAccount.cancelBrowserLogin()
                 }
             }
-            Column {
+            PageLabel {
+                visible: osmAccount.waitingForBrowser
+                text: qsTr("Waiting for OpenStreetMap…")
+                font.pixelSize: Style.detailSize()
+            }
+            MenuRow {
+                visible: osmAccount.loggedIn && ((!mangrove.did && mangrove.locked) ||
+                         (!mangrove.linked && osmAccount.canLinkReviews))
+                enabled: !osmAccount.busy && !mangrove.busy && !mangrove.waiting && mangrove.online
+                icon: "image://theme/icon-m-favorite"
+                text: mangrove.locked ? appInfo.localized("cmf_link_resume") : appInfo.localized("cmf_link_connect")
+                onClicked: {
+                    errorLabel.text = ""
+                    osmAccount.loginInBrowser()
+                }
+            }
+            MenuRow {
+                visible: osmAccount.loggedIn && !!mangrove.did && mangrove.linked
+                enabled: mangrove.online && !mangrove.busy
+                icon: "image://theme/icon-m-link"
+                text: appInfo.localized("cmf_link_mapcomplete")
+                onClicked: Qt.openUrlExternally("https://signer.mangrove.reviews/mapcomplete")
+            }
+            ReviewStatus {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2*x
-                visible: mangrove.automatic && (mangrove.linked ||
-                         (osmAccount.canLinkReviews && !mangrove.did && !mangrove.locked))
-                ReviewLabel {
-                    text: mangrove.linked ? appInfo.localized("cmf_link_connected") : ""
-                    secondary: true
-                }
-                SailNavAction {
-                    width: parent.width
-                    visible: !mangrove.linked
-                    enabled: !osmAccount.busy && !mangrove.busy && !mangrove.waiting && mangrove.online
-                    primary: false
-                    text: appInfo.localized("cmf_link_connect")
-                    onClicked: {
-                        errorLabel.text = ""
-                        pageStack.push(Qt.resolvedUrl("ReviewLoginPage.qml"))
-                    }
-                }
-            }
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * x
-                visible: !osmAccount.loggedIn
-                horizontalAlignment: Text.AlignHCenter
-                text: appInfo.localized("no_osm_account")
-                color: Theme.secondaryHighlightColor
+                visible: osmAccount.loggedIn && (mangrove.waiting ||
+                         ((!mangrove.did || !mangrove.linked) && (mangrove.busy || !!mangrove.message)))
             }
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: !osmAccount.loggedIn
+                visible: !osmAccount.loggedIn && !osmAccount.storedSession && !osmAccount.busy
                 text: appInfo.localized("register_at_openstreetmap")
                 onClicked: Qt.openUrlExternally(osmAccount.registrationUrl)
             }

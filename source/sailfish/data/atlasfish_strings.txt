@@ -8265,7 +8265,7 @@
     pt = Escolher pasta
 
   [cmf_storage_summary]
-    en = Store maps, voices and offline transport together. AtlasFish uses an atlasfish-downloads folder in any custom location. Existing downloads move on restart.
+    en = Store maps, voices, and offline transport together. AtlasFish uses an atlasfish-downloads folder in any custom location. Existing downloads move on restart.
     es = Guarda juntos los mapas, las voces y el transporte sin conexión. AtlasFish usa una carpeta atlasfish-downloads en la ubicación que elijas. Las descargas se mueven al reiniciar.
     pt = Guarde mapas, vozes e dados de transportes offline na mesma pasta. O AtlasFish usa uma pasta atlasfish-downloads na localização escolhida. As transferências são movidas ao reiniciar.
 
@@ -9860,12 +9860,12 @@
     fr = Associer les avis Mangrove
 
   [cmf_link_consent]
-    en = Link this OpenStreetMap identity to Mangrove? AtlasFish will send Mangrove a short-lived ID token. Your editing token stays with OpenStreetMap.
-    es = ¿Vincular esta identidad de OpenStreetMap a Mangrove? AtlasFish enviará a Mangrove un token de identidad temporal. El token de edición se usará solo en OpenStreetMap.
-    pt = Associar esta identidade do OpenStreetMap ao Mangrove? O AtlasFish enviará ao Mangrove um token de identidade temporário. O token de edição só será utilizado no OpenStreetMap.
-    ca = Voleu vincular aquesta identitat de l’OpenStreetMap a Mangrove? L’AtlasFish enviarà a Mangrove un testimoni d’identitat temporal. El testimoni d’edició només s’usarà a l’OpenStreetMap.
-    de = Diese OpenStreetMap-Identität mit Mangrove verknüpfen? AtlasFish sendet Mangrove ein kurzlebiges ID-Token. Das Bearbeitungs-Token bleibt bei OpenStreetMap.
-    fr = Associer cette identité OpenStreetMap à Mangrove ? AtlasFish enverra un jeton d’identité temporaire à Mangrove. Le jeton de modification reste réservé à OpenStreetMap.
+    en = Sign-in sends an OpenStreetMap ID token to Mangrove.
+    es = El inicio de sesión envía a Mangrove un token de identidad de OpenStreetMap.
+    pt = O início de sessão envia ao Mangrove um token de identidade do OpenStreetMap.
+    ca = L’inici de sessió envia a Mangrove un testimoni d’identitat de l’OpenStreetMap.
+    de = Bei der Anmeldung erhält Mangrove ein OpenStreetMap-ID-Token.
+    fr = La connexion transmet à Mangrove un jeton d’identité OpenStreetMap.
 
   [cmf_link_edits]
     en = This also signs you in for map editing. Pending edits may be uploaded. Reviews are only published when you choose Publish.
@@ -9916,28 +9916,28 @@
     fr = Échec de la connexion aux avis. Réessayez ou connectez-vous séparément.
 
   [cmf_link_registration]
-    en = Shared sign-in is unavailable for this app. Sign in separately for reviews.
-    es = El acceso compartido no está disponible. Inicia sesión por separado para las reseñas.
-    pt = O início de sessão partilhado está indisponível. Inicie sessão em separado para avaliações.
-    ca = L’accés compartit no està disponible. Inicieu sessió per separat per a les ressenyes.
-    de = Gemeinsame Anmeldung nicht verfügbar. Für Rezensionen separat anmelden.
-    fr = Connexion commune indisponible. Connectez-vous séparément pour les avis.
+    en = Mangrove sign-in is unavailable.
+    es = El inicio de sesión en Mangrove no está disponible.
+    pt = O início de sessão no Mangrove está indisponível.
+    ca = L’accés a Mangrove no està disponible.
+    de = Die Mangrove-Anmeldung ist nicht verfügbar.
+    fr = La connexion à Mangrove est indisponible.
 
   [cmf_link_rejected]
-    en = OpenStreetMap identity could not be verified. Authorise again or sign in separately.
-    es = No se pudo verificar la identidad de OpenStreetMap. Autoriza de nuevo o inicia sesión por separado.
-    pt = Não foi possível verificar a identidade do OpenStreetMap. Autorize novamente ou inicie sessão em separado.
-    ca = No s’ha pogut verificar la identitat de l’OpenStreetMap. Torneu a autoritzar o inicieu sessió per separat.
-    de = OpenStreetMap-Identität nicht bestätigt. Erneut autorisieren oder separat anmelden.
-    fr = Identité OpenStreetMap non vérifiée. Autorisez à nouveau ou connectez-vous séparément.
+    en = Mangrove could not verify this sign-in. Try again.
+    es = Mangrove no pudo verificar el acceso. Inténtalo de nuevo.
+    pt = O Mangrove não conseguiu verificar o acesso. Tente novamente.
+    ca = Mangrove no ha pogut verificar l’accés. Torneu-ho a provar.
+    de = Mangrove konnte die Anmeldung nicht bestätigen. Versuche es erneut.
+    fr = Mangrove n’a pas pu vérifier la connexion. Réessayez.
 
   [cmf_link_mismatch]
-    en = Different OpenStreetMap account. Use the account shown above or sign in separately.
-    es = Cuenta de OpenStreetMap distinta. Usa la cuenta indicada o inicia sesión por separado.
-    pt = A conta do OpenStreetMap é diferente. Utilize a conta indicada ou inicie sessão em separado.
-    ca = Compte de l’OpenStreetMap diferent. Utilitzeu el compte indicat o inicieu sessió per separat.
-    de = Anderes OpenStreetMap-Konto. Angezeigtes Konto verwenden oder separat anmelden.
-    fr = Compte OpenStreetMap différent. Utilisez le compte indiqué ou connectez-vous séparément.
+    en = OpenStreetMap account mismatch. Confirm the same account.
+    es = La cuenta de OpenStreetMap no coincide. Confirma la misma cuenta.
+    pt = A conta do OpenStreetMap não coincide. Confirme a mesma conta.
+    ca = El compte de l’OpenStreetMap no coincideix. Confirmeu el mateix compte.
+    de = Das OpenStreetMap-Konto stimmt nicht überein. Bestätige dasselbe Konto.
+    fr = Le compte OpenStreetMap ne correspond pas. Confirmez le même compte.
 
   [cmf_link_unlock]
     en = Unlock your OpenStreetMap profile before opening linked reviews.

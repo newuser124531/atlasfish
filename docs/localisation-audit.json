@@ -90,11 +90,6 @@
     "Transitous",
     "© OpenStreetMap contributors · ODbL"
   ],
-  "SailNavAccountSetupPage.qml": [
-    "Edits are public; saved places remain separate.",
-    "OpenStreetMap",
-    "Sign in securely using OpenStreetMap. Your password is entered on the OpenStreetMap website, not in AtlasFish."
-  ],
   "SailNavSharePage.qml": [
     "Compose email",
     "Copy to clipboard",

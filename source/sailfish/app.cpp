@@ -15,6 +15,9 @@
 #include "sailfish/osm_account.hpp"
 #include "sailfish/review_controller.hpp"
 #include "geometry/mercator.hpp"
+#include "indexer/feature.hpp"
+#include "indexer/feature_utils.hpp"
+#include "indexer/scales.hpp"
 #include "map/place_page_info.hpp"
 #include "sailfish/place_editor.hpp"
 #include "sailfish/place_page.hpp"
@@ -49,6 +52,7 @@
 #include <QTimer>
 
 #include <atomic>
+#include <algorithm>
 #include <sys/stat.h>
 #include <clocale>
 #include <cstdlib>
@@ -221,15 +225,33 @@ __attribute__((visibility("default"))) int AtlasFishMain(int argc, char * argv[]
       QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/reviews-v1");
   reviews.setParent(app.get());
   osmAccount.setReviewController(&reviews);
-  QObject::connect(&reviews, &sailfish::ReviewController::mapRequested, &reviews,
-                   [&framework](double lat, double lon) {
-    framework.StopLocationFollow();
+  reviews.setPlaceOpener([&framework](sailfish::review::Place const & place) {
+    auto const origin = mercator::FromLatLon(place.lat, place.lon);
+    auto const name = sailfish::review::textKey(place.name);
+    double nearest = std::clamp(double(place.radius), 12.0, 50.0);
+    auto const rect = mercator::RectByCenterXYAndSizeInMeters(origin, nearest);
     place_page::BuildInfo info;
     info.m_source = place_page::BuildInfo::Source::Search;
-    info.m_match = place_page::BuildInfo::Match::FeatureOnly;
-    info.m_mercator = mercator::FromLatLon(lat, lon);
+    info.m_match = place_page::BuildInfo::Match::Nothing;
+    framework.GetDataSource().ForEachInRect([&](FeatureType & ft) {
+      if (!ft.HasName() || ft.GetGeomType() == feature::GeomType::Line) return;
+      auto const center = feature::GetCenter(ft);
+      double const distance = mercator::DistanceOnEarth(origin, center);
+      if (distance > nearest) return;
+      ft.ForEachName([&](auto, std::string_view candidate) {
+        auto const label = QString::fromUtf8(candidate.data(), static_cast<int>(candidate.size()));
+        if (sailfish::review::textKey(label) != name) return base::ControlFlow::Continue;
+        nearest = distance;
+        info.m_featureId = ft.GetID();
+        info.m_mercator = center;
+        return base::ControlFlow::Break;
+      });
+    }, rect, scales::GetUpperScale());
+    if (!info.m_featureId.IsValid()) return false;
+    framework.StopLocationFollow();
     framework.SetViewportCenter(info.m_mercator, 17);
     framework.BuildAndSetPlacePageInfo(info);
+    return true;
   });
   sailfish::BookmarksIO bookmarksIO(framework);
   sailfish::MapsStorage mapsStorage(framework);

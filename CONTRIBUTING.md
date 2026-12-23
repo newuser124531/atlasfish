@@ -1,6 +1,6 @@
 # Contributing
 
-Changes should be focused, reproducible and accompanied by enough information to
+Changes should be focused, reproducible, and accompanied by enough information to
 review their effect on the application.
 
 ## Report an issue
@@ -15,7 +15,7 @@ Report security-sensitive problems through the process in [Security](SECURITY.md
 ## Prepare a change
 
 - Work against the pinned source and preserve the managed-source checks.
-- Keep changes separate from generated resources, downloaded maps and personal data.
+- Keep changes separate from generated resources, downloaded maps, and personal data.
 - Update the relevant guide and changelog when behaviour changes.
 - Run checks appropriate to the change and record device test results.
 
@@ -24,7 +24,7 @@ The [build guide](BUILDING.md), [architecture](docs/architecture.md) and
 
 Translation changes must preserve placeholders and keep the language selector,
 catalogues and voice codes consistent. Voice catalogue changes also need exact
-asset metadata, model paths, checksums and notices. See [localisation](docs/localisation.md)
+asset metadata, model paths, checksums, and notices. See [localisation](docs/localisation.md)
 and [voices](docs/voices.md).
 
 ## Release changes

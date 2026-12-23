@@ -10,12 +10,12 @@ review; they are separate from the assets uploaded to the release channel.
 |---|---|
 | `source-privacy.json` | Scan of checksum-verified managed source |
 | `payload-privacy.json` | Scan of staged application files |
-| `final-rpm-privacy.json` | Final cpio entries, payload findings, permissions, nested archive candidates and RPM checksum |
-| `source-inventory.json` | Tracked files, recursive pins, modifications, untracked names and licence candidates |
-| `dependency-evidence.json` | SDK package inventory, ELF dependencies and RPM requirements |
-| `dependency-security.json` | Actual linked archives, compiler coverage, API smoke results and package binding |
+| `final-rpm-privacy.json` | Final cpio entries, payload findings, permissions, nested archive candidates, and RPM checksum |
+| `source-inventory.json` | Tracked files, recursive pins, modifications, untracked names, and licence candidates |
+| `dependency-evidence.json` | SDK package inventory, ELF dependencies, and RPM requirements |
+| `dependency-security.json` | Actual linked archives, compiler coverage, API smoke results, and package binding |
 | `http-identity.json` | Guarded native HTTP source transformation |
-| `locale-report.txt` | Interface catalogue, selector and voice-code agreement |
+| `locale-report.txt` | Interface catalogue, selector, and voice-code agreement |
 | `voice-runtime-help.txt` | Actual speech-runtime CLI output and exit status |
 | `rpm-scriptlets.txt` | Package scriptlet inventory |
 | `atlasfish-managed-source-review.tar.gz` | Deterministic managed-source review snapshot |
@@ -37,14 +37,14 @@ assets. A temporary SDK copy is removed by the build's exit handler.
 The final RPM scan checks actual packaged bytes, allowed paths, permissions and
 configured secret patterns. It also identifies nested archives for review.
 The source inventory covers checked-out tracked files up to its scan limit;
-skipped, untracked and symlinked paths need separate attention.
+skipped, untracked, and symlinked paths need separate attention.
 
 Findings in upstream test data require provenance review. Preserve legitimate
 upstream notices and credits. Pattern matches and compiler/symbol coverage are
 evidence for review, not complete guarantees about runtime behaviour.
 
 `privacy_audit.py --mode git` examines reachable Git object contents. Historic
-RPMs, remote automation artifacts and other repository surfaces require separate
+RPMs, remote automation artifacts, and other repository surfaces require separate
 review. The managed-source export supports source
 inspection; it does not contain the complete standalone build inputs.
 

@@ -1437,7 +1437,7 @@ zh-Hans = • 专注隐私，绝无广告
 zh-Hant = •注重隱私，毫無廣告
 
 [about_proposition_3]
-en = • Offline, fast and compact
+en = • Offline, fast, and compact
 af = • Vanlyn, vinnig en kompak
 ar = • غير متصل بالإنترنت، سريع وصغير الحجم
 ast = • Offline, rápidu y compactu
@@ -1451,8 +1451,8 @@ cy = • All-lein, cyflym a chryno
 da = • Offline, hurtig og kompakt
 de = • Offline, schnell und kompakt
 el = • Εκτός σύνδεσης, γρήγορο και συμπαγές
-en-AU = • Offline, fast and compact
-en-GB = • Offline, fast and compact
+en-AU = • Offline, fast, and compact
+en-GB = • Offline, fast, and compact
 eo = Senreta, rendimenta, kaj uzas malmulte da diskospaco
 es = • No necesita conexión a internet, rápido y compacto
 es-MX = • No necesita conexión a internet, rápido y compacto
@@ -22311,7 +22311,7 @@ zh-Hans = 移动网络
 zh-Hant = 行動網路
 
 [mobile_data_description]
-en = Mobile internet is required for map update notifications, uploading edits and linking to review websites
+en = Mobile internet is required for map update notifications, uploading edits, and linking to review websites
 af = Mobiele internet is nodig vir kaartbywerkkennisgewings en om wysigings op te laai.
 ar = يُشترط وجود اتصال بالإنترنت عبر الجوال لتلقي إشعارات تحديث الخرائط ورفع التحريرات والربط بمواقع المارجعة
 az = Xəritə yeniləmə bildirişləri və redaktələrin yüklənməsi üçün mobil internet tələb olunur.
@@ -22322,7 +22322,7 @@ cs = Pro zobrazení oznámení o aktualizacích map, nahrávání úprav a odkaz
 da = Mobilt internet er nødvendigt for at få besked om kortopdateringer, uploade redigeringer og oprette links til anmeldelsessider
 de = Für Benachrichtigungen zu Kartenaktualisierungen, das Hochladen von Änderungen und das Verweisen zu Bewertungs-Websites ist eine mobile Internetverbindung erforderlich
 el = Απαιτείται πρόσβαση μέσω δεδομένων κινητής τηλεφωνίας για τις ειδοποιήσεις ενημερώσεων χάρτη, μεταφορτώσεως επεξεργασιών και την σύνδεση με ιστότοπους κριτικής
-en-AU = Mobile data is required for map update notifications, uploading edits and linking to review websites
+en-AU = Mobile data is required for map update notifications, uploading edits, and linking to review websites
 es = Se requiere conexión de datos móviles para las notificaciones de actualización del mapa, subir las ediciones y enlazar con sitios web de reseñas
 et = Mobiilne internetiühendus on vajalik kaardi uuendamise teavituste jaoks, muudatuste üleslaadimiseks ning viitamiseks arvustuste veebisaitidesse
 eu = Internet mugikorra beharrezkoa da mapak eguneratzeko jakinarazpenetarako eta edizioak igotzeko
@@ -42284,7 +42284,7 @@ uk = Speech Note озвучує підказки природними голос
 [speech_note_other_synthesizers]
 comment = Sailfish OS: voice instructions settings, eSpeak NG, mimic and flite are app names
 tags = sailfish
-en = eSpeak NG, mimic or flite also work, with plainer voices.
+en = eSpeak NG, mimic, or flite also work, with plainer voices.
 de = eSpeak NG, mimic oder flite funktionieren auch, mit einfacheren Stimmen.
 es = eSpeak NG, mimic o flite también funcionan, con voces más sencillas.
 fr = eSpeak NG, mimic ou flite fonctionnent aussi, avec des voix plus simples.

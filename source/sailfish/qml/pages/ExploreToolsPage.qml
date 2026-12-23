@@ -37,7 +37,7 @@ Page {
             SailNavAction {primary:false; width:parent.width-2*Theme.horizontalPageMargin; anchors.horizontalCenter: parent.horizontalCenter; text: appInfo.localized("cmf_ui_57"); onClicked: page.departuresClicked() }
             SailNavAction {primary:false; width:parent.width-2*Theme.horizontalPageMargin; anchors.horizontalCenter: parent.horizontalCenter; text: appInfo.localized("cmf_ui_6"); onClicked: pageStack.push(Qt.resolvedUrl("TransitPreferencesPage.qml"), { planner: page.planner, persistentDefaults:true }) }
             SailNavSectionHeader { text: "Contribute to OpenStreetMap" }
-            SailNavAction {primary:false; width:parent.width-2*Theme.horizontalPageMargin; anchors.horizontalCenter: parent.horizontalCenter; text: appInfo.localized("cmf_ui_73"); onClicked: pageStack.push(Qt.resolvedUrl("SailNavAccountSetupPage.qml")) }
+            SailNavAction {primary:false; width:parent.width-2*Theme.horizontalPageMargin; anchors.horizontalCenter: parent.horizontalCenter; text: appInfo.localized("cmf_ui_73"); onClicked: pageStack.push(Qt.resolvedUrl("OsmAccountPage.qml")) }
             SailNavAction {primary:false; width:parent.width-2*Theme.horizontalPageMargin; anchors.horizontalCenter: parent.horizontalCenter; text: appInfo.localized("placepage_add_place_button"); onClicked: page.addPlaceClicked() }
             SailNavSectionHeader { text: appInfo.localized("cmf_ui_74") }
             SailNavAction {primary:false; width:parent.width-2*Theme.horizontalPageMargin; anchors.horizontalCenter: parent.horizontalCenter; text: appInfo.localized("cmf_ui_74"); onClicked: pageStack.push(Qt.resolvedUrl("SailNavAboutPage.qml"), { mapItem: page.mapPage.mapItem }) }

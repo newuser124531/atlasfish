@@ -4,6 +4,7 @@
 #pragma once
 
 #include <Secrets/secretmanager.h>
+#include <functional>
 #include <string>
 #include <QByteArray>
 #include <QElapsedTimer>
@@ -26,6 +27,8 @@ class OsmAccount : public QObject
   Q_PROPERTY(QString sailNavClientId READ sailNavClientId NOTIFY changed)
   Q_PROPERTY(bool loggedIn READ loggedIn NOTIFY changed)
   Q_PROPERTY(bool storedSession READ storedSession NOTIFY changed)
+  Q_PROPERTY(bool canUnlock READ canUnlock NOTIFY changed)
+  Q_PROPERTY(bool waitingForBrowser READ waitingForBrowser NOTIFY busyChanged)
   Q_PROPERTY(QString userName READ userName NOTIFY changed)
   // -1 until loaded.
   Q_PROPERTY(int changesets READ changesets NOTIFY changed)
@@ -43,12 +46,14 @@ public:
 
   bool loggedIn() const;
   bool storedSession() const;
+  bool canUnlock() const;
   QString userName() const;
   int changesets() const;
   QString historyUrl() const;
   QString notesUrl() const;
   QString imageUrl() const;
-  bool busy() const { return m_loggingIn || m_uploading || m_loginWithReviews; }
+  bool waitingForBrowser() const { return !m_atlasfishState.isEmpty(); }
+  bool busy() const { return m_loggingIn || m_uploading || m_loginWithReviews || waitingForBrowser(); }
   int pendingEdits() const { return m_pendingEdits; }
   QDateTime lastUpload() const { return m_lastUpload; }
   QString registrationUrl() const;
@@ -58,8 +63,8 @@ public:
   Q_INVOKABLE bool setSailNavClientId(QString const & client);
   void setReviewController(ReviewController * controller);
   bool canLinkReviews() const;
-  Q_INVOKABLE void loginWithReviews();
   Q_INVOKABLE void loginInBrowser();
+  Q_INVOKABLE void cancelBrowserLogin();
   // Emits changed or loginFailed when done.
   void LoginWithCode(QString const & code);
   Q_INVOKABLE void logout();
@@ -77,6 +82,8 @@ private:
   void LoadProfile();
   void LoadToken(bool interactive);
   void StoreToken(QString const & token, bool interactive);
+  void WriteToken(QString const & token, bool interactive, bool active, bool retry);
+  void RemoveToken(bool slot, bool interactive, std::function<void(int)> done);
   Sailfish::Secrets::SecretManager * m_secretManager = nullptr;
   std::string m_token;
   void CancelSailNavLogin();
@@ -87,6 +94,8 @@ private:
   QByteArray m_atlasfishVerifier;
 
   bool m_loggingIn = false;
+  bool m_unlockFailed = false;
+  bool m_checkingProfile = false;
   void startBrowser(bool reviews);
   void verifyExistingEditor(QString const & access, QString const & idToken);
   ReviewController * m_reviews = nullptr;

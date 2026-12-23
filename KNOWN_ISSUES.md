@@ -7,9 +7,9 @@ maintenance. Version history belongs in the [changelog](CHANGELOG.md).
 
 - Search uses downloaded and cached scores. Automatic refresh checks the place
   you open, so neighbouring results may show scores fetched at different times.
-- If the linked sign-in cannot be completed, **Sign in separately** uses the
-  Mangrove sign-in flow. The installed browser must return the registered URL to
-  AtlasFish. If it asks which app to open, choose AtlasFish.
+- The installed browser must return the sign-in URL to AtlasFish. Choose AtlasFish
+  if the browser asks which app to open. If a map session needs to connect
+  reviews, retry from **OpenStreetMap account**.
 - If AtlasFish shows **Checking the OpenStreetMap account…**, the browser return
   arrived. The next steps depend on the OSM account, Mangrove registration and
   Sailfish Secrets. See [Sign-in troubleshooting](docs/mangrove.md#sign-in-troubleshooting).
@@ -22,8 +22,8 @@ maintenance. Version history belongs in the [changelog](CHANGELOG.md).
   one calculated route; this is not a general k-shortest-path search.
 - Offline network results estimate movement through the network. Timetables and
   live departures require the corresponding data or online service.
-- Live updates, recovery from a missed connection and replacement journeys depend
-  on provider coverage, connectivity and location quality. HERE and Transitous
+- Live updates, recovery from a missed connection, and replacement journeys depend
+  on provider coverage, connectivity, and location quality. HERE and Transitous
   offer different refresh behaviour.
 - Some native map transit steps lack a verified individual duration. Those times
   are left unspecified.
@@ -31,7 +31,7 @@ maintenance. Version history belongs in the [changelog](CHANGELOG.md).
 ## Location
 
 Additional radio lookups require a permitted scan or a readable serving LTE
-cell. Carrier, OS policy, API entitlement and database coverage can all
+cell. Carrier, OS policy, API entitlement, and database coverage can all
 limit results. An unchanged network estimate does not demonstrate movement.
 The system can use the same underlying database as a selected service.
 Android delivery logs often omit the coordinates sent to an individual app.
@@ -49,7 +49,7 @@ establish movement or satellite reception.
 
 Translation coverage varies across inherited and application-specific text.
 Some status and error messages still fall back to the reference language. Font
-shaping, right-to-left layout and text fit need testing across supported devices.
+shaping, right-to-left layout, and text fit need testing across supported devices.
 
 Optional voice availability depends on publisher checksums, the bundled runtime
 and installed phrase catalogues. A language can support public transport speech
@@ -65,7 +65,7 @@ may not support the permissions required for private bookmark backups.
 ## Validation record
 
 AtlasFish 0.5.4 passed native ARM64 compilation, linked dependency API checks and
-final RPM checks. Installation, launch, maps, routing and voice were reported
+final RPM checks. Installation, launch, maps, routing, and voice were reported
 working on Jolla Phone (2026), Sailfish OS 5.2.0.22. See the
 [package and device record](docs/production-validation.md) for the exact checksum
 and scope.

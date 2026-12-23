@@ -1,6 +1,6 @@
 # Migrating from CoMapsFish
 
-AtlasFish uses its own application identity, storage and Secrets identifiers.
+AtlasFish uses its own application identity, storage, and Secrets identifiers.
 Both applications can remain installed while you transfer compatible data.
 Keep the original data until AtlasFish has been checked.
 
@@ -16,7 +16,7 @@ scp migrate-maps.sh "defaultuser@$atlasfish_phone:/home/defaultuser/atlasfish-mi
 ssh -t "defaultuser@$atlasfish_phone" 'bash ~/atlasfish-migrate-maps.sh'
 ```
 
-The helper retains the originals, compares copies and preserves different files
+The helper retains the originals, compares copies, and preserves different files
 already present at the destination. It excludes partial downloads and map-update
 state. Check available storage and verify the actual application paths before
 running it. For maps on a card, supply the old absolute map directory as the
@@ -47,6 +47,6 @@ application is no longer needed.
 
 Transfer data through the supported export/import paths rather than copying whole
 configuration directories. In particular, leave old tokens, Secrets data, transient
-sessions, logs and pending downloads with the earlier application.
+sessions, logs, and pending downloads with the earlier application.
 
-Check maps, saved places, routes and voice playback before removing the old app.
+Check maps, saved places, routes, and voice playback before removing the old app.

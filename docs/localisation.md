@@ -2,7 +2,7 @@
 
 Choose the interface language in Settings → Language. Follow system is the
 default; an explicit selection applies after restarting the application.
-Map labels, voice, distance units and time formatting have separate settings.
+Map labels, voice, distance units, and time formatting have separate settings.
 
 ## Supported interface choices
 
@@ -60,7 +60,7 @@ Map labels, voice, distance units and time formatting have separate settings.
 
 The application uses stable language codes for saved preferences, catalogues and
 voice selection. Legacy aliases are normalised when the application starts.
-Qt formatting locales determine dates, numbers and text direction; upstream
+Qt formatting locales determine dates, numbers, and text direction; upstream
 resources and voice assets can use their own locale identifiers.
 
 Translation coverage varies by catalogue and feature. Missing text falls back to
@@ -69,14 +69,14 @@ or provide missing road-instruction phrases. See [voice guidance](voices.md).
 
 ## Maintaining translations
 
-Keep the selector, locale list, allowlist, shared text catalogues and voice codes
-in sync. Preserve `%@`, positional placeholders and plural behaviour. Validate
-text fit, shaping and right-to-left layout on the device.
+Keep the selector, locale list, allowlist, shared text catalogues, and voice codes
+in sync. Preserve `%@`, positional placeholders, and plural behaviour. Validate
+text fit, shaping, and right-to-left layout on the device.
 
 Run `python3 tests/test_locales.py` before compiling. It checks all 159 shared
 labels in 47 languages. The storage and location labels require English,
 Spanish and Portuguese. Travel mode, map results, repeat direction and turn
-review also require Catalan, German and French. The app uses English for
+review also require Catalan, German, and French. The app uses English for
 missing translations of these feature labels.
 
 `verify_locales.py` repeats the checks on the staged selector and catalogues.

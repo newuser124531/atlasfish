@@ -672,7 +672,7 @@ Rectangle {
                 Label {
                     width: parent.width
                     visible: !!panel.leg && !!panel.journey && !panel.journey.offline && !panel.leg.walk && !panel.boarded && panel.now > panel.leg.departureEpoch + 60000
-                    text: "Planned departure has passed. Refresh or replan; do not assume the service is waiting."
+                    text: "Departure passed. Refresh or replan."
                     font.pixelSize: SailNavStyle.detailSize()
                     color: Theme.errorColor
                     wrapMode: Text.Wrap
@@ -755,16 +755,10 @@ Rectangle {
                 text: "Confirm next stop passed"
                 onClicked: panel.confirmNextStop()
             }
-            Label {
-                x: Theme.horizontalPageMargin; width: parent.width-2*x
-                visible: panel.guiding && panel.sheetExpanded && panel.keepOfflineProgress
-                text: "Offline progress saved after each leg. Resume requires confirmation."
-                color: SailNavStyle.muted(Theme.colorScheme === Theme.LightOnDark); font.pixelSize: SailNavStyle.detailSize(); wrapMode: Text.Wrap
-            }
             TextSwitch {
                 width: parent.width; visible: panel.comparing && !!panel.journey && !!panel.journey.offline && !panel.journey.networkOnly
                 text: "Follow saved route offline"
-                description: "Times may have expired. Confirm you are at the selected leg and check actual departures, boarding and alighting. No new timetable is calculated. Walking guidance needs a location update."
+                description: "Check current departures. Walking guidance needs a location fix."
                 checked: panel.offlineConfirmed; onCheckedChanged: panel.offlineConfirmed = checked
             }
             ComboBox {

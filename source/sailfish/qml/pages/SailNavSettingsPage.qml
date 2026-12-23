@@ -75,14 +75,13 @@ Page {
             }
 
             SectionHeader { text: appInfo.localized("cmf_ui_72") }
-            ReviewMode {}
             ValueButton {
                 label: appInfo.localized("rv_mine")
                 onClicked: page.open("MyReviewsPage", { mapPage: page.mapPage })
             }
             ValueButton {
                 label: appInfo.localized("cmf_ui_73")
-                onClicked: page.open("SailNavAccountSetupPage")
+                onClicked: page.open("OsmAccountPage")
             }
             ValueButton {
                 label: appInfo.localized("cmf_ui_74")

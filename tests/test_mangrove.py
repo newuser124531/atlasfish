@@ -34,6 +34,17 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-reviews-') as name:
     subprocess.run(['c++','-std=c++17','-Wall','-Wextra','-Werror','-fPIC','-I'+str(src),
                     str(unit),*qt_flags('Qt5Core'),'-o',str(work/'review_secrets')],check=True)
     subprocess.run([str(work/'review_secrets')],cwd=name,check=True,timeout=10)
+    osm = (sf/'osm_account.cpp').read_text()
+    slots = osm[osm.index('constexpr char kOsmSecretSlot'):osm.index('// This opaque binding')]
+    put = osm[osm.index('void OsmAccount::StoreToken'):osm.index('QString OsmAccount::userName')]
+    remove = osm[osm.index('void OsmAccount::RemoveToken'):osm.index('void OsmAccount::LoadProfile')]
+    methods = (put + remove).replace('&Request::statusChanged', '&QObject::objectNameChanged')
+    unit = work/'osm_secrets.cpp'
+    unit.write_text(stub + (kit/'tests/osm_secrets_fixture.cpp').read_text()
+                    .replace('@OSM_SLOTS@', slots).replace('@OSM_METHODS@', methods))
+    subprocess.run(['c++','-std=c++17','-Wall','-Wextra','-Werror','-fPIC',
+                    str(unit),*qt_flags('Qt5Core'),'-o',str(work/'osm_secrets')],check=True)
+    subprocess.run([str(work/'osm_secrets')],cwd=name,check=True,timeout=10)
     binary = work/'reviews'
     subprocess.run(['c++','-std=c++17','-Wall','-Wextra','-Werror','-fPIC','-I'+str(src),
                     str(sf/'review_store.cpp'),str(sf/'review_controller.cpp'),str(output),
@@ -81,18 +92,20 @@ assert 'idToken == token' in osm and 'verifyExistingEditor(token, idToken)' in o
 assert 'Call::Exchange: endpoint = QByteArray(kSigner) + "/auth/osm-id-token"' in api
 assert 'OwnerOnlyMode' in api and 'ManualRedirectPolicy' in api
 assert 'osmAccount.setReviewController(&reviews)' in (sf/'app.cpp').read_text()
-consent = (sf/'qml/pages/ReviewLoginPage.qml').read_text()
-assert 'cmf_link_consent' in consent and 'osmAccount.loginWithReviews()' in consent
-assert 'cmf_link_separate' in consent and 'mangrove.login()' in consent
-for page in ('ReviewEditor','MyReviewsPage','OsmAccountPage'):
-    assert 'ReviewLoginPage.qml' in (sf/('qml/pages/'+page+'.qml')).read_text()
+account = (sf/'qml/pages/OsmAccountPage.qml').read_text()
+assert 'cmf_link_consent' in account and 'osmAccount.loginInBrowser()' in account
+assert 'https://signer.mangrove.reviews/mapcomplete' in account
+assert 'm_reviews->resumeSaved(interactive)' in osm and 'm_reviews->beginLink()' in osm
+assert 'Result::SecretAlreadyExistsError' in osm
+for page in ('ReviewEditor','MyReviewsPage'):
+    assert 'OsmAccountPage.qml' in (sf/('qml/pages/'+page+'.qml')).read_text()
 for page in (sf/'qml').rglob('*.qml'):
     contents = page.read_text()
     # An unresolved theme URL still reserves space in the pill.
     assert 'image://theme/icon-m-list"' not in contents, page
     assert 'id_token' not in contents and 'session_token' not in contents
-    if page.name != 'ReviewLoginPage.qml':
-        assert 'osmAccount.loginWithReviews()' not in contents
+    assert 'ReviewLoginPage.qml' not in contents and 'ReviewMode {' not in contents
+    assert 'mangrove.automatic' not in contents and 'mangrove.login()' not in contents
 assert 'write_api write_notes' in (sf/'osm_account.cpp').read_text()
 assert 'uploadChanges()' in (sf/'osm_account.cpp').read_text()
 place_panel = (sf/'qml/pages/PlacePagePanel.qml').read_text()
