@@ -9492,6 +9492,14 @@
     ur = ایپ کو Mangrove پر رجسٹر کرنا ہوگا۔
     vi = Ứng dụng cần đăng ký với Mangrove.
 
+  [cmf_link_storage]
+    en = Could not save your Mangrove sign-in in Sailfish secure storage.
+    es = No se pudo guardar la sesión de Mangrove en el almacenamiento seguro de Sailfish.
+    pt = Não foi possível guardar a sessão do Mangrove no armazenamento seguro do Sailfish.
+    ca = No s’ha pogut desar la sessió de Mangrove a l’emmagatzematge segur de Sailfish.
+    de = Die Mangrove-Anmeldung konnte nicht im sicheren Sailfish-Speicher gespeichert werden.
+    fr = Impossible d’enregistrer la session Mangrove dans le stockage sécurisé de Sailfish.
+
   [rv_unlock]
     en = Check secure storage.
     ar = تحقق من التخزين الآمن.

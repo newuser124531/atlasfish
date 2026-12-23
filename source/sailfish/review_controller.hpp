@@ -19,6 +19,7 @@ class ReviewController : public QObject
   Q_PROPERTY(QString account READ account NOTIFY changed)
   Q_PROPERTY(QString did READ did NOTIFY changed)
   Q_PROPERTY(QString message READ message NOTIFY changed)
+  Q_PROPERTY(int storageError READ storageError NOTIFY changed)
   Q_PROPERTY(double updated READ updated NOTIFY changed)
   Q_PROPERTY(bool automatic READ automatic WRITE setAutomatic NOTIFY changed)
   Q_PROPERTY(bool online READ online NOTIFY changed)
@@ -45,6 +46,7 @@ public:
   QString account() const { return m_account; }
   QString did() const { return m_did; }
   QString message() const { return m_message; }
+  int storageError() const { return m_storageError; }
   double updated() const { return m_updated; }
   bool automatic() const { return m_auto; }
   bool online() const { return m_online; }
@@ -99,8 +101,8 @@ private:
   void updateNetwork();
   void browserTimedOut();
   void scheduleRefresh();
-  void status(QString const & key);
-  void fail(QString const & key);
+  void status(QString const & key, int storageError = 0);
+  void fail(QString const & key, int storageError = 0);
   void indexChanged();
   QVariantMap own(QString const & sub) const;
   bool known(QString const & sub) const;
@@ -108,6 +110,7 @@ private:
   review::Store m_store;
   review::Index m_index;
   QString m_subject, m_title, m_message, m_state, m_token, m_account, m_did;
+  int m_storageError = 0;
   QVariantList m_offline, m_rows, m_published;
   QTimer m_loginDeadline, m_networkCheck, m_refreshTimer;
   QElapsedTimer m_clock;

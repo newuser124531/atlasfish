@@ -45,6 +45,7 @@ struct Request : QObject
   using QObject::QObject;
   enum { Finished };
   int status() const { return Finished; }
+  virtual void startRequest() = 0;
   Result result() const { return outcome; }
   void setManager(SecretManager *) {}
   void setUserInteractionMode(int) {}
@@ -62,7 +63,7 @@ struct StoreSecretRequest : Request
   void setAccessControlMode(int) {}
   void setEncryptionPluginName(int) {}
   void setSecret(Secret const & value) { name = value.name; content = value.data(); }
-  void startRequest()
+  void startRequest() override
   {
     ++writes;
     if (denyWrite) return complete(Result::PermissionsError);
@@ -75,7 +76,7 @@ struct StoreSecretRequest : Request
 struct StoredSecretRequest : Request
 {
   using Request::Request;
-  void startRequest() { complete(records.contains(name) ? Result::NoError : Result::InvalidSecretError); }
+  void startRequest() override { complete(records.contains(name) ? Result::NoError : Result::InvalidSecretError); }
   Secret secret() const
   {
     Secret value({name, {}, 0});
@@ -86,7 +87,7 @@ struct StoredSecretRequest : Request
 struct DeleteSecretRequest : Request
 {
   using Request::Request;
-  void startRequest()
+  void startRequest() override
   {
     if (denyRemoval) return complete(Result::PermissionsError);
     complete(records.remove(name) ? Result::NoError : Result::InvalidSecretError);

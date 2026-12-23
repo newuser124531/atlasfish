@@ -22,6 +22,11 @@ Sailfish offers an app chooser after authorisation.
   sign-in. For a linked session, confirm the same account shown above the button.
 - **Sign in separately** uses the signer’s OpenStreetMap flow for a reviews-only
   session. AtlasFish keeps your drafts if authorisation fails or is cancelled.
+- **Could not save your Mangrove sign-in in Sailfish secure storage** means the
+  sign-in reached the device’s session save. Include the number shown after the
+  message in a bug report. AtlasFish keeps the current secure entry until the
+  replacement has been saved. Its two review entries are separate from the
+  OpenStreetMap editor’s session.
 
 For an issue report, include the app version, browser, choice of sign-in and
 visible status or error. Keep callback URLs and session details private.

@@ -16,7 +16,8 @@ constexpr char kClientId[] = ATLASFISH_MANGROVE_CLIENT_ID;
 enum class Call { Reviews, Account, Sign, Submit, Revoke, Exchange };
 enum class SecretOp { Read, Store, Remove };
 using Reply = std::function<void(int, QByteArray const &)>;
-using SecretReply = std::function<void(bool, QByteArray const &)>;
+// Zero indicates success. Failures carry only a Sailfish error code.
+using SecretReply = std::function<void(int, QByteArray const &)>;
 
 class Services : public QObject
 {

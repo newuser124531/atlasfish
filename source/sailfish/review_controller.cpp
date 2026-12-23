@@ -73,15 +73,16 @@ ReviewController * ReviewController::instance()
 {
   return QCoreApplication::instance()->findChild<ReviewController *>("atlasfishReviews");
 }
-void ReviewController::status(QString const & key)
+void ReviewController::status(QString const & key, int storageError)
 {
   m_message = key;
+  m_storageError = storageError;
   emit changed();
 }
-void ReviewController::fail(QString const & key)
+void ReviewController::fail(QString const & key, int storageError)
 {
   m_busy = m_loading = false;
-  status(key);
+  status(key, storageError);
 }
 // Invalidate the job before aborting. Qt can emit finished() synchronously.
 // User-initiated writes and account actions are never replayed on reconnection.
@@ -151,7 +152,7 @@ void ReviewController::select(QString const & sub, QString const & name, QVarian
     cancelRead();
     m_live = false;
     m_online = m_services->online();
-    if (!busy() && !waiting()) m_message.clear();
+    if (!busy() && !waiting()) { m_message.clear(); m_storageError = 0; }
   }
   m_subject = sub;
   m_title = name;
@@ -317,9 +318,9 @@ void ReviewController::login()
   {
     m_busy = true;
     status({});
-    m_services->secret(SecretOp::Read, {}, [this](bool ok, QByteArray const & data) {
+    m_services->secret(SecretOp::Read, {}, [this](int error, QByteArray const & data) {
       auto const saved = QJsonDocument::fromJson(data).object();
-      if (!ok || !identity(saved.value("did").toString())) return fail("rv_unlock");
+      if (error || !identity(saved.value("did").toString())) return fail("rv_unlock", error);
       auto const binding = saved.value("editor").toString();
       if (m_linked || saved.contains("editor"))
       {
@@ -398,7 +399,12 @@ void ReviewController::authenticate(QString const & token, QString const & expec
   status({});
   m_services->request(Call::Account, json({{"session_token",token}}),
     [this, token, expected, restoring, binding](int code, QByteArray const & data) {
-      if (code == 401) { m_reauthenticate = true; return expire(); }
+      if (code == 401)
+      {
+        if (!restoring) return fail(binding.isEmpty() ? "rv_failed" : "cmf_link_rejected");
+        m_reauthenticate = true;
+        return expire();
+      }
       auto account = QJsonDocument::fromJson(data).object();
       if (code != 200 || account.value("did").toString() != expected)
       {
@@ -406,8 +412,8 @@ void ReviewController::authenticate(QString const & token, QString const & expec
         return fail("rv_failed");
       }
       auto name = account.value("account_name").toString();
-      auto ready = [this, token, expected, name, binding](bool ok, QByteArray const &) {
-        if (!ok) { revoke(token); return fail("rv_unlock"); }
+      auto ready = [this, token, expected, name, binding](int error, QByteArray const &) {
+        if (error) { revoke(token); return fail("cmf_link_storage", error); }
         m_saved = true;
         m_linked = !binding.isEmpty();
         QSettings settings;
@@ -419,7 +425,7 @@ void ReviewController::authenticate(QString const & token, QString const & expec
         m_busy = false;
         status({});
       };
-      if (restoring) return ready(true, {});
+      if (restoring) return ready(0, {});
       QVariantMap secret{{"token",token},{"did",expected}};
       if (!binding.isEmpty()) secret["editor"] = binding;
       m_services->secret(SecretOp::Store, json(secret), ready);
@@ -439,14 +445,15 @@ void ReviewController::expire()
   emit changed();
   bool const expired = m_reauthenticate;
   m_reauthenticate = false;
-  m_services->secret(SecretOp::Remove, {}, [this, expired](bool ok, QByteArray const &) {
+  m_services->secret(SecretOp::Remove, {}, [this, expired](int error, QByteArray const &) {
+    bool const ok = error == 0;
     m_saved = m_forget = !ok;
     if (ok) m_linked = false;
     QSettings settings;
     settings.setValue(kSaved, m_saved);
     settings.setValue(kForget, m_forget);
     settings.setValue(kLinked, m_linked);
-    fail(!ok ? "rv_unlock" : expired ? "rv_login" : "");
+    fail(!ok ? "rv_unlock" : expired ? "rv_login" : "", error);
   });
 }
 void ReviewController::logout()

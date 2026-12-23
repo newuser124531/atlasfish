@@ -11,7 +11,8 @@ Column {
         visible: running
     }
     ReviewLabel {
-        text: mangrove.message ? appInfo.localized(mangrove.message) :
+        text: mangrove.message ? appInfo.localized(mangrove.message) +
+                                 (mangrove.storageError ? " (" + mangrove.storageError + ")" : "") :
               mangrove.automatic && !mangrove.online ? appInfo.localized("rv_disconnected") : ""
         color: Theme.highlightColor
     }

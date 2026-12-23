@@ -6,6 +6,7 @@
 #include <QNetworkConfigurationManager>
 #include <QNetworkInterface>
 #include <QPointer>
+#include <QSettings>
 #include <QTimer>
 #include <QUuid>
 #include <QUrl>
@@ -23,6 +24,13 @@ namespace
 using namespace Sailfish::Secrets;
 constexpr char kSigner[] = "https://signer.mangrove.reviews";
 constexpr char kApi[] = "https://api.mangrove.reviews";
+constexpr char kSecretSlot[] = "reviews/secretSlot";
+
+bool secretSlot()
+{
+  return QSettings().value(kSecretSlot, false).toBool();
+}
+
 class NativeServices final : public Services
 {
   QNetworkAccessManager m_http;
@@ -110,15 +118,59 @@ public:
 
   void secret(SecretOp op, QByteArray const & data, SecretReply done) override
   {
-    Secret::Identifier const id("app.atlasfish.atlasfish.mangrove-session", QString(),
+    bool const active = secretSlot();
+    if (op == SecretOp::Store)
+      return saveSecret(active, data, true, done);
+    if (op == SecretOp::Read)
+      return secretRequest(op, active, {}, true, done);
+    // Logout removes both review records, including any interrupted rotation.
+    secretRequest(op, active, {}, true, [this, active, done](int error, QByteArray const &) {
+      if (error) return done(error, {});
+      secretRequest(SecretOp::Remove, !active, {}, true, done);
+    });
+  }
+
+private:
+  void saveSecret(bool active, QByteArray const & data, bool retry, SecretReply done)
+  {
+    bool const next = !active;
+    secretRequest(SecretOp::Store, next, data, true, [this, active, next, data, retry, done](int error, QByteArray const &) {
+      // Some Sailfish plugins only insert standalone secrets. Clean an inactive
+      // record on a confirmed collision, once, and keep the active record intact.
+      if (error == Result::SecretAlreadyExistsError && retry && secretSlot() == active)
+      {
+        return secretRequest(SecretOp::Remove, next, {}, true, [this, active, data, done](int err, QByteArray const &) {
+          if (err || secretSlot() != active) return done(err ? err : -1, {});
+          saveSecret(active, data, false, done);
+        });
+      }
+      if (error) return done(error, {});
+      QSettings settings;
+      settings.setValue(kSecretSlot, next);
+      settings.sync();
+      if (settings.status() != QSettings::NoError)
+      {
+        settings.setValue(kSecretSlot, active);
+        return done(-1, {});
+      }
+      // The new session is now durable. A locked old slot can be cleaned later.
+      secretRequest(SecretOp::Remove, active, {}, false, [done](int, QByteArray const &) { done(0, {}); });
+    });
+  }
+
+  void secretRequest(SecretOp op, bool slot, QByteArray const & data, bool interactive, SecretReply done)
+  {
+    Secret::Identifier const id(slot ? QStringLiteral("app.atlasfish.atlasfish.mangrove-session-next")
+                                    : QStringLiteral("app.atlasfish.atlasfish.mangrove-session"), QString(),
                                 SecretManager::DefaultStoragePluginName);
+    auto const interaction = interactive ? SecretManager::SystemInteraction : SecretManager::PreventInteraction;
     Request * request = nullptr;
     StoredSecretRequest * read = nullptr;
     if (op == SecretOp::Read)
     {
       read = new StoredSecretRequest(this);
       read->setIdentifier(id);
-      read->setUserInteractionMode(SecretManager::SystemInteraction);
+      read->setUserInteractionMode(interaction);
       request = read;
     }
     else if (op == SecretOp::Store)
@@ -131,7 +183,7 @@ public:
       put->setDeviceLockUnlockSemantic(SecretManager::DeviceLockKeepUnlocked);
       put->setAccessControlMode(SecretManager::OwnerOnlyMode);
       put->setEncryptionPluginName(SecretManager::DefaultEncryptionPluginName);
-      put->setUserInteractionMode(SecretManager::SystemInteraction);
+      put->setUserInteractionMode(interaction);
       put->setSecret(value);
       request = put;
     }
@@ -139,7 +191,7 @@ public:
     {
       auto * del = new DeleteSecretRequest(this);
       del->setIdentifier(id);
-      del->setUserInteractionMode(SecretManager::SystemInteraction);
+      del->setUserInteractionMode(interaction);
       request = del;
     }
     request->setManager(&m_secrets);
@@ -149,7 +201,8 @@ public:
       bool ok = result.code() == Result::Succeeded ||
                 (op == SecretOp::Remove && result.errorCode() == Result::InvalidSecretError);
       request->deleteLater();
-      done(ok, ok && read ? read->secret().data() : QByteArray());
+      int const error = result.errorCode();
+      done(ok ? 0 : (error ? error : -1), ok && read ? read->secret().data() : QByteArray());
     });
     request->startRequest();
   }

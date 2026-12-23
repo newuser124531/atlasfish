@@ -21,6 +21,19 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-reviews-') as name:
     output = work/'moc_reviews.cpp'
     subprocess.run([moc, str(sf/'review_controller.hpp'), '-o', str(output)], check=True)
     subprocess.run([moc, str(sf/'desktop_activation.hpp'), '-o', str(work/'moc_activation.cpp')], check=True)
+    # Exercise the production storage methods with the same insert-only
+    # Secrets requests used by the HERE credential tests.
+    stub = (kit/'tests/here_credentials_fixture.cpp').read_text().split('QString TransitSettingsFile()', 1)[0]
+    api = (sf/'review_api.cpp').read_text()
+    slots = api[api.index('constexpr char kSecretSlot'):api.index('class NativeServices')]
+    methods = api[api.index('  void secret(SecretOp'):api.index('\n};\n}\nServices * createServices')]
+    methods = methods.replace('&Request::statusChanged', '&QObject::objectNameChanged').replace(' override', '')
+    unit = work/'review_secrets.cpp'
+    unit.write_text(stub + (kit/'tests/review_secrets_fixture.cpp').read_text()
+                    .replace('@SLOT@', slots).replace('@METHODS@', methods))
+    subprocess.run(['c++','-std=c++17','-Wall','-Wextra','-Werror','-fPIC','-I'+str(src),
+                    str(unit),*qt_flags('Qt5Core'),'-o',str(work/'review_secrets')],check=True)
+    subprocess.run([str(work/'review_secrets')],cwd=name,check=True,timeout=10)
     binary = work/'reviews'
     subprocess.run(['c++','-std=c++17','-Wall','-Wextra','-Werror','-fPIC','-I'+str(src),
                     str(sf/'review_store.cpp'),str(sf/'review_controller.cpp'),str(output),

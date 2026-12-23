@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0-10 · stable
+
+- Save newly authorised Mangrove sessions in an alternate Sailfish Secrets entry before retiring the old one. Recover from an occupied inactive entry and show the secure storage error code when saving is refused.
+
 ## 0.6.0-9 · stable
 
 - Compile the desktop D-Bus adapter with Sailfish’s Qt 5.6 tools. Its meta-object generation runs without the CoMaps engine headers.

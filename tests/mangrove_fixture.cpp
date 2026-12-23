@@ -46,17 +46,18 @@ struct Service : Services
   bool online() const override { return connected; }
   void cancelRead() override { ++cancelled; }
   void setOnline(bool value) { connected = value; networkChanged(); }
-  Reply held;
+  Reply held, submitReply;
+  bool holdSubmit = false;
   QJsonArray rows;
   QJsonObject payload;
   bool launch(QString const & value) override { state = value; return true; }
   void secret(SecretOp op, QByteArray const & bytes, SecretReply done) override
   {
-    if (op == SecretOp::Store && !storeOK) return done(false, {});
-    if (op == SecretOp::Remove && !removeOK) return done(false, {});
+    if (op == SecretOp::Store && !storeOK) return done(42, {});
+    if (op == SecretOp::Remove && !removeOK) return done(42, {});
     if (op == SecretOp::Store) vault = bytes;
     if (op == SecretOp::Remove) vault.clear();
-    done(true, vault);
+    done(0, vault);
   }
   void request(Call call, QByteArray const & bytes, Reply done) override
   {
@@ -91,6 +92,7 @@ struct Service : Services
     case Call::Submit:
       assert(bytes.startsWith("a.b."));
       ++posts;
+      if (holdSubmit) { submitReply = done; return; }
       return done(responseCode,{});
     case Call::Revoke: ++revokes; return done(204,{});
     }
@@ -184,11 +186,13 @@ void linkedSessions(QString const & directory)
     assert(c.beginLink());
     c.exchange(id,"editor-c");
     assert(!c.linked() && net->vault.isEmpty() && net->revokes==2);
+    assert(c.message() == "cmf_link_storage" && c.storageError() == 42);
     net->storeOK = true;
     net->accountCode = 401;
     assert(c.beginLink());
     c.exchange(id,"editor-c");
     assert(!c.linked() && !c.locked() && c.did().isEmpty());
+    assert(c.message() == "cmf_link_rejected" && !c.storageError());
     net->accountCode = 200;
     net->holdExchange = true;
     c.editorReady({});
@@ -356,10 +360,13 @@ int main(int argc, char **argv)
   s->setOnline(true);
   c.callback(s->callback());
   assert(c.did()==alice && s->posts==0 && !s->vault.isEmpty());
-  s->responseCode=500;
+  s->holdSubmit=true;
   c.publish(sub);
   c.publish(sub);
   spin();
+  assert(s->submitReply && c.busy());
+  s->holdSubmit=false;
+  s->submitReply(500,{});
   assert(s->posts==1 && !c.drafts().isEmpty());
   s->responseCode=200;
   c.publish(sub);
