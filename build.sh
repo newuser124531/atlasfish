@@ -36,7 +36,7 @@ rm -f "$repos"
 test "$(git -C "$WORK/source" rev-parse HEAD)" = cf7624006685c2c9bd6c94937939e7267a477c10
 if [[ $# -ge 2 ]]; then
   PKG=$(cd "$2" && pwd)
-  if [[ ${PKG%/*} != "$WORK" || ! ${PKG##*/} =~ ^packaging-1\.0\.2-([0-9]{8}-[0-9]{6}-[0-9]+)$ ]]; then
+  if [[ ${PKG%/*} != "$WORK" || ! ${PKG##*/} =~ ^packaging-1\.0\.3-([0-9]{8}-[0-9]{6}-[0-9]+)$ ]]; then
     echo 'Choose a packaging directory from this build workspace.' >&2
     exit 1
   fi
@@ -72,7 +72,7 @@ if command -v qmllint >/dev/null 2>&1; then
   done
 fi
 cmake --build build --target atlasfish_sailfish --parallel "$JOBS"
-PKG="$WORK/packaging-1.0.2-$STAMP"
+PKG="$WORK/packaging-1.0.3-$STAMP"
 mkdir "$PKG"; cd "$PKG"; mkdir stage
 python3 "$KIT/dependency_upgrade.py" verify "$WORK/source" --build "$WORK/build" --output "$PWD/dependency-security.json" --smoke "$KIT/dependency_smoke.cpp"
 DESTDIR="$PWD/stage" cmake -P "$WORK/build/sailfish/cmake_install.cmake"

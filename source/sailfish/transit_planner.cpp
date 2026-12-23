@@ -883,7 +883,7 @@ void TransitPlanner::downloadPack(QString const & key)
   auto const generation = m_packGeneration;
   m_packBody.clear(); m_packMessage = QStringLiteral("Downloading timetable...");
   QNetworkRequest request(url);
-  request.setRawHeader("User-Agent", "AtlasFish/1.0.2");
+  request.setRawHeader("User-Agent", "AtlasFish/1.0.3");
   request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
   request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
   request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
@@ -1680,7 +1680,7 @@ void TransitPlanner::Fetch(QUrl const & url, int mode, bool refreshing, bool her
   request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
   request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
   request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
-  request.setRawHeader("User-Agent", selectedProvider == "Transitous" ? QByteArray("AtlasFish/1.0.2 (+") + QByteArray(kTransitousContact) + ")" : QByteArray("AtlasFish/1.0.2"));
+  request.setRawHeader("User-Agent", selectedProvider == "Transitous" ? QByteArray("AtlasFish/1.0.3 (+") + QByteArray(kTransitousContact) + ")" : QByteArray("AtlasFish/1.0.3"));
   request.setRawHeader("Accept", "application/json");
   // Do not accept TLS errors or forward location to another host.
 #if QT_VERSION >= QT_VERSION_CHECK(5, 9, 0)

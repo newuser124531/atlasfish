@@ -47,9 +47,10 @@ The combined login adds `openid` to the normal edit scopes. AtlasFish uses a ran
 
 AtlasFish confirms the reviewer DID via `/account` before saving the session.
 OpenStreetMap and Mangrove use separate owner-only Sailfish Secrets. AtlasFish
-restores a linked review session when the saved editor credential is available.
-An encrypted local binding prevents a different editor session from unlocking
-those reviews. If the device keeps the saved editor credential locked, use
+restores the linked review session online once the saved editor credential is
+available. AtlasFish can recover the link from the encrypted review record if
+its local link settings are missing. The stored editor binding must match
+the active OpenStreetMap session. If the device keeps the saved editor credential locked, use
 **Unlock OpenStreetMap** on the account page. Browser authorisation is needed
 when a session has expired or has been revoked. MapComplete linkage is stored
 with the Mangrove identity and appears after refreshing the published list.

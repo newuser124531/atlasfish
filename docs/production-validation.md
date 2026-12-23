@@ -1,5 +1,13 @@
 # AtlasFish validation
 
+## AtlasFish 1.0.3
+
+The restart regression checks recovery of a bound Mangrove session with missing
+link settings, recovery of the alternate Secrets entry when the slot setting is
+missing, and refusal to restore a signed-out or differently bound session.
+Verify the packaged build by completely closing and reopening AtlasFish and
+checking that **My reviews** loads the same published reviews.
+
 ## AtlasFish 1.0.2
 
 Host fixtures cover saving a HERE key when the inactive entry cannot be removed,

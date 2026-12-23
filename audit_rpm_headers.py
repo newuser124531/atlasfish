@@ -41,7 +41,7 @@ def header(stream):
     return rows, data, prefix + indexes + data
 
 
-def inspect(stream, markers=(), version='1.0.2', release='1', app='atlasfish'):
+def inspect(stream, markers=(), version='1.0.3', release='1', app='atlasfish'):
     lead = exact(stream, 96)
     if lead[:6] != b'\xed\xab\xee\xdb\x03\x00':
         raise ValueError('Unsupported RPM lead')

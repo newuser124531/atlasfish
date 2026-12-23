@@ -76,8 +76,8 @@ Page {
                     }
                 }
                 SailNavAction {
-                    visible: !mangrove.did && !mangrove.waiting
-                    enabled: !mangrove.busy && mangrove.online
+                    visible: !mangrove.did && !mangrove.waiting && !mangrove.busy
+                    enabled: mangrove.online
                     text: appInfo.localized("osm_account")
                     width: parent.width
                     onClicked: pageStack.push(Qt.resolvedUrl("OsmAccountPage.qml"))

@@ -97,7 +97,7 @@ void ReviewController::updateNetwork()
   }
   scheduleRefresh();
   emit changed();
-  if (m_online && m_linked && !m_editorBinding.isEmpty()) resumeSaved(false);
+  if (m_online) resumeSaved(false);
 }
 void ReviewController::scheduleRefresh()
 {
@@ -292,8 +292,9 @@ void ReviewController::finishEditorLogout(bool removed)
 
 bool ReviewController::resumeSaved(bool interactive)
 {
-  if (!m_saved || busy() || waiting() || !m_did.isEmpty() || !m_online) return false;
-  if (!interactive && (m_forget || !m_linked || m_editorBinding.isEmpty())) return false;
+  if (busy() || waiting() || !m_did.isEmpty() || !m_online) return false;
+  if (interactive && !m_saved) return false;
+  if (!interactive && (m_forget || m_editorBinding.isEmpty())) return false;
   if (m_forget)
   {
     expire();
@@ -308,12 +309,17 @@ bool ReviewController::resumeSaved(bool interactive)
     if (error || !identity(saved.value("did").toString()))
       return fail(interactive ? "rv_unlock" : "", interactive ? error : 0);
     auto const binding = saved.value("editor").toString();
-    if (m_linked || saved.contains("editor"))
+    if (!interactive)
+    {
+      // Settings may lose the link marker. Only a secret bound to the
+      // unlocked editor can restore a review session in the background.
+      if (m_editorBinding.isEmpty() || binding != m_editorBinding) return fail({});
+    }
+    else if (m_linked || saved.contains("editor"))
     {
       if (m_editorBinding.isEmpty()) return fail(interactive ? "cmf_link_unlock" : "");
       if (binding != m_editorBinding)
       {
-        if (!interactive) return fail({});
         m_reauthenticate = true;
         return expire();
       }
@@ -397,6 +403,8 @@ void ReviewController::authenticate(QString const & token, QString const & expec
   status({});
   m_services->request(Call::Account, json({{"session_token",token}}),
     [this, token, expected, restoring, binding, quiet](int code, QByteArray const & data) {
+      if (restoring && !binding.isEmpty() && binding != m_editorBinding)
+        return fail(quiet ? "" : "cmf_link_unlock");
       if (code == 401)
       {
         if (!restoring) return fail(binding.isEmpty() ? "rv_failed" : "cmf_link_rejected");
@@ -422,6 +430,7 @@ void ReviewController::authenticate(QString const & token, QString const & expec
         settings.setValue(kSaved, true);
         settings.setValue(kLinked, m_linked);
         settings.setValue(kForget, false);
+        settings.sync();
         m_token = token;
         m_did = expected;
         m_signerKey = signerKey.size() <= 2048 ? signerKey.simplified().remove(' ') : QString();

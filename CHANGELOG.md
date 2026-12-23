@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Restore a saved Mangrove review session after restart when the link settings are missing. Restoration verifies the session against the signed-in OpenStreetMap account.
+
 ## 1.0.2 · stable
 
 - Recover HERE key saves when the inactive Sailfish Secrets entry is inaccessible and the selected entry is empty.

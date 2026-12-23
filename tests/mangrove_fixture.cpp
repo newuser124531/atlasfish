@@ -190,6 +190,49 @@ void linkedSessions(QString const & directory)
     for (auto const & key : QSettings().allKeys())
       assert(!QSettings().value(key).toString().contains("fixture"));
   }
+  QSettings().remove("reviews/session");
+  QSettings().remove("reviews/linked");
+  for (auto const & editor : {QStringLiteral("editor-b"), QStringLiteral("editor-a")})
+  {
+    auto * net = new Service;
+    net->vault = stored;
+    ReviewController c(net, directory);
+    assert(!c.locked() && !c.linked());
+    c.editorReady(editor);
+    assert(c.resumeSaved(false) && net->quietReads == 1);
+    assert(net->exchanges == 0 && net->state.isEmpty() && net->vault == stored);
+    if (editor == "editor-a")
+    {
+      assert(c.linked() && c.did() == alice && net->accountChecks == 1);
+      assert(QSettings().value("reviews/linked").toBool());
+      assert(QSettings().value("reviews/session").toBool());
+    }
+    else
+    {
+      assert(!c.linked() && c.did().isEmpty() && net->accountChecks == 0);
+    }
+  }
+  {
+    auto * net = new Service;
+    net->vault = stored;
+    QSettings().setValue("reviews/forget", true);
+    ReviewController c(net, directory);
+    c.editorReady("editor-a");
+    assert(!c.resumeSaved(false) && net->quietReads == 0 && net->accountChecks == 0);
+    QSettings().remove("reviews/forget");
+  }
+  {
+    auto * net = new Service;
+    net->vault = R"({"did":"did:plc:alice","token":"fixture"})";
+    QSettings().remove("reviews/session");
+    QSettings().remove("reviews/linked");
+    ReviewController c(net, directory);
+    c.editorReady("editor-a");
+    assert(c.resumeSaved(false));
+    assert(!c.linked() && c.did().isEmpty() && net->accountChecks == 0);
+    QSettings().setValue("reviews/session", true);
+    QSettings().setValue("reviews/linked", true);
+  }
   {
     Service * net = new Service;
     net->vault = stored;

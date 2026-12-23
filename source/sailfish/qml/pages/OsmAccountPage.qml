@@ -101,9 +101,9 @@ Page {
                 font.pixelSize: Style.detailSize()
             }
             MenuRow {
-                visible: osmAccount.loggedIn && ((!mangrove.did && mangrove.locked) ||
+                visible: osmAccount.loggedIn && !mangrove.busy && ((!mangrove.did && mangrove.locked) ||
                          (!mangrove.linked && osmAccount.canLinkReviews))
-                enabled: !osmAccount.busy && !mangrove.busy && !mangrove.waiting && mangrove.online
+                enabled: !osmAccount.busy && !mangrove.waiting && mangrove.online
                 icon: "image://theme/icon-m-favorite"
                 text: mangrove.locked ? appInfo.localized("cmf_link_resume") : appInfo.localized("cmf_link_connect")
                 onClicked: {

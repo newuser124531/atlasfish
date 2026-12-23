@@ -94,7 +94,7 @@ public:
 #elif QT_VERSION >= QT_VERSION_CHECK(5, 6, 0)
     req.setAttribute(QNetworkRequest::FollowRedirectsAttribute, false);
 #endif
-    req.setRawHeader("User-Agent", "AtlasFish/1.0.2 (+https://github.com/newuser124531/atlasfish)");
+    req.setRawHeader("User-Agent", "AtlasFish/1.0.3 (+https://github.com/newuser124531/atlasfish)");
     req.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
     req.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
     req.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
@@ -122,7 +122,7 @@ public:
     if (op == SecretOp::Store)
       return saveSecret(active, data, true, done);
     if (op == SecretOp::Read || op == SecretOp::ReadQuiet)
-      return secretRequest(SecretOp::Read, active, {}, op == SecretOp::Read, done);
+      return readSecret(active, op == SecretOp::Read, done);
     // Logout removes both review records, including any interrupted rotation.
     secretRequest(op, active, {}, true, [this, active, done](int error, QByteArray const &) {
       if (error) return done(error, {});
@@ -131,6 +131,27 @@ public:
   }
 
 private:
+  void readSecret(bool active, bool interactive, SecretReply done)
+  {
+    if (interactive || QSettings().contains(kSecretSlot))
+      return secretRequest(SecretOp::Read, active, {}, interactive, done);
+
+    // Recover a missing slot preference only when the default slot is empty.
+    // A denied read or an explicitly selected slot must not use a stale entry.
+    secretRequest(SecretOp::Read, active, {}, false, [this, active, done](int error, QByteArray const & data) {
+      if (error != Result::InvalidSecretError || QSettings().contains(kSecretSlot)) return done(error, data);
+      secretRequest(SecretOp::Read, !active, {}, false, [active, done](int alternateError, QByteArray const & alternate) {
+        if (alternateError) return done(alternateError, {});
+        QSettings settings;
+        if (settings.contains(kSecretSlot)) return done(-1, {});
+        settings.setValue(kSecretSlot, !active);
+        settings.sync();
+        if (settings.status() != QSettings::NoError) return done(-1, {});
+        done(0, alternate);
+      });
+    });
+  }
+
   void saveSecret(bool active, QByteArray const & data, bool retry, SecretReply done)
   {
     bool const next = !active;

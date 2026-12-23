@@ -30,7 +30,7 @@ local modifications. Use a separate development tree for changes in progress.
 
 ## Local ARM64 build
 
-Extract the source ZIP into a new directory under `~/Developer`. Run `bash ci/build-local.sh` from the extracted project. The parent directory receives `build/output/atlasfish-1.0.2-1.aarch64.rpm`, the checksum, and the release review archive. The script verifies the distributed files, reuses a copy of a compatible verified build when available, or prepares the pinned checkout in the existing image. Network access is required for SDK repositories, missing dependencies and validation. The official 5.2.0.15 hotfix index is disabled in the disposable container. The script never uploads the build.
+Extract the source ZIP into a new directory under `~/Developer`. Run `bash ci/build-local.sh` from the extracted project. The parent directory receives `build/output/atlasfish-1.0.3-1.aarch64.rpm`, the checksum, and the release review archive. The script verifies the distributed files, reuses a copy of a compatible verified build when available, or prepares the pinned checkout in the existing image. Network access is required for SDK repositories, missing dependencies and validation. The official 5.2.0.15 hotfix index is disabled in the disposable container. The script never uploads the build.
 
 The [registered AtlasFish client](docs/mangrove.md) is compiled in by default. Leave `ATLASFISH_MANGROVE_CLIENT_ID` unset for standard builds. Forks can override the public UUID in a fresh extraction. Never pass an access token or personal credential to the build.
 
@@ -76,7 +76,7 @@ stages resources and notices, runs native library API checks, and creates the RP
 It then scans the final package headers and decompressed payload. A failed final
 check stops the build and retains its report in the packaging directory.
 
-The workspace receives `build/` and a timestamped `packaging-1.0.2-*` directory.
+The workspace receives `build/` and a timestamped `packaging-1.0.3-*` directory.
 The package directory contains the RPM, source and dependency records, licence
 inventory and final audit reports. Installed directories use mode 0755 and
 notices use mode 0644; private review reports retain the build's restrictive umask.

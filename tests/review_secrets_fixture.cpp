@@ -49,6 +49,11 @@ int main(int argc, char ** argv)
   call(first, SecretOp::Store, 0, "fixture-new");
   assert(writes == before + 2 && secretSlot() && !records.contains(legacy));
   NativeServices afterRestart;
+  QSettings().setValue(kSecretSlot, false);
+  call(afterRestart, SecretOp::ReadQuiet, Result::InvalidSecretError);
+  QSettings().remove(kSecretSlot);
+  assert(call(afterRestart, SecretOp::ReadQuiet, 0) == "fixture-new");
+  assert(secretSlot() && records.size() == 2);
   assert(call(afterRestart, SecretOp::Read, 0) == "fixture-new");
   denyRemoval = true;
   call(afterRestart, SecretOp::Store, 0, "fixture-newer");
