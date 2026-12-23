@@ -373,7 +373,7 @@
     ".gitmodules": "134f0fca7b5ad1392071bf13fa48df14699c53dc4083fc97fc4e297803e00a9c",
     "atlasfish-dev/atlasfish.spec": "ff7c0ea045f9bd30fb509b1bedc7b6290183ebd5cc9941edfb55560c3afe341b",
     "atlasfish-dev/dependency-pins.json": "bee2fdffefcb4971f87685c8ce2e647767bd288fce53fb617750997220947c76",
-    "atlasfish-dev/harbour-atlasfish.spec": "0fddd86f03610013c588436c43ac689b61073c14ce90c536a8bb5ca08d6ca706",
+    "atlasfish-dev/harbour-atlasfish.spec": "8207f6a82ef026b6fef7571e14d88d2878155d38d34427bdeb48638b0288f825",
     "comapsfish-dev/comapsfish.spec": "9b6cca6fda164150bc2d8493dab43fc2c72330c25c2e4b80efdc25ba94492e90",
     "configure.sh": "b02b10495f9458bcb80f3424a00301299329b3f61a5e8bf3867ce1b3c76c7c00",
     "libs/drape_frontend/drape_engine.cpp": "6b8d0f4e058c3d1c0d51dd2df15d7793adf00830ad5f9dc4b1d8a227d79b6f46",

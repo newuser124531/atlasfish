@@ -3,7 +3,6 @@ Version: 1.0.1
 Release: 1
 Summary: AtlasFish - independent native Sailfish navigation
 License: %{atlasfish_harbour_license}
-Vendor: AtlasFish
 Packager: AtlasFish contributors
 URL: https://github.com/newuser124531/atlasfish
 Requires: sailfishsilica-qt5

@@ -52,6 +52,9 @@ def inspect(stream, markers=(), version='1.0.1', release='1', app='atlasfish'):
     rows, data, main_bytes = header(stream)
     fields = {}
     for tag, name in FIELDS.items():
+        if name == 'vendor' and app == 'harbour-atlasfish' and tag not in rows:
+            fields[name] = None
+            continue
         if tag not in rows or rows[tag][0] != 6 or rows[tag][2] != 1:
             raise ValueError('Missing or malformed RPM identity field: ' + name)
         offset = rows[tag][1]
@@ -60,7 +63,8 @@ def inspect(stream, markers=(), version='1.0.1', release='1', app='atlasfish'):
             raise ValueError('Unterminated RPM identity field')
         fields[name] = data[offset:end].decode('utf-8', 'strict')
     expected = {'name':app,'version':version,'release':release,'arch':'aarch64',
-                'buildhost':'atlasfish-build','vendor':'AtlasFish','packager':'AtlasFish contributors',
+                'buildhost':'atlasfish-build','vendor':None if app == 'harbour-atlasfish' else 'AtlasFish',
+                'packager':'AtlasFish contributors',
                 'license':'Apache-2.0 AND CC-BY-3.0','url':'https://github.com/newuser124531/atlasfish'}
     findings = []
     for name, wanted in expected.items():

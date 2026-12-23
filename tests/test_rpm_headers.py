@@ -40,6 +40,18 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-header-test-') as temporary:
     rpm.write_bytes(fixture())
     command=[sys.executable,str(Path(audit.__file__)),str(rpm),'--fail-hard']
     assert subprocess.run(command,capture_output=True).returncode == 0
+    harbour = dict(fields)
+    harbour[1000] = 'harbour-atlasfish'
+    harbour[1014] += ' AND (BSD-2-Clause)'
+    harbour.pop(1011)
+    rpm.write_bytes(fixture(harbour))
+    assert subprocess.run([*command, '--harbour'], capture_output=True).returncode == 0
+    harbour[1011] = 'AtlasFish'
+    rpm.write_bytes(fixture(harbour))
+    result = subprocess.run([*command, '--harbour'], capture_output=True)
+    assert result.returncode == 2
+    assert audit.inspect(io.BytesIO(fixture(harbour)), app='harbour-atlasfish')['findings'] == [
+        {'field':'vendor','checks':['unexpected-rpm-identity']}]
     previous=dict(fields)
     previous[1002]=str(int(release)-1)
     rpm.write_bytes(fixture(previous))

@@ -24,7 +24,7 @@ if [[ $# -eq 4 ]]; then
   rpm_args=()
   if [[ $harbour == ON ]]; then
     spec="$WORK/source/atlasfish-dev/harbour-atlasfish.spec"
-    rpm_args=(--define "atlasfish_private_requires $(cat harbour-private-requires.txt)"
+    rpm_args=(--undefine vendor --define "atlasfish_private_requires $(cat harbour-private-requires.txt)"
               --define "atlasfish_harbour_license $(cat harbour-licence.txt)")
   fi
   rpmbuild -bb "${rpm_args[@]}" --define "_topdir $PWD/rpmbuild" --define "atlasfish_stage $PWD/stage" --define "_buildhost atlasfish-build" "$spec"
