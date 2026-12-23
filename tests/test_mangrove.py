@@ -71,7 +71,10 @@ for file in sf.glob('review_*.cpp'):
 url = (sf/'url_handler.cpp').read_text()
 assert url.index('oauth2CodeReceived(candidate)') < url.index('controller->callback(candidate)') < url.index('urls.append(candidate)')
 desktop = (sf/'comaps.desktop.in').read_text()
-assert 'X-DBusActivatable=true' in desktop and 'Exec=@APP_NAME@\n' in desktop
+assert 'X-DBusActivatable=true' in desktop and 'X-Nemo-Single-Instance=no' in desktop
+assert 'Exec=@APP_NAME@\n' in desktop and 'ExecDBus=@APP_NAME@\n' in desktop
+assert 'if (!dbusInbox.Claim())' in (sf/'app.cpp').read_text()
+assert 'bus.registerService(kService)' in url
 activation = (sf/'desktop_activation.hpp').read_text()
 assert 'Q_CLASSINFO("D-Bus Interface", "org.freedesktop.Application")' in activation
 assert 'desktop_activation.hpp' in (sf/'CMakeLists.txt').read_text()

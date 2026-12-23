@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Fix a home-screen launch failure by using AtlasFish's D-Bus single-instance guard for foreground activation.
+
 ## 1.0.3
 
 - Restore a saved Mangrove review session after restart when the link settings are missing. Restoration verifies the session against the signed-in OpenStreetMap account.

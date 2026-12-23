@@ -50,8 +50,8 @@ static HeaderList Identify(curl_slist const * original)
     std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     if (name != "user-agent" && name != "x-om-appversion" && item->data) append(item->data);
   }
-  append("User-Agent: AtlasFish/1.0.3");
-  append("X-OM-AppVersion: 1.0.3");
+  append("User-Agent: AtlasFish/1.0.4");
+  append("X-OM-AppVersion: 1.0.4");
   return result;
 }
 }
@@ -190,7 +190,7 @@ bool HttpClient::RunHttpRequest()
   LOG(LDEBUG, ("Requesting", m_httpMethod, m_urlRequested));
   auto const atlasfishHeaders = atlasfish_http::Identify(requestHeaders.get());
   if (curl_easy_setopt(handle, CURLOPT_HTTPHEADER, atlasfishHeaders.get()) != CURLE_OK ||
-      curl_easy_setopt(handle, CURLOPT_USERAGENT, "AtlasFish/1.0.3") != CURLE_OK)
+      curl_easy_setopt(handle, CURLOPT_USERAGENT, "AtlasFish/1.0.4") != CURLE_OK)
     throw std::runtime_error("Could not identify AtlasFish HTTP request");
   CURLcode const result = curl_easy_perform(handle);
   outputFile.reset();

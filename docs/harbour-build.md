@@ -17,7 +17,7 @@ repair can also reuse the compiled package staging tree from the validator log
 when the managed source manifest matches.
 
 After the native checks pass, the script fast-forwards `main` and tags the
-verified source as `v1.0.3`. It downloads the GitHub draft assets again and
+verified source as `v1.0.4`. It downloads the GitHub draft assets again and
 checks that they match the local build before marking the release as the latest
 stable release. Rerun it from the same folder to resume an interrupted upload.
 The public source ZIP contains the tagged source and build scripts. The maintainer

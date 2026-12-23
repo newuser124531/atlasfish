@@ -62,7 +62,7 @@ with tempfile.TemporaryDirectory() as tmp:
     m=root/'manifest.json';m.write_text(json.dumps({'sha256':{'tracked.txt':h(root/'tracked.txt')}}));ir=root/'identity.json';trans=[]
     for n in source.HTTP:
         p=root/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('fixture HTTP');trans.append({'path':n,'atlasfish_sha256':h(p)})
-    ir.write_text(json.dumps({'transports':trans,'app_version':'1.0.3'}));lock=root/'lock.json';lock.write_text('{}');out=root/'export.tar.gz'
+    ir.write_text(json.dumps({'transports':trans,'app_version':'1.0.4'}));lock=root/'lock.json';lock.write_text('{}');out=root/'export.tar.gz'
     result=source.export(root,out,m,ir,lock,[b'private-example']);assert not result['findings']
     with tarfile.open(out) as t:
         assert 'source/tracked.txt' in t.getnames() and 'source/untracked.txt' not in t.getnames();assert all(x.uid==0 and x.gid==0 and x.mtime==0 for x in t.getmembers());assert all(x.isfile() for x in t.getmembers())

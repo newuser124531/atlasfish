@@ -41,7 +41,7 @@ CHECKSUMS
   if [[ -s output/harbour-validation.log ]] && cmp -s kit/source-manifest.json /kit/source-manifest.json; then
     previous_rpm=$(sed -n 's/^Validation failed: //p' output/harbour-validation.log)
     if cmp -s kit/release-payload.json /kit/release-payload.json &&
-       [[ "$previous_rpm" =~ ^/work/packaging-1\.0\.3-[0-9]{8}-[0-9]{6}-[0-9]+/harbour-atlasfish-1\.0\.3-1\.aarch64\.rpm$ ]] &&
+       [[ "$previous_rpm" =~ ^/work/packaging-1\.0\.4-[0-9]{8}-[0-9]{6}-[0-9]+/harbour-atlasfish-1\.0\.4-1\.aarch64\.rpm$ ]] &&
        [[ -s "$previous_rpm" && -d "${previous_rpm%/*}/stage" ]]; then
       repackage=("${previous_rpm%/*}" --repackage)
     fi
@@ -105,9 +105,9 @@ python3 kit/tests/test_offline_storage.py
 echo "Compiling the Sailfish ARM64 RPM."
 bash kit/build.sh /work
 
-package_name=atlasfish-1.0.3-1.aarch64.rpm
+package_name=atlasfish-1.0.4-1.aarch64.rpm
 shopt -s nullglob
-packages=(packaging-1.0.3-*/"$package_name")
+packages=(packaging-1.0.4-*/"$package_name")
 test "${#packages[@]}" -eq 1
 install -m 0644 "${packages[0]}" "output/$package_name"
 (cd output && sha256sum "$package_name" > "$package_name.sha256")

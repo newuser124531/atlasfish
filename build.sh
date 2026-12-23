@@ -36,7 +36,7 @@ rm -f "$repos"
 test "$(git -C "$WORK/source" rev-parse HEAD)" = cf7624006685c2c9bd6c94937939e7267a477c10
 if [[ $# -ge 2 ]]; then
   PKG=$(cd "$2" && pwd)
-  if [[ ${PKG%/*} != "$WORK" || ! ${PKG##*/} =~ ^packaging-1\.0\.3-([0-9]{8}-[0-9]{6}-[0-9]+)$ ]]; then
+  if [[ ${PKG%/*} != "$WORK" || ! ${PKG##*/} =~ ^packaging-1\.0\.4-([0-9]{8}-[0-9]{6}-[0-9]+)$ ]]; then
     echo 'Choose a packaging directory from this build workspace.' >&2
     exit 1
   fi
@@ -72,7 +72,7 @@ if command -v qmllint >/dev/null 2>&1; then
   done
 fi
 cmake --build build --target atlasfish_sailfish --parallel "$JOBS"
-PKG="$WORK/packaging-1.0.3-$STAMP"
+PKG="$WORK/packaging-1.0.4-$STAMP"
 mkdir "$PKG"; cd "$PKG"; mkdir stage
 python3 "$KIT/dependency_upgrade.py" verify "$WORK/source" --build "$WORK/build" --output "$PWD/dependency-security.json" --smoke "$KIT/dependency_smoke.cpp"
 DESTDIR="$PWD/stage" cmake -P "$WORK/build/sailfish/cmake_install.cmake"
@@ -86,7 +86,10 @@ if [[ $harbour == ON ]]; then
 else
   test -f stage/etc/sailjail/permissions/atlasfish.profile
 fi
-for line in 'Name=AtlasFish' "Icon=$app" "Exec=$app" 'X-DBusActivatable=true' 'OrganizationName=app.atlasfish' 'ApplicationName=atlasfish' 'MimeType=x-scheme-handler/atlasfish;' 'X-Maemo-Service=app.atlasfish.atlasfish' 'X-Maemo-Object-Path=/app/atlasfish'; do
+for line in 'Name=AtlasFish' "Icon=$app" "Exec=$app" "ExecDBus=$app" \
+  'X-Nemo-Single-Instance=no' 'X-DBusActivatable=true' 'OrganizationName=app.atlasfish' \
+  'ApplicationName=atlasfish' 'MimeType=x-scheme-handler/atlasfish;' \
+  'X-Maemo-Service=app.atlasfish.atlasfish' 'X-Maemo-Object-Path=/app/atlasfish'; do
   grep -Fxq "$line" "stage/$desktop_rel"
 done
 test -f "stage/$app_rel/lib/libatlasfish.so"

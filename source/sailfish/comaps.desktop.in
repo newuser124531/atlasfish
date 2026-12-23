@@ -7,6 +7,8 @@ Name=AtlasFish
 Icon=@APP_NAME@
 Exec=@APP_NAME@
 X-Nemo-Application-Type=silica-qt5
+# AtlasFish uses its D-Bus name to enforce a single instance and activate it.
+X-Nemo-Single-Instance=no
 X-DBusActivatable=true
 # Bookmark and track files, and map links, like the Android intent filters.
 MimeType=x-scheme-handler/atlasfish;

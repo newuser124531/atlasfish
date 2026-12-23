@@ -1,5 +1,13 @@
 # AtlasFish validation
 
+## AtlasFish 1.0.4
+
+On the affected Jolla, the 1.0.3 generated launcher timed out on D-Bus. Running
+the same sandboxed invoker command without its single-instance flag opened the
+map. The 1.0.4 desktop entry uses Jolla's supported opt-out and retains AtlasFish's
+D-Bus single-instance guard. Test the installed RPM by opening from the home
+screen, closing the app, opening it again, and checking that links activate it.
+
 ## AtlasFish 1.0.3
 
 The restart regression checks recovery of a bound Mangrove session with missing

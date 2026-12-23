@@ -66,7 +66,7 @@ def inventory(root,markers,overrides=None):
 
 def export(root,out,manifest,identity,lock,markers):
     managed=json.loads(manifest.read_text()); hashes=dict(managed['sha256']); ir=json.loads(identity.read_text())
-    if {x['path'] for x in ir['transports']}!=set(HTTP) or ir['app_version']!='1.0.3':raise ValueError('HTTP identity mismatch')
+    if {x['path'] for x in ir['transports']}!=set(HTTP) or ir['app_version']!='1.0.4':raise ValueError('HTTP identity mismatch')
     for x in ir['transports']:hashes[x['path']]=x['atlasfish_sha256']
     files={}
     for name,wanted in hashes.items():
@@ -75,7 +75,7 @@ def export(root,out,manifest,identity,lock,markers):
         files['source/'+name]=data
     for name in ('LICENSE','NOTICE'):files['source/'+name]=safe(root,name).read_bytes()
     files['integration.json']=manifest.read_bytes();files['http-identity.json']=identity.read_bytes();files['voice-assets.lock.json']=lock.read_bytes()
-    files['README.txt']=b'AtlasFish 1.0.3 managed-source review snapshot. Local review only. Not a full checkout or a standalone clean-build kit. Upstream pin and file checksums in integration.json. No Git history, personal settings, SDK, compiled binaries or build logs are intentionally exported.\n'
+    files['README.txt']=b'AtlasFish 1.0.4 managed-source review snapshot. Local review only. Not a full checkout or a standalone clean-build kit. Upstream pin and file checksums in integration.json. No Git history, personal settings, SDK, compiled binaries or build logs are intentionally exported.\n'
     report=[]
     for name,data in sorted(files.items()):
         hits=scan_stream(io.BytesIO(data),markers=markers)
