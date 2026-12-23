@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 · stable
+
+- Organise the map toolbar, position controls, and layers panel into separate components.
+- Store Mangrove snapshots by place so a refresh writes one snapshot and a small index. Migrate the previous review cache while preserving drafts.
+- Refresh the screenshot gallery and user guide, fix release documentation, and add an SSH sampler for device measurements.
+
 ## 0.6.0-13 · stable
 
 - Fix compilation of the named-place lookup used by My reviews.

@@ -5,8 +5,8 @@ export PYTHONDONTWRITEBYTECODE=1 GH_HOST=github.com GIT_TERMINAL_PROMPT=0
 unset ATLASFISH_MANGROVE_CLIENT_ID PYTHONOPTIMIZE
 kit=$(cd "$(dirname "$0")/.." && pwd)
 work=$(dirname "$kit")
-version=0.6.0-13
-tag=v$version
+version=1.0.0-1
+tag=v1.0.0
 base=c2cc8fca57faef4e183e4df4d476883ada0d7388
 repo=newuser124531/atlasfish
 remote=https://github.com/$repo.git
@@ -77,7 +77,7 @@ check_tag
 if ! gh release view "$tag" --repo "$repo" --json isDraft > "$stage/state" 2> "$stage/error"; then
   grep -Eiq 'release not found|HTTP 404' "$stage/error" || { cat "$stage/error" >&2; exit 1; }
   gh release create "$tag" --repo "$repo" --verify-tag --draft --prerelease=false \
-    --title "AtlasFish $version" --notes-file "$kit/RELEASE_NOTES.md"
+    --title "AtlasFish 1.0.0" --notes-file "$kit/RELEASE_NOTES.md"
 fi
 state=$(gh release view "$tag" --repo "$repo" --json isPrerelease,isDraft \
   --jq 'if .isPrerelease then "prerelease" elif .isDraft then "draft" else "published" end')
@@ -105,7 +105,7 @@ check_tag
 [[ -s "$stage/tag" ]] || stop "Missing release tag."
 if [[ "$state" == draft ]]; then
   gh release edit "$tag" --repo "$repo" --verify-tag --draft=false --prerelease=false --latest \
-    --title "AtlasFish $version" --notes-file "$kit/RELEASE_NOTES.md"
+    --title "AtlasFish 1.0.0" --notes-file "$kit/RELEASE_NOTES.md"
 fi
 gh release view "$tag" --repo "$repo" --json url,isPrerelease,isDraft \
   --jq 'select((.isPrerelease or .isDraft) | not) | .url' | grep -F "https://github.com/$repo/releases/tag/$tag"

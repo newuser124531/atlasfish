@@ -55,7 +55,7 @@ speech component.
 Original notices and model metadata are retained in [third-party/speech](third-party/speech).
 Source-relative links in copied notices refer to files in their original source
 archives. The [speech source archive](https://github.com/newuser124531/atlasfish/releases/download/v0.5.4/atlasfish-0.5.4-speech-sources.zip)
-accompanies the unchanged runtime used in 0.5.4 and 0.6.0. It
+accompanies the unchanged runtime used since 0.5.4. It
 contains the recorded engine, phonemizer, eSpeak and ONNX Runtime source archives,
 additional dependency sources, build instructions, source URLs and checksums.
 See [speech source directions](docs/speech-sources.md) and

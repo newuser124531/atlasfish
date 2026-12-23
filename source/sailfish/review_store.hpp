@@ -55,8 +55,11 @@ public:
   static bool fresh(QVariantMap const & record, qint64 now);
 
 private:
+  void loadSnapshots();
+  bool commitSnapshots(QVariantMap const & files);
+  void removeUnusedSnapshots() const;
   QString m_root;
-  QVariantMap m_cache, m_drafts;
+  QVariantMap m_cache, m_drafts, m_files;
   bool m_draftsValid = true;
 };
 }

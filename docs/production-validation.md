@@ -1,4 +1,14 @@
-# AtlasFish 0.5.4 validation
+# AtlasFish validation
+
+## 1.0.0 release preparation
+
+The maintainer reported on 23 December 2026 that the preceding 0.6.0-13 build
+worked on their Jolla. Record the 1.0.0 package checksum and upgrade checks
+against that package when available. The [regression checklist](../TESTING.md)
+covers maps, saved places, navigation, and account data. The
+[device measurement procedure](battery-testing.md) covers resource use.
+
+## Historical 0.5.4 package
 
 The public release retains the device-tested ARM64 package. Documentation and
 build maintenance do not change its application code or package bytes.

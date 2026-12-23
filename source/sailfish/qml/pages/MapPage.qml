@@ -59,7 +59,7 @@ Page {
     }
     readonly property real topInset: page.orientation === Orientation.Portrait ? notchDepth : 0
     // For the navigation and downloader layouts that keep the Android sizes.
-    readonly property real androidDp: myPositionButton.androidDp
+    readonly property real androidDp: rightButtons.androidDp
     readonly property real buttonMargin: Theme.paddingMedium
     // While the user types on a keepsUserInput page, the action waits for it to close rather than drop the input.
     property var pendingAction
@@ -80,24 +80,51 @@ Page {
     property string lastAutomaticTransit: ""
     property string transitPreferenceKey: ""
     property bool nativeTransitFallback: false
+    readonly property bool autoTransitReady: Qt.application.active && status === PageStatus.Active &&
+        !pageStack.busy && !onlineTransit && !navigating && !map.placePage.open && !choosingPosition &&
+        map.routing.pickType < 0 && routePanel.canCompare && map.routing.active &&
+        map.routing.modeSelected && map.routing.routerType === Routing.Transit
+
+    function resetAutomaticTransit() {
+        lastAutomaticTransit = ""
+        if (transitPreferenceKey)
+            onlinePlanner.resetPreferences()
+        transitPreferenceKey = ""
+        nativeTransitFallback = false
+    }
     function transitKey(points) {
         return points.length===2 ? [points[0].myPosition?"current":points[0].lat.toFixed(5)+","+points[0].lon.toFixed(5),points[1].lat.toFixed(5),points[1].lon.toFixed(5)].join(",") : ""
     }
     function autoTransit() {
-        if (page.status!==PageStatus.Active || pageStack.busy || onlinePlanner.busy || onlineTransit || navigating || choosingPosition || map.placePage.open || map.routing.pickType>=0) return
-        if (!map.routing.active || !map.routing.modeSelected || map.routing.routerType!==Routing.Transit || !routePanel.canCompare) {
-            lastAutomaticTransit=""; if(transitPreferenceKey)onlinePlanner.resetPreferences(); transitPreferenceKey=""; nativeTransitFallback=false; return
-        }
-        var points=map.routing.transitEndpoints()
-        var key=transitKey(points)
-        if (!key || key===lastAutomaticTransit) return
-        lastAutomaticTransit=key
+        if (!autoTransitReady || onlinePlanner.busy) return
+        var points = map.routing.transitEndpoints()
+        var key = transitKey(points)
+        if (!key || key === lastAutomaticTransit) return
+        lastAutomaticTransit = key
         page.openOnlinePlanner(points)
     }
-    Timer { interval:500; repeat:true; running:Qt.application.active && page.status===PageStatus.Active && !pageStack.busy && !page.onlineTransit && !page.navigating && !map.placePage.open && !page.choosingPosition && map.routing.pickType<0 && routePanel.canCompare && map.routing.active && map.routing.modeSelected && map.routing.routerType===Routing.Transit; onTriggered:page.autoTransit() }
-    property bool pendingPlaceFit:false
-    Timer { id:fitPlaceTimer; interval:350; onTriggered:if(page.status===PageStatus.Active && page.pendingPlaceFit && map.placePage.open && page.placeFromSearch){page.pendingPlaceFit=false;map.fitSelectedPlace()} }
-    onStatusChanged:if(status===PageStatus.Active){if(pendingPlaceFit)fitPlaceTimer.restart();if(transitPanel.comparing&&transitPanel.needsFit)fitTransitTimer.restart()}
+    Timer {
+        interval: 500
+        repeat: true
+        running: page.autoTransitReady
+        onTriggered: page.autoTransit()
+    }
+    property bool pendingPlaceFit: false
+    Timer {
+        id: fitPlaceTimer
+        interval: 350
+        onTriggered: {
+            if (page.status !== PageStatus.Active || !page.pendingPlaceFit || !map.placePage.open || !page.placeFromSearch)
+                return
+            page.pendingPlaceFit = false
+            map.fitSelectedPlace()
+        }
+    }
+    onStatusChanged: {
+        if (status !== PageStatus.Active) return
+        if (pendingPlaceFit) fitPlaceTimer.restart()
+        if (transitPanel.comparing && transitPanel.needsFit) fitTransitTimer.restart()
+    }
 
 
     function openSearchFromCover() {
@@ -549,8 +576,13 @@ Page {
     // Planning a route leaves fullscreen.
     Connections {
         target: map.routing
-        onRouterTypeChanged: if (map.routing.routerType!==Routing.Transit) { page.lastAutomaticTransit=""; if(page.transitPreferenceKey)onlinePlanner.resetPreferences(); page.transitPreferenceKey=""; page.nativeTransitFallback=false }
-        onPointsChanged: { if (map.routing.active) page.fullscreen = false; if (!map.routing.active) { page.lastAutomaticTransit=""; if(page.transitPreferenceKey)onlinePlanner.resetPreferences(); page.transitPreferenceKey=""; page.nativeTransitFallback=false } }
+        onRouterTypeChanged: if (map.routing.routerType !== Routing.Transit) page.resetAutomaticTransit()
+        onPointsChanged: {
+            if (map.routing.active)
+                page.fullscreen = false
+            else
+                page.resetAutomaticTransit()
+        }
     }
     Connections {
         target: map.placePage
@@ -827,87 +859,27 @@ Page {
         onClicked: layersPanel.open = true
     }
 
-    // Positions follow Android's layout-h400dp/map_buttons_layout_regular.xml and layout-land, in Silica sizes.
-    Column {
+    MapPositionControls {
         id: rightButtons
         visible: !page.choosingPosition && !page.fullscreen
+        mapItem: map
+        margin: page.buttonMargin
+        viewportHeight: page.height
+        topControlsBottom: page.topControlsBottom
+        bottomPanelsSize: page.bottomPanelsSize
+        onlineTransit: page.onlineTransit
+        portrait: page.isPortrait
+        showZoom: appSettings.zoomButtons
+        showVoice: appInfo.voiceSupported && page.guiding
         anchors {
             right: parent.right
             rightMargin: page.buttonMargin
-            // Portrait: map_buttons_bottom_margin plus the padding from the bottom edge. Landscape: my position
-            // is in the bottom right corner. While navigating: above the navigation panel.
-            bottom: page.onlineTransit ? transitPanel.top : page.navigating && page.isPortrait ? navigationBottomPanel.top : parent.bottom
-            bottomMargin: page.isPortrait && !page.navigating && !page.onlineTransit ? 3 * myPositionButton.size : page.buttonMargin
+            bottom: page.onlineTransit ? transitPanel.top
+                  : page.navigating && page.isPortrait ? navigationBottomPanel.top : parent.bottom
+            bottomMargin: page.isPortrait && !page.navigating && !page.onlineTransit
+                          ? 3 * rightButtons.buttonSize : page.buttonMargin
         }
-        spacing: page.buttonMargin
-        transform: Translate {
-            id: rightButtonsShift
-            y: page.onlineTransit ? 0 : -Math.max(0, page.bottomPanelsSize - (page.height - rightButtons.y - rightButtons.height)
-                            + page.buttonMargin)
-        }
-
-        // Buttons pushed above the top controls are hidden. Only faded out, so that the
-        // column keeps its layout.
-        function fits(button) {
-            return y + button.y + rightButtonsShift.y >= page.topControlsBottom + page.buttonMargin
-        }
-
-        MapButton {
-            id: zoomInButton
-            anchors.right: parent.right
-            visible: appSettings.zoomButtons
-            enabled: rightButtons.fits(zoomInButton)
-            opacity: enabled ? 1.0 : 0.0
-            source: Qt.resolvedUrl("cmf-icons/plus.svg")
-            description: appInfo.localized("zoom_in")
-            onClicked: map.zoomIn()
-        }
-        MapButton {
-            id: zoomOutButton
-            anchors.right: parent.right
-            visible: appSettings.zoomButtons
-            enabled: rightButtons.fits(zoomOutButton)
-            opacity: enabled ? 1.0 : 0.0
-            source: Qt.resolvedUrl("cmf-icons/minus.svg")
-            description: appInfo.localized("zoom_out")
-            onClicked: map.zoomOut()
-        }
-        // A wider gap between the zoom buttons and my position in portrait.
-        Item {
-            visible: zoomOutButton.visible && page.isPortrait
-            width: 1
-            height: Theme.paddingLarge
-        }
-        Row {
-            id: positionButtons
-            anchors.right: parent.right
-            spacing: Theme.paddingSmall
-            enabled: rightButtons.fits(positionButtons)
-            opacity: enabled ? 1.0 : 0.0
-            NavigationVoiceButton {
-                size: Theme.itemSizeSmall
-                anchors.verticalCenter: parent.verticalCenter
-                visible: appInfo.voiceSupported && (page.navigating || transitPanel.guiding)
-                routing: map.routing
-                onSettingsRequested: page.openVoiceSettings()
-            }
-
-            MapButton {
-                id: myPositionButton
-                readonly property var positionIcons: [
-                    "image://theme/icon-m-whereami",
-                    Qt.resolvedUrl("glyphs/location-off.svg"),
-                    "image://theme/icon-m-whereami",
-                    Qt.resolvedUrl("glyphs/location-follow.svg"),
-                    Qt.resolvedUrl("glyphs/location-rotate.svg")
-                ]
-                description: appInfo.localized("core_my_position")
-                source: positionIcons[map.myPositionMode] || positionIcons[0]
-                highlighted: map.myPositionMode === MapItem.Follow || map.myPositionMode === MapItem.FollowAndRotate
-                busy: map.myPositionMode === MapItem.PendingPosition && !map.locationUnavailable
-                onClicked: map.switchMyPositionMode()
-            }
-        }
+        onVoiceSettingsRequested: page.openVoiceSettings()
     }
 
     MapSearchResults {
@@ -926,69 +898,27 @@ Page {
         onResultPicked: if (search.activate(row)) page.showSearchSelection(true)
     }
 
-    // Spread over at most about six buttons' width, inset by another margin in portrait, like map_buttons_bottom
-    // on Android.
-    Row {
+    MapToolbar {
         id: bottomButtons
-        readonly property real inset: page.buttonMargin * (page.isPortrait ? 2 : 1)
-
         visible: !page.navigating && !page.onlineTransit && !page.choosingPosition && !page.fullscreen
-        // Positioned by x: switching between left and horizontalCenter anchors on rotation can leave both set.
-        x: page.isPortrait ? (parent.width - width) / 2 : inset
-        anchors {
-            bottom: parent.bottom
-            bottomMargin: page.buttonMargin
-        }
-        spacing: Math.max(Theme.paddingSmall,(Math.min(parent.width, 6 * menuButton.width) - 2 * inset - 4 * menuButton.width) / 3)
-
-        MapButton {
-            square: true
-            source: Qt.resolvedUrl("cmf-icons/home.svg")
-            description: appInfo.localized("cmf_ui_31")
-            onClicked: page.openPersonalPlaces()
-        }
-        MapButton {
-            square: true
-            source: Qt.resolvedUrl("cmf-icons/star.svg")
-            description: appInfo.localized("bookmarks")
-            onClicked: page.openBookmarks()
-        }
-        MapButton {
-            square:true
-            source:Qt.resolvedUrl("cmf-icons/share.svg")
-            description:appInfo.localized("cmf_ui_52")
-            onClicked:page.shareCurrentPosition()
-            onHeld:{if(Progress.freshFix(map.transitPosition,Date.now(),100)&&!map.transitPosition.simulated){Clipboard.text=ShareText.url(map.transitPosition);Toast.showLong("Location link copied")}else{map.requestSailNavLocation();Toast.showLong(appInfo.localized("cmf_ui_83"))}}
-        }
-        MapButton {
-            id: menuButton
-            square: true
-            source: Qt.resolvedUrl("cmf-icons/menu.svg")
-            description: appInfo.localized("menu")
-            onClicked: page.openSailNavSettings()
-
-            // Map updates are waiting; without them a dot tells of a recording.
-            // Placed like the Material badge with the offsets of MapButtonsController, relative to the button.
-            Rectangle {
-                // Not badgeLabel.visible: a child of a hidden item is never visible.
-                readonly property bool counted: downloads.updateCount > 0
-
-                visible: counted || map.trackRecording
-                x: parent.width * 35 / 48 - width / 2
-                y: parent.height * 9 / 48 - height / 2
-                width: counted ? Math.max(height, badgeLabel.implicitWidth + Theme.paddingMedium) : height
-                height: counted ? parent.height / 3 : parent.height / 8
-                radius: height / 2
-                color: SailNavStyle.selected(Theme.colorScheme===Theme.LightOnDark)
-
-                Label {
-                    id: badgeLabel
-                    visible: parent.counted
-                    anchors.centerIn: parent
-                    text: downloads.updateCount
-                    font.pixelSize: SailNavStyle.detailSize()
-                    font.bold: true
-                }
+        portrait: page.isPortrait
+        margin: page.buttonMargin
+        updateCount: downloads.updateCount
+        recording: map.trackRecording
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: page.buttonMargin
+        onPersonalPlacesRequested: page.openPersonalPlaces()
+        onBookmarksRequested: page.openBookmarks()
+        onShareRequested: page.shareCurrentPosition()
+        onSettingsRequested: page.openSailNavSettings()
+        onShareHeld: {
+            var fix = map.transitPosition
+            if (Progress.freshFix(fix, Date.now(), 100) && !fix.simulated) {
+                Clipboard.text = ShareText.url(fix)
+                Toast.showLong("Location link copied")
+            } else {
+                map.requestSailNavLocation()
+                Toast.showLong(appInfo.localized("cmf_ui_83"))
             }
         }
     }
@@ -1037,7 +967,7 @@ Page {
             margins: page.buttonMargin
         }
         width: Math.max(navigationSearchButton.size, parent.width - 3 * page.buttonMargin
-                        - (rightButtons.visible ? positionButtons.width : 0))
+                        - (rightButtons.visible ? rightButtons.positionWidth : 0))
         visible: page.navigating && !page.onlineTransit && !page.choosingPosition
         spacing: Theme.paddingSmall
 
@@ -1436,51 +1366,9 @@ Page {
             SailNavAction {width:(parent.width-parent.spacing)/2;primary:false;text:appInfo.localized("cmf_ui_47");enabled:Progress.validPoint(sharePanel.point);onClicked:{Clipboard.text=page.externalRouteUrl(sharePanel.points,sharePanel.mode)||ShareText.url(sharePanel.point);sharePanel.open=false;Toast.showLong(appInfo.localized("cmf_ui_95"))}}
         }
     }
-    MapPanel {
+    MapLayersPanel {
         id: layersPanel
-        title: appInfo.localized("cmf_ui_59")
-        closesOnPressOutside: true
-        swipeable: true
-        onSwipedAway: open = false
-
-        Grid {
-            x:Theme.horizontalPageMargin; width:parent.width-2*x; columns:2; spacing:Theme.paddingSmall
-            Repeater {
-                model:[{mode:MapItem.Walking,name:"Walking",icon:"walk"},{mode:MapItem.Cycling,name:"Cycling",icon:"bike"},{mode:MapItem.Driving,name:"Driving",icon:"car"},{mode:MapItem.PublicTransport,name:"Public transport",icon:"train"}]
-                SailNavAction { width:(parent.width-parent.spacing)/2; primary:map.mapMode===modelData.mode; text:modelData.name; onClicked:map.mapMode=modelData.mode }
-            }
-        }
-        Column {
-            width: parent.width
-
-            TextSwitch {
-                text: appInfo.localized("mode_option_transitlines")
-                visible: map.mapMode === MapItem.PublicTransport
-                automaticCheck: false
-                checked: (map.enabledLayers & (1 << MapItem.TransitLines)) !== 0
-                onClicked: map.setLayerEnabled(MapItem.TransitLines, !checked)
-            }
-
-            Repeater {
-                model: [
-                    { layer: MapItem.Outdoor, text: "layers_option_outdoor" },
-                    { layer: MapItem.ContourLines, text: "layers_option_contour-lines" },
-                    { layer: MapItem.Buildings3d, text: "layers_option_buildings-3d" }
-                ]
-
-                TextSwitch {
-                    text: appInfo.localized(modelData.text)
-                    automaticCheck: false
-                    checked: (map.enabledLayers & (1 << modelData.layer)) !== 0
-                    onClicked: {
-                        var enable = !checked
-                        map.setLayerEnabled(modelData.layer, enable)
-                        if (enable && modelData.layer === MapItem.ContourLines && map.isolinesNeedZoom())
-                            Toast.show(appInfo.localized("isolines_toast_zooms_1_10"))
-                    }
-                }
-            }
-        }
+        mapItem: map
     }
 
     // Last, to cover the map and all panels.

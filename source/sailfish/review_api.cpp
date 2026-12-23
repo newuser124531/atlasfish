@@ -94,7 +94,7 @@ public:
 #elif QT_VERSION >= QT_VERSION_CHECK(5, 6, 0)
     req.setAttribute(QNetworkRequest::FollowRedirectsAttribute, false);
 #endif
-    req.setRawHeader("User-Agent", "AtlasFish/0.6.0 (+https://github.com/newuser124531/atlasfish)");
+    req.setRawHeader("User-Agent", "AtlasFish/1.0.0 (+https://github.com/newuser124531/atlasfish)");
     req.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
     req.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
     req.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);

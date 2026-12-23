@@ -18,13 +18,20 @@ navigation behaviour.
 
 ## Read-only sampler
 
-Run `bash measure-battery.sh PHONE_IP 30` from the source kit to sample over the
-existing SSH connection every 30 seconds. The helper collects aggregate process
-CPU ticks, RSS, and available battery counters without installing software or
-changing phone settings.
+Run the [read-only sampler](../measure-battery.sh) from the source kit with SSH
+enabled on the phone. For example, collect 60 samples at 30-second intervals.
 
-CPU ticks are cumulative; discard intervals spanning process restarts. RSS can
-count shared pages more than once. Battery fields and current sign conventions
+```bash
+bash measure-battery.sh defaultuser@PHONE_IP 30 60 > atlasfish-performance.csv
+```
+
+The CSV records process CPU ticks, resident memory (RSS), and any battery counters
+the phone exposes. Empty battery fields mean the counter was unavailable. The
+sampler runs over a single SSH connection and makes no device changes.
+
+CPU ticks are cumulative. Compare rows with matching process IDs and start ticks,
+and treat missing processes as a separate sample. RSS can count shared pages more
+than once. Battery fields and current sign conventions
 vary by device. SSH sampling adds overhead, so use identical conditions for both
 builds and include uninstrumented trials.
 

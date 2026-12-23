@@ -1,4 +1,4 @@
-# Native Mangrove reviews in AtlasFish 0.6.0
+# Mangrove reviews in AtlasFish
 
 ## Sign in to contribute
 

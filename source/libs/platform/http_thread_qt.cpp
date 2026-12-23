@@ -8,8 +8,8 @@ namespace atlasfish_http
 {
 static QNetworkRequest Identify(QNetworkRequest request)
 {
-  request.setRawHeader("User-Agent", "AtlasFish/0.6.0");
-  request.setRawHeader("X-OM-AppVersion", "0.6.0");
+  request.setRawHeader("User-Agent", "AtlasFish/1.0.0");
+  request.setRawHeader("X-OM-AppVersion", "1.0.0");
   return request;
 }
 }

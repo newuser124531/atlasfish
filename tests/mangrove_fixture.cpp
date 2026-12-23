@@ -1,7 +1,9 @@
 #include "sailfish/review_controller.hpp"
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QDir>
 #include <QEventLoop>
+#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -22,6 +24,50 @@ void spin(int ms = 380)
   QEventLoop loop;
   QTimer::singleShot(ms, &loop, &QEventLoop::quit);
   loop.exec();
+}
+
+void snapshotStorage()
+{
+  QTemporaryDir directory;
+  assert(directory.isValid());
+  QDir files(directory.path());
+  QFile legacy(files.filePath("cache.json"));
+  assert(legacy.open(QIODevice::WriteOnly));
+  legacy.write(QJsonDocument(QJsonObject{{sub, QJsonObject{{"time",100},{"rows",QJsonArray{}}}}}).toJson());
+  legacy.close();
+  auto const shards = [&] { return files.entryList({"snapshot-*.json"}, QDir::Files); };
+  {
+    Store store(directory.path());
+    assert(Store::fresh(store.snapshot(sub), 101));
+    assert(store.save({{"subject",sub},{"opinion","private draft"}}));
+    assert(store.replace(other, {}, 200));
+    assert(!legacy.exists() && shards().size() == 2);
+    auto kept = shards();
+    assert(store.replace(other, {QVariantMap{{"stars",5}}}, 201));
+    int common = 0;
+    for (auto const & name : shards()) common += kept.contains(name);
+    assert(shards().size() == 2 && common == 1);
+
+    // Refuse to replace an unreadable index while preserving the previous committed data files.
+    kept = shards();
+    assert(files.rename("snapshots.json", "previous.json"));
+    assert(files.mkdir("snapshots.json"));
+    assert(!store.replace(other, {}, 202));
+    assert(store.snapshot(other).value("time").toInt() == 201 && kept == shards());
+    assert(files.rmdir("snapshots.json"));
+    assert(files.rename("previous.json", "snapshots.json"));
+  }
+  {
+    Store restored(directory.path());
+    assert(restored.snapshot(sub).value("time").toInt() == 100);
+    assert(restored.snapshot(other).value("time").toInt() == 201);
+    for (int i = 0; i < 96; ++i)
+      assert(restored.replace("geo:41,2?q=Fixture%20" + QString::number(i), {}, 300 + i));
+    assert(restored.snapshot(sub).isEmpty() && restored.snapshot(other).isEmpty() && shards().size() == 96);
+    assert(restored.clear() && shards().isEmpty());
+  }
+  Store cleared(directory.path());
+  assert(cleared.snapshot(sub).isEmpty() && cleared.draft(sub).value("opinion").toString() == "private draft");
 }
 QJsonObject makeRow(QString const & place, QString const & id, QString const & action = {})
 {
@@ -248,6 +294,7 @@ int main(int argc, char **argv)
   QCoreApplication::setApplicationName("reviews");
   QSettings::setDefaultFormat(QSettings::IniFormat);
   QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());
+  snapshotStorage();
   linkedSessions(dir.path() + "/linked");
   auto const place = parse(sub);
   assert(place.valid() && place.name == QString::fromUtf8("Café Blue"));

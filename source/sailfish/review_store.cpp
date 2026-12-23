@@ -3,13 +3,16 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QSet>
 #include <QUrl>
 #include <QUrlQuery>
+#include <QUuid>
 #include <QVector>
 #include <algorithm>
 #include <cmath>
@@ -22,6 +25,8 @@ namespace
 {
 constexpr int kCacheBytes = 3 * 1024 * 1024;
 constexpr int kDraftBytes = 8 * 1024 * 1024;
+constexpr int kMaxSnapshots = 96;
+constexpr int kSnapshotIndexBytes = 1024 * 1024;
 QByteArray encode(QVariantMap const & map)
 {
   return QJsonDocument(QJsonObject::fromVariantMap(map)).toJson(QJsonDocument::Compact);
@@ -43,6 +48,12 @@ bool write(QString const & path, QByteArray const & data)
       && out.write(data) == data.size() && out.commit();
 }
 qint64 timeOf(QVariant const & row) { return row.toMap().value("time").toLongLong(); }
+
+bool snapshotFile(QString const & name)
+{
+  static QRegularExpression const pattern("^snapshot-[0-9a-f-]{36}\\.json\\z");
+  return pattern.match(name).hasMatch();
+}
 }
 
 QString textKey(QString const & s)
@@ -202,7 +213,52 @@ Store::Store(QString const & path) : m_root(path + "/")
   QDir().mkpath(path);
   QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
   m_draftsValid = read(m_root + "drafts.json", kDraftBytes, m_drafts);
-  read(m_root + "cache.json", kCacheBytes, m_cache);
+  loadSnapshots();
+}
+
+void Store::loadSnapshots()
+{
+  auto const path = m_root + "snapshots.json";
+  if (!QFile::exists(path))
+  {
+    read(m_root + "cache.json", kCacheBytes, m_cache);
+    removeUnusedSnapshots();
+    return;
+  }
+  QVariantMap index;
+  if (!read(path, kSnapshotIndexBytes, index) || index.size() > kMaxSnapshots) return;
+  int total = 0;
+  for (auto it = index.constBegin(); it != index.constEnd(); ++it)
+  {
+    auto const entry = it->toMap();
+    auto const name = entry.value("file").toString();
+    auto const bytes = entry.value("bytes").toInt();
+    QVariantMap record;
+    if (!snapshotFile(name) || bytes <= 0 || bytes > kCacheBytes - total ||
+        QFileInfo(m_root + name).size() != bytes || !read(m_root + name, bytes, record) || record.isEmpty()) continue;
+    total += bytes;
+    m_cache[it.key()] = record;
+    m_files[it.key()] = entry;
+  }
+  removeUnusedSnapshots();
+}
+
+void Store::removeUnusedSnapshots() const
+{
+  QSet<QString> inUse;
+  for (auto const & entry : m_files) inUse.insert(entry.toMap().value("file").toString());
+  for (auto const & name : QDir(m_root).entryList({"snapshot-*.json"}, QDir::Files))
+    if (snapshotFile(name) && !inUse.contains(name)) QFile::remove(m_root + name);
+}
+
+bool Store::commitSnapshots(QVariantMap const & files)
+{
+  auto const data = encode(files);
+  if (data.size() > kSnapshotIndexBytes || !write(m_root + "snapshots.json", data)) return false;
+  m_files = files;
+  QFile::remove(m_root + "cache.json");
+  removeUnusedSnapshots();
+  return true;
 }
 bool Store::save(QVariantMap const & draft)
 {
@@ -266,34 +322,53 @@ bool Store::replace(QString const & sub, QVariantList const & rows, qint64 now,
                     QVariantMap const & confirmation)
 {
   if (!parse(sub).valid()) return false;
-  auto copy = m_cache;
+  auto next = m_cache;
+  auto files = m_files;
   QVariantMap record{{"time", now}, {"rows", rows}};
   if (!confirmation.isEmpty()) record["pending"] = confirmation;
-  copy[sub] = record;
-  // Most updates need only one serialization. Sort and evict only when over budget.
-  auto data = encode(copy);
-  if (copy.size() > 96 || data.size() > kCacheBytes)
+  next[sub] = record;
+  files.remove(sub);
+
+  // Serialize the new snapshot only. The first update also imports the old single-file cache.
+  QMap<QString, QByteArray> pending;
+  int bytes = 0;
+  for (auto it = next.constBegin(); it != next.constEnd(); ++it)
   {
-    auto order = copy.keys();
+    auto const entry = files.value(it.key()).toMap();
+    if (entry.isEmpty()) pending.insert(it.key(), encode(it->toMap()));
+    bytes += entry.isEmpty() ? pending.value(it.key()).size() : entry.value("bytes").toInt();
+  }
+  if (pending.value(sub).size() > kCacheBytes) return false;
+  if (next.size() > kMaxSnapshots || bytes > kCacheBytes)
+  {
+    auto order = next.keys();
     order.removeAll(sub);
-    std::sort(order.begin(), order.end(), [&copy](QString const & a, QString const & b) {
-      return timeOf(copy.value(a)) < timeOf(copy.value(b));
+    std::stable_sort(order.begin(), order.end(), [&next](QString const & a, QString const & b) {
+      return timeOf(next.value(a)) < timeOf(next.value(b));
     });
-    int bytes = data.size();
     for (auto const & name : order)
     {
-      if (copy.size() <= 96 && bytes <= kCacheBytes) break;
-      bytes -= encode({{name,copy.take(name)}}).size() - 1;
+      if (next.size() <= kMaxSnapshots && bytes <= kCacheBytes) break;
+      auto const entry = files.take(name).toMap();
+      bytes -= entry.isEmpty() ? pending.take(name).size() : entry.value("bytes").toInt();
+      next.remove(name);
     }
-    data = encode(copy);
   }
-  if (data.size() > kCacheBytes || !write(m_root + "cache.json", data)) return false;
-  m_cache = copy;
+
+  // Commit the index last. A failed write leaves every previously committed snapshot readable.
+  for (auto it = pending.constBegin(); it != pending.constEnd(); ++it)
+  {
+    auto const name = "snapshot-" + QUuid::createUuid().toString().mid(1, 36) + ".json";
+    if (!write(m_root + name, it.value())) { removeUnusedSnapshots(); return false; }
+    files[it.key()] = QVariantMap{{"file", name}, {"bytes", it->size()}};
+  }
+  if (!commitSnapshots(files)) { removeUnusedSnapshots(); return false; }
+  m_cache = next;
   return true;
 }
 bool Store::clear()
 {
-  if (!write(m_root + "cache.json", "{}")) return false;
+  if (!commitSnapshots({})) return false;
   m_cache.clear();
   return true;
 }

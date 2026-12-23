@@ -32,7 +32,7 @@ rm -f "$repos"
 test "$(git -C "$WORK/source" rev-parse HEAD)" = cf7624006685c2c9bd6c94937939e7267a477c10
 if [[ $# -eq 2 ]]; then
   PKG=$(cd "$2" && pwd)
-  if [[ ${PKG%/*} != "$WORK" || ! ${PKG##*/} =~ ^packaging-0\.6\.0-([0-9]{8}-[0-9]{6}-[0-9]+)$ ]]; then
+  if [[ ${PKG%/*} != "$WORK" || ! ${PKG##*/} =~ ^packaging-1\.0\.0-([0-9]{8}-[0-9]{6}-[0-9]+)$ ]]; then
     echo 'Choose a packaging directory from this build workspace.' >&2
     exit 1
   fi
@@ -58,12 +58,12 @@ cmake -S source -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PRE
 if command -v qmllint >/dev/null 2>&1; then
   echo 'Checking QML with SDK qmllint (syntax and import diagnostics):'
   qmllint "$WORK/source/sailfish/qml/comaps.qml"
-  for qml in DiagnosticsPage.qml ExploreToolsPage.qml MenuPage.qml ProviderSettingsPage.qml DrivingOverviewPage.qml InterfaceLanguagePage.qml MapButton.qml MapPage.qml MapSearchResults.qml PlacePagePanel.qml MapsPage.qml NavigationBottomPanel.qml NavigationTopPanel.qml NavigationVoiceButton.qml OfflineBoardsPage.qml OnlineTransitPanel.qml PersonalPlacesPage.qml RoutePanel.qml SailNavAboutPage.qml SailNavChoiceRow.qml SailNavSettingsPage.qml SailNavVoicePage.qml SearchPage.qml SettingsPage.qml StoragePage.qml ReviewsPage.qml ReviewRow.qml ReviewEditor.qml ReviewDelete.qml ReviewLabel.qml ReviewStatus.qml SailNavPill.qml OsmAccountPage.qml SearchFilterBar.qml OpeningFilterPage.qml RatingFilter.qml MyReviewRow.qml MyReviewsPage.qml; do
+  for qml in DiagnosticsPage.qml ExploreToolsPage.qml MenuPage.qml ProviderSettingsPage.qml DrivingOverviewPage.qml InterfaceLanguagePage.qml MapButton.qml MapPage.qml MapLayersPanel.qml MapPositionControls.qml MapToolbar.qml MapSearchResults.qml PlacePagePanel.qml MapsPage.qml NavigationBottomPanel.qml NavigationTopPanel.qml NavigationVoiceButton.qml OfflineBoardsPage.qml OnlineTransitPanel.qml PersonalPlacesPage.qml RoutePanel.qml SailNavAboutPage.qml SailNavChoiceRow.qml SailNavSettingsPage.qml SailNavVoicePage.qml SearchPage.qml SettingsPage.qml StoragePage.qml ReviewsPage.qml ReviewRow.qml ReviewEditor.qml ReviewDelete.qml ReviewLabel.qml ReviewStatus.qml SailNavPill.qml OsmAccountPage.qml SearchFilterBar.qml OpeningFilterPage.qml RatingFilter.qml MyReviewRow.qml MyReviewsPage.qml; do
     qmllint "$WORK/source/sailfish/qml/pages/$qml"
   done
 fi
 cmake --build build --target atlasfish_sailfish --parallel "$JOBS"
-PKG="$WORK/packaging-0.6.0-$STAMP"
+PKG="$WORK/packaging-1.0.0-$STAMP"
 mkdir "$PKG"; cd "$PKG"; mkdir stage
 python3 "$KIT/dependency_upgrade.py" verify "$WORK/source" --build "$WORK/build" --output "$PWD/dependency-security.json" --smoke "$KIT/dependency_smoke.cpp"
 DESTDIR="$PWD/stage" cmake -P "$WORK/build/sailfish/cmake_install.cmake"
@@ -76,8 +76,8 @@ for line in 'Name=AtlasFish' 'Icon=atlasfish' 'Exec=atlasfish' 'X-DBusActivatabl
 done
 test -f stage/usr/share/atlasfish/lib/libatlasfish.so
 test -f stage/usr/share/atlasfish/qml/atlasfish.qml
-# A cached build must install both updated views, even when the native binary is unchanged.
-for page in SearchFilterBar.qml PlacePagePanel.qml; do
+# Check that a cached native build also stages the updated map and its components.
+for page in SearchFilterBar.qml PlacePagePanel.qml MapPage.qml MapLayersPanel.qml MapPositionControls.qml MapToolbar.qml; do
   cmp "$KIT/source/sailfish/qml/pages/$page" "stage/usr/share/atlasfish/qml/pages/$page"
 done
 for size in 86 108 128 172; do cmp "$WORK/source/sailfish/icons/${size}x${size}/atlasfish.png" "stage/usr/share/icons/hicolor/${size}x${size}/apps/atlasfish.png"; done

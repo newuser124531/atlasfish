@@ -1,29 +1,28 @@
-# AtlasFish 0.6.0-13
+# AtlasFish 1.0.0
 
-This release fixes the build for opening reviewed places on the map. Drive,
-Transit, and common editor actions now use Sailfish theme icons. Walking,
-cycling, distance measurement, map layers, location states, and track recording
-use new AtlasFish glyphs that take their colour from the Sailfish ambience.
+AtlasFish brings offline maps, address search, and spoken driving, cycling, and
+walking directions to Sailfish OS. Plan public transport with Transitous or an
+optional HERE account, download maps for offline use, and save places and tracks.
 
-Sign in once under **OpenStreetMap account** for map editing and Mangrove.
-AtlasFish restores the saved sessions on restart when secure storage is available.
-Linked MapComplete reviews are included in **My reviews**. For an older, separate
-MapComplete key, use **Link MapComplete reviews** under **OpenStreetMap account**
-and confirm the link on Mangrove’s page.
+Sign in once with OpenStreetMap to edit the map and manage Mangrove reviews.
+AtlasFish can read downloaded and cached reviews offline. An older, separate
+MapComplete key can be linked under **OpenStreetMap account**.
 
-Review lookups run when online and fall back to downloaded or cached reviews
-when offline. The map action opens the reviewed place card when the named
-feature is available in downloaded maps.
+This release separates the map toolbar, position controls, and layers panel
+into dedicated components. A review refresh writes one place snapshot and a
+small index. Existing drafts and the previous review cache carry forward.
 
-Settings and account screens use shorter labels and fewer repeated explanations.
+The repository includes updated screenshots, an illustrated guide, and a
+read-only sampler for measuring resource use over SSH.
 
-In Harpoon, choose AtlasFish, then **Check now → Update**. The manual install
-package is `atlasfish-0.6.0-13.aarch64.rpm`.
+Thanks to everyone who tested AtlasFish and shared feedback on the Sailfish OS forum.
 
-[Installation](https://github.com/newuser124531/atlasfish/blob/v0.6.0-13/INSTALL.md) ·
-[Illustrated guide](https://github.com/newuser124531/atlasfish/blob/v0.6.0-13/docs/user-guide.md) ·
-[Mangrove reviews](https://github.com/newuser124531/atlasfish/blob/v0.6.0-13/docs/mangrove.md) ·
-[Known issues](https://github.com/newuser124531/atlasfish/blob/v0.6.0-13/KNOWN_ISSUES.md) ·
-[Privacy](https://github.com/newuser124531/atlasfish/blob/v0.6.0-13/PRIVACY.md) ·
-[Licences](https://github.com/newuser124531/atlasfish/blob/v0.6.0-13/THIRD_PARTY_NOTICES.md) ·
+In Harpoon, open AtlasFish and choose **Check now → Update**. The manual install
+package is `atlasfish-1.0.0-1.aarch64.rpm`.
+
+[Installation](https://github.com/newuser124531/atlasfish/blob/v1.0.0/INSTALL.md) ·
+[Illustrated guide](https://github.com/newuser124531/atlasfish/blob/v1.0.0/docs/user-guide.md) ·
+[Known issues](https://github.com/newuser124531/atlasfish/blob/v1.0.0/KNOWN_ISSUES.md) ·
+[Privacy](https://github.com/newuser124531/atlasfish/blob/v1.0.0/PRIVACY.md) ·
+[Licences](https://github.com/newuser124531/atlasfish/blob/v1.0.0/THIRD_PARTY_NOTICES.md) ·
 [Speech runtime sources](https://github.com/newuser124531/atlasfish/releases/download/v0.5.4/atlasfish-0.5.4-speech-sources.zip)

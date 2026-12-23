@@ -65,11 +65,11 @@ python3 - "$KIT" "$OUTPUT" "${3:-}" <<'PY'
 from pathlib import Path
 import hashlib,json,shutil,subprocess,sys,tempfile
 work=Path('/work');kit,out=map(Path,sys.argv[1:3])
-name='atlasfish-0.6.0-13.aarch64.rpm'
+name='atlasfish-1.0.0-1.aarch64.rpm'
 if sys.argv[3]:
     package=Path(sys.argv[3])
 else:
-    packages=[p for p in work.glob('packaging-0.6.0-*') if (p/name).is_file()]
+    packages=[p for p in work.glob('packaging-1.0.0-*') if (p/name).is_file()]
     if len(packages)!=1:raise SystemExit('Expected exactly one successful native build')
     package=packages[0]
 out.mkdir(exist_ok=True)
@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory(prefix='voice-install-smoke-',dir=work) as smok
                     '--work',str(Path(smoke)/'work'),'--report',str(out/'voice-install-smoke.json')],check=True)
 subprocess.run(['python3',str(kit/'review-updated.py'),'--online','--rpm',str(package/name)],check=True)
 with tempfile.TemporaryDirectory(prefix='release-review-',dir=out) as temporary:
-    review=Path(temporary)/'atlasfish-0.6.0-release-review.zip'
+    review=Path(temporary)/'atlasfish-1.0.0-release-review.zip'
     subprocess.run(['python3',str(kit/'collect_review.py'),'--rpm',str(package/name),
                     '--output',str(review)],check=True)
     review.replace(out/review.name)

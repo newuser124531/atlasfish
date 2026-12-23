@@ -233,7 +233,7 @@ endif()
 
 # AtlasFish application-owned services, independent of map generation.
 if (SAILFISH_HARBOUR)
-  message(FATAL_ERROR "AtlasFish 0.6.0 requires the non-Harbour native build")
+  message(FATAL_ERROR "AtlasFish requires the non-Harbour native build")
 endif()
 find_package(ZLIB REQUIRED)
 target_sources(${PROJECT_NAME}_lib PRIVATE transit_planner.cpp transit_planner.hpp regional_transit.cpp regional_transit.hpp)

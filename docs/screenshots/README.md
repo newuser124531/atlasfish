@@ -1,9 +1,7 @@
 # AtlasFish screenshot gallery
 
-These examples show AtlasFish 0.6.0 on Sailfish OS. The gallery keeps visible
-distances and the sample OpenStreetMap username. Saved Home and Work values,
-an exact coordinate readout and a custom storage label are covered. The
-[illustrated user guide](../user-guide.md) describes the controls.
+See the [illustrated user guide](../user-guide.md) for the controls shown in
+these Sailfish OS screenshots.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 See [Third-party notices](../../THIRD_PARTY_NOTICES.md) for map, review and other
@@ -32,6 +30,10 @@ component attribution.
 | Route overview with manoeuvres | Search, Places and Choose on map | Route recalculated with a numbered stop |
 | --- | --- | --- |
 | <img src="driving-overview.webp" alt="Route overview with manoeuvres" width="220"> | <img src="driving-stop-picker.webp" alt="Search, Places and Choose on map" width="220"> | <img src="driving-stop-added.webp" alt="Route recalculated with a numbered stop" width="220"> |
+
+| Default routing options |
+| --- |
+| <img src="driving-options.webp" alt="Routing settings with road avoidance and waypoint ordering" width="220"> |
 
 ## Public transport
 
@@ -65,9 +67,13 @@ component attribution.
 | --- | --- | --- |
 | <img src="diagnostics.webp" alt="Location diagnostics" width="220"> | <img src="about.webp" alt="About AtlasFish" width="220"> | <img src="offline-maps.webp" alt="Downloaded maps" width="220"> |
 
-| Transport services and optional HERE credentials | OpenStreetMap profile and link to Mangrove |
-| --- | --- |
-| <img src="transport-services.webp" alt="Transport services and optional HERE credentials" width="220"> | <img src="osm-account.webp" alt="OpenStreetMap profile and link to Mangrove" width="220"> |
+| Provider selection | Optional HERE credentials | Downloaded map updates |
+| --- | --- | --- |
+| <img src="transport-provider.webp" alt="Default public transport service selection" width="220"> | <img src="transport-services.webp" alt="Transport services and optional HERE credentials" width="220"> | <img src="offline-map-updates.webp" alt="Pull-down menu with map update checks" width="220"> |
+
+| Map appearance | Measurement units | Map label language |
+| --- | --- | --- |
+| <img src="map-display-appearance.webp" alt="Map appearance choices" width="220"> | <img src="measurement-units.webp" alt="Kilometres and miles in Map and display" width="220"> | <img src="map-language.webp" alt="Language selector for labels on the map" width="220"> |
 
 ## Mangrove reviews
 
@@ -75,9 +81,13 @@ component attribution.
 | --- | --- | --- |
 | <img src="review-rating-results.webp" alt="Rating and opening hours in search" width="220"> | <img src="review-place-card.webp" alt="Place card with review score" width="220"> | <img src="review-editor.webp" alt="Review editor with local drafts" width="220"> |
 
-| Mangrove sign-in choices | Automatic and Offline only review modes | Minimum rating selector |
+| Published reviews | Expanded review actions | OpenStreetMap account |
 | --- | --- | --- |
-| <img src="review-sign-in.webp" alt="Mangrove sign-in choices" width="220"> | <img src="review-settings.webp" alt="Automatic and Offline only review modes" width="220"> | <img src="rating-filter.webp" alt="Minimum rating selector" width="220"> |
+| <img src="my-reviews.webp" alt="My reviews with published and draft tabs" width="220"> | <img src="my-review-actions.webp" alt="A published review with link, map, edit, and delete actions" width="220"> | <img src="osm-account.webp" alt="OpenStreetMap account with the MapComplete linking action" width="220"> |
+
+| Minimum rating selector | Account pull-down menu |
+| --- | --- |
+| <img src="rating-filter.webp" alt="Minimum rating selector" width="220"> | <img src="osm-logout.webp" alt="OpenStreetMap account with the Log Out menu open" width="220"> |
 
 ## Earlier screenshots
 

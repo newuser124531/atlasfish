@@ -15,6 +15,7 @@ onto an exact native-port revision and verifies its dependencies.
 | `transit_planner.*`, `regional_transit.*` | Provider requests, journey results, and regional offline data |
 | `voice_guide.cpp`, `voice_packs.*`, `voice_pack_install.cpp` | Prompt selection, voice catalogue, verification, and installation |
 | `osm_account.*`, `bookmarks_io.cpp` | Account integration and bookmark import/export |
+| `review_controller.*`, `review_store.*` | Online review requests, local drafts, and indexed per-place snapshots |
 | `qml/pages/` | Silica pages, endpoint editing, journey presentation, and settings |
 | `libs/platform/http_*` | Native core HTTP transports with AtlasFish request identity |
 
@@ -47,6 +48,12 @@ Secrets service; application preferences and map data remain separate.
 | `ci/` | Public bootstrap inputs and automated ARM64 build orchestration |
 | `tests/` | Maintained regression fixtures; excluded from the installed application |
 
-Build and review helpers do not run on the phone. Temporary package-recovery and
-prior-version source-upgrade tools are kept out of the public project. Historical
+The `MapPage` coordinates map and journey state. `MapToolbar`,
+`MapPositionControls`, and `MapLayersPanel` keep the associated controls and
+layout together. Review snapshots use one data file per place and a small atomic
+index. The first refresh upgrades an existing single-file cache. Drafts remain
+in separate storage.
+
+Build and review helpers run on the build host. The local build can reuse a
+verified prepared source tree through `ci/update-prepared-source.py`. Historical
 integration metadata remains in the source bundle as build provenance.

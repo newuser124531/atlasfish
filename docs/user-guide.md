@@ -98,6 +98,10 @@ to bring a separate MapComplete key into your Mangrove history.
 
 Check the account and text before tapping **Publish review**. An existing contribution opens for editing. Under **Published**, refresh to see contributions from the same reviewer identity on other devices. Deleting a review requires confirmation. Only the account associated with a draft can publish it. See [review sign-in](mangrove.md) for details.
 
+| Published review actions | OpenStreetMap account |
+| --- | --- |
+| <img src="screenshots/my-review-actions.webp" alt="A published review expanded to show its actions" width="260"> | <img src="screenshots/osm-account.webp" alt="The account screen with the MapComplete linking action" width="260"> |
+
 ## Read a place card
 
 Tap a place to see its available details: category, address, opening hours,
