@@ -27,14 +27,16 @@ zypper --non-interactive install --no-recommends \
   'pkgconfig(Qt5Sensors)' 'pkgconfig(Qt5Positioning)' \
   'pkgconfig(libpulse-simple)' 'pkgconfig(libresourceqt5)' 'pkgconfig(libarchive)' 'pkgconfig(libcurl)' \
   'pkgconfig(openssl)' 'pkgconfig(zlib)' 'pkgconfig(libpng)' 'pkgconfig(glesv2)'
-if [[ $harbour == ON && ! -d "$WORK/harbour-validator" ]]; then
-  validator_commit=f4f085718c419cae10a1102f9e6b9894fcc25f29
+if [[ $harbour == ON ]]; then
   zypper --non-interactive install --no-recommends file cpio
+fi
+if [[ $harbour == ON && ! -s "$WORK/harbour-validator/rpmvalidation.sh" ]]; then
+  validator_commit=f4f085718c419cae10a1102f9e6b9894fcc25f29
   git init -q "$WORK/validator-source"
   git -C "$WORK/validator-source" -c fetch.fsckObjects=true fetch --depth=1 --no-tags \
     https://github.com/sailfishos/sdk-harbour-rpmvalidator.git "$validator_commit"
   test "$(git -C "$WORK/validator-source" rev-parse FETCH_HEAD)" = "$validator_commit"
-  mkdir "$WORK/harbour-validator"
+  mkdir -p "$WORK/harbour-validator"
   git -C "$WORK/validator-source" archive "$validator_commit" | tar -xf - -C "$WORK/harbour-validator"
 fi
 python3 -m pip install --disable-pip-version-check --no-cache-dir \
@@ -68,23 +70,24 @@ else
   echo 'Private D-Bus test skipped because the builder lacks a session daemon.'
 fi
 if [[ $# -eq 3 ]]; then
-  bash "$KIT/build.sh" "$WORK" "$3"
+  package=$3
+  bash "$KIT/build.sh" "$WORK" "$package"
 else
-  bash "$KIT/build.sh" "$WORK"
+  receipt=$(mktemp "$WORK/.atlasfish-package.XXXXXXXX")
+  trap 'rm -f "$receipt"' EXIT
+  ATLASFISH_PACKAGE_RECEIPT="$receipt" bash "$KIT/build.sh" "$WORK"
+  package=$(cat "$receipt")
 fi
-python3 - "$KIT" "$OUTPUT" "${3:-}" "$rpm_name" "$harbour" <<'PY'
+python3 - "$KIT" "$OUTPUT" "$package" "$rpm_name" "$harbour" <<'PY'
 from pathlib import Path
 import hashlib,json,shutil,subprocess,sys,tempfile
 work=Path('/work');kit,out=map(Path,sys.argv[1:3])
 name = sys.argv[4]
 harbour = sys.argv[5] == 'ON'
 variant = ['--harbour'] if harbour else []
-if sys.argv[3]:
-    package=Path(sys.argv[3])
-else:
-    packages=[p for p in work.glob('packaging-1.0.1-*') if (p/name).is_file()]
-    if len(packages)!=1:raise SystemExit('Expected exactly one successful native build')
-    package=packages[0]
+package = Path(sys.argv[3]).resolve(strict=True)
+if package.parent != work or not (package/name).is_file():
+    raise SystemExit('Could not locate the RPM from this build')
 out.mkdir(exist_ok=True)
 if harbour:
     validator = work/'harbour-validator'

@@ -75,7 +75,9 @@ for name, digest in json.loads((kit/'release-payload.json').read_text())['sha256
         raise SystemExit('Source archive checksum differs: ' + name)
 PY
 python3 "$kit/audit_provenance.py"
-if [[ ! -d "$build" ]]; then
+if ! cmp -s "$kit/release-payload.json" "$build/kit/release-payload.json" ||
+   [[ ! -s "$out/$rpm_name" ]] ||
+   ! python3 "$kit/ci/verify-rpm-artifact.py" --harbour "$out"; then
   bash "$kit/ci/build-phone-test.sh" "$build"
 fi
 cmp "$kit/release-payload.json" "$build/kit/release-payload.json"

@@ -11,7 +11,14 @@ if ! image=$(docker image inspect --format '{{.Id}}' "$image_id" 2>/dev/null); t
   exit 1
 fi
 printf 'Using the existing local Sailfish ARM64 image %s.\n' "$image"
-mkdir "$build_dir"
+if [[ -d "$build_dir" && $harbour == ON ]]; then
+  test -s "$build_dir/bootstrap-inputs.json" && test -d "$build_dir/source/.git" || {
+    echo 'The existing Harbour build has no complete prepared source. Use a fresh extraction directory.' >&2
+    exit 1
+  }
+else
+  mkdir "$build_dir"
+fi
 
 docker run --rm --pull=never --platform linux/arm64 --entrypoint /bin/bash -i \
   --mount "type=bind,source=$kit,target=/kit,readonly" \
@@ -21,23 +28,36 @@ docker run --rm --pull=never --platform linux/arm64 --entrypoint /bin/bash -i \
   --env "ATLASFISH_JOBS=${ATLASFISH_JOBS:-2}" "$image" -s <<'CONTAINER'
 set -euo pipefail
 cd /work
-mkdir -p kit bootstrap build-tools/bin output
-cp -a /kit/. kit/
+if [[ "$ATLASFISH_HARBOUR" == 1 && -s bootstrap-inputs.json && -d source/.git ]]; then
+  echo 'Resuming with the existing verified AtlasFish build inputs.'
+  sha256sum -c <<'CHECKSUMS'
+8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309  build-tools/bin/jq
+2c41c1fad6b2b5665389605cda9088997cf3ef90ae42086c98a155aa81e532df  atlasfish-0.5.4.rpm
+CHECKSUMS
+  if ! python3 /kit/verify_source.py source; then
+    python3 /kit/ci/update-prepared-source.py kit/source-manifest.json /kit source
+  fi
+  cp -a /kit/. kit/
+else
+  mkdir -p kit bootstrap build-tools/bin output
+  cp -a /kit/. kit/
 
-curl --fail --location --retry 3 \
-  https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-arm64 \
-  -o build-tools/bin/jq
-echo '8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309  build-tools/bin/jq' | sha256sum -c -
-chmod 755 build-tools/bin/jq
-curl --fail --location --retry 3 \
-  https://github.com/newuser124531/atlasfish/releases/download/v0.5.4/atlasfish-0.5.4-1.aarch64.rpm \
-  -o atlasfish-0.5.4.rpm
-echo '2c41c1fad6b2b5665389605cda9088997cf3ef90ae42086c98a155aa81e532df  atlasfish-0.5.4.rpm' | sha256sum -c -
-(cd bootstrap && rpm2cpio ../atlasfish-0.5.4.rpm | cpio -idm --quiet --no-absolute-filenames)
-python3 kit/ci/prepare-inputs.py bootstrap /work
-echo "Preparing pinned CoMaps source and submodules (allow a few minutes)."
-python3 kit/prepare_source.py source --voice-runtime voice-inputs
-python3 kit/ci/prepare-inputs.py bootstrap /work --resources
+  curl --fail --location --retry 3 \
+    https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-arm64 \
+    -o build-tools/bin/jq
+  echo '8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309  build-tools/bin/jq' | sha256sum -c -
+  chmod 755 build-tools/bin/jq
+  curl --fail --location --retry 3 \
+    https://github.com/newuser124531/atlasfish/releases/download/v0.5.4/atlasfish-0.5.4-1.aarch64.rpm \
+    -o atlasfish-0.5.4.rpm
+  echo '2c41c1fad6b2b5665389605cda9088997cf3ef90ae42086c98a155aa81e532df  atlasfish-0.5.4.rpm' | sha256sum -c -
+  (cd bootstrap && rpm2cpio ../atlasfish-0.5.4.rpm | cpio -idm --quiet --no-absolute-filenames)
+  python3 kit/ci/prepare-inputs.py bootstrap /work
+  echo "Preparing pinned CoMaps source and submodules (allow a few minutes)."
+  python3 kit/prepare_source.py source --voice-runtime voice-inputs
+  python3 kit/ci/prepare-inputs.py bootstrap /work --resources
+
+fi
 
 # The 5.2.0.15 image has an unsigned hotfix index. Use the other official repos in this container.
 zypper --non-interactive modifyrepo --disable hotfixes

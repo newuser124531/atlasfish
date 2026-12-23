@@ -129,3 +129,6 @@ test -s "stage/$app_rel/data/licences.html"
 test -s "stage/$app_rel/data/copyright.html"
 for n in comaps comapsfish sailnav organicmaps; do test ! -e "stage/usr/bin/$n"; test ! -e "stage/usr/share/$n"; done
 bash "$KIT/package-rpm.sh" "$WORK" "$PKG" "$STAMP" "$MARKERS"
+if [[ -n ${ATLASFISH_PACKAGE_RECEIPT:-} ]]; then
+  printf '%s\n' "$PKG" > "$ATLASFISH_PACKAGE_RECEIPT"
+fi

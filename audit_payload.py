@@ -12,7 +12,7 @@ def exact(stream,n):
     if len(b)!=n: raise ValueError('Truncated cpio stream')
     return b
 
-def allowed(name, app):
+def allowed(name, app='atlasfish'):
     data = f'usr/share/{app}'
     shared = {f'usr/bin/{app}', f'usr/share/applications/{app}.desktop', data}
     if app == 'atlasfish':
