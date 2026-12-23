@@ -249,7 +249,7 @@ void IndoorPositioning::Post(radio::Provider provider, Lookup & lookup, QByteArr
   }
   QNetworkRequest req(url);
   req.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-  req.setRawHeader("User-Agent", "AtlasFish/1.0.4 (+https://github.com/newuser124531/atlasfish)");
+  req.setRawHeader("User-Agent", "AtlasFish/1.0.5 (+https://github.com/newuser124531/atlasfish)");
   req.setRawHeader("Cache-Control", "no-store");
   req.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
   req.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);

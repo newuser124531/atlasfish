@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5 prerelease
+
+- Recover a linked Mangrove sign-in from Sailfish Secrets at startup, even if the network is still coming up or the local link settings are missing.
+- Retry temporary signer failures and continue to offer to unlock the saved session while verification is pending.
+
 ## 1.0.4
 
 - Fix a home-screen launch failure by using AtlasFish's D-Bus single-instance guard for foreground activation.

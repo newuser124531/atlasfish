@@ -8,6 +8,7 @@ import sys
 
 # The first Harbour test ZIP predates the package metadata correction.
 HARBOUR_SOURCE_MANIFESTS = {
+    'ab9674a3fad3193f1a99bd19940e73ccf0e7440c513cb1e089e24d0eea1bd2ce',
     '4cd872ef4109b8a716299f64230d873fd3fd9ee2a9278640e12cc4d083c4dfb7',
     '3c4f85215db647479a803f1a8b9f6c3521c8e04049a568b2fcc239b275ea3a3b',
     'ea8c7e77dc02bbdea6d80f3a72334f228f7d89a03c3f46c36a9512ddeb479c52',

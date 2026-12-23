@@ -192,6 +192,32 @@ void linkedSessions(QString const & directory)
   }
   QSettings().remove("reviews/session");
   QSettings().remove("reviews/linked");
+  {
+    auto * net = new Service;
+    net->vault = stored;
+    net->connected = false;
+    ReviewController c(net, directory);
+    c.editorReady("editor-a");
+    assert(c.resumeSaved(false) && c.locked() && c.linked());
+    assert(net->quietReads == 1 && net->accountChecks == 0);
+    net->accountCode = 503;
+    net->setOnline(true);
+    assert(net->accountChecks == 1 && c.did().isEmpty() && c.locked());
+    assert(QSettings().value("reviews/session").toBool());
+    assert(QSettings().value("reviews/linked").toBool());
+    net->accountCode = 200;
+    QEventLoop events;
+    QObject::connect(&c, &ReviewController::changed, &events, [&] {
+      if (!c.did().isEmpty()) events.quit();
+    });
+    QTimer::singleShot(6500, &events, &QEventLoop::quit);
+    events.exec();
+    assert(c.did() == alice && c.linked() && !c.locked());
+    assert(net->accountChecks == 2 && net->exchanges == 0 && net->state.isEmpty());
+    assert(net->vault == stored && net->posts == 0 && net->signs == 0);
+  }
+  QSettings().remove("reviews/session");
+  QSettings().remove("reviews/linked");
   for (auto const & editor : {QStringLiteral("editor-b"), QStringLiteral("editor-a")})
   {
     auto * net = new Service;

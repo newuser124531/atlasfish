@@ -48,9 +48,9 @@ def head(repo):return git(repo,'rev-parse','HEAD').decode().strip()
 def load_plan(root):
     p=safe(root,'atlasfish-dev/dependency-pins.json')
     manifest=json.loads(safe(root,'comapsfish-dev/integration.json').read_text())
-    if manifest['upstream']['application_version']!='1.0.4' or manifest['sha256']['atlasfish-dev/dependency-pins.json']!=digest(p):raise ValueError('Dependency plan differs from verified 1.0.4 integration manifest')
+    if manifest['upstream']['application_version']!='1.0.5' or manifest['sha256']['atlasfish-dev/dependency-pins.json']!=digest(p):raise ValueError('Dependency plan differs from verified 1.0.5 integration manifest')
     plan=json.loads(p.read_text());rows=plan['components']
-    if plan['schema']!=1 or plan['application_version']!='1.0.4' or plan['upstream_root']!=PIN or len(rows)!=3 or {x['path'] for x in rows}!=COMPONENTS:raise ValueError('Unexpected dependency plan')
+    if plan['schema']!=1 or plan['application_version']!='1.0.5' or plan['upstream_root']!=PIN or len(rows)!=3 or {x['path'] for x in rows}!=COMPONENTS:raise ValueError('Unexpected dependency plan')
     for x in rows:
         if not all(re.fullmatch(r'[0-9a-f]{40}',x[k]) for k in ('old','commit')):raise ValueError('Invalid dependency pin')
         if x['path']=='3party/expat':
@@ -243,7 +243,7 @@ def verify(root,build,plan,output,smoke):
         subprocess.run(args,check=True,timeout=120)
         observed=subprocess.check_output([str(exe),str(font)],text=True,timeout=30).strip()
         if observed!='Expat 2.11.0; FreeType 2.15.0; HarfBuzz 15.2.0; smoke PASS':raise ValueError('Unexpected dependency smoke output or version')
-    report={'application_version':'1.0.4','components':[{'name':x['name'],'version':x['version'],'path':x['path'],'previous_commit':x['old'],'commit':x['commit'],'linked_archive':archives[x['path']].relative_to(build).as_posix(),'archive_sha256':digest(archives[x['path']]),'compiler_dependency_count':counts[x['path']],**({'source_base_commit':x['previous_commit'],'security_fixes':x['security_fixes']} if x.get('source_kind')=='upstream-security-commit' else {})} for x in plan['components']], 'nested_gitlinks':[{'path':NESTED_PARENT+'/'+NESTED_PATH,'previous_commit':NESTED_OLD,'commit':NESTED_NEW,'url':NESTED_URL}],'smoke':'passed','boost_graphviz':graph,'limitations':'Exact pinned source and build link evidence, plus benign static-library API smoke test. Not a complete SBOM, VEX, vulnerability clearance or runtime test of the full application. System libraries and prebuilt speech runtime remain separate.'}
+    report={'application_version':'1.0.5','components':[{'name':x['name'],'version':x['version'],'path':x['path'],'previous_commit':x['old'],'commit':x['commit'],'linked_archive':archives[x['path']].relative_to(build).as_posix(),'archive_sha256':digest(archives[x['path']]),'compiler_dependency_count':counts[x['path']],**({'source_base_commit':x['previous_commit'],'security_fixes':x['security_fixes']} if x.get('source_kind')=='upstream-security-commit' else {})} for x in plan['components']], 'nested_gitlinks':[{'path':NESTED_PARENT+'/'+NESTED_PATH,'previous_commit':NESTED_OLD,'commit':NESTED_NEW,'url':NESTED_URL}],'smoke':'passed','boost_graphviz':graph,'limitations':'Exact pinned source and build link evidence, plus benign static-library API smoke test. Not a complete SBOM, VEX, vulnerability clearance or runtime test of the full application. System libraries and prebuilt speech runtime remain separate.'}
     output.write_text(json.dumps(report,indent=2)+'\n');print(observed,flush=True)
 
 def notices(root,plan,output):

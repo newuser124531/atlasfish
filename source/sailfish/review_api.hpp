@@ -15,8 +15,9 @@ namespace review
 constexpr char kClientId[] = ATLASFISH_MANGROVE_CLIENT_ID;
 enum class Call { Reviews, Account, Sign, Submit, Revoke, Exchange };
 enum class SecretOp { Read, ReadQuiet, Store, Remove };
+constexpr int kSecretNotFound = -2;
 using Reply = std::function<void(int, QByteArray const &)>;
-// Zero indicates success. Failures carry only a Sailfish error code.
+// Zero indicates success. A missing entry is distinct from other Sailfish errors.
 using SecretReply = std::function<void(int, QByteArray const &)>;
 
 class Services : public QObject

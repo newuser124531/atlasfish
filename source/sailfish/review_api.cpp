@@ -94,7 +94,7 @@ public:
 #elif QT_VERSION >= QT_VERSION_CHECK(5, 6, 0)
     req.setAttribute(QNetworkRequest::FollowRedirectsAttribute, false);
 #endif
-    req.setRawHeader("User-Agent", "AtlasFish/1.0.4 (+https://github.com/newuser124531/atlasfish)");
+    req.setRawHeader("User-Agent", "AtlasFish/1.0.5 (+https://github.com/newuser124531/atlasfish)");
     req.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
     req.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
     req.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
@@ -122,7 +122,9 @@ public:
     if (op == SecretOp::Store)
       return saveSecret(active, data, true, done);
     if (op == SecretOp::Read || op == SecretOp::ReadQuiet)
-      return readSecret(active, op == SecretOp::Read, done);
+      return readSecret(active, op == SecretOp::Read, [done](int error, QByteArray const & bytes) {
+        done(error == Result::InvalidSecretError ? kSecretNotFound : error, bytes);
+      });
     // Logout removes both review records, including any interrupted rotation.
     secretRequest(op, active, {}, true, [this, active, done](int error, QByteArray const &) {
       if (error) return done(error, {});

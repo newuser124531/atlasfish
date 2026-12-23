@@ -96,6 +96,8 @@ private:
                     QString const & binding = {}, bool quiet = false);
   void completeExchange();
   void revoke(QString const & token);
+  void rememberSession(QString const & binding);
+  void retrySessionRestore(int minimumDelay = 0);
   void expire();
   void present();
   void cancelRead();
@@ -116,7 +118,7 @@ private:
   QString m_signerKey;
   int m_storageError = 0;
   QVariantList m_offline, m_rows, m_published;
-  QTimer m_loginDeadline, m_networkCheck, m_refreshTimer;
+  QTimer m_loginDeadline, m_networkCheck, m_refreshTimer, m_restoreTimer;
   QElapsedTimer m_clock;
   qint64 m_browserExpires = 0;
   qint64 m_nextRequest = 0, m_nextAuto = 0;
@@ -125,6 +127,7 @@ private:
   QString m_editorBinding, m_expectedBinding, m_pendingToken, m_pendingDid;
   bool m_linking = false, m_linked = false, m_editorLeaving = false, m_forget = false;
   bool m_reauthenticate = false;
+  int m_restoreRetries = 0;
   bool m_online = false, m_live = false;
   bool m_busy = false, m_loading = false, m_saved = false;
   quint64 m_generation = 0, m_exchangeId = 0;

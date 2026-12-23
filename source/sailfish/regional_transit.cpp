@@ -105,7 +105,7 @@ void RegionalTransit::busTmb(QString const & rawStop, QString const & rawLine, Q
 void RegionalTransit::fetch(QUrl const & url)
 {
   QNetworkRequest req(url);
-  req.setRawHeader("Accept", "application/json"); req.setRawHeader("User-Agent", "AtlasFish/1.0.4");
+  req.setRawHeader("Accept", "application/json"); req.setRawHeader("User-Agent", "AtlasFish/1.0.5");
   // Refuse redirects, TLS failures, and oversized replies; never log URLs or key material.
 #if QT_VERSION >= QT_VERSION_CHECK(5, 9, 0)
   req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
