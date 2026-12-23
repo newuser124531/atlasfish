@@ -7,6 +7,16 @@ Reading reviews, filtering by rating and writing local drafts do not require sig
 - **Connect Mangrove reviews** signs in to the editor and reviews together. Confirm the account in the OpenStreetMap browser. This allows queued map edits to upload. AtlasFish shows what will be shared before you continue. Choosing the ordinary editor login alone never connects reviews.
 - **Sign in separately** uses the registered Mangrove browser login for reviews only. Use it if the signer has yet to enable shared login for this client or if you want an independent review account. A failed link never opens another login automatically.
 
+Open **My reviews → Published** to see reviews under your Mangrove identity,
+including reviews you wrote in another app with that sign-in. Tap a row for
+its actions. An entry without coordinates has no map action. Editing and
+deleting a place review requires the original signing key.
+
+If older MapComplete reviews still use a separate key, choose **Link MapComplete
+reviews** in the My reviews pull-down menu. Use the same OpenStreetMap account
+on the [Mangrove linking page](https://signer.mangrove.reviews/mapcomplete),
+choose **Link the reviews**, then return to AtlasFish and tap **Refresh**.
+
 An existing editor login needs a fresh authorisation to supply an ID token. The editor keeps its original access token. AtlasFish compares numeric account IDs obtained from OpenStreetMap before sending a new ID token to the signer. A different account, missing profile or timeout stops the link. If the existing editor session is locked, unlock it in the profile first. To change a linked account, sign out of OpenStreetMap first. To replace an independent review login, sign out under **My reviews**.
 
 ## Sign-in troubleshooting

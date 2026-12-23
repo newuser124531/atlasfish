@@ -73,8 +73,10 @@ public:
   Q_INVOKABLE void refresh();
   Q_INVOKABLE void refreshMine();
   Q_INVOKABLE void clearCache();
-  Q_INVOKABLE QVariantMap editor(QString const & subject) const;
-  Q_INVOKABLE bool save(QString const & subject, double stars, QString const & text, QString const & name);
+  Q_INVOKABLE bool canManage(QVariantMap const & row) const;
+  Q_INVOKABLE QVariantMap editor(QString const & subject, QString const & root = QString()) const;
+  Q_INVOKABLE bool save(QString const & subject, double stars, QString const & text, QString const & name,
+                        QString const & root = QString());
   Q_INVOKABLE void discard(QString const & subject);
   Q_INVOKABLE void publish(QString const & subject);
   Q_INVOKABLE void remove(QString const & subject, QString const & root);
@@ -104,12 +106,14 @@ private:
   void status(QString const & key, int storageError = 0);
   void fail(QString const & key, int storageError = 0);
   void indexChanged();
-  QVariantMap own(QString const & sub) const;
+  QVariantMap own(QString const & sub, QString const & root = {}) const;
+  QVariantMap findOwn(QVariantList const & rows, QString const & sub, QString const & root = {}) const;
   bool known(QString const & sub) const;
   review::Services * m_services;
   review::Store m_store;
   review::Index m_index;
   QString m_subject, m_title, m_message, m_state, m_token, m_account, m_did;
+  QString m_signerKey;
   int m_storageError = 0;
   QVariantList m_offline, m_rows, m_published;
   QTimer m_loginDeadline, m_networkCheck, m_refreshTimer;

@@ -29,14 +29,14 @@ QJsonObject makeRow(QString const & place, QString const & id, QString const & a
   if (!action.isEmpty()) {p["action"]=action; p["iat"]=2000; p["rating"]=100;}
   return {{"did",alice},{"payload",p},{"original_sub",place},{"signature",id}};
 }
-QByteArray response(QJsonArray const & list)
+QByteArray response(QJsonArray const & list, QJsonObject const & issuers = {})
 {
-  return QJsonDocument(QJsonObject{{"reviews",list}}).toJson();
+  return QJsonDocument(QJsonObject{{"reviews",list},{"issuers",issuers}}).toJson();
 }
 struct Service : Services
 {
   QString state, user = alice;
-  QByteArray vault;
+  QByteArray vault, reviewQuery;
   int posts = 0, signs = 0, reads = 0, responseCode = 200, signCode = 200;
   bool hold = false, connected = true, holdExchange = false, storeOK = true, removeOK = true;
   int exchanges = 0, revokes = 0, accountChecks = 0, exchangeCode = 200, accountCode = 200;
@@ -49,7 +49,7 @@ struct Service : Services
   Reply held, submitReply;
   bool holdSubmit = false;
   QJsonArray rows;
-  QJsonObject payload;
+  QJsonObject payload, issuers;
   bool launch(QString const & value) override { state = value; return true; }
   void secret(SecretOp op, QByteArray const & bytes, SecretReply done) override
   {
@@ -66,10 +66,11 @@ struct Service : Services
     {
     case Call::Reviews:
       ++reads;
+      reviewQuery = bytes;
       assert(!bytes.contains("session_token"));
       if (hold) {held = done; return;}
       if (bytes.contains("offset=50")) return done(200,response({}));
-      return done(200,response(rows));
+      return done(200,response(rows,issuers));
     case Call::Exchange:
       ++exchanges;
       assert(obj.size() == 2 && obj.value("id_token") == "header.body.signature");
@@ -80,7 +81,8 @@ struct Service : Services
       ++accountChecks;
       if (accountCode != 200) return done(accountCode, {});
       assert(obj.value("session_token") == "fixture");
-      return done(200,QJsonDocument(QJsonObject{{"did",user},{"account_name","private"}}).toJson());
+      return done(200,QJsonDocument(QJsonObject{{"did",user},{"account_name","private"},
+                                                {"public_key","fixture signer key"}}).toJson());
     case Call::Sign:
     {
       ++signs;
@@ -381,10 +383,58 @@ int main(int argc, char **argv)
   c.refreshMine();
   spin();
   assert(c.published().size()==1);
+  assert(s->reviewQuery.startsWith("did=did%3Aplc%3Aalice&issuers=true"));
   // Pending confirmation survives a restart, then eventually yields to later edits.
   Store checked(dir.path());
   auto stamp = checked.snapshot(sub)["time"].toLongLong();
   assert(checked.awaiting(sub,{},stamp+60) && !checked.awaiting(sub,{},stamp+86400));
+  auto external = makeRow(sub, QString(86, 'd'));
+  auto p = external.value("payload").toObject();
+  p["client_id"] = "https://mangrove.reviews";
+  p["opinion"] = "From the web";
+  external["payload"] = p;
+  external["kid"] = "fixture signer key";
+  auto legacy = makeRow(other, QString(86, 'e'));
+  legacy["did"] = bob;
+  legacy["kid"] = "fixture linked key";
+  s->issuers = {{"fixture linked key",QJsonObject{{"did",alice}}}};
+  s->rows = {original, external, legacy, makeRow("geo:41,2",QString(86,'f')),
+             makeRow("https://example.net/reviewed",QString(86,'g'))};
+  c.refreshMine();
+  spin();
+  assert(c.published().size() == 5);
+  bool foundExternal = false, foundLegacy = false, foundWebsite = false, foundUnnamed = false;
+  for (auto const & item : c.published())
+  {
+    auto const record = item.toMap();
+    auto const root = record.value("root").toString();
+    if (root == QString(86,'d'))
+      foundExternal = c.canManage(record) && c.editor(sub, root).value("opinion") == "From the web";
+    if (root == QString(86,'e'))
+    {
+      auto linked = record;
+      linked["did"] = alice;
+      foundLegacy = !c.canManage(record) && !c.canManage(linked);
+    }
+    if (root == QString(86,'f')) foundUnnamed = record.value("mappable").toBool() && !c.canManage(record);
+    if (root == QString(86,'g')) foundWebsite = !record.value("mappable").toBool() && !c.canManage(record);
+  }
+  assert(foundExternal && foundLegacy && foundWebsite && foundUnnamed);
+  assert(c.save(sub,5,"Edited in AtlasFish","",QString(86,'d')));
+  assert(c.drafts().front().toMap().value("root") == QString(86,'d'));
+  c.discard(sub);
+  int const before = s->signs;
+  c.remove(other, QString(86,'e'));
+  assert(!c.busy() && s->signs == before);
+  s->rows = {original, external};
+  c.remove(sub, QString(86,'d'));
+  spin();
+  assert(s->payload.value("sub").toString() == "urn:maresi:" + QString(86,'d'));
+  s->issuers = {};
+  s->rows = {original};
+  c.refreshMine();
+  spin();
+  assert(c.published().size() == 1);
   s->rows={original};
   assert(c.save(sub,5,"changed","nick"));
   c.publish(sub);

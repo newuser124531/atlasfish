@@ -63,7 +63,7 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
         'cmf_link_connect', 'cmf_link_consent', 'cmf_link_edits',
         'cmf_link_existing', 'cmf_link_separate', 'cmf_link_separate_help',
         'cmf_link_connected', 'cmf_link_failed', 'cmf_link_registration',
-        'cmf_link_rejected', 'cmf_link_mismatch', 'cmf_link_unlock', 'cmf_link_storage',
+        'cmf_link_rejected', 'cmf_link_mismatch', 'cmf_link_unlock', 'cmf_link_storage', 'cmf_link_mapcomplete',
     }
     local = basic | navigation | linking
     for key in sorted(local):

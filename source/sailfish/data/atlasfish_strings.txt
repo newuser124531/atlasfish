@@ -9500,6 +9500,14 @@
     de = Die Mangrove-Anmeldung konnte nicht im sicheren Sailfish-Speicher gespeichert werden.
     fr = Impossible d’enregistrer la session Mangrove dans le stockage sécurisé de Sailfish.
 
+  [cmf_link_mapcomplete]
+    en = Link MapComplete reviews
+    es = Vincular las reseñas de MapComplete
+    pt = Associar avaliações do MapComplete
+    ca = Enllaçar les ressenyes de MapComplete
+    de = MapComplete-Rezensionen verknüpfen
+    fr = Associer les avis MapComplete
+
   [rv_unlock]
     en = Check secure storage.
     ar = تحقق من التخزين الآمن.

@@ -6,6 +6,7 @@ Page {
     id: page
     allowedOrientations: Orientation.All
     property string subject
+    property string reviewRoot: ""
     property real score: 0
     property bool initialised: false
     property bool dirty: false
@@ -18,7 +19,7 @@ Page {
     property string license
     backNavigation: !sending && (!dirty || saved)
     Component.onCompleted: {
-        var row = mangrove.editor(subject)
+        var row = mangrove.editor(subject, reviewRoot)
         place = row.name || ""
         owner = row.did || ""
         editing = !!row.root
@@ -36,10 +37,10 @@ Page {
     }
     function store() {
         autosave.stop()
-        saved = mangrove.save(subject, score, opinion.text, nickname.text)
+        saved = mangrove.save(subject, score, opinion.text, nickname.text, reviewRoot)
         if (saved) {
             dirty = false
-            owner = mangrove.editor(subject).did || ""
+            owner = mangrove.editor(subject, reviewRoot).did || ""
         }
         return saved
     }

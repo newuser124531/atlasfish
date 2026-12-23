@@ -52,9 +52,9 @@ QString textKey(QString const & s)
   return name.remove(separators);
 }
 
-Place parse(QString const & sub)
+Place parse(QString const & sub, bool allowUnnamed)
 {
-  static QRegularExpression const pattern("^geo:(-?[0-9]+(?:\\.[0-9]+)?),(-?[0-9]+(?:\\.[0-9]+)?)\\?([^#]+)$");
+  static QRegularExpression const pattern("^geo:(-?[0-9]+(?:\\.[0-9]+)?),(-?[0-9]+(?:\\.[0-9]+)?)(?:\\?([^#]+))?\\z");
   if (sub.size() > 2048 || !QUrl(sub, QUrl::StrictMode).isValid()) return {};
   auto const m = pattern.match(sub);
   if (!m.hasMatch()) return {};
@@ -62,11 +62,12 @@ Place parse(QString const & sub)
   QUrlQuery query(m.captured(3).replace('+', "%20"));
   auto names = query.allQueryItemValues("q", QUrl::FullyDecoded);
   auto radii = query.allQueryItemValues("u", QUrl::FullyDecoded);
-  if (names.size() != 1 || radii.size() > 1) return {};
+  if ((!allowUnnamed && names.size() != 1) || names.size() > 1 || radii.size() > 1) return {};
   bool ok = true;
   int radius = radii.isEmpty() ? 0 : radii.front().toInt(&ok);
   double lat = m.captured(1).toDouble(), lon = m.captured(2).toDouble();
-  QString name = names.front().trimmed();
+  QString name = names.value(0).trimmed();
+  if (allowUnnamed && names.isEmpty()) name = m.captured(1) + ", " + m.captured(2);
   if (!ok || radius < 0 || radius > 10000 || std::abs(lat) > 90 || std::abs(lon) > 180 ||
       name.contains(QChar::ReplacementCharacter) || textKey(name).isEmpty()) return {};
   return {name, lat, lon, radius};
@@ -101,8 +102,10 @@ bool signature(QString const & value)
 bool appendPage(QByteArray const & data, QString const & subject, QString const & did,
                 QVariantMap & versions, int & received)
 {
-  auto list = QJsonDocument::fromJson(data).object().value("reviews");
+  auto const response = QJsonDocument::fromJson(data).object();
+  auto const list = response.value("reviews");
   if (!list.isArray()) return false;
+  auto const issuers = response.value("issuers").toObject();
   auto const target = parse(subject);
   received = list.toArray().size();
   for (auto const & item : list.toArray())
@@ -110,11 +113,16 @@ bool appendPage(QByteArray const & data, QString const & subject, QString const 
     auto const envelope = item.toObject();
     auto const p = envelope.value("payload").toObject();
     QString const owner = envelope.value("did").toString();
+    QString const issuer = envelope.value("kid").toString();
     QString const sig = envelope.value("signature").toString();
     QString const action = p.value("action").toString();
     QString sub = p.value("sub").toString(), root = sig;
-    if (!signature(sig) || sub.isEmpty() || (!did.isEmpty() && did != owner) ||
-        (!owner.isEmpty() && !identity(owner))) return false;
+    if (!signature(sig) || sub.isEmpty() || issuer.size() > 2048) return false;
+    // The DID query includes bound keys. The review may predate the binding;
+    // the issuer aggregate identifies its current owner.
+    auto const bound = issuer.isEmpty() ? QString() : issuers.value(issuer).toObject().value("did").toString();
+    if (!did.isEmpty() && (bound.isEmpty() ? owner : bound) != did) return false;
+    if (!owner.isEmpty() && !identity(owner) && (did.isEmpty() || bound != did)) return false;
     if (action == "edit" || action == "delete")
     {
       if (!sub.startsWith("urn:maresi:") || !signature(sub.mid(11))) return false;
@@ -123,12 +131,20 @@ bool appendPage(QByteArray const & data, QString const & subject, QString const 
       if (sub.isEmpty()) return false;
     }
     else if (!action.isEmpty()) continue;
-    if (!sub.startsWith("geo:")) continue;
-    auto const place = parse(sub);
-    // Public feeds may include valid coordinate-only subjects. They are never
-    // eligible, even if the server matched them by uncertainty radius alone.
-    if (!place.valid() && !QUrlQuery(QUrl(sub)).hasQueryItem("q")) continue;
-    if (!place.valid()) return false;
+    auto const place = parse(sub, !did.isEmpty());
+    QString title = place.name;
+    if (!place.valid())
+    {
+      QUrl const url(sub, QUrl::StrictMode);
+      if (did.isEmpty())
+      {
+        // Coordinate-only subjects cannot be matched confidently to a place.
+        if (!sub.startsWith("geo:") || !QUrlQuery(url).hasQueryItem("q")) continue;
+        return false;
+      }
+      if (sub.size() > 2048 || !url.isValid() || url.isRelative() || sub.startsWith("geo:")) continue;
+      title = url.toDisplayString(QUrl::RemoveUserInfo | QUrl::RemoveQuery | QUrl::RemoveFragment);
+    }
     if (!subject.isEmpty() && !matches(target, place)) continue;
     auto const rating = p.value("rating");
     bool const rated = !rating.isUndefined() && !rating.isNull();
@@ -137,7 +153,11 @@ bool appendPage(QByteArray const & data, QString const & subject, QString const 
     auto const meta = p.value("metadata").toObject();
     QString const author = meta.value("nickname").toString();
     auto const license = meta.value("license").toString("CC-BY-4.0");
-    if (license != "CC-BY-4.0" && license != "CC-BY-SA-4.0" && license != "CC-BY-SA-3.0") return false;
+    if (license != "CC-BY-4.0" && license != "CC-BY-SA-4.0" && license != "CC-BY-SA-3.0")
+    {
+      if (!did.isEmpty()) continue;
+      return false;
+    }
     auto const stamp = p.value("iat").toDouble();
     if (stamp < 1 || stamp > 32503680000.0 || std::floor(stamp) != stamp ||
         (rated && (raw < 0 || raw > 100)) || (!rated && opinion.isEmpty() && action != "delete") ||
@@ -147,10 +167,10 @@ bool appendPage(QByteArray const & data, QString const & subject, QString const 
     auto const epoch = static_cast<qint64>(stamp);
     if (!old.isEmpty() && (old.value("removed").toBool() || timeOf(old) > epoch ||
         (timeOf(old) == epoch && old.value("signature").toString() >= sig))) continue;
-    versions[root] = QVariantMap{{"subject", sub}, {"name", place.name}, {"time", epoch},
-      {"root", root}, {"signature", sig}, {"did", owner}, {"author", author}, {"opinion", opinion},
+    versions[root] = QVariantMap{{"subject", sub}, {"name", title}, {"time", epoch},
+      {"root", root}, {"signature", sig}, {"did", owner}, {"issuer", issuer}, {"author", author}, {"opinion", opinion},
       {"stars", rated ? 1.0 + raw / 25.0 : 0.0}, {"removed", action == "delete"},
-      {"license", license}};
+      {"license", license}, {"mappable", place.valid() && std::abs(place.lat) < 85.1}};
   }
   return true;
 }

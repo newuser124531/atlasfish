@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0-11 · stable
+
+- Give My reviews single-line entries and a compact action row. Keep the published and draft controls together.
+- Load published history by Mangrove identity across apps. Offer the official MapComplete linking page and keep edits tied to the original review.
+
 ## 0.6.0-10 · stable
 
 - Save newly authorised Mangrove sessions in an alternate Sailfish Secrets entry before retiring the old one. Recover from an occupied inactive entry and show the secure storage error code when saving is refused.

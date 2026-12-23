@@ -9,7 +9,7 @@ Column {
     property bool draft: false
     property var mapPage
     readonly property string targetSubject: personal ? record.subject : mangrove.subject
-    readonly property bool owned: !!mangrove.did && record.did === mangrove.did && !!record.root
+    readonly property bool owned: !!mangrove.did && mangrove.canManage(record)
     spacing: Theme.paddingSmall
     Rectangle { height: 1; width: parent.width; color: Theme.secondaryColor; opacity: 0.2 }
     ReviewLabel {
@@ -67,7 +67,9 @@ Column {
             text: row.draft && row.record.stars >= 1 && mangrove.automatic
                   ? appInfo.localized("edit") + " · " + appInfo.localized("rv_publish")
                   : appInfo.localized("edit")
-            onClicked: pageStack.push(Qt.resolvedUrl("ReviewEditor.qml"), { subject: row.targetSubject })
+            onClicked: pageStack.push(Qt.resolvedUrl("ReviewEditor.qml"), {
+                subject: row.targetSubject, reviewRoot: row.draft ? "" : row.record.root
+            })
         }
         SailNavAction {
             visible: row.draft || row.owned

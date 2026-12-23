@@ -27,16 +27,6 @@ QString const kLinked = "reviews/linked";
 QString const kForget = "reviews/forget";
 QString const kAuto = "reviews/automatic";
 constexpr int kBrowserTimeoutMs = 5 * 60 * 1000;
-QVariantMap findOwn(QVariantList const & rows, QString const & did, QString const & sub)
-{
-  if (!did.isEmpty())
-    for (auto const & row : rows)
-    {
-      auto r = row.toMap();
-      if (r.value("did") == did && matches(parse(sub), parse(r.value("subject").toString()))) return r;
-    }
-  return {};
-}
 }
 struct ReviewController::Fetch
 {
@@ -412,7 +402,8 @@ void ReviewController::authenticate(QString const & token, QString const & expec
         return fail("rv_failed");
       }
       auto name = account.value("account_name").toString();
-      auto ready = [this, token, expected, name, binding](int error, QByteArray const &) {
+      auto const signerKey = account.value("public_key").toString();
+      auto ready = [this, token, expected, name, binding, signerKey](int error, QByteArray const &) {
         if (error) { revoke(token); return fail("cmf_link_storage", error); }
         m_saved = true;
         m_linked = !binding.isEmpty();
@@ -421,6 +412,7 @@ void ReviewController::authenticate(QString const & token, QString const & expec
         settings.setValue(kLinked, m_linked);
         m_token = token;
         m_did = expected;
+        m_signerKey = signerKey.size() <= 2048 ? signerKey.simplified().remove(' ') : QString();
         m_account = name.isEmpty() ? expected : name;
         m_busy = false;
         status({});
@@ -438,6 +430,7 @@ void ReviewController::expire()
   m_token.clear();
   m_account.clear();
   m_did.clear();
+  m_signerKey.clear();
   m_published.clear();
   // A failed deletion must not silently restore a signed-out identity on restart.
   m_forget = true;
@@ -465,34 +458,62 @@ void ReviewController::logout()
   expire();
 }
 
-QVariantMap ReviewController::own(QString const & sub) const
+bool ReviewController::canManage(QVariantMap const & row) const
 {
-  auto row = findOwn(m_store.snapshot(sub).value("rows").toList(), m_did, sub);
-  if (row.isEmpty()) row = findOwn(m_published, m_did, sub);
+  auto const issuer = row.value("issuer").toString();
+  return !m_did.isEmpty() && row.value("did") == m_did &&
+         signature(row.value("root").toString()) && parse(row.value("subject").toString()).valid() &&
+         (issuer.isEmpty() || m_signerKey.isEmpty() || issuer.simplified().remove(' ') == m_signerKey);
+}
+QVariantMap ReviewController::findOwn(QVariantList const & rows, QString const & sub, QString const & root) const
+{
+  auto const place = parse(sub);
+  for (auto const & value : rows)
+  {
+    auto const row = value.toMap();
+    if ((!root.isEmpty() && row.value("root") != root) || !canManage(row)) continue;
+    if (matches(place, parse(row.value("subject").toString()))) return row;
+  }
+  return {};
+}
+QVariantMap ReviewController::own(QString const & sub, QString const & root) const
+{
+  auto row = findOwn(m_store.snapshot(sub).value("rows").toList(), sub, root);
+  if (row.isEmpty()) row = findOwn(m_published, sub, root);
   return row;
 }
 bool ReviewController::known(QString const & sub) const
 {
-  if (!parse(sub).valid()) return false;
+  if (sub.isEmpty()) return false;
   if (sub == m_subject || !m_store.draft(sub).isEmpty()) return true;
   for (auto const & row : m_published)
     if (row.toMap().value("subject") == sub) return true;
   return false;
 }
-QVariantMap ReviewController::editor(QString const & sub) const
+QVariantMap ReviewController::editor(QString const & sub, QString const & root) const
 {
-  if (!known(sub)) return {};
+  auto const place = parse(sub);
+  if (!known(sub) || !place.valid()) return {};
   auto result = m_store.draft(sub);
-  if (result.isEmpty()) result = own(sub);
+  if (result.isEmpty() || (!root.isEmpty() && result.value("root") != root)) result = own(sub, root);
+  if (!root.isEmpty() && result.isEmpty()) return {};
   result["subject"] = sub;
-  result["name"] = parse(sub).name;
+  result["name"] = place.name;
   return result;
 }
-bool ReviewController::save(QString const & sub, double stars, QString const & text, QString const & name)
+bool ReviewController::save(QString const & sub, double stars, QString const & text, QString const & name,
+                            QString const & root)
 {
   if (!known(sub) || !std::isfinite(stars) || stars < 0 || stars > 5 ||
       name.toUcs4().size() > 50 || text.toUcs4().size() > 1000) return false;
-  auto row = editor(sub);
+  auto const draft = m_store.draft(sub);
+  if (!root.isEmpty() && !draft.isEmpty() && draft.value("root") != root)
+  {
+    status("rv_existing");
+    return false;
+  }
+  auto row = editor(sub, root);
+  if (row.isEmpty()) return false;
   if (!row.value("did").toString().isEmpty() && !m_did.isEmpty() && row.value("did") != m_did)
   {
     status("rv_other");
@@ -513,8 +534,8 @@ void ReviewController::discard(QString const & sub)
 }
 void ReviewController::locate(QString const & sub)
 {
-  Place p = parse(sub);
-  if (known(sub) && std::abs(p.lat) < 85.1) emit mapRequested(p.lat, p.lon);
+  auto const place = parse(sub, true);
+  if (place.valid() && known(sub) && std::abs(place.lat) < 85.1) emit mapRequested(place.lat, place.lon);
 }
 void ReviewController::publish(QString const & sub)
 {
@@ -534,8 +555,9 @@ void ReviewController::publish(QString const & sub)
 }
 void ReviewController::remove(QString const & sub, QString const & root)
 {
-  auto row = own(sub);
-  if (busy() || waiting() || !known(sub) || !signature(root) || row.value("root") != root) return;
+  if (busy() || waiting() || !known(sub) || !signature(root)) return;
+  auto const row = own(sub, root);
+  if (row.isEmpty()) return;
   beginRead(sub, {}, row, true);
 }
 void ReviewController::refresh()
@@ -577,7 +599,7 @@ void ReviewController::page(std::shared_ptr<Fetch> const & job)
   }
   m_nextRequest = m_clock.elapsed() + 350;
   auto data = job->did.isEmpty() ? "sub=" + QUrl::toPercentEncoding(job->sub)
-                                : "scheme=geo&did=" + QUrl::toPercentEncoding(job->did);
+                                : "did=" + QUrl::toPercentEncoding(job->did) + "&issuers=true";
   data += "&latest_edits_only=true&limit=" + QByteArray::number(job->limit) +
           "&offset=" + QByteArray::number(job->offset);
   m_services->request(Call::Reviews, data, [this, job, passive](int code, QByteArray const & bytes) {
@@ -618,9 +640,9 @@ void ReviewController::page(std::shared_ptr<Fetch> const & job)
 void ReviewController::write(std::shared_ptr<Fetch> const & job, QVariantList const & rows)
 {
   if (!m_online) return fail("rv_failed");
-  auto const existing = findOwn(rows, m_did, job->sub);
-  auto const root = existing.value("root").toString();
   auto const previous = job->draft.value("root").toString();
+  auto const existing = findOwn(rows, job->sub, previous);
+  auto const root = existing.value("root").toString();
   if (job->draft.value("did") != m_did || m_did.isEmpty()) return fail("rv_other");
   if (previous != root || (!root.isEmpty() && existing.value("signature") != job->draft.value("signature")))
   {
@@ -628,7 +650,7 @@ void ReviewController::write(std::shared_ptr<Fetch> const & job, QVariantList co
     if (!m_store.replace(job->sub, rows, now())) return fail("disk_error");
     if (job->sub == m_subject) present();
     indexChanged();
-    if (!job->deleting && m_store.draft(job->sub) == job->draft)
+    if (!job->deleting && !root.isEmpty() && m_store.draft(job->sub) == job->draft)
     {
       auto copy = job->draft;
       copy["root"] = root;
@@ -668,6 +690,7 @@ void ReviewController::write(std::shared_ptr<Fetch> const & job, QVariantList co
         row["time"] = now();
         row["signature"] = sig;
         row["root"] = root.isEmpty() ? sig : root;
+        row["issuer"] = m_signerKey;
         if (row.value("license").toString().isEmpty()) row["license"] = "CC-BY-4.0";
         finish(job, rows, row);
       });

@@ -5,15 +5,14 @@ export PYTHONDONTWRITEBYTECODE=1 GH_HOST=github.com GIT_TERMINAL_PROMPT=0
 unset ATLASFISH_MANGROVE_CLIENT_ID PYTHONOPTIMIZE
 kit=$(cd "$(dirname "$0")/.." && pwd)
 work=$(dirname "$kit")
-version=0.6.0-10
+version=0.6.0-11
 tag=v$version
-base=acfe2a52c99c41908b26cc5f09e2ef164c9c6504
+base=c2cc8fca57faef4e183e4df4d476883ada0d7388
 repo=newuser124531/atlasfish
 remote=https://github.com/$repo.git
 rpm=atlasfish-$version.aarch64.rpm
 source_zip=atlasfish-$version-source.zip
 bundle="$work/publisher/atlasfish.bundle"
-update_bundle="$work/publisher/review-session-update.bundle"
 out="$work/build/output"
 
 stop() { printf '%s\n' "$*" >&2; exit 1; }
@@ -30,21 +29,13 @@ stage=$(mktemp -d "$work/release.XXXXXXXX")
 git init --bare --quiet "$stage/git"
 git_cmd=(git --git-dir="$stage/git" -c credential.helper= -c 'credential.helper=!gh auth git-credential'
          -c fetch.fsckObjects=true -c push.followTags=false)
-base_ref=refs/tags/v0.6.0-8
+base_ref=refs/tags/v0.6.0-10
 main_ref=refs/heads/main
 tracking_ref=refs/remotes/origin/main
 "${git_cmd[@]}" fetch --no-tags "$remote" "$base_ref:$base_ref" "$main_ref:$tracking_ref"
 [[ "$("${git_cmd[@]}" rev-parse "$base_ref^{commit}")" == "$base" ]] || stop "Unexpected base tag."
 "${git_cmd[@]}" bundle verify "$bundle"
 "${git_cmd[@]}" fetch --no-tags "$bundle" HEAD
-if [[ -f "$update_bundle" ]]; then
-  # The update ZIP adds the commits following the original 0.6.0-9 kit.
-  original=8133e5d2986b7a4f3476d30defef849d2ac7c40f
-  [[ "$("${git_cmd[@]}" rev-parse FETCH_HEAD)" == "$original" ]] || stop "Unexpected recovery base."
-  "${git_cmd[@]}" bundle verify "$update_bundle"
-  "${git_cmd[@]}" fetch --no-tags "$update_bundle" HEAD
-  "${git_cmd[@]}" merge-base --is-ancestor "$original" "$expected" || stop "Unexpected update ancestry."
-fi
 [[ "$("${git_cmd[@]}" rev-parse FETCH_HEAD)" == "$expected" ]] || stop "Unexpected source commit."
 "${git_cmd[@]}" merge-base --is-ancestor "$base" "$expected" || stop "Unexpected release ancestry."
 "${git_cmd[@]}" merge-base --is-ancestor "$tracking_ref" "$expected" ||
