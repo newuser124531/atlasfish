@@ -69,7 +69,7 @@ Page {
             }
             MenuRow {
                 visible: appSettings.donateUrl !== ""
-                icon: "../../icons/menu/ic_donate.svg"
+                icon: "../../icons/outline/donate.svg"
                 text: appInfo.localized("donate") + " · CoMaps"
                 onClicked: Qt.openUrlExternally(appSettings.donateUrl)
             }

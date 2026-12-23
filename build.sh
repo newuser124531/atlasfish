@@ -77,8 +77,11 @@ done
 test -f stage/usr/share/atlasfish/lib/libatlasfish.so
 test -f stage/usr/share/atlasfish/qml/atlasfish.qml
 # Check that a cached native build also stages the updated map and its components.
-for page in SearchFilterBar.qml PlacePagePanel.qml MapPage.qml MapLayersPanel.qml MapPositionControls.qml MapToolbar.qml; do
+for page in SearchFilterBar.qml PlacePagePanel.qml MapPage.qml MapLayersPanel.qml MapPositionControls.qml MapToolbar.qml CmfIcon.qml DirectionOverlay.qml RoutePointSlot.qml VisibilityButton.qml icons.js; do
   cmp "$KIT/source/sailfish/qml/pages/$page" "stage/usr/share/atlasfish/qml/pages/$page"
+done
+for family in outline navigation; do
+  diff -qr "$KIT/source/sailfish/icons/$family" "stage/usr/share/atlasfish/icons/$family"
 done
 for size in 86 108 128 172; do cmp "$WORK/source/sailfish/icons/${size}x${size}/atlasfish.png" "stage/usr/share/icons/hicolor/${size}x${size}/apps/atlasfish.png"; done
 for name in atlasfish.svg atlasfish-wordmark.svg atlasfish.png atlasfish-wordmark.png; do cmp "$WORK/source/sailfish/icons/branding/$name" "stage/usr/share/atlasfish/icons/branding/$name"; done

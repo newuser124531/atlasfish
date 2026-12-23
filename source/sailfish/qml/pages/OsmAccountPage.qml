@@ -176,7 +176,7 @@ Page {
                     onClicked: Qt.openUrlExternally(osmAccount.notesUrl)
                 }
                 MenuRow {
-                    icon: "../../icons/help/ic_openstreetmap.svg"
+                    icon: "image://theme/icon-m-website"
                     text: appInfo.localized("editor_more_about_osm")
                     onClicked: Qt.openUrlExternally(appInfo.localized("osm_wiki_about_url"))
                 }

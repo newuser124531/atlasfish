@@ -829,18 +829,12 @@ Page {
             Accessible.role:Accessible.Button
             enabled:!pageStack.busy && map.routing.pickType<0 && (transitPanel.comparing?transitPanel.endpoints.length===2:map.routing.canReverse)
             onClicked:page.swapRouteEndpoints()
-            Canvas {
+            Icon {
                 anchors.centerIn:parent; width:Theme.iconSizeMedium; height:width
-                readonly property color ink:SailNavStyle.ink(Theme.colorScheme===Theme.LightOnDark)
-                opacity:parent.enabled?1:0.4
-                onInkChanged:requestPaint()
-                onPaint:{
-                    var ctx=getContext("2d");ctx.clearRect(0,0,width,height);ctx.save();ctx.scale(width/24,height/24)
-                    ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath()
-                    ctx.moveTo(7,20);ctx.lineTo(7,4);ctx.moveTo(3,8);ctx.lineTo(7,4);ctx.lineTo(11,8)
-                    ctx.moveTo(17,4);ctx.lineTo(17,20);ctx.moveTo(13,16);ctx.lineTo(17,20);ctx.lineTo(21,16)
-                    ctx.stroke();ctx.restore()
-                }
+                source: "image://theme/icon-m-transfer"
+                sourceSize: Qt.size(width, height)
+                color: SailNavStyle.ink(Theme.colorScheme === Theme.LightOnDark)
+                opacity: parent.enabled ? 1 : Theme.opacityLow
             }
         }
     }
@@ -853,7 +847,7 @@ Page {
             right: parent.right
             rightMargin: page.buttonMargin
         }
-        source: Qt.resolvedUrl("glyphs/layers.svg")
+        source: "image://theme/icon-m-levels"
         description: appInfo.localized("layers_title")
         highlighted: map.enabledLayers !== 0 || layersPanel.open
         onClicked: layersPanel.open = true
@@ -983,7 +977,6 @@ Page {
                 // ic_routing_search_off on Android.
                 source: quickSearch.key !== "" ? quickSearch.icon(quickSearch.key)
                       : search.query !== "" ? "image://theme/icon-m-clear" : "image://theme/icon-m-search"
-                monochrome: quickSearch.key === ""
                 description: appInfo.localized("search")
                 highlighted: search.query !== "" || quickSearch.expanded
                 onClicked: {
@@ -1002,7 +995,6 @@ Page {
 
                 MapButton {
                     source: quickSearch.icon(modelData)
-                    monochrome: false
                     description: appInfo.localized(modelData)
                     onClicked: quickSearch.start(modelData)
                 }
@@ -1052,7 +1044,7 @@ Page {
         property bool expanded
 
         function icon(categoryKey) {
-            return Icons.category(categoryKey, Theme.colorScheme === Theme.LightOnDark)
+            return Icons.category(categoryKey)
         }
         function start(categoryKey) {
             var categories = search.categories()

@@ -13,7 +13,7 @@ Column {
     readonly property string title: (record.name || record.subject || "").replace(/[\r\n\u2028\u2029]/g, " ")
     readonly property string date: record.time ? Qt.formatDate(new Date(record.time * 1000), Qt.DefaultLocaleShortDate) : ""
     readonly property string rating: record.stars > 0
-                                     ? Number(record.stars).toLocaleString(Qt.locale(), "f", record.stars % 1 ? 1 : 0) + " ★"
+                                     ? Number(record.stars).toLocaleString(Qt.locale(), "f", record.stars % 1 ? 1 : 0)
                                      : ""
     signal toggle()
 
@@ -22,7 +22,8 @@ Column {
         id: summary
         width: parent.width
         height: Math.max(Theme.itemSizeSmall, dateLabel.implicitHeight + 2 * Theme.paddingSmall)
-        Accessible.name: [row.title, row.rating, row.date].filter(function(part) { return part.length > 0 }).join(", ")
+        Accessible.name: [row.title, row.rating ? row.rating + " / 5" : "", row.date]
+                         .filter(function(part) { return part.length > 0 }).join(", ")
         Accessible.role: Accessible.Button
         onClicked: row.toggle()
         Label {
@@ -41,11 +42,23 @@ Column {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theme.paddingMedium
-            Label {
-                text: row.rating
-                visible: text.length > 0
-                color: Theme.highlightColor
-                font.pixelSize: Style.detailSize()
+            Row {
+                visible: row.rating.length > 0
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Theme.paddingSmall / 2
+                Label {
+                    text: row.rating
+                    color: Theme.highlightColor
+                    font.pixelSize: Style.detailSize()
+                }
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Theme.iconSizeSmall
+                    height: width
+                    sourceSize: Qt.size(width, height)
+                    source: "image://theme/icon-m-favorite-selected"
+                    color: Theme.highlightColor
+                }
             }
             Label {
                 id: dateLabel

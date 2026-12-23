@@ -6,7 +6,6 @@ import Sailfish.Silica 1.0
 import "SailNavStyle.js" as Style
 
 ListItem {
-
     id: slot
 
     property string icon
@@ -17,8 +16,7 @@ ListItem {
     width: parent.width
     contentHeight: Theme.itemSizeSmall
 
-    // Not Icon: it would paint the multi-colored route point markers in a single color.
-    HighlightImage {
+    Icon {
         id: slotIcon
         anchors {
             left: parent.left
@@ -30,6 +28,7 @@ ListItem {
         sourceSize: Qt.size(width, height)
         source: slot.icon
         opacity: slot.empty ? Theme.opacityHigh : 1.0
+        color: Style.ink(Theme.colorScheme === Theme.LightOnDark)
         highlighted: slot.accent || slot.highlighted
     }
     Label {

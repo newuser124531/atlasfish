@@ -224,12 +224,13 @@ MapPanel {
                     spacing: Theme.paddingSmall
                     visible: placePage.distance !== ""
 
-                    Image {
+                    Icon {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Theme.iconSizeSmall
                         height: width
                         sourceSize: Qt.size(width, height)
-                        source: "../../icons/placepage/ic_direction_pagepreview.png"
+                        source: "../../icons/outline/direction.svg"
+                        color: Style.accent(Theme.colorScheme === Theme.LightOnDark)
                         rotation: placePage.azimuth
                         visible: placePage.azimuth >= 0
                     }
@@ -506,7 +507,7 @@ MapPanel {
                 visible: placePage.wikiDescription !== "" || placePage.wikiUrl !== ""
 
                 MenuRow {
-                    icon: "../../icons/placepage/ic_wiki.svg"
+                    icon: "image://theme/icon-m-website"
                     text: appInfo.localized("read_in_wikipedia")
                     enabled: placePage.wikiUrl !== ""
                     onClicked: Qt.openUrlExternally(placePage.wikiUrl)
@@ -608,7 +609,7 @@ MapPanel {
             }
             MenuRow {
                 visible: !placePage.isTrack && !panel.picking
-                icon: Qt.resolvedUrl("cmf-icons/clock.svg")
+                icon: "image://theme/icon-m-clock"
                 text: appInfo.localized("cmf_ui_57")
                 onClicked: panel.departuresRequested()
             }
@@ -628,18 +629,18 @@ MapPanel {
     PlaceAction {
         width: parent.width
         visible: panel.picking && placePage.roadToAvoid === 0
-        icon: routing.pickType === Routing.Start ? "../../icons/routing/ic_route_from.png"
-            : routing.pickType === Routing.Finish ? "../../icons/routing/ic_route_to.png"
-            : "../../icons/routing/ic_route_via.png"
+        icon: routing.pickType === Routing.Start ? "../../icons/outline/route-from.svg"
+            : routing.pickType === Routing.Finish ? "../../icons/outline/route-to.svg"
+            : "../../icons/outline/route-via.svg"
         text: RoutePoints.pickActionTitle(routing.pickType, routing.pickIndex >= 0)
         onClicked: routing.pickPlace()
     }
     PlaceAction {
         width: parent.width
         visible: panel.specialAction && !(panel.picking && placePage.roadToAvoid === 0)
-        icon: placePage.roadToAvoid === Routing.Toll ? "../../icons/routing/ic_avoid_tolls.svg"
-            : placePage.roadToAvoid === Routing.Dirty ? "../../icons/routing/ic_avoid_unpaved.svg"
-            : placePage.roadToAvoid === Routing.Ferry ? "../../icons/routing/ic_avoid_ferry.svg"
+        icon: placePage.roadToAvoid === Routing.Toll ? "../../icons/outline/avoid-tolls.svg"
+            : placePage.roadToAvoid === Routing.Dirty ? "../../icons/outline/avoid-unpaved.svg"
+            : placePage.roadToAvoid === Routing.Ferry ? "../../icons/outline/avoid-ferry.svg"
             : "image://theme/icon-m-delete"
         text: placePage.roadToAvoid === Routing.Toll ? appInfo.localized("avoid_tolls")
             : placePage.roadToAvoid === Routing.Dirty ? appInfo.localized("avoid_unpaved")
@@ -671,14 +672,14 @@ MapPanel {
         }
         PlaceAction {
             width: actions.width / actions.count
-            icon: "../../icons/routing/ic_route_from.png"
+            icon: "../../icons/outline/route-from.svg"
             text: appInfo.localized("p2p_from_here")
             onClicked: routing.routeFromPlace()
         }
         PlaceAction {
             visible: routing.active
             width: actions.width / actions.count
-            icon: "../../icons/routing/ic_route_via.png"
+            icon: "../../icons/outline/route-via.svg"
             text: appInfo.localized("placepage_add_stop")
             onClicked: routing.addStopFromPlace()
         }
@@ -702,7 +703,7 @@ MapPanel {
         }
         PlaceAction {
             width: actions.width / actions.count
-            icon: "../../icons/routing/ic_route_to.png"
+            icon: "../../icons/outline/route-to.svg"
             text: appInfo.localized("p2p_to_here")
             onClicked: routing.routeToPlace()
         }

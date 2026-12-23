@@ -214,7 +214,7 @@ install(DIRECTORY "${SVG_ICONS_DIR}/" DESTINATION ${APP_DATA_DIR}/icons PATTERN 
 # The bitmaps of the CoMaps Android app, converted from WebP by tools/webp_to_png.sh, and its route point marks.
 set(APP_RES ${OMIM_ROOT}/android/app/src/main/res)
 set(ROUTE_POINT_ICONS ${APP_RES}/drawable/route_point_start.png ${APP_RES}/drawable/route_finish.png)
-install(DIRECTORY icons/png/routing icons/png/navigation icons/png/help icons/png/placepage
+install(DIRECTORY icons/png/routing icons/png/help icons/png/placepage icons/outline icons/navigation
         DESTINATION ${APP_DATA_DIR}/icons)
 install(FILES ${ROUTE_POINT_ICONS} DESTINATION ${APP_DATA_DIR}/icons/routing)
 # The full screen direction arrow, and the Wikipedia logos traced from the iOS ones.

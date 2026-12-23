@@ -187,7 +187,7 @@ void AddWebsite(QVariantList & details, place_page::Info const & info, char cons
 void AddContactDetails(QVariantList & details, place_page::Info const & info)
 {
   AddWebsite(details, info, "image://theme/icon-m-website", Metadata::FMD_WEBSITE);
-  AddWebsite(details, info, "editor/ic_website_menu.svg", Metadata::FMD_WEBSITE_MENU, Localized("view_menu"));
+  AddWebsite(details, info, "outline/restaurant-menu.svg", Metadata::FMD_WEBSITE_MENU, Localized("view_menu"));
   for (auto const & phone : ToQString(info.GetMetadata(Metadata::FMD_PHONE_NUMBER)).split(';', QString::SkipEmptyParts))
     AddDetail(details, "image://theme/icon-m-phone", phone.trimmed(), "tel:" + phone.trimmed());
   if (auto const email = ToQString(info.GetMetadata(Metadata::FMD_EMAIL)); !email.isEmpty())
@@ -208,13 +208,13 @@ void AddContactDetails(QVariantList & details, place_page::Info const & info)
   }
   if (auto const commons = info.GetMetadata(Metadata::FMD_WIKIMEDIA_COMMONS); !commons.empty())
   {
-    AddDetail(details, "placepage/ic_wikimedia_commons.svg", Localized("wikimedia_commons"),
+    AddDetail(details, "image://theme/icon-m-website", Localized("wikimedia_commons"),
               QString::fromStdString(Metadata::ToWikimediaCommonsURL(std::string(commons))));
   }
   // A street-level picture of the place.
   if (auto const panoramax = info.GetMetadata(Metadata::FMD_PANORAMAX); !panoramax.empty())
   {
-    AddDetail(details, "placepage/ic_panoramax.svg", Localized("panoramax"),
+    AddDetail(details, "image://theme/icon-m-camera", Localized("panoramax"),
               QString::fromStdString(osm::socialContactToURL(Metadata::FMD_PANORAMAX, panoramax)));
   }
 }
@@ -236,19 +236,19 @@ void AddAmenityDetails(QVariantList & details, place_page::Info const & info)
   if (auto const level = info.GetMetadata(Metadata::FMD_LEVEL); !level.empty())
     AddDetail(details, "image://theme/icon-m-levels", Localized("level_value_generic", {ToQString(level)}));
   if (auto const capacity = info.GetMetadata(Metadata::FMD_CAPACITY); !capacity.empty())
-    AddDetail(details, "placepage/ic_capacity_white.svg", Localized("capacity", {ToQString(capacity)}));
+    AddDetail(details, "image://theme/icon-m-people", Localized("capacity", {ToQString(capacity)}));
   if (auto const rooms = info.GetMetadata(Metadata::FMD_ROOMS); !rooms.empty())
-    AddDetail(details, "placepage/ic_bed.svg", Localized("rooms", {ToQString(rooms)}));
+    AddDetail(details, "outline/rooms.svg", Localized("rooms", {ToQString(rooms)}));
   // A fee as tagged, like "2 EUR/hour".
-  AddDetail(details, "placepage/ic_charge.svg", ToQString(info.GetMetadata(Metadata::FMD_CHARGE)));
+    AddDetail(details, "outline/fee.svg", ToQString(info.GetMetadata(Metadata::FMD_CHARGE)));
   // Values map to classificator types like wheelchair-yes.
   if (auto const wheelchair = info.GetMetadata(Metadata::FMD_WHEELCHAIR); !wheelchair.empty())
-    AddDetail(details, "placepage/ic_wheelchair_white.svg",
+    AddDetail(details, "outline/wheelchair.svg",
               QString::fromStdString(platform::GetLocalizedTypeName(std::string(wheelchair))));
-  AddDetail(details, "placepage/ic_wheelchair_white.svg",
+  AddDetail(details, "outline/wheelchair.svg",
             SpacesText(info.GetMetadata(Metadata::FMD_CAPACITY_DISABLED), "capacity_disabled_yes",
                        "capacity_disabled_no", "capacity_disabled"));
-  AddDetail(details, "placepage/ic_bookmark_charging_station.svg",
+  AddDetail(details, "image://theme/icon-m-charging",
             SpacesText(info.GetMetadata(Metadata::FMD_CAPACITY_CHARGING), "capacity_charging_yes",
                        "capacity_charging_no", "capacity_charging"));
   if (auto const internet = info.GetInternet(); internet != feature::Internet::Unknown)
@@ -256,15 +256,15 @@ void AddAmenityDetails(QVariantList & details, place_page::Info const & info)
               Localized(internet == feature::Internet::No ? "no_available" : "yes_available"));
   // An ATM inside a bank or a shop.
   if (feature::HasAtm(info.GetTypes()))
-    AddDetail(details, "categories/ic_category_atm.svg",
+    AddDetail(details, "outline/atm.svg",
               QString::fromStdString(platform::GetLocalizedTypeName("amenity-atm")));
   if (info.GetMetadata(Metadata::FMD_DRIVE_THROUGH) == "yes")
-    AddDetail(details, "editor/ic_drive_through_white.svg", Localized("drive_through"));
+    AddDetail(details, "outline/drive-through.svg", Localized("drive_through"));
   if (auto const selfService = info.GetMetadata(Metadata::FMD_SELF_SERVICE); !selfService.empty())
-    AddDetail(details, "editor/ic_self_service.svg",
+    AddDetail(details, "outline/self-service.svg",
               QString::fromStdString(platform::GetLocalizedTypeName("self_service-" + std::string(selfService))));
   if (info.GetMetadata(Metadata::FMD_OUTDOOR_SEATING) == "yes")
-    AddDetail(details, "editor/ic_outdoor_seating.svg", Localized("outdoor_seating"));
+    AddDetail(details, "outline/outdoor-seating.svg", Localized("outdoor_seating"));
 }
 
 // Same order as the Android place page.
@@ -276,16 +276,16 @@ QVariantList MakeDetails(place_page::Info const & info)
     bool valid = false;
     qlonglong const count = ToQString(population).toLongLong(&valid);
     if (valid)
-      AddDetail(details, "placepage/ic_groups.svg", Localized("population", {QLocale::system().toString(count)}));
+      AddDetail(details, "image://theme/icon-m-people", Localized("population", {QLocale::system().toString(count)}));
   }
-  AddDetail(details, "editor/ic_cuisine.svg", QString::fromStdString(info.FormatCuisines()));
-  AddDetail(details, "placepage/ic_eco.svg", QString::fromStdString(info.GetOrganic()));
-  AddDetail(details, "placepage/ic_second_hand.svg", QString::fromStdString(info.GetSecondHand()));
-  AddDetail(details, "placepage/ic_entrance.svg", ToQString(info.GetMetadata(Metadata::FMD_FLATS)));
+  AddDetail(details, "outline/dining.svg", QString::fromStdString(info.FormatCuisines()));
+  AddDetail(details, "outline/leaf.svg", QString::fromStdString(info.GetOrganic()));
+  AddDetail(details, "outline/secondhand.svg", QString::fromStdString(info.GetSecondHand()));
+  AddDetail(details, "outline/entrance.svg", ToQString(info.GetMetadata(Metadata::FMD_FLATS)));
   if (auto const op = info.GetMetadata(Metadata::FMD_OPERATOR); !op.empty())
     AddDetail(details, "image://theme/icon-m-person", Localized("operator", {ToQString(op)}));
   if (auto const network = info.GetMetadata(Metadata::FMD_NETWORK); !network.empty())
-    AddDetail(details, "placepage/ic_network_white.svg", Localized("network", {ToQString(network)}));
+    AddDetail(details, "outline/network.svg", Localized("network", {ToQString(network)}));
   AddContactDetails(details, info);
   AddAmenityDetails(details, info);
   return details;

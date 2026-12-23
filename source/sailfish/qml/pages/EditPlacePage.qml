@@ -27,8 +27,13 @@ Dialog {
     property var names: []
     readonly property var fieldRepeaters: [addressFields, detailFields, socialFields, buildingFields]
     readonly property var fieldIcons: ({
-        ic_address: "location", ic_opening_hours: "time", ic_website: "website",
-        ic_website_menu: "website", ic_phone: "phone", ic_email: "mail"
+        ic_address: "location", ic_opening_hours: "clock", ic_website: "website",
+        ic_phone: "phone", ic_email: "mail",
+        ic_floor: "levels", ic_level_white: "levels", ic_operator: "person", ic_wifi: "wlan"
+    })
+    readonly property var fieldOutlines: ({
+        ic_cuisine: "dining", ic_website_menu: "restaurant-menu", ic_drive_through_white: "drive-through",
+        ic_outdoor_seating: "outdoor-seating", ic_self_service: "self-service"
     })
     // For the field delegates: TextField has an "editor" property of its own that hides the id.
     readonly property alias placeEditor: editor
@@ -232,7 +237,7 @@ Dialog {
                     }
                 }
                 EditorRow {
-                    icon: "../../icons/editor/ic_building.svg"
+                    icon: "../../icons/outline/building.svg"
 
                     ValidatedTextField {
                         id: houseField
@@ -327,7 +332,10 @@ Dialog {
             readonly property alias item: loader.item
 
             readonly property string themeIcon: dialog.fieldIcons[modelData.icon] || ""
-            icon: themeIcon ? "image://theme/icon-m-" + themeIcon : "../../icons/editor/" + modelData.icon + ".svg"
+            readonly property string outline: dialog.fieldOutlines[modelData.icon] || ""
+            icon: themeIcon ? "image://theme/icon-m-" + themeIcon
+                : outline ? "../../icons/outline/" + outline + ".svg"
+                : "../../icons/editor/" + modelData.icon + ".svg"
 
             Loader {
                 id: loader

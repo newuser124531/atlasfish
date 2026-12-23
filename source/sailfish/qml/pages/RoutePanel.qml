@@ -259,7 +259,7 @@ MapPanel {
                         RoutePointSlot {
                             visible: !panel.hasStart
                             empty: true
-                            icon: "../../icons/routing/route_point_start.png"
+                            icon: "../../icons/outline/route-start.svg"
                             text: appInfo.localized("cmf_from_placeholder")
                             onClicked: {routing.startPick(Routing.Start, -1);panel.searchClicked()}
                         }
@@ -269,10 +269,10 @@ MapPanel {
 
                             RoutePointSlot {
                                 id: pointSlot
-                                icon: modelData.isMyPosition ? "../../icons/routing/ic_location_arrow_blue.svg"
-                                    : modelData.type === Routing.Start ? "../../icons/routing/route_point_start.png"
-                                    : modelData.type === Routing.Finish ? "../../icons/routing/route_point_finish.png"
-                                    : "../../icons/routing/route_point_0" + Math.min(index, 9) + ".svg"
+                                icon: modelData.isMyPosition ? "glyphs/location-follow.svg"
+                                    : modelData.type === Routing.Start ? "../../icons/outline/route-start.svg"
+                                    : modelData.type === Routing.Finish ? "../../icons/outline/route-finish.svg"
+                                    : "../../icons/outline/stop-" + Math.max(1, Math.min(index, 9)) + ".svg"
                                 text: modelData.title
 
                                 menu: ContextMenu {
@@ -309,7 +309,7 @@ MapPanel {
                         RoutePointSlot {
                             visible: !panel.hasFinish
                             empty: true
-                            icon: "../../icons/routing/route_point_finish.png"
+                            icon: "../../icons/outline/route-finish.svg"
                             text: appInfo.localized("cmf_to_placeholder")
                             onClicked: {routing.startPick(Routing.Finish, -1);panel.searchClicked()}
                         }
