@@ -25,6 +25,9 @@ at runtime. AtlasFish refers to them by name, including `icon-m-events` for
 remain on the device under their original terms. The source kit and RPM
 contain no copies of these two icons.
 
+The glyphs under `source/sailfish/qml/pages/glyphs/` are original AtlasFish
+artwork under Apache-2.0. Silica applies the current ambience colours at runtime.
+
 ## Launcher artwork
 
 The revised launcher background uses Jolla's Sailfish Apps icon template under

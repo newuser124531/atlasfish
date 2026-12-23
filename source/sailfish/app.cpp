@@ -16,6 +16,7 @@
 #include "sailfish/review_controller.hpp"
 #include "geometry/mercator.hpp"
 #include "indexer/feature.hpp"
+#include "indexer/feature_algo.hpp"
 #include "indexer/feature_utils.hpp"
 #include "indexer/scales.hpp"
 #include "map/place_page_info.hpp"

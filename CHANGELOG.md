@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0-13 · stable
+
+- Fix compilation of the named-place lookup used by My reviews.
+- Use Sailfish theme icons for Drive, Transit, and common place-editor fields. Draw matching AtlasFish glyphs for walking, cycling, distance measurement, map layers, location states, and track recording.
+
 ## 0.6.0-12 · stable
 
 - Use one OpenStreetMap sign-in for editing and Mangrove. Restore saved sessions, and keep MapComplete linking under OpenStreetMap account.

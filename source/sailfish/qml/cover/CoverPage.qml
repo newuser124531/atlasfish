@@ -95,7 +95,7 @@ CoverBackground {
             width: Theme.iconSizeLarge
             height: width
             sourceSize: Qt.size(width, height)
-            source: cover.mode === "recording" ? "../../icons/menu/ic_track_recording_status.svg"
+            source: cover.mode === "recording" ? "../pages/glyphs/track-recording.svg"
                                                : "image://theme/icon-m-cloud-download"
             color: cover.mode === "recording" ? Theme.errorColor : Theme.primaryColor
         }

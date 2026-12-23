@@ -235,8 +235,7 @@ Item {
             }
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter
-                icon.source: panel.recording ? "../../icons/menu/ic_track_recording_on.svg"
-                                             : "../../icons/menu/ic_track_recording_off.svg"
+                icon.source: panel.recording ? "glyphs/track-recording.svg" : "glyphs/track-record.svg"
                 icon.sourceSize: Qt.size(Theme.iconSizeMedium, Theme.iconSizeMedium)
                 Accessible.name: appInfo.localized(panel.recording ? "stop_track_recording" : "start_track_recording")
                 onClicked: panel.recordClicked()

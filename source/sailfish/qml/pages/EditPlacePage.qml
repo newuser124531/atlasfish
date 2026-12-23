@@ -26,6 +26,10 @@ Dialog {
     // Names in other languages as {code, language, value}, including the ones added here.
     property var names: []
     readonly property var fieldRepeaters: [addressFields, detailFields, socialFields, buildingFields]
+    readonly property var fieldIcons: ({
+        ic_address: "location", ic_opening_hours: "time", ic_website: "website",
+        ic_website_menu: "website", ic_phone: "phone", ic_email: "mail"
+    })
     // For the field delegates: TextField has an "editor" property of its own that hides the id.
     readonly property alias placeEditor: editor
 
@@ -214,7 +218,7 @@ Dialog {
                     text: appInfo.localized("address")
                 }
                 EditorRow {
-                    icon: "../../icons/editor/ic_street_address.svg"
+                    icon: "image://theme/icon-m-location"
 
                     ValueButton {
                         width: parent.width
@@ -322,7 +326,8 @@ Dialog {
             readonly property int fieldId: modelData.id
             readonly property alias item: loader.item
 
-            icon: "../../icons/editor/" + modelData.icon + ".svg"
+            readonly property string themeIcon: dialog.fieldIcons[modelData.icon] || ""
+            icon: themeIcon ? "image://theme/icon-m-" + themeIcon : "../../icons/editor/" + modelData.icon + ".svg"
 
             Loader {
                 id: loader

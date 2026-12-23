@@ -81,7 +81,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: atlasfish-0.6.0-12-aarch64
+          name: atlasfish-0.6.0-13-aarch64
           path: output/
           if-no-files-found: ignore
           retention-days: 7

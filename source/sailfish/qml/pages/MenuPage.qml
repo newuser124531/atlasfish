@@ -79,8 +79,7 @@ Page {
                 onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"), { routing: map.routing, mapItem: page.map })
             }
             MenuRow {
-                icon: map.trackRecording ? "../../icons/menu/ic_track_recording_on.svg"
-                                         : "../../icons/menu/ic_track_recording_off.svg"
+                icon: map.trackRecording ? "glyphs/track-recording.svg" : "glyphs/track-record.svg"
                 text: map.trackRecording ? appInfo.localized("stop_track_recording")
                                          : appInfo.localized("start_track_recording")
                 // While recording it shows the recording.

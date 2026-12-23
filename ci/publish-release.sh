@@ -5,7 +5,7 @@ export PYTHONDONTWRITEBYTECODE=1 GH_HOST=github.com GIT_TERMINAL_PROMPT=0
 unset ATLASFISH_MANGROVE_CLIENT_ID PYTHONOPTIMIZE
 kit=$(cd "$(dirname "$0")/.." && pwd)
 work=$(dirname "$kit")
-version=0.6.0-12
+version=0.6.0-13
 tag=v$version
 base=c2cc8fca57faef4e183e4df4d476883ada0d7388
 repo=newuser124531/atlasfish

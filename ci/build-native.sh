@@ -65,7 +65,7 @@ python3 - "$KIT" "$OUTPUT" "${3:-}" <<'PY'
 from pathlib import Path
 import hashlib,json,shutil,subprocess,sys,tempfile
 work=Path('/work');kit,out=map(Path,sys.argv[1:3])
-name='atlasfish-0.6.0-12.aarch64.rpm'
+name='atlasfish-0.6.0-13.aarch64.rpm'
 if sys.argv[3]:
     package=Path(sys.argv[3])
 else:

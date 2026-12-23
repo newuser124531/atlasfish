@@ -8,18 +8,26 @@ Item {
     property bool dark: Theme.colorScheme===Theme.LightOnDark
     width: Theme.iconSizeMedium
     height: width
-    readonly property int status: nativeIcon.status === Image.Ready ? nativeIcon.status : fallback.status
+    readonly property int status: themedIcon.status === Image.Ready ? themedIcon.status : fallback.status
     readonly property var nativeNames: ({
         "search": "search", "close": "clear", "home": "home", "star": "favorite",
         "share": "share", "menu": "menu", "clock": "time", "options": "setting",
-        "download": "downloads", "edit": "edit", "plus": "add", "minus": "remove"
+        "download": "downloads", "edit": "edit", "plus": "add", "minus": "remove",
+        "car": "car", "train": "train", "location": "location"
     })
+    readonly property var customNames: ["walk", "bike", "ruler"]
 
     Icon {
-        id: nativeIcon
+        id: themedIcon
         anchors.fill: parent
         visible: status === Image.Ready
-        source: glyph.nativeNames[glyph.name] ? "image://theme/icon-m-" + glyph.nativeNames[glyph.name] : ""
+        source: {
+            if (glyph.customNames.indexOf(glyph.name) >= 0)
+                return Qt.resolvedUrl("glyphs/" + glyph.name + ".svg")
+            var nativeName = glyph.nativeNames[glyph.name]
+            return nativeName ? "image://theme/icon-m-" + nativeName : ""
+        }
+        sourceSize: Qt.size(width, height)
         color: glyph.selected ? Theme.highlightColor : Theme.primaryColor
         highlighted: false
     }
@@ -27,8 +35,8 @@ Item {
     Image {
         id: fallback
         anchors.fill: parent
-        visible: !nativeIcon.visible
-        source: nativeIcon.status !== Image.Ready && glyph.name ? Qt.resolvedUrl("cmf-icons/" + glyph.name
+        visible: !themedIcon.visible
+        source: themedIcon.status !== Image.Ready && glyph.name ? Qt.resolvedUrl("cmf-icons/" + glyph.name
                 + (glyph.selected ? "-selected" : "") + (glyph.dark ? "-dark" : "-light") + ".png") : ""
         fillMode: Image.PreserveAspectFit
         mipmap: true

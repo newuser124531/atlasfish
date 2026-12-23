@@ -821,7 +821,7 @@ Page {
             right: parent.right
             rightMargin: page.buttonMargin
         }
-        source: Qt.resolvedUrl("cmf-icons/layers.svg")
+        source: Qt.resolvedUrl("glyphs/layers.svg")
         description: appInfo.localized("layers_title")
         highlighted: map.enabledLayers !== 0 || layersPanel.open
         onClicked: layersPanel.open = true
@@ -894,9 +894,15 @@ Page {
 
             MapButton {
                 id: myPositionButton
-                readonly property var icons: ["location", "location-off", "location", "location-follow", "location-rotate"]
+                readonly property var positionIcons: [
+                    "image://theme/icon-m-whereami",
+                    Qt.resolvedUrl("glyphs/location-off.svg"),
+                    "image://theme/icon-m-whereami",
+                    Qt.resolvedUrl("glyphs/location-follow.svg"),
+                    Qt.resolvedUrl("glyphs/location-rotate.svg")
+                ]
                 description: appInfo.localized("core_my_position")
-                source: Qt.resolvedUrl("cmf-icons/" + (icons[map.myPositionMode] || "location") + ".svg")
+                source: positionIcons[map.myPositionMode] || positionIcons[0]
                 highlighted: map.myPositionMode === MapItem.Follow || map.myPositionMode === MapItem.FollowAndRotate
                 busy: map.myPositionMode === MapItem.PendingPosition && !map.locationUnavailable
                 onClicked: map.switchMyPositionMode()
@@ -998,7 +1004,7 @@ Page {
         }
         visible: map.trackRecording && !page.fullscreen
         highlighted: true
-        source: Qt.resolvedUrl("../../icons/menu/ic_track_recording_status.svg")
+        source: Qt.resolvedUrl("glyphs/track-recording.svg")
         description: appInfo.localized("track_recording")
         onClicked: recordingPanel.open = !recordingPanel.open
 
