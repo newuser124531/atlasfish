@@ -9,13 +9,30 @@ Reading reviews, filtering by rating and writing local drafts do not require sig
 
 An existing editor login needs a fresh authorisation to supply an ID token. The editor keeps its original access token. AtlasFish compares numeric account IDs obtained from OpenStreetMap before sending a new ID token to the signer. A different account, missing profile or timeout stops the link. If the existing editor session is locked, unlock it in the profile first. To change a linked account, sign out of OpenStreetMap first. To replace an independent review login, sign out under **My reviews**.
 
+## Sign-in troubleshooting
+
+Keep AtlasFish open while you authorise in the browser. Choose AtlasFish if
+Sailfish offers an app chooser after authorisation.
+
+- **Authorise in the browser, then return to AtlasFish.** The app is waiting
+  for the registered return. If the attempt times out, start another attempt
+  from **My reviews**.
+- **Browser return received. Checking the OpenStreetMap account…** AtlasFish
+  received the browser return and is checking the account and completing the
+  sign-in. For a linked session, confirm the same account shown above the button.
+- **Sign in separately** uses the signer’s OpenStreetMap flow for a reviews-only
+  session. AtlasFish keeps your drafts if authorisation fails or is cancelled.
+
+For an issue report, include the app version, browser, choice of sign-in and
+visible status or error. Keep callback URLs and session details private.
+
 ## Registration and session handling
 
 AtlasFish uses signer client `34505a6a-69ea-4c3b-9d7b-f694983231b0` by default. The separate login uses provider `osm` and the exact registered return address `atlasfish://oauth2/mangrove/callback`. The OpenStreetMap client is `WW3sS67nRLyZvCpmep1AtoyLJV_e35eEUJM09S-FO6k`. The editor has its own callback at `atlasfish://oauth2/osm/callback`. The identifiers are public. The signer operator must associate the two clients for shared login. Forks need their own registrations.
 
 The combined login adds `openid` to the normal edit scopes. AtlasFish uses a random state and PKCE with S256. It consumes a matching callback once. Each link needs an explicit action. The signer receives a fresh `id_token` and the public signer `client_id` at `POST /auth/osm-id-token`. The token lasts 120 seconds. A fresh login starts the exchange alongside secure storage. An existing editor login first checks the ID, allowing up to 20 seconds. The app never persists an ID token or uses an editor access token for the exchange. The signer validates the ID token. An unknown client, refused token or network failure leaves the separate browser option available.
 
-The separate login calls `/auth/login` with a random state and checks the exact scheme, authority, path, fragment fields, single-use state and five-minute deadline on return. Both paths confirm the reviewer DID via `/account` before saving the session. The public review name stays blank until entered. Signing in never posts a draft.
+The separate login calls `/auth/login` with a random state and checks the exact scheme, authority, path, fragment fields, single-use state and five-minute deadline on return. A temporary network change preserves the pending browser return until expiry. Both paths confirm the reviewer DID via `/account` before saving the session. The public review name stays blank until entered. Signing in never posts a draft.
 
 The two sessions use separate owner-only Sailfish Secrets. An encrypted linked review record includes a local binding to the editor session. AtlasFish checks that binding on unlock. After restarting, choose **Unlock reviews** under **My reviews**. A refused unlock keeps drafts intact. Session expiry (30 idle days or 180 days in total) requires another login. A refused signing request never triggers an automatic submission retry.
 

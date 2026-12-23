@@ -1,20 +1,20 @@
 # Known issues
 
-These limitations apply to the 0.6.0 series. See the [changelog](CHANGELOG.md)
-for changes by RPM release.
+This page records current limitations and the validation still needed for release
+maintenance. Version history belongs in the [changelog](CHANGELOG.md).
 
 ## Mangrove reviews
 
-- Review coverage varies by place and map download. Search ratings use downloaded
-  and cached scores. **Automatic** refreshes the place you open, so scores across
-  a search results list can have different ages.
-- Maps can contain only the reviews available when they were built. In **Offline
-  only**, you can read local reviews and save drafts. Live updates and publishing
-  need a connection, and publication requires a review sign-in.
-- If the OpenStreetMap account link is unavailable, use **Sign in separately**
-  under **My reviews**. The two sessions have their own lifecycle.
-- A renamed or moved place can affect matching. The [review guide](docs/mangrove.md)
-  explains cached results, account linking, and what is shared.
+- Search uses downloaded and cached scores. Automatic refresh checks the place
+  you open, so neighbouring results may show scores fetched at different times.
+- If the linked sign-in cannot be completed, **Sign in separately** uses the
+  Mangrove sign-in flow. The installed browser must return the registered URL to
+  AtlasFish. If it asks which app to open, choose AtlasFish.
+- If AtlasFish shows **Checking the OpenStreetMap account…**, the browser return
+  arrived. The next steps depend on the OSM account, Mangrove registration and
+  Sailfish Secrets. See [Sign-in troubleshooting](docs/mangrove.md#sign-in-troubleshooting).
+- Offline mode can read local reviews and save drafts. Publishing and live
+  refresh depend on the service and a connection.
 
 ## Routing and public transport
 
@@ -62,18 +62,13 @@ A locked or unavailable Secrets service can require another sign-in. Older devic
 backups may retain credentials from earlier storage formats. External filesystems
 may not support the permissions required for private bookmark backups.
 
-## Compatibility and validation
+## Validation record
 
 AtlasFish 0.5.4 passed native ARM64 compilation, linked dependency API checks and
 final RPM checks. Installation, launch, maps, routing and voice were reported
 working on Jolla Phone (2026), Sailfish OS 5.2.0.22. See the
 [package and device record](docs/production-validation.md) for the exact checksum
 and scope.
-
-The 0.6.0-8 package uses the application code from 0.6.0-7. The historical
-validation record above covers the exact 0.5.4 RPM. Review account linking,
-network recovery and device-lock flows have a separate
-[Jolla checklist](docs/mangrove.md#jolla-acceptance-checklist).
 
 Battery measurements, broad language/layout coverage and the complete
 interruption matrix remain maintenance work. System libraries and the prebuilt

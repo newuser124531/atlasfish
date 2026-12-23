@@ -24,7 +24,7 @@ def check_advisories(linked, advisory):
 
 
 def verify(root, voice_lock):
-    rpm = root/'atlasfish-0.6.0-8.aarch64.rpm'
+    rpm = root/'atlasfish-0.6.0-9.aarch64.rpm'
     digest = hashlib.sha256(rpm.read_bytes()).hexdigest()
     if (root/(rpm.name+'.sha256')).read_text().strip() != digest+'  '+rpm.name:
         raise ValueError('RPM checksum does not match its sidecar')

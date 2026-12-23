@@ -55,6 +55,7 @@ public:
   bool linked() const { return m_linked; }
   // Native boundary only. Credentials never enter the QML context.
   bool beginLink();
+  bool editorCallbackAccepted();
   void exchange(QString const & idToken, QString const & binding);
   void editorReady(QString const & binding);
   bool beginEditorLogout();
@@ -96,6 +97,7 @@ private:
   void present();
   void cancelRead();
   void updateNetwork();
+  void browserTimedOut();
   void scheduleRefresh();
   void status(QString const & key);
   void fail(QString const & key);
@@ -109,6 +111,7 @@ private:
   QVariantList m_offline, m_rows, m_published;
   QTimer m_loginDeadline, m_networkCheck, m_refreshTimer;
   QElapsedTimer m_clock;
+  qint64 m_browserExpires = 0;
   qint64 m_nextRequest = 0, m_nextAuto = 0;
   double m_updated = 0, m_stars = 0;
   // An opaque session binding is only persisted inside the encrypted review secret.

@@ -70,7 +70,7 @@ python3 kit/tests/test_offline_storage.py
 echo "Compiling the Sailfish ARM64 RPM."
 bash kit/build.sh /work
 
-package_name=atlasfish-0.6.0-8.aarch64.rpm
+package_name=atlasfish-0.6.0-9.aarch64.rpm
 shopt -s nullglob
 packages=(packaging-0.6.0-*/"$package_name")
 test "${#packages[@]}" -eq 1
@@ -78,5 +78,5 @@ install -m 0644 "${packages[0]}" "output/$package_name"
 (cd output && sha256sum "$package_name" > "$package_name.sha256")
 CONTAINER
 
-test -s "$build_dir/output/atlasfish-0.6.0-8.aarch64.rpm"
-printf 'Built %s/output/atlasfish-0.6.0-8.aarch64.rpm\n' "$build_dir"
+test -s "$build_dir/output/atlasfish-0.6.0-9.aarch64.rpm"
+printf 'Built %s/output/atlasfish-0.6.0-9.aarch64.rpm\n' "$build_dir"

@@ -5,9 +5,9 @@ export PYTHONDONTWRITEBYTECODE=1 GH_HOST=github.com GIT_TERMINAL_PROMPT=0
 unset ATLASFISH_MANGROVE_CLIENT_ID PYTHONOPTIMIZE
 kit=$(cd "$(dirname "$0")/.." && pwd)
 work=$(dirname "$kit")
-version=0.6.0-8
+version=0.6.0-9
 tag=v$version
-base=2c97f3db2bee6f487cf102626fc24fdaabbbdc7d
+base=acfe2a52c99c41908b26cc5f09e2ef164c9c6504
 repo=newuser124531/atlasfish
 remote=https://github.com/$repo.git
 rpm=atlasfish-$version.aarch64.rpm
@@ -29,7 +29,7 @@ stage=$(mktemp -d "$work/release.XXXXXXXX")
 git init --bare --quiet "$stage/git"
 git_cmd=(git --git-dir="$stage/git" -c credential.helper= -c 'credential.helper=!gh auth git-credential'
          -c fetch.fsckObjects=true -c push.followTags=false)
-base_ref=refs/tags/v0.6.0-7
+base_ref=refs/tags/v0.6.0-8
 main_ref=refs/heads/main
 tracking_ref=refs/remotes/origin/main
 "${git_cmd[@]}" fetch --no-tags "$remote" "$base_ref:$base_ref" "$main_ref:$tracking_ref"
@@ -39,7 +39,7 @@ tracking_ref=refs/remotes/origin/main
 [[ "$("${git_cmd[@]}" rev-parse FETCH_HEAD)" == "$expected" ]] || stop "Unexpected source commit."
 [[ "$("${git_cmd[@]}" rev-parse "$expected^")" == "$base" ]] || stop "Unexpected release parent."
 "${git_cmd[@]}" merge-base --is-ancestor "$tracking_ref" "$expected" ||
-  stop "GitHub main has advanced outside this release. Review the new commits before publishing."
+  stop "GitHub main has advanced outside this release. Review its new commits before publishing."
 "${git_cmd[@]}" show "$expected:release-payload.json" | cmp - "$kit/release-payload.json"
 
 # A missing tag is safe to create after the build. A different tag or a failed
@@ -64,8 +64,8 @@ cmp "$work/build/kit/release-payload.json" "$kit/release-payload.json"
 "${git_cmd[@]}" archive --format=zip --prefix="atlasfish-$version/" --output="$stage/$source_zip" "$expected"
 cp "$out/$rpm" "$out/$rpm.sha256" "$stage/"
 (cd "$stage" && shasum -a 256 -c "$rpm.sha256" && shasum -a 256 "$rpm" "$rpm.sha256" "$source_zip" > SHA256SUMS)
-# A normal atomic push requires a fast-forward of main and leaves both refs
-# alone if another push or an existing tag conflicts.
+# A normal atomic push requires a fast-forward of main and updates neither
+# ref if the branch or tag conflicts.
 refs=("$expected:$main_ref")
 if [[ ! -s "$stage/tag" ]]; then
   refs+=("$expected:refs/tags/$tag")

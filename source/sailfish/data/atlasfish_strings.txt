@@ -9938,3 +9938,27 @@
     ca = Desbloqueja les ressenyes
     de = Rezensionen entsperren
     fr = Déverrouiller les avis
+
+  [cmf_link_wait_browser]
+    en = Authorise in the browser, then return to AtlasFish.
+    es = Autoriza en el navegador y vuelve a AtlasFish.
+    pt = Autorize no navegador e volte ao AtlasFish.
+    ca = Autoritzeu al navegador i torneu a l’AtlasFish.
+    de = Im Browser bestätigen und zu AtlasFish zurückkehren.
+    fr = Autorisez dans le navigateur, puis revenez dans AtlasFish.
+
+  [cmf_link_verifying]
+    en = Browser return received. Checking the OpenStreetMap account…
+    es = Se recibió la respuesta. Comprobando la cuenta de OpenStreetMap…
+    pt = Resposta do navegador recebida. A verificar a conta do OpenStreetMap…
+    ca = S’ha rebut la resposta. S’està comprovant el compte de l’OpenStreetMap…
+    de = Browser-Rückmeldung erhalten. OpenStreetMap-Konto wird geprüft…
+    fr = Retour du navigateur reçu. Vérification du compte OpenStreetMap…
+
+  [cmf_link_callback_timeout]
+    en = AtlasFish did not receive the browser return in time. Start sign-in again and choose AtlasFish if prompted.
+    es = AtlasFish no recibió la respuesta a tiempo. Inicia sesión otra vez y elige AtlasFish si se te solicita.
+    pt = O AtlasFish não recebeu a resposta a tempo. Inicie sessão novamente e escolha AtlasFish se lhe for pedido.
+    ca = L’AtlasFish no ha rebut la resposta a temps. Torneu a iniciar sessió i trieu AtlasFish si se us demana.
+    de = Die Browser-Rückmeldung ist ausgeblieben. Erneut anmelden und bei Aufforderung AtlasFish auswählen.
+    fr = AtlasFish n’a pas reçu le retour à temps. Recommencez et choisissez AtlasFish si demandé.

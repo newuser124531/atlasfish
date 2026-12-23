@@ -71,7 +71,7 @@ python3 "$KIT/map_resources.py" verify "$PWD/stage/usr/share/atlasfish/data"
 for n in atlasfish atlasfish-neural-tts atlasfish-voice-player atlasfish-voice-install; do test -x "stage/usr/bin/$n"; done
 test -f stage/usr/share/applications/atlasfish.desktop
 test -f stage/etc/sailjail/permissions/atlasfish.profile
-for line in 'Name=AtlasFish' 'Icon=atlasfish' 'Exec=atlasfish' 'OrganizationName=app.atlasfish' 'ApplicationName=atlasfish' 'MimeType=x-scheme-handler/atlasfish;' 'X-Maemo-Service=app.atlasfish.atlasfish' 'X-Maemo-Object-Path=/app/atlasfish'; do
+for line in 'Name=AtlasFish' 'Icon=atlasfish' 'Exec=atlasfish' 'X-DBusActivatable=true' 'OrganizationName=app.atlasfish' 'ApplicationName=atlasfish' 'MimeType=x-scheme-handler/atlasfish;' 'X-Maemo-Service=app.atlasfish.atlasfish' 'X-Maemo-Object-Path=/app/atlasfish'; do
   grep -Fxq "$line" stage/usr/share/applications/atlasfish.desktop
 done
 test -f stage/usr/share/atlasfish/lib/libatlasfish.so

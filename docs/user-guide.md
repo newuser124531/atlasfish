@@ -4,8 +4,7 @@ AtlasFish combines offline maps, place search, route planning and public
 transport in a map-first Sailfish OS interface. This guide follows the supplied
 English-language screenshots. Labels can vary with language and app version.
 
-The screenshots show an earlier interface. This guide describes the current
-controls, including Mangrove reviews. [Screenshot gallery](screenshots/README.md)
+The [screenshot gallery](screenshots/README.md) groups the interface by task.
 
 ## Start with the map
 
@@ -21,9 +20,9 @@ how to travel.
 
 | Map browsing | Public transport map appearance |
 |---|---|
-| <img src="screenshots/34-light-map.png" alt="Map search bar, categories and lower controls" width="260"> | <img src="screenshots/12-map-appearance-transit.png" alt="Public transport map preset with transit line control" width="260"> |
+| <img src="screenshots/map.webp" alt="Map search bar, categories and lower controls" width="260"> | <img src="screenshots/12-map-appearance-transit.png" alt="Public transport map preset with transit line control" width="260"> |
 
-Light and dark map examples are in the [gallery](screenshots/README.md#maps-and-place-cards).
+Map examples are in the [gallery](screenshots/README.md#map-and-search).
 Use **Settings → Map and display** for appearance, measurement units, map-label
 size and other map preferences.
 
@@ -34,7 +33,7 @@ need. Country rows can contain several maps; the displayed map count helps
 distinguish a partial country download from a complete one. Allow storage for
 updates as well as the installed maps.
 
-<img src="screenshots/32-offline-maps.png" alt="Download Maps page with country map counts and stored sizes" width="260">
+<img src="screenshots/offline-maps.webp" alt="Download Maps page with country map counts and stored sizes" width="260">
 
 To update manually, pull down on **Offline maps** and choose **Check for
 updates**. When updates are available, choose **Update all** or use a region's
@@ -64,11 +63,9 @@ set the local date and time. Tap the active time to change it. **Any time**
 followed by **Done** clears the filter. **Cancel** keeps the previous choice.
 Recorded hours can be incomplete or outdated.
 
-The screenshots below show the earlier layout. Updated search images are pending.
-
 | Search list | Choose a time | Filtered results |
 |---|---|---|
-| <img src="screenshots/22-search-results.png" alt="Restaurant results with location distances covered" width="210"> | <img src="screenshots/23-opening-hours-filter.png" alt="Opening hours dialog with a specific date and time" width="210"> | <img src="screenshots/24-search-at-selected-time.png" alt="Places recorded as open at the selected time; distances covered" width="210"> |
+| <img src="screenshots/search-list.webp" alt="Restaurant results in list view" width="210"> | <img src="screenshots/opening-hours.webp" alt="Opening hours dialog with a specific date and time" width="210"> | <img src="screenshots/search-open-at.webp" alt="Places recorded as open at the selected time" width="210"> |
 
 **Search saved labels** also searches your favourite-place labels. These results
 are excluded while an opening-hours filter is active because saved labels have
@@ -76,6 +73,10 @@ no verified opening hours. See [search and saved places](search.md) for matching
 priority and hidden lists.
 
 ## Find and write reviews
+
+| Filter by rating and hours | Read a place’s rating | Draft a review |
+|---|---|---|
+| <img src="screenshots/review-rating-results.webp" alt="Results filtered by a minimum rating and selected time" width="210"> | <img src="screenshots/review-place-card.webp" alt="Place card with a star rating" width="210"> | <img src="screenshots/review-editor.webp" alt="Draft editor with sign-in and save options" width="210"> |
 
 Tap the **Rating** pill beside the hours filter and choose **2+**, **3+**, **4+** or **5**. Choose **Any rating** to clear it. A result shown as **4.6 ★ (37)** has 37 reviews. A rounded 4.0 can fall below the 4+ threshold. Saved labels have no verified ratings and reappear when rating and hours filters are cleared.
 
@@ -109,7 +110,7 @@ service or application.
 
 | Landmark card | Opening-hours example |
 |---|---|
-| <img src="screenshots/36-landmark-card.png" alt="Nelson's Column place card with route and save actions; distance covered" width="260"> | <img src="screenshots/37-place-opening-hours.png" alt="Buckingham Palace place card showing recorded opening status; distance covered" width="260"> |
+| <img src="screenshots/review-place-card.webp" alt="Restaurant place card with a Mangrove rating" width="260"> | <img src="screenshots/pharmacy-place.webp" alt="Pharmacy opening hours and review actions" width="260"> |
 
 These are public map examples. Their opening status and descriptions are
 captured content, not a recommendation or a statement of current conditions.
@@ -127,11 +128,30 @@ your own position.
 
 | Driving route | Cycling route |
 |---|---|
-| <img src="screenshots/02-driving-route.png" alt="Driving route between Buckingham Palace and Hampstead Theatre" width="260"> | <img src="screenshots/13-cycling-route.png" alt="Cycling route between the same public landmarks" width="260"> |
+| <img src="screenshots/driving-route.webp" alt="Driving route summary on the map" width="260"> | <img src="screenshots/13-cycling-route.png" alt="Earlier example of a cycling route between public landmarks" width="260"> |
 
 See [route planning](routing.md) for endpoint swapping, stops, alternatives and
 editing a route during guidance. Starting guidance from somewhere other than
 the planned origin may require replanning.
+
+## Add a stop
+
+1. Plan a **Drive** route and swipe up on the route sheet.
+2. Tap **Add Stop** below the endpoints. Choose **Search**, **Places** or
+   **Choose on map** to pick the stop.
+3. Check that the numbered stop is between your origin and destination. Review
+   the recalculated route, then choose **Start journey**.
+
+| Expand the route sheet | Pick the stop | Check the updated route |
+|---|---|---|
+| <img src="screenshots/driving-add-stop.webp" alt="Expanded driving route sheet with Add Stop" width="210"> | <img src="screenshots/driving-stop-picker.webp" alt="Add Stop choices for search, places and map" width="210"> | <img src="screenshots/driving-stop-added.webp" alt="A numbered intermediate stop on the recalculated route" width="210"> |
+
+During guidance, **Route overview** shows the upcoming manoeuvres.
+**View on map** shows the planned line again.
+
+| Driving guidance | Route overview |
+|---|---|
+| <img src="screenshots/driving-guidance.webp" alt="Driving guidance with lanes and next turn" width="220"> | <img src="screenshots/driving-overview.webp" alt="Route overview with upcoming turns and distances" width="220"> |
 
 ## Compare public transport journeys
 
@@ -141,7 +161,7 @@ Choose **Find journeys** after setting the endpoints and time.
 
 | Planner | Preferences | Alternatives |
 |---|---|---|
-| <img src="screenshots/05-transit-planner.png" alt="Public transport planner with departure time and Find journeys" width="210"> | <img src="screenshots/06-route-options.png" alt="Transport preferences and route options" width="210"> | <img src="screenshots/04-transit-alternatives.png" alt="Expanded comparison showing journey times, walking and transport legs" width="210"> |
+| <img src="screenshots/transit-planner.webp" alt="Public transport planner with departure time and Find journeys" width="210"> | <img src="screenshots/route-options.webp" alt="Transport preferences and route options" width="210"> | <img src="screenshots/transit-alternatives.webp" alt="Expanded comparison showing journey times, walking and transport legs" width="210"> |
 
 Expand the results sheet to compare journey cards. Select a card, inspect
 **Details**, then choose **Start journey**. Walking legs, transport segments,
@@ -159,7 +179,7 @@ Open **Departures** from a place card. **Map Point** uses the selected map
 location; **Near me** uses a usable current position. **Refresh now** requests
 a new snapshot and **Later +30 min** moves the query forward.
 
-<img src="screenshots/16-departures.png" alt="Departures at a selected public map point, with Scheduled status" width="260">
+<img src="screenshots/departures.webp" alt="Departures at a selected public map point, with Scheduled status" width="260">
 
 Read the status on each row. The shown examples are **Scheduled** timetable
 entries. A moving countdown alone does not mean a prediction has refreshed.
@@ -177,7 +197,7 @@ point. **Clear saved place** asks for confirmation before removing a shortcut.
 
 | Home & Work | Favourite lists | Journey sharing |
 |---|---|---|
-| <img src="screenshots/18-home-work.png" alt="Home and Work controls with both private saved-place values covered" width="210"> | <img src="screenshots/20-favourites-menu.png" alt="Favourites pull-down menu with import, export and list controls" width="210"> | <img src="screenshots/10-share-journey.png" alt="Journey share panel with Share, Copy text and Copy link" width="210"> |
+| <img src="screenshots/home-work.webp" alt="Home and Work controls with both private saved-place values covered" width="210"> | <img src="screenshots/20-favourites-menu.png" alt="Favourites pull-down menu with import, export and list controls" width="210"> | <img src="screenshots/10-share-journey.png" alt="Journey share panel with Share, Copy text and Copy link" width="210"> |
 
 The journey sheet's share icon opens **Share…**, **Copy text** and **Copy link**.
 Review the payload before sending it. A link or favourites export can contain
@@ -196,7 +216,7 @@ managed independently in **Voice and audio**.
 
 | Voice packs | Interface language |
 |---|---|
-| <img src="screenshots/28-voice-audio.png" alt="Voice instructions switch and installed and available voices" width="260"> | <img src="screenshots/29-interface-language.png" alt="Interface language selector and restart instruction" width="260"> |
+| <img src="screenshots/voice-audio.webp" alt="Voice instructions switch and installed and available voices" width="260"> | <img src="screenshots/language.webp" alt="Interface language selector and restart instruction" width="260"> |
 
 See [voice guidance](voices.md) for compatibility, downloads and road-instruction
 language support, and [localisation](localisation.md) for the different language
@@ -239,5 +259,5 @@ online service status, the local comparison and review cache controls.
 | About AtlasFish | Application information, notices and Diagnostics |
 | About AtlasFish → Diagnostics → Clear review cache | Remove saved review snapshots while retaining drafts and map files |
 
-The [settings screenshots](screenshots/README.md#settings-and-downloads) show the
+The [settings screenshots](screenshots/README.md#saved-places-sharing-and-settings) show the
 menu in full. For installation and updates, see [installation](../INSTALL.md).

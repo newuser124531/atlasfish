@@ -28,20 +28,19 @@ local modifications. Use a separate development tree for changes in progress.
 
 ## Local ARM64 build
 
-Extract the source ZIP into a new directory under `~/Developer`. Run `bash ci/build-local.sh` from the extracted project. The parent directory receives `build/output/atlasfish-0.6.0-8.aarch64.rpm`, the checksum and the release review archive. The script verifies the distributed files, reuses a copy of a compatible verified build when available, or prepares the pinned checkout in the existing image. Network access is required for SDK repositories, missing dependencies and validation. The official 5.2.0.15 hotfix index is disabled in the disposable container. The script never uploads the build.
+Extract the source ZIP into a new directory under `~/Developer`. Run `bash ci/build-local.sh` from the extracted project. The parent directory receives `build/output/atlasfish-0.6.0-9.aarch64.rpm`, the checksum and the release review archive. The script verifies the distributed files, reuses a copy of a compatible verified build when available, or prepares the pinned checkout in the existing image. Network access is required for SDK repositories, missing dependencies and validation. The official 5.2.0.15 hotfix index is disabled in the disposable container. The script never uploads the build.
 
 The [registered AtlasFish client](docs/mangrove.md) is compiled in by default. Leave `ATLASFISH_MANGROVE_CLIENT_ID` unset for standard builds. Forks can override the public UUID in a fresh extraction. Never pass an access token or personal credential to the build.
 
-### Publishing the 0.6.0-8 stable release
+### Publishing the 0.6.0-9 stable release
 
 The maintainer ZIP includes a sibling `publisher/` directory with the release
-commit ID and an incremental Git bundle based on `v0.6.0-7`. Extract both
-directories together. Sign in to GitHub CLI with write access to the
-repository and run `bash ci/publish-release.sh` from the source directory.
-The script builds and verifies the ARM64 RPM in the existing local SDK image.
-It fast-forwards `main`, pushes the release tag and publishes the GitHub draft
-as stable after comparing the downloaded assets with the local files.
-Rerun from the same workspace to resume a partial upload.
+commit ID and a Git bundle based on `v0.6.0-8`. Extract both directories together.
+With GitHub CLI authenticated for this repository, run `bash ci/publish-release.sh`
+from the source directory. It verifies the local ARM64 build, fast-forwards
+`main`, and pushes the release tag. The GitHub draft becomes stable once the
+downloaded assets match the local files. Rerun from the same workspace to
+resume an interrupted upload.
 
 The public GitHub source ZIP contains the tagged source and the local build
 scripts. It excludes the maintainer bundle, private reports and build cache.

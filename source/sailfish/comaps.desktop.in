@@ -7,6 +7,7 @@ Name=AtlasFish
 Icon=@APP_NAME@
 Exec=@APP_NAME@
 X-Nemo-Application-Type=silica-qt5
+X-DBusActivatable=true
 # Bookmark and track files, and map links, like the Android intent filters.
 MimeType=x-scheme-handler/atlasfish;
 X-Maemo-Service=@DBUS_SERVICE@

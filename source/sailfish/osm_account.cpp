@@ -360,6 +360,8 @@ void OsmAccount::LoginWithCode(QString const & callback)
     emit loginFailed(QStringLiteral("OpenStreetMap sign-in was cancelled or returned an invalid response."));
     return;
   }
+  if (m_loginWithReviews && (!m_reviews || !m_reviews->editorCallbackAccepted()))
+    return;
   QByteArray const form = SailNavForm({{"grant_type", "authorization_code"}, {"code", codes.front()},
       {"client_id", sailNavClientId()}, {"redirect_uri", QString::fromLatin1(kSailNavRedirect)},
       {"code_verifier", QString::fromLatin1(verifier)}});

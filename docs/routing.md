@@ -38,7 +38,7 @@ options for the reversed journey. Both endpoints must be set, and the control
 is unavailable while a native route is being calculated.
 
 Saved-place labels are available in endpoint search. See [search and saved
-places](search.md) for matching and filters. Intermediate stops can also be
+places](search.md) for matching and filters. See the [illustrated Add Stop steps](user-guide.md#add-a-stop). Intermediate stops can also be
 added, removed or reordered through route-point controls. The ruler uses
 explicitly selected points for measurement.
 

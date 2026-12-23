@@ -123,6 +123,12 @@ void linkedSessions(QString const & directory)
     c.exchange("opaque-access", "editor-a");
     assert(!net->exchanges && !c.busy() && !c.waiting());
     assert(c.beginLink());
+    assert(c.message() == "cmf_link_wait_browser");
+    net->setOnline(false);
+    assert(c.waiting());
+    net->setOnline(true);
+    assert(c.editorCallbackAccepted());
+    assert(c.message() == "cmf_link_verifying" && !c.editorCallbackAccepted());
     c.exchange(id, "editor-a");
     assert(c.busy() && !net->accountChecks && net->vault.isEmpty());
     c.editorReady("editor-a");
@@ -345,6 +351,9 @@ int main(int argc, char **argv)
   c.callback(s->callback());
   assert(c.did().isEmpty() && !c.drafts().isEmpty());
   c.login();
+  s->setOnline(false);
+  assert(c.waiting() && s->accountChecks == 0);
+  s->setOnline(true);
   c.callback(s->callback());
   assert(c.did()==alice && s->posts==0 && !s->vault.isEmpty());
   s->responseCode=500;

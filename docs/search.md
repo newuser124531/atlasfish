@@ -48,7 +48,7 @@ offers an action to save it directly.
 The **Walk**, **Transit**, **Drive** and **Cycle** buttons request directions to
 the saved point. **Clear saved place** removes that shortcut after confirmation.
 These shortcuts are separate from the favourite lists opened through **Saved
-places**. You can use both shortcut types as route endpoints.
+places**. You can use either type as a route endpoint.
 
 ## Favourite lists
 

@@ -45,6 +45,12 @@ for file in sf.glob('review_*.cpp'):
         assert banned not in body, file
 url = (sf/'url_handler.cpp').read_text()
 assert url.index('oauth2CodeReceived(candidate)') < url.index('controller->callback(candidate)') < url.index('urls.append(candidate)')
+desktop = (sf/'comaps.desktop.in').read_text()
+assert 'X-DBusActivatable=true' in desktop and 'Exec=@APP_NAME@\n' in desktop
+assert 'Q_CLASSINFO("D-Bus Interface", "org.freedesktop.Application")' in url
+assert 'QDBusConnection::ExportAdaptors' in url and 'QDBusConnection::ExportScriptableSlots' in url
+assert 'void Open(QStringList const & uris, QVariantMap const &) { m_inbox.openUrl(uris); }' in url
+
 osm = (sf/'osm_account.cpp').read_text()
 api = (sf/'review_api.cpp').read_text()
 assert 'url.hasFragment()' in osm

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0-9 · stable
+
+- Accept browser returns through both Sailfish desktop D-Bus entry points. Keep pending review sign-in through a temporary bearer change and show waiting, verification and timeout states.
+- Publish the illustrated 0.6.0 guide, including Mangrove reviews, driving guidance and adding stops.
+- Standardise the README and document installation via Harpoon and GitHub.
+
 ## 0.6.0-8 · stable
 
 - Release native Mangrove reviews, local rating filters, offline drafts and optional OpenStreetMap account linking on the stable channel.

@@ -59,7 +59,7 @@ def verify(locale_file, catalogue_file, qml_file, voices_file):
     basic = set(storage) | {'cmf_location_approximate_label', 'cmf_location_last_known_label'}
     navigation = {'cmf_choose_travel_mode', 'cmf_map_results', 'cmf_repeat_turn', 'cmf_review_turn'}
     linking = {
-        'cmf_link_resume',
+        'cmf_link_resume', 'cmf_link_wait_browser', 'cmf_link_verifying', 'cmf_link_callback_timeout',
         'cmf_link_connect', 'cmf_link_consent', 'cmf_link_edits',
         'cmf_link_existing', 'cmf_link_separate', 'cmf_link_separate_help',
         'cmf_link_connected', 'cmf_link_failed', 'cmf_link_registration',

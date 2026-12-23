@@ -14,6 +14,7 @@
 
 #include "base/logging.hpp"
 
+#include <QDBusAbstractAdaptor>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QVariantMap>
@@ -28,7 +29,30 @@ char constexpr kService[] = SAILFISH_DBUS_SERVICE;
 char constexpr kPath[] = SAILFISH_DBUS_PATH;
 // SEARCH_IN_VIEWPORT_ZOOM on Android.
 int constexpr kLinkZoom = 16;
+
+QString ApplicationObjectPath()
+{
+  return QString::fromLatin1(kService).replace(QLatin1Char('.'), QLatin1Char('/')).prepend(QLatin1Char('/'));
+}
 }  // namespace
+
+// Sailfish's launcher can hand off a URL through org.freedesktop.Application.
+// Keep the legacy ContentAction entry point for browsers and other apps using it.
+class DesktopActivation : public QDBusAbstractAdaptor
+{
+  Q_OBJECT
+  Q_CLASSINFO("D-Bus Interface", "org.freedesktop.Application")
+
+public:
+  explicit DesktopActivation(DBusInbox & inbox) : QDBusAbstractAdaptor(&inbox), m_inbox(inbox) {}
+
+public slots:
+  void Activate(QVariantMap const &) { m_inbox.openUrl({}); }
+  void Open(QStringList const & uris, QVariantMap const &) { m_inbox.openUrl(uris); }
+
+private:
+  DBusInbox & m_inbox;
+};
 
 UrlHandler::UrlHandler(Framework & framework, BookmarksIO & bookmarksIO, QObject * parent)
   : QObject(parent)
@@ -39,12 +63,17 @@ UrlHandler::UrlHandler(Framework & framework, BookmarksIO & bookmarksIO, QObject
 bool DBusInbox::Claim()
 {
   auto bus = QDBusConnection::sessionBus();
+  new DesktopActivation(*this);
   if (!bus.registerObject(kPath, this, QDBusConnection::ExportScriptableSlots))
     LOG(LWARNING, ("Can't serve the D-Bus interface: links from other apps won't open"));
+  auto const applicationPath = ApplicationObjectPath();
+  if (!bus.registerObject(applicationPath, this, QDBusConnection::ExportAdaptors))
+    LOG(LWARNING, ("Can't register desktop D-Bus activation"));
   if (bus.registerService(kService))
     return true;
   LOG(LINFO, ("D-Bus service taken by another instance", bus.lastError().message().toStdString()));
   bus.unregisterObject(kPath);
+  bus.unregisterObject(applicationPath);
   return false;
 }
 
@@ -107,7 +136,8 @@ void UrlHandler::openUrl(QStringList const & incoming)
       if (parsed.isValid() && parsed.authority() == QStringLiteral("oauth2") &&
           parsed.path() == QStringLiteral("/osm/callback"))
         emit oauth2CodeReceived(candidate);
-      else if (parsed.path() == QStringLiteral("/mangrove/callback"))
+      else if (parsed.isValid() && parsed.authority() == QStringLiteral("oauth2") &&
+               parsed.path() == QStringLiteral("/mangrove/callback"))
       {
         if (auto * controller = ReviewController::instance()) controller->callback(candidate);
       }
@@ -190,3 +220,5 @@ void UrlHandler::Process(QString const & url)
   }
 }
 }  // namespace sailfish
+
+#include "url_handler.moc"

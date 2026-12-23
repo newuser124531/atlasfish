@@ -1,39 +1,42 @@
 # AtlasFish
 
-AtlasFish brings offline maps, voice navigation, public transport directions and
-**Mangrove place reviews** to ARM64 Sailfish OS devices.
+Offline maps, voice navigation, public transport directions and **Mangrove place
+reviews** for ARM64 Sailfish OS devices.
 
 <p>
-  <img src="docs/screenshots/02-driving-route.png" alt="Driving route with turn directions" width="220">
-  <img src="docs/screenshots/04-transit-alternatives.png" alt="Public transport journey alternatives" width="220">
+  <img src="docs/screenshots/review-rating-results.webp" alt="Place search with rating and opening-hours filters" width="210">
+  <img src="docs/screenshots/review-place-card.webp" alt="Place details with a Mangrove rating" width="210">
+  <img src="docs/screenshots/driving-guidance.webp" alt="Driving guidance with turn and lane instructions" width="210">
 </p>
-
-The screenshots show an earlier interface. New screenshots for 0.6.0 are pending.
 
 ## Features
 
-- **Mangrove reviews.** Read reviews from downloaded maps, refresh the selected
-  place online, filter search by rating, and write drafts offline. Sign in with
-  OpenStreetMap to publish and manage your reviews. See the [review guide](docs/mangrove.md).
-- **Offline maps and search.** Download regions, search addresses and saved
-  places, and switch between list and map results with the same filters.
-- **Navigation.** Plan driving, cycling and walking routes offline. Download
-  voices for spoken guidance and save favourite places and tracks.
+- **Mangrove reviews.** Read reviews from downloaded maps, refresh the place you
+  open, filter results by rating, and write drafts offline. Sign in with
+  OpenStreetMap to publish and manage reviews.
+- **Offline maps and search.** Download regions, find addresses and saved places,
+  and switch between map and full-screen results with the same filters.
+- **Navigation.** Plan driving, cycling and walking routes offline, add stops
+  and download voices for spoken guidance.
 - **Public transport.** Compare journeys with Transitous or optional HERE
-  integration and use available offline transport data. Coverage varies by region.
-- **OpenStreetMap editing.** Sign in to improve the map from a place card.
+  integration, check departures and use available offline transport data.
+- **Save, share and edit.** Keep favourite places and tracks, share locations and
+  journeys, and sign in to OpenStreetMap to improve the map.
 
 ## Installation
 
-- **Harpoon.** Install the RPM for your phone from the [Harpoon releases](https://github.com/JuhaniLehtimaeki/Harpoon/releases/latest). In Harpoon, choose **Add app**, enter `https://github.com/newuser124531/atlasfish`, and tap **Install**. For an existing installation, select **Check now** and **Update**.
-- **GitHub.** Open the [latest stable release](https://github.com/newuser124531/atlasfish/releases/latest) on your phone, download the `.aarch64.rpm` and open it to install. The [installation guide](INSTALL.md) explains package verification and updates.
+- **Harpoon.** Install the package for your phone from the [Harpoon releases](https://github.com/JuhaniLehtimaeki/Harpoon/releases/latest).
+  In Harpoon, choose **Add app**, enter `https://github.com/newuser124531/atlasfish`
+  and choose **Install**. For updates, tap **Check now** and **Update**.
+- **GitHub.** Download the `.aarch64.rpm` from the [latest stable release](https://github.com/newuser124531/atlasfish/releases/latest)
+  and open it on the phone. See [Installation and updates](INSTALL.md) for package verification.
 
 ## Getting Started
 
-Download a region in **Settings → Offline maps**. Try a category such as
-**Restaurant**, then use **Rating** to narrow the results and tap a place’s
-stars to read its reviews. The [illustrated user guide](docs/user-guide.md)
-covers search, reviews, route planning and settings.
+Download a region in **Settings → Offline maps**. Try the **Rating** filter in
+search or open a place card to read reviews. The illustrated guide covers
+[reviews](docs/user-guide.md#find-and-write-reviews), [adding a stop](docs/user-guide.md#add-a-stop)
+and [transport planning](docs/user-guide.md#compare-public-transport-journeys).
 
 ## Development and maintenance
 
@@ -45,14 +48,12 @@ I want to be transparent about my work on this app.
 
 That disclosure applies to my contributions.
 
-AtlasFish is provided as is, without warranty, subject to the terms of its
-licence and applicable law. Map, review and transport services can change, so
-compatibility takes ongoing maintenance. Please report reproducible problems
-through [GitHub Issues](https://github.com/newuser124531/atlasfish/issues).
+AtlasFish is provided as is, without warranty, subject to its licence and
+applicable law. External map, review and transport services can change.
+Please report reproducible problems through [GitHub Issues](https://github.com/newuser124531/atlasfish/issues).
 
-Thanks to everyone on the Sailfish OS forum who tested AtlasFish and shared
-feedback on positioning, navigation, voice guidance and the interface.
-[AtlasFish forum thread](https://forum.sailfishos.org/t/atlasfish-maps-voice-navigation-and-public-transport-for-sailfish-os/37709)
+Thanks to everyone who tested AtlasFish and shared feedback on positioning,
+navigation, voice guidance and the interface. [Sailfish OS forum thread](https://forum.sailfishos.org/t/atlasfish-maps-voice-navigation-and-public-transport-for-sailfish-os/37709)
 
 ## Credits and licence
 
@@ -60,19 +61,14 @@ AtlasFish builds on CoMaps and its native Sailfish port, with roots in Organic
 Maps. It is an independent, unofficial and unendorsed project.
 [CoMaps](https://codeberg.org/comaps/comaps) · [Native Sailfish port](https://tangled.org/snatch.dk/comaps-sailfish)
 
-Map data © OpenStreetMap contributors. Reviews are contributed through
-Mangrove. Transitous and optional HERE provide online journey planning.
-Use of external services and data is subject to their applicable terms,
-data licences and applicable law. Trademarks and media rights belong to
-their respective owners.
-[OpenStreetMap copyright and licence](https://www.openstreetmap.org/copyright) ·
-[Mangrove review licences](https://open-reviews.net/about/open-data/) ·
-[Transitous](https://transitous.org/) ·
-[HERE terms](https://legal.here.com/terms)
+Map data © OpenStreetMap contributors. Mangrove supplies contributed reviews.
+Transitous and optional HERE provide online journey planning. Use of external
+services and data is subject to their terms, licences and applicable law.
+Trademarks and media rights belong to their respective owners.
+[OpenStreetMap licence](https://www.openstreetmap.org/copyright) · [Mangrove licences](https://open-reviews.net/about/open-data/) · [Transitous](https://transitous.org/) · [HERE terms](https://legal.here.com/terms)
 
-Built with Sailfish Silica, Qt 5 and the CoMaps C++ engine. AtlasFish
-application code is licensed under Apache-2.0. Bundled components and data
-retain their own licences.
+Built with Sailfish Silica, Qt 5 and the CoMaps C++ engine. AtlasFish application
+code is licensed under Apache-2.0. Bundled components retain their own licences.
 [Licence](LICENSE) · [NOTICE](NOTICE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Documentation

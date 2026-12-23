@@ -14,6 +14,13 @@ checks. Confirm actual glyph rendering on Sailfish OS.
 
 ## Native reviews
 
+On a Jolla, check both **Connect Mangrove reviews** and **Sign in separately**
+with AtlasFish open. Consent in the browser and verify the app opens at the
+pending sign-in. Repeat across a short network switch. Check launcher activation
+and existing notification actions. Cancel an attempt and confirm an old return
+does not open a review session. Record the visible status without collecting
+the return URL.
+
 Run `python3 tests/test_mangrove.py`, `python3 tests/test_saved_search.py` and `python3 tests/test_locales.py` in the configured Qt development environment. The numeric reader fixture checks multi-byte string references, unrounded thresholds, reuse across repeated reads and isolation between maps. The search fixture checks immediate filtering, stale callbacks, updated scores and cache clearing. The reviews test compiles the actual store and controller with simulated secret, browser, signer and review services. It does not write to a public dataset. The [Jolla checklist](docs/mangrove.md#jolla-acceptance-checklist) covers UI, privacy, browser return and cross-device checks.
 
 ## Typography
@@ -118,9 +125,7 @@ map/data versions and tested scenarios. Use synthetic journeys and account data
 where possible, and run navigation tests while stationary, as a passenger or with
 an appropriate replay setup.
 
-Use the [illustrated guide](docs/user-guide.md) to identify the expected
-interface. Record guidance, live service, and offline test results separately
-from screenshots.
+Record guidance, live service behaviour and offline test results separately from screenshots.
 
 ## Local checks
 

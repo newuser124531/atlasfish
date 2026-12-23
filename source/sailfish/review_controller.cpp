@@ -26,6 +26,7 @@ QString const kSaved = "reviews/session";
 QString const kLinked = "reviews/linked";
 QString const kForget = "reviews/forget";
 QString const kAuto = "reviews/automatic";
+constexpr int kBrowserTimeoutMs = 5 * 60 * 1000;
 QVariantMap findOwn(QVariantList const & rows, QString const & did, QString const & sub)
 {
   if (!did.isEmpty())
@@ -66,7 +67,7 @@ ReviewController::ReviewController(Services * services, QString const & dir)
     if (m_clock.elapsed() >= m_nextAuto && !m_loading) refresh();
   });
   m_loginDeadline.setSingleShot(true);
-  connect(&m_loginDeadline, &QTimer::timeout, this, &ReviewController::cancel);
+  connect(&m_loginDeadline, &QTimer::timeout, this, &ReviewController::browserTimedOut);
 }
 ReviewController * ReviewController::instance()
 {
@@ -99,7 +100,8 @@ void ReviewController::updateNetwork()
   m_online = online;
   if (!online)
   {
-    if (waiting()) cancel();
+    // The browser can finish after a bearer switch. Keep the pending state
+    // until the original deadline, a valid return or an explicit cancellation.
     if (!m_expectedBinding.isEmpty()) linkFailed();
     cancelRead();
     m_live = false;
@@ -149,7 +151,7 @@ void ReviewController::select(QString const & sub, QString const & name, QVarian
     cancelRead();
     m_live = false;
     m_online = m_services->online();
-    if (!m_busy) m_message.clear();
+    if (!busy() && !waiting()) m_message.clear();
   }
   m_subject = sub;
   m_title = name;
@@ -184,8 +186,23 @@ bool ReviewController::beginLink()
   if (busy() || waiting() || m_saved || !m_did.isEmpty() || !m_auto || !m_online) return false;
   cancelRead();
   m_linking = true;
-  m_loginDeadline.start(300000);
-  status({});
+  m_browserExpires = m_clock.elapsed() + kBrowserTimeoutMs;
+  m_loginDeadline.start(kBrowserTimeoutMs);
+  status("cmf_link_wait_browser");
+  return true;
+}
+
+bool ReviewController::editorCallbackAccepted()
+{
+  if (!m_linking || !m_browserExpires) return false;
+  if (m_clock.elapsed() >= m_browserExpires)
+  {
+    browserTimedOut();
+    return false;
+  }
+  m_browserExpires = 0;
+  m_loginDeadline.stop();
+  status("cmf_link_verifying");
   return true;
 }
 
@@ -193,6 +210,7 @@ void ReviewController::linkFailed(QString const & key)
 {
   if (!m_linking && m_expectedBinding.isEmpty()) return;
   m_loginDeadline.stop();
+  m_browserExpires = 0;
   bool const cancelBrowser = m_linking;
   m_linking = false;
   ++m_exchangeId;
@@ -208,13 +226,16 @@ void ReviewController::exchange(QString const & idToken, QString const & binding
 {
   if (!m_linking) return;
   static QRegularExpression const jwt(QStringLiteral("\\A[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\z"));
-  if (!m_auto || !m_online || binding.isEmpty() || (!m_editorBinding.isEmpty() && binding != m_editorBinding) ||
+  m_online = m_services->online();
+  if (!m_online) return linkFailed("rv_disconnected");
+  if (!m_auto || binding.isEmpty() || (!m_editorBinding.isEmpty() && binding != m_editorBinding) ||
       idToken.size() > 32768 || !jwt.match(idToken).hasMatch())
     return linkFailed();
 
   // The signer validates the ID token. Never derive an identity from its unverified claims.
   m_linking = false;
   m_loginDeadline.stop();
+  m_browserExpires = 0;
   m_expectedBinding = binding;
   m_busy = true;
   auto const attempt = ++m_exchangeId;
@@ -319,16 +340,26 @@ void ReviewController::login()
     m_state.clear();
     return status("rv_failed");
   }
-  m_loginDeadline.start(300000);
-  status({});
+  m_browserExpires = m_clock.elapsed() + kBrowserTimeoutMs;
+  m_loginDeadline.start(kBrowserTimeoutMs);
+  status("cmf_link_wait_browser");
 }
 
 void ReviewController::cancel()
 {
   if (m_linking) return linkFailed({});
   m_state.clear();
+  m_browserExpires = 0;
   m_loginDeadline.stop();
-  emit changed();
+  status({});
+}
+
+void ReviewController::browserTimedOut()
+{
+  if (m_linking) return linkFailed("cmf_link_callback_timeout");
+  m_state.clear();
+  m_browserExpires = 0;
+  status("cmf_link_callback_timeout");
 }
 
 void ReviewController::callback(QString const & link)
@@ -342,9 +373,14 @@ void ReviewController::callback(QString const & link)
     return values.size() == 1 ? values.first() : QString();
   };
   if (single("state") != m_state) return;
+  // Check monotonic time as well as the timer. The phone may have been asleep.
+  if (m_clock.elapsed() >= m_browserExpires) return browserTimedOut();
   m_state.clear();
+  m_browserExpires = 0;
   m_loginDeadline.stop();
   if (q.hasQueryItem("error")) return fail("rv_failed");
+  m_online = m_services->online();
+  if (!m_online) return fail("rv_disconnected");
   authenticate(single("session_token"), single("did"), false);
 }
 
