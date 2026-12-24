@@ -11,6 +11,7 @@ import sys
 import tempfile
 import dependency_upgrade as dependency
 from source_utils import checked
+from vendor_comaps import ARCHIVE, LOCK, restore_vendor
 
 UPSTREAM = 'https://tangled.org/snatch.dk/comaps-sailfish.git'
 PIN = 'cf7624006685c2c9bd6c94937939e7267a477c10'
@@ -18,7 +19,7 @@ PIN = 'cf7624006685c2c9bd6c94937939e7267a477c10'
 
 def payload(kit):
     manifest = json.loads((kit/'source-manifest.json').read_text())
-    if manifest['schema'] != 1 or manifest['upstream_commit'] != PIN or manifest['application_version'] != '1.0.7':
+    if manifest['schema'] != 1 or manifest['upstream_commit'] != PIN or manifest['application_version'] != '1.0.8':
         raise ValueError('Unexpected source manifest')
     paths = manifest['sha256']
     if not 380 <= len(paths) <= 1000:
@@ -42,6 +43,8 @@ def main():
     parser.add_argument('destination',type=Path)
     parser.add_argument('--voice-runtime',type=Path,
                         help='Reviewed voice runtime directory containing comapsfish-neural-tts, model and notices')
+    parser.add_argument('--fetch-upstream', action='store_true',
+                        help='Fetch exact pins to seed a new maintainer bundle')
     args = parser.parse_args()
     kit = Path(__file__).resolve().parent
     paths = payload(kit)
@@ -54,23 +57,28 @@ def main():
         def git(*arguments, progress=False):
             return subprocess.check_output(['git',*dependency.OPTIONS,'-C',str(root),*arguments],
                                            stderr=None if progress else subprocess.PIPE,timeout=1800)
-        root.mkdir()
-        git('init','--quiet')
-        git('remote','add','origin',UPSTREAM)
-        print('Fetching the pinned CoMaps Sailfish source.', flush=True)
-        git('fetch','--progress','--depth=1','--no-tags','origin',PIN,progress=True)
-        git('checkout','--detach',PIN)
-        if git('rev-parse','HEAD').decode().strip() != PIN:
-            raise ValueError('Upstream revision did not verify')
-        raw = git('config','--file','.gitmodules','--get-regexp',r'^submodule\..*\.path$').decode()
-        modules = [line.split(None,1)[1] for line in raw.splitlines()]
-        modules = [name for name in modules if name != 'tools/osmctools']
-        for name in modules:
-            checked(root,name)
-        git('submodule','init','--',*modules)
-        git('config','submodule.3party/freetype/freetype.url','https://github.com/freetype/freetype.git')
-        print('Fetching the pinned native dependencies.', flush=True)
-        git('submodule','update','--progress','--init','--recursive','--depth=1','--jobs=4','--',*modules,progress=True)
+        vendor = kit / 'vendor'
+        if not args.fetch_upstream and ((vendor / LOCK).exists() or (vendor / ARCHIVE).exists()):
+            print('Restoring bundled CoMaps Sailfish source and submodules.', flush=True)
+            restore_vendor(vendor, root, dependency.load_plan(kit / 'source'))
+        else:
+            root.mkdir()
+            git('init','--quiet')
+            git('remote','add','origin',UPSTREAM)
+            print('Fetching the pinned CoMaps Sailfish source.', flush=True)
+            git('fetch','--progress','--depth=1','--no-tags','origin',PIN,progress=True)
+            git('checkout','--detach',PIN)
+            if git('rev-parse','HEAD').decode().strip() != PIN:
+                raise ValueError('Upstream revision did not verify')
+            raw = git('config','--file','.gitmodules','--get-regexp',r'^submodule\..*\.path$').decode()
+            modules = [line.split(None,1)[1] for line in raw.splitlines()]
+            modules = [name for name in modules if name != 'tools/osmctools']
+            for name in modules:
+                checked(root,name)
+            git('submodule','init','--',*modules)
+            git('config','submodule.3party/freetype/freetype.url','https://github.com/freetype/freetype.git')
+            print('Fetching the pinned native dependencies.', flush=True)
+            git('submodule','update','--progress','--init','--recursive','--depth=1','--jobs=4','--',*modules,progress=True)
         for name in sorted(paths):
             target = checked(root,name)
             target.parent.mkdir(parents=True,exist_ok=True)

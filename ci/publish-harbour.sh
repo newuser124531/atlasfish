@@ -1,128 +1,143 @@
 #!/usr/bin/env bash
-# Build the reviewed Harbour tree and publish its exact RPM through a GitHub draft.
+# Build the verified source bundle locally and publish the Harbour prerelease.
 set -euo pipefail
 export ATLASFISH_HARBOUR=1 PYTHONDONTWRITEBYTECODE=1 GH_HOST=github.com GIT_TERMINAL_PROMPT=0
+export GIT_AUTHOR_NAME=newuser124531 GIT_COMMITTER_NAME=newuser124531
+export GIT_AUTHOR_EMAIL=362872423+newuser124531@users.noreply.github.com
+export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
 unset ATLASFISH_MANGROVE_CLIENT_ID PYTHONOPTIMIZE
-kit=$(cd "$(dirname "$0")/.." && pwd)
+kit=$(cd "$(dirname "$0")/.." && pwd -P)
 work=$(dirname "$kit")
 source "$kit/ci/package-layout.sh"
 repo=newuser124531/atlasfish
 remote=https://github.com/$repo.git
 tag=v$version
 ref=refs/tags/$tag
-base_ref=refs/tags/v1.0.5
-base=dac4d0e1db30369382c269f3ee0d8c05e70a3aef
-main_ref=refs/heads/main
-upstream_main=refs/remotes/origin/main
+base=4bd428a1f8d7f3fd4da74f6be698c0d48688473e
+main=refs/heads/main
 source_zip=atlasfish-$version-source.zip
-publisher="$work/publisher"
-build="$work/build"
-out="$build/output"
+out="$work/build/output"
+state="$work/publisher"
+image=sha256:3238a8434d0c678a3865ea38f2e55c78cca1d86e8deb9a07c0603cb314787008
 
 stop() { printf '%s\n' "$*" >&2; exit 1; }
 for tool in git gh docker python3 shasum; do
   command -v "$tool" >/dev/null || stop "Missing command: $tool"
 done
-test -s "$publisher/atlasfish.bundle" || stop 'Use the complete Harbour maintainer ZIP.'
-expected=$(cat "$publisher/source-commit.txt")
-[[ "$expected" =~ ^[0-9a-f]{40}$ ]] || stop 'Invalid source commit.'
-[[ "$(gh api "repos/$repo" --jq '.permissions.push')" == true ]] ||
-  stop "The active GitHub account needs write access to $repo."
+[[ "$(gh api user --jq .login)" == newuser124531 ]] || stop "Select GitHub account newuser124531."
+identity=$(gh api "repos/$repo" --jq '[.id, .private, .default_branch, .permissions.push] | @tsv')
+[[ "$identity" == $'1494561472\tfalse\tmain\ttrue' ]] ||
+  stop "Unexpected repository identity, visibility, branch, or write access."
+[[ "$(docker image inspect --format '{{.Id}}' "$image")" == "$image" ]] || stop "The pinned Sailfish image is unavailable."
 
-stage=$(mktemp -d "$work/harbour-release.XXXXXXXX")
-trap 'rm -rf -- "$stage"' EXIT
-git init --bare -q "$stage/git"
-git_cmd=(git --git-dir="$stage/git" -c credential.helper= -c 'credential.helper=!gh auth git-credential'
-         -c fetch.fsckObjects=true -c push.followTags=false)
-"${git_cmd[@]}" fetch --no-tags "$remote" "$base_ref:$base_ref" "$main_ref:$upstream_main"
-[[ "$("${git_cmd[@]}" rev-parse "$base_ref^{commit}")" == "$base" ]] || stop 'Unexpected v1.0.5 base tag.'
-"${git_cmd[@]}" bundle verify "$publisher/atlasfish.bundle"
-"${git_cmd[@]}" fetch --no-tags "$publisher/atlasfish.bundle" HEAD
-[[ "$("${git_cmd[@]}" rev-parse FETCH_HEAD)" == "$expected" ]] || stop 'Unexpected source commit.'
-"${git_cmd[@]}" merge-base --is-ancestor "$base" "$expected" || stop 'Unexpected release ancestry.'
-"${git_cmd[@]}" show "$expected:release-payload.json" | cmp - "$kit/release-payload.json"
+mkdir -p "$state"
+if [[ ! -d "$state/git/objects" ]]; then
+  git init --bare -q "$state/git"
+fi
+atlas_git() {
+  git -C "$kit" --git-dir="$state/git" --work-tree="$kit" \
+    -c core.bare=false -c core.hooksPath=/dev/null -c commit.gpgSign=false \
+    -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+    -c fetch.fsckObjects=true -c push.followTags=false "$@"
+}
+expected=
+if [[ -s "$state/source-commit.txt" ]]; then
+  expected=$(cat "$state/source-commit.txt")
+  [[ "$expected" =~ ^[0-9a-f]{40}$ ]] || stop "Invalid saved release commit."
+fi
 
 check_main() {
-  "${git_cmd[@]}" fetch --no-tags "$remote" "$main_ref:$upstream_main"
-  if "${git_cmd[@]}" merge-base --is-ancestor "$expected" "$upstream_main"; then
-    advance_main=false
-  elif "${git_cmd[@]}" merge-base --is-ancestor "$upstream_main" "$expected"; then
-    advance_main=true
-  else
-    stop 'GitHub main has changes outside this release history.'
-  fi
+  local main_row
+  main_row=$(atlas_git ls-remote --exit-code --refs "$remote" "$main")
+  remote_head="${main_row%%$'\t'*}"
+  [[ "$remote_head" == "$base" || ( -n "$expected" && "$remote_head" == "$expected" ) ]] ||
+    stop "GitHub main moved outside the reviewed 1.0.8 release history."
 }
-
 check_tag() {
-  local status
-  if "${git_cmd[@]}" ls-remote --exit-code --refs "$remote" "$ref" > "$stage/tag"; then
-    [[ "$(cut -f1 "$stage/tag")" == "$expected" ]] || stop "$tag points to another commit."
+  local code
+  tag_exists=false
+  if remote_tag=$(atlas_git ls-remote --exit-code --refs "$remote" "$ref"); then
+    [[ -n "$expected" && "${remote_tag%%$'\t'*}" == "$expected" ]] ||
+      stop "$tag points to a different commit."
+    tag_exists=true
   else
-    status=$?
-    [[ "$status" == 2 ]] || exit "$status"
+    code=$?
+    [[ "$code" == 2 ]] || return "$code"
   fi
 }
 release_state() {
   if gh release view "$tag" --repo "$repo" --json isPrerelease,isDraft \
     --jq 'if .isDraft then "draft" elif .isPrerelease then "prerelease" else "stable" end' \
-    > "$stage/state" 2> "$stage/error"; then
-    cat "$stage/state"
-  else
-    grep -Eiq 'release not found|HTTP 404' "$stage/error" || { cat "$stage/error" >&2; exit 1; }
-    printf '%s\n' absent
+    2> "$state/release-error"; then
+    return
   fi
+  grep -Eiq 'release not found|HTTP 404' "$state/release-error" ||
+    { cat "$state/release-error" >&2; return 1; }
+  printf '%s\n' absent
 }
-check_tag
+
 check_main
-state=$(release_state)
-[[ "$state" != stable ]] || stop "$tag already exists as a stable release."
-
-python3 - "$kit" <<'PY'
-import hashlib
-import json
-from pathlib import Path
-import sys
-
-kit = Path(sys.argv[1])
-for name, digest in json.loads((kit/'release-payload.json').read_text())['sha256'].items():
-    path = kit/name
-    if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-        raise SystemExit('Source archive checksum differs: ' + name)
-PY
-python3 "$kit/audit_provenance.py"
-if ! cmp -s "$kit/release-payload.json" "$build/kit/release-payload.json" ||
-   [[ ! -s "$out/$rpm_name" ]] ||
-   ! python3 "$kit/ci/verify-rpm-artifact.py" --harbour "$out"; then
-  bash "$kit/ci/build-phone-test.sh" "$build"
+check_tag
+current_release=$(release_state)
+[[ "$current_release" != stable ]] || stop "$tag already exists as a stable release."
+[[ "$current_release" == absent || "$tag_exists" == true ]] ||
+  stop "A release for $tag already exists without the expected tag."
+if ! atlas_git cat-file -e "$base^{tree}" 2>/dev/null; then
+  atlas_git fetch --no-tags --depth=1 "$remote" "$base"
+  [[ "$(atlas_git rev-parse FETCH_HEAD)" == "$base" ]] || stop "Unexpected base commit."
 fi
-cmp "$kit/release-payload.json" "$build/kit/release-payload.json"
+python3 "$kit/audit_provenance.py"
+python3 "$kit/vendor_comaps.py" --developer "$HOME/Developer" --output "$kit/vendor"
+python3 "$kit/release_vendor.py" "$kit"
+
+# Keep the source archive in the release asset and commit its checksum.
+atlas_git read-tree "$base"
+atlas_git check-ignore -q vendor/comaps-sailfish-source.tar ||
+  stop "The vendor archive must be excluded from the Git commit."
+atlas_git add -A -- .
+tree=$(atlas_git write-tree)
+if [[ -z "$expected" ]]; then
+  expected=$(printf '%s\n' 'Release AtlasFish 1.0.8' | atlas_git commit-tree "$tree" -p "$base")
+  atlas_git update-ref "refs/heads/release-$tag" "$expected"
+  printf '%s\n' "$expected" > "$state/source-commit.txt"
+fi
+committer=$(atlas_git show -s --format='%an|%ae|%cn|%ce' "$expected")
+[[ "$(atlas_git rev-parse "$expected^{tree}")" == "$tree" &&
+   "$(atlas_git rev-parse "$expected^")" == "$base" &&
+   "$committer" == "$GIT_AUTHOR_NAME|$GIT_AUTHOR_EMAIL|$GIT_COMMITTER_NAME|$GIT_COMMITTER_EMAIL" ]] ||
+  stop "Saved release source or commit metadata differs."
+
+bash "$kit/ci/build-local.sh"
+cmp "$kit/release-payload.json" "$work/build/kit/release-payload.json"
 python3 "$kit/ci/verify-rpm-artifact.py" --harbour "$out"
 
-"${git_cmd[@]}" archive --format=zip --prefix="atlasfish-$version/" -o "$stage/$source_zip" "$expected"
+stage=$(mktemp -d "$work/harbour-release.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+atlas_git archive --format=zip --prefix="atlasfish-$version/" -o "$stage/$source_zip" "$expected"
+python3 "$kit/release_vendor.py" "$kit" --append-to "$stage/$source_zip"
 cp "$out/$rpm_name" "$out/$rpm_name.sha256" "$out/harbour-sdk-libraries.json" "$stage/"
 (cd "$stage" && shasum -a 256 -c "$rpm_name.sha256" &&
   shasum -a 256 "$rpm_name" "$rpm_name.sha256" "$source_zip" harbour-sdk-libraries.json > SHA256SUMS)
 
-check_tag
 check_main
-push_refs=()
-if [[ "$advance_main" == true ]]; then
-  push_refs+=("$expected:$main_ref")
-fi
-if [[ ! -s "$stage/tag" ]]; then
-  push_refs+=("$expected:$ref")
-fi
-if (( ${#push_refs[@]} )); then
-  "${git_cmd[@]}" push --atomic "$remote" "${push_refs[@]}"
+check_tag
+if [[ "$remote_head" == "$base" ]]; then
+  if [[ "$tag_exists" == false ]]; then
+    atlas_git push --atomic "$remote" "$expected:$main" "$expected:$ref"
+  else
+    atlas_git push "$remote" "$expected:$main"
+  fi
+elif [[ "$tag_exists" == false ]]; then
+  atlas_git push "$remote" "$expected:$ref"
 fi
 check_tag
-[[ -s "$stage/tag" ]] || stop 'Release tag could not be verified.'
-state=$(release_state)
-case "$state" in
+[[ "$tag_exists" == true ]] || stop "Release tag could not be verified."
+current_release=$(release_state)
+case "$current_release" in
   absent)
-    gh release create "$tag" --repo "$repo" --verify-tag --draft --latest=false \
+    gh release create "$tag" --repo "$repo" --verify-tag --draft --prerelease --latest=false \
       --title "AtlasFish $version" --notes-file "$kit/RELEASE_NOTES.md"
-    state=draft
+    current_release=draft
     ;;
   draft|prerelease) ;;
   *) stop "$tag already exists as a stable release." ;;
@@ -133,11 +148,12 @@ printf '%s\n' "${assets[@]}" | LC_ALL=C sort > "$stage/expected"
 names=$(gh release view "$tag" --repo "$repo" --json assets --jq '.assets[].name')
 for asset in "${assets[@]}"; do
   if ! grep -Fxq -- "$asset" <<< "$names"; then
-    [[ "$state" == draft ]] || stop "Published release is missing $asset."
+    [[ "$current_release" == draft ]] || stop "Published prerelease is missing $asset."
     gh release upload "$tag" "$stage/$asset" --repo "$repo"
   fi
 done
-gh release view "$tag" --repo "$repo" --json assets --jq '.assets[].name' | LC_ALL=C sort | cmp - "$stage/expected"
+gh release view "$tag" --repo "$repo" --json assets --jq '.assets[].name' |
+  LC_ALL=C sort | cmp - "$stage/expected"
 mkdir "$stage/verified"
 gh release download "$tag" --repo "$repo" --dir "$stage/verified"
 for asset in "${assets[@]}"; do
@@ -145,11 +161,11 @@ for asset in "${assets[@]}"; do
 done
 (cd "$stage/verified" && shasum -a 256 -c SHA256SUMS)
 check_tag
-[[ -s "$stage/tag" ]] || stop 'Release tag is missing.'
-if [[ "$state" == draft ]]; then
-  [[ "$(release_state)" == draft ]] || stop 'GitHub release state changed during verification.'
+[[ "$tag_exists" == true ]] || stop "Release tag is missing."
+if [[ "$current_release" == draft ]]; then
+  [[ "$(release_state)" == draft ]] || stop "GitHub release state changed during verification."
   gh release edit "$tag" --repo "$repo" --verify-tag --draft=false --prerelease --latest=false
 fi
-[[ "$(release_state)" == prerelease ]] || stop 'GitHub did not report a published prerelease.'
+[[ "$(release_state)" == prerelease ]] || stop "GitHub did not report a published prerelease."
 gh release view "$tag" --repo "$repo" --json url --jq .url
-printf 'Verified local RPM: %s/%s\n' "$out" "$rpm_name"
+printf 'Verified local Harbour RPM at %s/%s\n' "$out" "$rpm_name"

@@ -13,7 +13,7 @@
 #include <QJsonObject>
 #include <QNetworkRequest>
 #include <QRegularExpression>
-#include <QSettings>
+#include "sailfish/account_settings.hpp"
 #include <QTimer>
 #include <QUrlQuery>
 #include "sailfish/osm_account.hpp"
@@ -51,11 +51,11 @@ constexpr char kOsmSignedOut[] = "osm/signedOut";
 using namespace Sailfish::Secrets;
 bool OsmSecretSlot()
 {
-  return QSettings().value(kOsmSecretSlot, false).toBool();
+  return AccountSettings().value(kOsmSecretSlot, false).toBool();
 }
 bool OsmSignedOut()
 {
-  return QSettings().value(kOsmSignedOut, false).toBool();
+  return AccountSettings().value(kOsmSignedOut, false).toBool();
 }
 Secret::Identifier OsmSecretId(bool alternate)
 {
@@ -237,7 +237,7 @@ void OsmAccount::WriteToken(QString const & token, bool interactive, bool active
         WriteToken(token, interactive, active, slot, false);
       });
     if (result.code() != Result::Succeeded) return blocked(result.errorCode());
-    QSettings slotSettings;
+    auto slotSettings = AccountSettings();
     bool const signedOut = slotSettings.value(kOsmSignedOut, false).toBool();
     slotSettings.setValue(kOsmSecretSlot, slot);
     slotSettings.remove(kOsmSignedOut);
@@ -492,7 +492,7 @@ void OsmAccount::LoginWithCode(QString const & callback)
       {"client_id", sailNavClientId()}, {"redirect_uri", QString::fromLatin1(kSailNavRedirect)},
       {"code_verifier", QString::fromLatin1(verifier)}});
   QNetworkRequest request(QUrl(QStringLiteral("https://www.openstreetmap.org/oauth2/token")));
-  request.setRawHeader("User-Agent", "AtlasFish/1.0.7");
+  request.setRawHeader("User-Agent", "AtlasFish/1.0.8");
   request.setRawHeader("Accept", "application/json");
 #if QT_VERSION >= QT_VERSION_CHECK(5, 9, 0)
   request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
@@ -639,7 +639,7 @@ void OsmAccount::logout()
   CancelSailNavLogin();
   m_loggingIn = true;
   emit busyChanged();
-  QSettings state;
+  auto state = AccountSettings();
   state.setValue(kOsmSignedOut, true);
   state.sync();
   if (state.status() != QSettings::NoError)
@@ -752,7 +752,7 @@ void OsmAccount::uploadChanges()
     { uploaded = result == osm::Editor::UploadResult::Success; };
     // Identify this independent application in OSM edits.
     osm::Editor::Instance().UploadChanges(
-        token, {{"created_by", "AtlasFish " OMIM_OS_NAME " 1.0.7"}}, onFinish);
+        token, {{"created_by", "AtlasFish " OMIM_OS_NAME " 1.0.8"}}, onFinish);
 
     GetPlatform().RunTask(Platform::Thread::Gui, [self, uploaded]
     {

@@ -1,4 +1,5 @@
 #include "sailfish/review_controller.hpp"
+#include "sailfish/account_settings.hpp"
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
@@ -154,6 +155,43 @@ struct Service : Services
 };
 }
 // Only the fake signer sees this input. No ID or access token may reach disk.
+
+void migrateAccountSettings(QString const & configRoot)
+{
+  QSettings legacy;
+  legacy.setValue("osm/secretSlot", true);
+  legacy.setValue("osm/signedOut", true);
+  legacy.setValue("reviews/session", true);
+  legacy.setValue("reviews/secretSlot", true);
+  legacy.setValue("unrelated", "example");
+  legacy.sync();
+  assert(legacy.status() == QSettings::NoError);
+
+  {
+    auto current = AccountSettings();
+    assert(current.fileName() == configRoot + "/test/reviews/accounts.conf");
+    assert(current.fileName() != legacy.fileName());
+    current.setValue("reviews/session", false);
+    current.sync();
+    assert(current.status() == QSettings::NoError);
+  }
+  MigrateAccountSettings();
+  auto current = AccountSettings();
+  assert(current.value("osm/secretSlot").toBool());
+  assert(current.value("osm/signedOut").toBool());
+  assert(current.value("reviews/secretSlot").toBool());
+  assert(current.contains("reviews/session") && !current.value("reviews/session").toBool());
+  assert(!current.contains("unrelated"));
+  assert(QFile::exists(current.fileName()));
+  current.remove("osm/secretSlot");
+  current.sync();
+  MigrateAccountSettings();
+  assert(!AccountSettings().contains("osm/secretSlot"));
+  current.clear();
+  current.sync();
+  legacy.clear();
+}
+
 void linkedSessions(QString const & directory)
 {
   QString const id = "header.body.signature";
@@ -188,11 +226,11 @@ void linkedSessions(QString const & directory)
     assert(net->accountChecks == 1 && net->posts == 0 && net->signs == 0);
     stored = net->vault;
     assert(stored.contains("editor-a") && !stored.contains("header.body"));
-    for (auto const & key : QSettings().allKeys())
-      assert(!QSettings().value(key).toString().contains("fixture"));
+    for (auto const & key : AccountSettings().allKeys())
+      assert(!AccountSettings().value(key).toString().contains("fixture"));
   }
-  QSettings().remove("reviews/session");
-  QSettings().remove("reviews/linked");
+  AccountSettings().remove("reviews/session");
+  AccountSettings().remove("reviews/linked");
   {
     auto * net = new Service;
     net->vault = stored;
@@ -204,8 +242,8 @@ void linkedSessions(QString const & directory)
     net->accountCode = 503;
     net->setOnline(true);
     assert(net->accountChecks == 1 && c.did().isEmpty() && c.locked());
-    assert(QSettings().value("reviews/session").toBool());
-    assert(QSettings().value("reviews/linked").toBool());
+    assert(AccountSettings().value("reviews/session").toBool());
+    assert(AccountSettings().value("reviews/linked").toBool());
     net->accountCode = 200;
     QEventLoop events;
     QObject::connect(&c, &ReviewController::changed, &events, [&] {
@@ -217,8 +255,8 @@ void linkedSessions(QString const & directory)
     assert(net->accountChecks == 2 && net->exchanges == 0 && net->state.isEmpty());
     assert(net->vault == stored && net->posts == 0 && net->signs == 0);
   }
-  QSettings().remove("reviews/session");
-  QSettings().remove("reviews/linked");
+  AccountSettings().remove("reviews/session");
+  AccountSettings().remove("reviews/linked");
   for (auto const & editor : {QStringLiteral("editor-b"), QStringLiteral("editor-a")})
   {
     auto * net = new Service;
@@ -231,8 +269,8 @@ void linkedSessions(QString const & directory)
     if (editor == "editor-a")
     {
       assert(c.linked() && c.did() == alice && net->accountChecks == 1);
-      assert(QSettings().value("reviews/linked").toBool());
-      assert(QSettings().value("reviews/session").toBool());
+      assert(AccountSettings().value("reviews/linked").toBool());
+      assert(AccountSettings().value("reviews/session").toBool());
     }
     else
     {
@@ -242,23 +280,23 @@ void linkedSessions(QString const & directory)
   {
     auto * net = new Service;
     net->vault = stored;
-    QSettings().setValue("reviews/forget", true);
+    AccountSettings().setValue("reviews/forget", true);
     ReviewController c(net, directory);
     c.editorReady("editor-a");
     assert(!c.resumeSaved(false) && net->quietReads == 0 && net->accountChecks == 0);
-    QSettings().remove("reviews/forget");
+    AccountSettings().remove("reviews/forget");
   }
   {
     auto * net = new Service;
     net->vault = R"({"did":"did:plc:alice","token":"fixture"})";
-    QSettings().remove("reviews/session");
-    QSettings().remove("reviews/linked");
+    AccountSettings().remove("reviews/session");
+    AccountSettings().remove("reviews/linked");
     ReviewController c(net, directory);
     c.editorReady("editor-a");
     assert(c.resumeSaved(false));
     assert(!c.linked() && c.did().isEmpty() && net->accountChecks == 0);
-    QSettings().setValue("reviews/session", true);
-    QSettings().setValue("reviews/linked", true);
+    AccountSettings().setValue("reviews/session", true);
+    AccountSettings().setValue("reviews/linked", true);
   }
   {
     Service * net = new Service;
@@ -351,13 +389,13 @@ void linkedSessions(QString const & directory)
     c.login();
     assert(c.waiting());
     c.callback(net->callback());
-    assert(!c.locked() && c.did() == alice && !QSettings().value("reviews/forget").toBool());
+    assert(!c.locked() && c.did() == alice && !AccountSettings().value("reviews/forget").toBool());
     net->removeOK = true;
     c.logout();
     assert(!c.locked() && !c.busy() && !net->posts && !net->signs);
   }
-  QSettings().clear();
-  QSettings().setValue("reviews/session", true);
+  AccountSettings().clear();
+  AccountSettings().setValue("reviews/session", true);
   {
     auto * net = new Service;
     net->vault = R"({"did":"did:plc:alice","token":"fixture"})";
@@ -380,14 +418,14 @@ void linkedSessions(QString const & directory)
     ReviewController c(net, directory);
     QCoreApplication::processEvents();
     assert(!c.locked() && c.did().isEmpty() && c.storageError() == 42);
-    assert(QSettings().value("reviews/forget").toBool() && !net->vault.isEmpty());
+    assert(AccountSettings().value("reviews/forget").toBool() && !net->vault.isEmpty());
     auto * after = new Service;
     after->vault = net->vault;
     ReviewController restarted(after, directory);
     QCoreApplication::processEvents();
     assert(!restarted.locked() && !after->quietReads && !after->accountChecks);
   }
-  QSettings().clear();
+  AccountSettings().clear();
 }
 int main(int argc, char **argv)
 {
@@ -398,6 +436,8 @@ int main(int argc, char **argv)
   QCoreApplication::setApplicationName("reviews");
   QSettings::setDefaultFormat(QSettings::IniFormat);
   QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());
+  qputenv("XDG_CONFIG_HOME", dir.path().toUtf8());
+  migrateAccountSettings(dir.path());
   snapshotStorage();
   linkedSessions(dir.path() + "/linked");
   auto const place = parse(sub);
@@ -448,7 +488,7 @@ int main(int argc, char **argv)
     Service * net = new Service;
     net->connected = false;
     net->rows = {original};
-    QSettings().setValue("reviews/automatic", false); // The retired preference no longer suppresses online reviews.
+    AccountSettings().setValue("reviews/automatic", false); // The retired preference no longer suppresses online reviews.
     ReviewController test(net, temp.path());
     int changes = 0;
     QObject::connect(&test, &ReviewController::ratingsChanged, [&] { ++changes; });

@@ -6,7 +6,7 @@
 #include <QNetworkConfigurationManager>
 #include <QNetworkInterface>
 #include <QPointer>
-#include <QSettings>
+#include "sailfish/account_settings.hpp"
 #include <QTimer>
 #include <QUuid>
 #include <QUrl>
@@ -28,7 +28,7 @@ constexpr char kSecretSlot[] = "reviews/secretSlot";
 
 bool secretSlot()
 {
-  return QSettings().value(kSecretSlot, false).toBool();
+  return AccountSettings().value(kSecretSlot, false).toBool();
 }
 
 class NativeServices final : public Services
@@ -94,7 +94,7 @@ public:
 #elif QT_VERSION >= QT_VERSION_CHECK(5, 6, 0)
     req.setAttribute(QNetworkRequest::FollowRedirectsAttribute, false);
 #endif
-    req.setRawHeader("User-Agent", "AtlasFish/1.0.7 (+https://github.com/newuser124531/atlasfish)");
+    req.setRawHeader("User-Agent", "AtlasFish/1.0.8 (+https://github.com/newuser124531/atlasfish)");
     req.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
     req.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
     req.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
@@ -127,7 +127,7 @@ public:
       });
     // An explicit selection prevents quiet restore from recovering an old
     // alternate record after logout, even if we could not remove it.
-    QSettings settings;
+    auto settings = AccountSettings();
     if (!settings.contains(kSecretSlot))
     {
       settings.setValue(kSecretSlot, active);
@@ -143,16 +143,16 @@ public:
 private:
   void readSecret(bool active, bool interactive, SecretReply done)
   {
-    if (interactive || QSettings().contains(kSecretSlot))
+    if (interactive || AccountSettings().contains(kSecretSlot))
       return secretRequest(SecretOp::Read, active, {}, interactive, done);
 
     // Recover a missing slot preference only when the default slot is empty.
     // A denied read or an explicitly selected slot must not use a stale entry.
     secretRequest(SecretOp::Read, active, {}, false, [this, active, done](int error, QByteArray const & data) {
-      if (error != Result::InvalidSecretError || QSettings().contains(kSecretSlot)) return done(error, data);
+      if (error != Result::InvalidSecretError || AccountSettings().contains(kSecretSlot)) return done(error, data);
       secretRequest(SecretOp::Read, !active, {}, false, [active, done](int alternateError, QByteArray const & alternate) {
         if (alternateError) return done(alternateError, {});
-        QSettings settings;
+        auto settings = AccountSettings();
         if (settings.contains(kSecretSlot)) return done(-1, {});
         settings.setValue(kSecretSlot, !active);
         settings.sync();
@@ -188,7 +188,7 @@ private:
       }
       if (error) return blocked(error);
       if (slot == active) return done(0, {});
-      QSettings settings;
+      auto settings = AccountSettings();
       settings.setValue(kSecretSlot, slot);
       settings.sync();
       if (settings.status() != QSettings::NoError)

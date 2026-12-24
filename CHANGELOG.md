@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.8
+
+- Store OpenStreetMap and Mangrove session settings in the writable Sailjail app configuration directory.
+- Import readable account state from older builds.
+- Bundle the pinned CoMaps Sailfish source and submodules in the release source ZIP.
+
 ## 1.0.7
 
 - Keep OpenStreetMap signed out on the device even when Sailfish Secrets denies credential removal.

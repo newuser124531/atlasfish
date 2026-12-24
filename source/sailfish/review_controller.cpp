@@ -4,7 +4,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QSettings>
+#include "sailfish/account_settings.hpp"
 #include <QUuid>
 #include <QRegularExpression>
 #include <QUrl>
@@ -42,7 +42,7 @@ ReviewController::ReviewController(Services * services, QString const & dir)
   services->setParent(this);
   setObjectName("atlasfishReviews");
   m_clock.start();
-  QSettings settings;
+  auto settings = AccountSettings();
   m_forget = settings.value(kForget, false).toBool();
   m_saved = !m_forget && settings.value(kSaved, false).toBool();
   m_linked = m_saved && settings.value(kLinked, false).toBool();
@@ -470,7 +470,7 @@ void ReviewController::authenticate(QString const & token, QString const & expec
 
 bool ReviewController::rememberSession(QString const & binding)
 {
-  QSettings settings;
+  auto settings = AccountSettings();
   settings.setValue(kSaved, true);
   settings.setValue(kLinked, !binding.isEmpty());
   settings.setValue(kForget, false);
@@ -498,7 +498,7 @@ void ReviewController::retrySessionRestore(int minimumDelay)
 void ReviewController::expire(bool expired)
 {
   m_restoreTimer.stop();
-  QSettings settings;
+  auto settings = AccountSettings();
   settings.setValue(kForget, true);
   settings.setValue(kSaved, false);
   settings.setValue(kLinked, false);

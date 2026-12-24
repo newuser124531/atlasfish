@@ -1,5 +1,5 @@
 Name: harbour-atlasfish
-Version: 1.0.7
+Version: 1.0.8
 Release: 1
 Summary: AtlasFish - independent native Sailfish navigation
 License: %{atlasfish_harbour_license}

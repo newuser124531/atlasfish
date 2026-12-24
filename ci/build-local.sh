@@ -7,13 +7,21 @@ developer="$HOME/Developer"
 work=$(cd "$kit/.." && pwd)
 build="$work/build"
 image=sha256:3238a8434d0c678a3865ea38f2e55c78cca1d86e8deb9a07c0603cb314787008
-rpm=atlasfish-1.0.7-1.aarch64.rpm
+source "$kit/ci/package-layout.sh"
+rpm=$rpm_name
+export ATLASFISH_HARBOUR="${ATLASFISH_HARBOUR:-0}"
 if [[ -n "${ATLASFISH_MANGROVE_CLIENT_ID:-}" && ! "$ATLASFISH_MANGROVE_CLIENT_ID" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
   echo 'Expected the public client UUID from the Open Reviews Association.' >&2
   exit 1
 fi
 docker image inspect "$image" >/dev/null
 test "$(docker image inspect --format '{{.Id}}' "$image")" = "$image"
+if [[ -e "$kit/vendor/comaps-sailfish-source.sha256" && -d "$build" &&
+      ( ! -s "$build/bootstrap-inputs.json" || ! -d "$build/source/.git" ) ]]; then
+  interrupted=$(mktemp -d "$work/interrupted-build.XXXXXXXX")
+  mv "$build" "$interrupted/build"
+  printf 'Preserved incomplete build at %s/build\n' "$interrupted"
+fi
 if [[ -d "$build" && ! -f "$build/kit/release-payload.json" ]]; then
   echo 'Use a new extraction folder for this build.' >&2
   exit 1
@@ -32,7 +40,10 @@ VERIFY
 python3 "$kit/tests/test_locales.py"
 python3 "$kit/tests/test_settings_navigation.py"
 if [[ ! -d "$build" ]]; then
-  previous=$(python3 "$kit/ci/update-prepared-source.py" --find "$developer")
+  previous=""
+  if [[ ! -e "$kit/vendor/comaps-sailfish-source.sha256" ]]; then
+    previous=$(python3 "$kit/ci/update-prepared-source.py" --find "$developer")
+  fi
 
   if [[ -n "$previous" ]]; then
     echo "Reusing prepared source and build cache at $previous"
@@ -54,12 +65,12 @@ if [[ ! -d "$build" ]]; then
   fi
 fi
 
-if [[ ! -s "$build/output/$rpm" ]] || ! python3 "$kit/ci/verify-rpm-artifact.py" "$build/output"; then
+if [[ ! -s "$build/output/$rpm" ]] || ! python3 "$kit/ci/verify-rpm-artifact.py" "$build/output" ${audit_args[@]+"${audit_args[@]}"}; then
   python3 "$kit/verify_source.py" "$build/source"
   cmp -s "$kit/release-payload.json" "$build/kit/release-payload.json"
   docker run --rm --pull=never --platform linux/arm64 --entrypoint /bin/bash -i \
     --mount "type=bind,source=$build,target=/work" --workdir /work \
-    --env "ATLASFISH_MANGROVE_CLIENT_ID=${ATLASFISH_MANGROVE_CLIENT_ID:-}" --env "ATLASFISH_JOBS=${ATLASFISH_JOBS:-2}" "$image" -s -- "$rpm" <<'SDK'
+    --env ATLASFISH_HARBOUR --env "ATLASFISH_MANGROVE_CLIENT_ID=${ATLASFISH_MANGROVE_CLIENT_ID:-}" --env "ATLASFISH_JOBS=${ATLASFISH_JOBS:-2}" "$image" -s -- "$rpm" <<'SDK'
 set -euo pipefail
 shopt -s nullglob
 rpm=$1
@@ -68,7 +79,7 @@ sha256sum -c <<'CHECKSUMS'
 2c41c1fad6b2b5665389605cda9088997cf3ef90ae42086c98a155aa81e532df  atlasfish-0.5.4.rpm
 CHECKSUMS
 zypper --non-interactive modifyrepo --disable hotfixes
-packages=(/work/packaging-1.0.7-*/rpmbuild/RPMS/aarch64/"$rpm")
+packages=(/work/packaging-1.0.8-*/rpmbuild/RPMS/aarch64/"$rpm")
 if (( ${#packages[@]} == 1 )); then
   exec bash /work/kit/ci/build-native.sh /work/kit /work/output "${packages[0]%/rpmbuild/RPMS/aarch64/*}"
 fi
@@ -76,14 +87,14 @@ exec bash /work/kit/ci/build-native.sh /work/kit /work/output
 SDK
 fi
 
-python3 "$kit/ci/verify-rpm-artifact.py" "$build/output"
+python3 "$kit/ci/verify-rpm-artifact.py" "$build/output" ${audit_args[@]+"${audit_args[@]}"}
 python3 - "$build/output" "$kit" <<'PY'
 from pathlib import Path
 import sys
 from zipfile import ZipFile
 
 output, kit = map(Path, sys.argv[1:])
-with ZipFile(output/'atlasfish-1.0.7-release-review.zip') as review:
+with ZipFile(output/'atlasfish-1.0.8-release-review.zip') as review:
     if review.read('integration.json') != (kit/'source/comapsfish-dev/integration.json').read_bytes():
         raise SystemExit('The RPM review does not match the candidate source.')
 PY

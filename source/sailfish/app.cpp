@@ -2,6 +2,7 @@
 // Based on CoMaps and its native Sailfish port; see docs/provenance.md.
 
 #include "sailfish/install_paths.hpp"
+#include "sailfish/account_settings.hpp"
 #include "sailfish/app_info.hpp"
 #include "sailfish/app_settings.hpp"
 #include "sailfish/bookmark_editor.hpp"
@@ -177,7 +178,7 @@ __attribute__((visibility("default"))) int AtlasFishMain(int argc, char * argv[]
   app->setOrganizationName(QStringLiteral("app.atlasfish"));
   app->setApplicationName(QStringLiteral("atlasfish"));
   app->setApplicationDisplayName(QStringLiteral("AtlasFish"));
-  app->setApplicationVersion(QStringLiteral("1.0.7"));
+  app->setApplicationVersion(QStringLiteral("1.0.8"));
 
   QStringList const urls = app->arguments().mid(1);
   // Single instance: a second one would write the same settings, bookmarks and edits.
@@ -189,6 +190,7 @@ __attribute__((visibility("default"))) int AtlasFishMain(int argc, char * argv[]
   }
 
   SetupPlatform();
+  sailfish::MigrateAccountSettings();
 
   std::string selectedLanguage;
   settings::Get("AtlasFishInterfaceLanguage", selectedLanguage);

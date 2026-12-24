@@ -36,7 +36,8 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-reviews-') as name:
                     .replace('@SLOT@', slots).replace('@METHODS@', methods))
     subprocess.run(['c++','-std=c++17','-Wall','-Wextra','-Werror','-fPIC','-I'+str(src),
                     str(unit),*qt_flags('Qt5Core'),'-o',str(work/'review_secrets')],check=True)
-    subprocess.run([str(work/'review_secrets')],cwd=name,check=True,timeout=10)
+    subprocess.run([str(work/'review_secrets')],cwd=name,check=True,timeout=10,
+                   env=dict(os.environ, XDG_CONFIG_HOME=name))
     osm = (sf/'osm_account.cpp').read_text()
     slots = osm[osm.index('constexpr char kOsmSecretSlot'):osm.index('// This opaque binding')]
     put = osm[osm.index('void OsmAccount::LoadToken'):osm.index('QString OsmAccount::userName')]
@@ -45,9 +46,10 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-reviews-') as name:
     unit = work/'osm_secrets.cpp'
     unit.write_text(stub + (kit/'tests/osm_secrets_fixture.cpp').read_text()
                     .replace('@OSM_SLOTS@', slots).replace('@OSM_METHODS@', methods))
-    subprocess.run(['c++','-std=c++17','-Wall','-Wextra','-Werror','-fPIC',
+    subprocess.run(['c++','-std=c++17','-Wall','-Wextra','-Werror','-fPIC','-I'+str(src),
                     str(unit),*qt_flags('Qt5Core'),'-o',str(work/'osm_secrets')],check=True)
-    subprocess.run([str(work/'osm_secrets')],cwd=name,check=True,timeout=10)
+    subprocess.run([str(work/'osm_secrets')],cwd=name,check=True,timeout=10,
+                   env=dict(os.environ, XDG_CONFIG_HOME=name))
     binary = work/'reviews'
     subprocess.run(['c++','-std=c++17','-Wall','-Wextra','-Werror','-fPIC','-I'+str(src),
                     str(sf/'review_store.cpp'),str(sf/'review_controller.cpp'),str(output),

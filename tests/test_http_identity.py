@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-http-identity-') as temporary
                for x in result['transports'])
     path = root/identity.TRANSPORTS[0]
     released = path.read_bytes()
-    path.write_bytes(released.replace(b'AtlasFish/1.0.7', b'AtlasFish/0.5.3'))
+    path.write_bytes(released.replace(b'AtlasFish/1.0.8', b'AtlasFish/0.5.3'))
     refused(lambda: identity.inspect_identity(root, KIT))
     assert path.read_bytes() != released, 'Read-only check changed the source'
     path.unlink()

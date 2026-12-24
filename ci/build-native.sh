@@ -63,7 +63,7 @@ fi
 cd "$KIT"
 for test in test_http_identity.py test_privacy_audit.py test_release_evidence.py test_release_advisories.py \
   test_review_collection.py test_rpm_headers.py test_verify_source.py \
-  test_voice_runtime_help.py test_voice_pack_extract.py test_dependency_upgrade.py test_package_permissions.py \
+  test_voice_runtime_help.py test_voice_pack_extract.py test_dependency_upgrade.py test_vendor_comaps.py test_package_permissions.py \
   test_mangrove.py test_saved_search.py test_map_updates.py test_map_resources.py test_driving_guidance.py test_area_guidance.py test_location_worker.py test_indoor_positioning.py test_indoor_compare.py test_here_credentials.py test_settings_navigation.py \
   test_offline_storage.py test_route_origin.py test_route_mode.py test_search_map_selection.py; do
   python3 "tests/$test"
@@ -109,7 +109,7 @@ with tempfile.TemporaryDirectory(prefix='voice-install-smoke-',dir=work) as smok
                     '--work',str(Path(smoke)/'work'),'--report',str(out/'voice-install-smoke.json'), *variant],check=True)
 subprocess.run(['python3',str(kit/'review-updated.py'),'--online','--rpm',str(package/name), *variant],check=True)
 with tempfile.TemporaryDirectory(prefix='release-review-',dir=out) as temporary:
-    review=Path(temporary)/'atlasfish-1.0.7-release-review.zip'
+    review=Path(temporary)/'atlasfish-1.0.8-release-review.zip'
     subprocess.run(['python3',str(kit/'collect_review.py'),'--rpm',str(package/name),
                     '--output',str(review), *variant],check=True)
     review.replace(out/review.name)

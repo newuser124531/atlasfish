@@ -1,5 +1,9 @@
+#include "sailfish/account_settings.hpp"
+
 #include <string>
 #include <string_view>
+
+using sailfish::AccountSettings;
 
 @OSM_SLOTS@
 
@@ -107,7 +111,7 @@ int main(int argc, char ** argv)
   assert(records.value(next) == "fixture-renewed" && records.value(old) == "fixture-recovered-new-slot");
 
   protectedSlot = old;
-  QSettings().setValue(kOsmSecretSlot, true);
+  AccountSettings().setValue(kOsmSecretSlot, true);
   OsmAccount secondLogout;
   secondLogout.LoadToken(false);
   secondLogout.logout();
@@ -128,6 +132,6 @@ int main(int argc, char ** argv)
   OsmAccount restored;
   restored.LoadToken(false);
   assert(restored.m_token == "fixture-recovered");
-  QFile config(QSettings().fileName());
+  QFile config(AccountSettings().fileName());
   assert(config.open(QIODevice::ReadOnly) && !config.readAll().contains("fixture-recovered"));
 }

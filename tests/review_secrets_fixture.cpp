@@ -1,4 +1,7 @@
 #include "sailfish/review_api.hpp"
+#include "sailfish/account_settings.hpp"
+
+using sailfish::AccountSettings;
 
 using namespace Sailfish::Secrets;
 using namespace sailfish::review;
@@ -49,9 +52,9 @@ int main(int argc, char ** argv)
   call(first, SecretOp::Store, 0, "fixture-new");
   assert(writes == before + 2 && secretSlot() && !records.contains(legacy));
   NativeServices afterRestart;
-  QSettings().setValue(kSecretSlot, false);
+  AccountSettings().setValue(kSecretSlot, false);
   call(afterRestart, SecretOp::ReadQuiet, kSecretNotFound);
-  QSettings().remove(kSecretSlot);
+  AccountSettings().remove(kSecretSlot);
   assert(call(afterRestart, SecretOp::ReadQuiet, 0) == "fixture-new");
   assert(secretSlot() && records.size() == 2);
   assert(call(afterRestart, SecretOp::Read, 0) == "fixture-new");
@@ -62,9 +65,9 @@ int main(int argc, char ** argv)
   call(afterRestart, SecretOp::Remove, Result::PermissionsError);
   denyRemoval = false;
   protectedSlot = alternate;
-  QSettings().remove(kSecretSlot);
+  AccountSettings().remove(kSecretSlot);
   call(afterRestart, SecretOp::Remove, 0);
-  assert(QSettings().contains(kSecretSlot) && !secretSlot());
+  assert(AccountSettings().contains(kSecretSlot) && !secretSlot());
   assert(!records.contains(legacy) && records.value(alternate) == "fixture-new");
   NativeServices afterLogout;
   call(afterLogout, SecretOp::ReadQuiet, kSecretNotFound);
@@ -76,6 +79,6 @@ int main(int argc, char ** argv)
   call(afterRestart, SecretOp::Remove, 0);
   call(afterRestart, SecretOp::Remove, 0);
   assert(records.size() == 1 && records.value("app.atlasfish.atlasfish.osm-token") == "fixture-editor");
-  QFile config(QSettings().fileName());
+  QFile config(AccountSettings().fileName());
   assert(config.open(QIODevice::ReadOnly) && !config.readAll().contains("fixture-new"));
 }

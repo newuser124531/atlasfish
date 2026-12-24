@@ -23,7 +23,7 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
         with:
           path: work/source
-          key: native-source-cf762-054-2c41c1fa-${{ hashFiles('source-manifest.json', 'docs/dependency-pins.json', 'voice-assets.lock.json') }}
+          key: native-source-cf762-054-2c41c1fa-${{ hashFiles('source-manifest.json', 'docs/dependency-pins.json', 'voice-assets.lock.json', 'vendor/comaps-sailfish-source.sha256') }}
       - name: Prepare native build inputs
         run: |
           set -euo pipefail
@@ -41,6 +41,20 @@ jobs:
           echo '2c41c1fad6b2b5665389605cda9088997cf3ef90ae42086c98a155aa81e532df  work/atlasfish-0.5.4.rpm' | sha256sum -c -
           (cd work/bootstrap && rpm2cpio ../atlasfish-0.5.4.rpm | cpio -idm --quiet --no-absolute-filenames)
           python3 ci/prepare-inputs.py work/bootstrap work
+          if [ -s vendor/comaps-sailfish-source.sha256 ] && [ ! -e vendor/comaps-sailfish-source.tar ]; then
+            curl --fail --location --retry 3 \
+              https://github.com/newuser124531/atlasfish/releases/download/v1.0.8/atlasfish-1.0.8-source.zip \
+              -o work/atlasfish-1.0.8-source.zip
+            python3 - <<'PY'
+          import shutil
+          from zipfile import ZipFile
+          with ZipFile('work/atlasfish-1.0.8-source.zip') as archive:
+              with archive.open('atlasfish-1.0.8/vendor/comaps-sailfish-source.tar') as src:
+                  with open('vendor/comaps-sailfish-source.tar', 'xb') as dst:
+                      shutil.copyfileobj(src, dst)
+          PY
+            (cd vendor && sha256sum -c comaps-sailfish-source.sha256)
+          fi
           if [ -d work/source ]; then
             python3 verify_source.py work/source
           else
@@ -53,7 +67,7 @@ jobs:
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
         with:
           path: work/source
-          key: native-source-cf762-054-2c41c1fa-${{ hashFiles('source-manifest.json', 'docs/dependency-pins.json', 'voice-assets.lock.json') }}
+          key: native-source-cf762-054-2c41c1fa-${{ hashFiles('source-manifest.json', 'docs/dependency-pins.json', 'voice-assets.lock.json', 'vendor/comaps-sailfish-source.sha256') }}
       - name: Build and audit Sailfish ARM64 RPM
         run: |
           set -euo pipefail
