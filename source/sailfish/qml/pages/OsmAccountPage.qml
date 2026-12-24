@@ -29,7 +29,10 @@ Page {
             MenuItem {
                 text: appInfo.localized("logout")
                 enabled: !osmAccount.busy && !mangrove.busy
-                onClicked: Remorse.popupAction(page, appInfo.localized("logout"), function() { osmAccount.logout() })
+                onClicked: Remorse.popupAction(page, appInfo.localized("logout"), function() {
+                    errorLabel.text = ""
+                    osmAccount.logout()
+                })
             }
         }
 

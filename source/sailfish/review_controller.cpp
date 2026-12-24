@@ -42,10 +42,10 @@ ReviewController::ReviewController(Services * services, QString const & dir)
   services->setParent(this);
   setObjectName("atlasfishReviews");
   m_clock.start();
-  m_saved = QSettings().value(kSaved, false).toBool();
-  m_forget = QSettings().value(kForget, false).toBool();
-  m_saved = m_saved || m_forget;
-  m_linked = m_saved && QSettings().value(kLinked, false).toBool();
+  QSettings settings;
+  m_forget = settings.value(kForget, false).toBool();
+  m_saved = !m_forget && settings.value(kSaved, false).toBool();
+  m_linked = m_saved && settings.value(kLinked, false).toBool();
   m_online = services->online();
   services->networkChanged = [this] { updateNetwork(); };
   m_networkCheck.setInterval(15000);
@@ -58,6 +58,8 @@ ReviewController::ReviewController(Services * services, QString const & dir)
   connect(&m_loginDeadline, &QTimer::timeout, this, &ReviewController::browserTimedOut);
   m_restoreTimer.setSingleShot(true);
   connect(&m_restoreTimer, &QTimer::timeout, this, [this] { resumeSaved(false); });
+  if (m_saved && !m_linked)
+    QTimer::singleShot(0, this, [this] { resumeSaved(false); });
 }
 ReviewController * ReviewController::instance()
 {
@@ -105,13 +107,13 @@ void ReviewController::scheduleRefresh()
 {
   m_refreshTimer.stop();
   m_networkCheck.stop();
-  if (m_subject.isEmpty()) return;
   if (!m_online)
   {
     // Local checks only, also covering devices with no connectivity change signals.
-    m_networkCheck.start();
+    if (!m_subject.isEmpty() || (m_saved && m_did.isEmpty())) m_networkCheck.start();
     return;
   }
+  if (m_subject.isEmpty()) return;
   if (!Store::fresh(m_store.snapshot(m_subject), now()))
     m_refreshTimer.start(static_cast<int>(qMax<qint64>(350, m_nextAuto - m_clock.elapsed())));
 }
@@ -300,50 +302,52 @@ void ReviewController::finishEditorLogout(bool removed)
 
 bool ReviewController::resumeSaved(bool interactive)
 {
-  if (busy() || waiting() || !m_did.isEmpty()) return false;
+  if (busy() || waiting() || m_forget || !m_did.isEmpty()) return false;
   if (interactive && (!m_saved || !m_services->online())) return false;
-  if (!interactive && (m_forget || m_editorBinding.isEmpty())) return false;
+  bool const knownIndependent = m_saved && !m_linked;
+  if (!interactive && m_editorBinding.isEmpty() && !knownIndependent) return false;
   m_restoreTimer.stop();
-  if (m_forget)
-  {
-    expire();
-    return true;
-  }
   cancelRead();
   m_busy = true;
   status({});
   m_services->secret(interactive ? SecretOp::Read : SecretOp::ReadQuiet, {},
-    [this, interactive](int error, QByteArray const & data) {
+    [this, interactive, knownIndependent](int error, QByteArray const & data) {
+    if (error == kSecretNotFound && m_saved)
+      return expire(true);
+    if (error)
+    {
+      if (!interactive && error != kSecretNotFound) retrySessionRestore();
+      return fail(interactive || m_saved ? "rv_unlock" : "", interactive || m_saved ? error : 0);
+    }
     auto const saved = QJsonDocument::fromJson(data).object();
-    if (!interactive && error && error != kSecretNotFound)
-      retrySessionRestore();
-    if (error || !identity(saved.value("did").toString()))
-      return fail(interactive ? "rv_unlock" : "", interactive ? error : 0);
+    if (!identity(saved.value("did").toString())) return fail(interactive || m_saved ? "rv_unlock" : "");
     auto const binding = saved.value("editor").toString();
     if (!interactive)
     {
-      // Settings may lose the link marker. Only a secret bound to the
-      // unlocked editor can restore a review session in the background.
-      if (m_editorBinding.isEmpty() || binding != m_editorBinding) return fail({});
+      // Recover a linked session only for the matching unlocked editor.
+      // Independent sessions must have been explicitly saved by this app.
+      bool const matchingEditor = !binding.isEmpty() && binding == m_editorBinding;
+      bool const savedIndependent = knownIndependent && !saved.contains("editor");
+      if (!matchingEditor && !savedIndependent) return fail(m_saved ? "cmf_link_unlock" : "");
     }
     else if (m_linked || saved.contains("editor"))
     {
       if (m_editorBinding.isEmpty()) return fail(interactive ? "cmf_link_unlock" : "");
       if (binding != m_editorBinding)
-      {
-        m_reauthenticate = true;
-        return expire();
-      }
+        return expire(true);
     }
     auto const token = saved.value("token").toString();
     if (token.isEmpty() || token.size() > 4096) return fail(interactive ? "rv_unlock" : "");
     // A matched encrypted record is enough to know a session can be unlocked.
     // The signer still has to confirm the account before it can be used.
-    if (!m_saved || (!m_linked && !binding.isEmpty())) rememberSession(binding);
-    if (!m_services->online())
+    if ((!m_saved || (!m_linked && !binding.isEmpty())) && !rememberSession(binding))
+      return fail("cmf_link_storage", -1);
+    m_online = m_services->online();
+    if (!m_online)
     {
+      scheduleRefresh();
       if (!interactive) retrySessionRestore();
-      return fail(interactive ? "rv_disconnected" : "");
+      return fail("rv_disconnected");
     }
     authenticate(token, saved.value("did").toString(), true, binding, !interactive);
   });
@@ -429,9 +433,7 @@ void ReviewController::authenticate(QString const & token, QString const & expec
       if (code == 401)
       {
         if (!restoring) return fail(binding.isEmpty() ? "rv_failed" : "cmf_link_rejected");
-        if (quiet) return fail({});
-        m_reauthenticate = true;
-        return expire();
+        return expire(true);
       }
       auto account = QJsonDocument::fromJson(data).object();
       if (code != 200 || account.value("did").toString() != expected)
@@ -439,14 +441,18 @@ void ReviewController::authenticate(QString const & token, QString const & expec
         if (!restoring) revoke(token);
         if (quiet && (code == 0 || code == 408 || code == 429 || code >= 500))
           retrySessionRestore(code == 429 ? 60000 : 0);
-        return fail(quiet ? "" : "rv_failed");
+        return fail(quiet && code == 0 ? "rv_disconnected" : "rv_failed");
       }
       auto name = account.value("account_name").toString();
       auto const signerKey = account.value("public_key").toString();
-      auto ready = [this, token, expected, name, binding, signerKey](int error, QByteArray const &) {
+      auto ready = [this, token, expected, name, binding, signerKey, restoring](int error, QByteArray const &) {
         if (error) { revoke(token); return fail("cmf_link_storage", error); }
+        if (!rememberSession(binding))
+        {
+          if (!restoring && m_token != token) revoke(token);
+          return fail("cmf_link_storage", -1);
+        }
         if (m_token != token) revoke(m_token);
-        rememberSession(binding);
         m_restoreRetries = 0;
         m_token = token;
         m_did = expected;
@@ -462,16 +468,24 @@ void ReviewController::authenticate(QString const & token, QString const & expec
     });
 }
 
-void ReviewController::rememberSession(QString const & binding)
+bool ReviewController::rememberSession(QString const & binding)
 {
+  QSettings settings;
+  settings.setValue(kSaved, true);
+  settings.setValue(kLinked, !binding.isEmpty());
+  settings.setValue(kForget, false);
+  settings.sync();
+  if (settings.status() != QSettings::NoError)
+  {
+    settings.setValue(kSaved, m_saved);
+    settings.setValue(kLinked, m_linked);
+    settings.setValue(kForget, m_forget);
+    return false;
+  }
   m_saved = true;
   m_forget = false;
   m_linked = !binding.isEmpty();
-  QSettings settings;
-  settings.setValue(kSaved, true);
-  settings.setValue(kLinked, m_linked);
-  settings.setValue(kForget, false);
-  settings.sync();
+  return true;
 }
 
 void ReviewController::retrySessionRestore(int minimumDelay)
@@ -481,30 +495,36 @@ void ReviewController::retrySessionRestore(int minimumDelay)
   m_restoreTimer.start(qMax(delays[m_restoreRetries++], minimumDelay));
 }
 
-void ReviewController::expire()
+void ReviewController::expire(bool expired)
 {
   m_restoreTimer.stop();
+  QSettings settings;
+  settings.setValue(kForget, true);
+  settings.setValue(kSaved, false);
+  settings.setValue(kLinked, false);
+  settings.sync();
+  if (settings.status() != QSettings::NoError)
+  {
+    settings.setValue(kForget, m_forget);
+    settings.setValue(kSaved, m_saved);
+    settings.setValue(kLinked, m_linked);
+    return fail("cmf_link_storage", -1);
+  }
+
+  // An old record can survive a denied deletion. Keep it signed out until
+  // the user explicitly signs in and successfully saves a fresh session.
   m_busy = true;
+  m_forget = true;
+  m_saved = m_linked = false;
+  if (!expired) revoke(m_token);
   m_token.clear();
   m_account.clear();
   m_did.clear();
   m_signerKey.clear();
   m_published.clear();
-  // A failed deletion must not silently restore a signed-out identity on restart.
-  m_forget = true;
-  QSettings().setValue(kForget, true);
   emit changed();
-  bool const expired = m_reauthenticate;
-  m_reauthenticate = false;
   m_services->secret(SecretOp::Remove, {}, [this, expired](int error, QByteArray const &) {
-    bool const ok = error == 0;
-    m_saved = m_forget = !ok;
-    if (ok) m_linked = false;
-    QSettings settings;
-    settings.setValue(kSaved, m_saved);
-    settings.setValue(kForget, m_forget);
-    settings.setValue(kLinked, m_linked);
-    fail(!ok ? "rv_unlock" : expired ? "rv_login" : "", error);
+    fail(error ? "rv_unlock" : expired ? "rv_login" : "", error);
   });
 }
 void ReviewController::logout()
@@ -512,8 +532,7 @@ void ReviewController::logout()
   if (busy()) return;
   cancelRead();
   cancel();
-  revoke(m_token);
-  expire();
+  expire(false);
 }
 
 bool ReviewController::canManage(QVariantMap const & row) const
@@ -733,7 +752,7 @@ void ReviewController::write(std::shared_ptr<Fetch> const & job, QVariantList co
   }
   m_services->request(Call::Sign, json({{"session_token",m_token},{"review",payload}}),
     [this, job, rows, root](int code, QByteArray const & data) {
-      if (code == 401) { m_reauthenticate = true; return expire(); }
+      if (code == 401) return expire(true);
       auto result = QJsonDocument::fromJson(data).object();
       auto jwt = result.value("jwt").toString().toLatin1();
       auto sig = result.value("signature").toString();

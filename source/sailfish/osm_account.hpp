@@ -82,7 +82,7 @@ private:
   void LoadProfile();
   void LoadToken(bool interactive);
   void StoreToken(QString const & token, bool interactive);
-  void WriteToken(QString const & token, bool interactive, bool active, bool retry);
+  void WriteToken(QString const & token, bool interactive, bool active, bool slot, bool replaceInactive);
   void RemoveToken(bool slot, bool interactive, std::function<void(int)> done);
   Sailfish::Secrets::SecretManager * m_secretManager = nullptr;
   std::string m_token;

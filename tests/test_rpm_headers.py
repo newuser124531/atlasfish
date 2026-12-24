@@ -19,7 +19,7 @@ def header(rows):
 
 spec = Path(audit.__file__).parent/'source/atlasfish-dev/atlasfish.spec'
 release = next(line.split(':', 1)[1].strip() for line in spec.read_text().splitlines() if line.startswith('Release:'))
-fields = {1000:'atlasfish',1001:'1.0.5',1002:release,1007:'atlasfish-build',1011:'AtlasFish',
+fields = {1000:'atlasfish',1001:'1.0.7',1002:release,1007:'atlasfish-build',1011:'AtlasFish',
           1014:'Apache-2.0 AND CC-BY-3.0',1015:'AtlasFish contributors',
           1020:'https://github.com/newuser124531/atlasfish',1022:'aarch64'}
 

@@ -18,7 +18,7 @@ PIN = 'cf7624006685c2c9bd6c94937939e7267a477c10'
 
 def payload(kit):
     manifest = json.loads((kit/'source-manifest.json').read_text())
-    if manifest['schema'] != 1 or manifest['upstream_commit'] != PIN or manifest['application_version'] != '1.0.5':
+    if manifest['schema'] != 1 or manifest['upstream_commit'] != PIN or manifest['application_version'] != '1.0.7':
         raise ValueError('Unexpected source manifest')
     paths = manifest['sha256']
     if not 380 <= len(paths) <= 1000:

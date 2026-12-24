@@ -94,7 +94,7 @@ public:
 #elif QT_VERSION >= QT_VERSION_CHECK(5, 6, 0)
     req.setAttribute(QNetworkRequest::FollowRedirectsAttribute, false);
 #endif
-    req.setRawHeader("User-Agent", "AtlasFish/1.0.5 (+https://github.com/newuser124531/atlasfish)");
+    req.setRawHeader("User-Agent", "AtlasFish/1.0.7 (+https://github.com/newuser124531/atlasfish)");
     req.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
     req.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
     req.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
@@ -120,15 +120,23 @@ public:
   {
     bool const active = secretSlot();
     if (op == SecretOp::Store)
-      return saveSecret(active, data, true, done);
+      return saveSecret(active, !active, data, true, done);
     if (op == SecretOp::Read || op == SecretOp::ReadQuiet)
       return readSecret(active, op == SecretOp::Read, [done](int error, QByteArray const & bytes) {
         done(error == Result::InvalidSecretError ? kSecretNotFound : error, bytes);
       });
-    // Logout removes both review records, including any interrupted rotation.
-    secretRequest(op, active, {}, true, [this, active, done](int error, QByteArray const &) {
+    // An explicit selection prevents quiet restore from recovering an old
+    // alternate record after logout, even if we could not remove it.
+    QSettings settings;
+    if (!settings.contains(kSecretSlot))
+    {
+      settings.setValue(kSecretSlot, active);
+      settings.sync();
+      if (settings.status() != QSettings::NoError) return done(-1, {});
+    }
+    secretRequest(SecretOp::Remove, active, {}, true, [this, active, done](int error, QByteArray const &) {
       if (error) return done(error, {});
-      secretRequest(SecretOp::Remove, !active, {}, true, done);
+      secretRequest(SecretOp::Remove, !active, {}, false, [done](int, QByteArray const &) { done(0, {}); });
     });
   }
 
@@ -154,22 +162,34 @@ private:
     });
   }
 
-  void saveSecret(bool active, QByteArray const & data, bool retry, SecretReply done)
+  void saveSecret(bool active, bool slot, QByteArray const & data, bool replaceInactive, SecretReply done)
   {
-    bool const next = !active;
-    secretRequest(SecretOp::Store, next, data, true, [this, active, next, data, retry, done](int error, QByteArray const &) {
-      // Some Sailfish plugins only insert standalone secrets. Clean an inactive
-      // record on a confirmed collision, once, and keep the active record intact.
-      if (error == Result::SecretAlreadyExistsError && retry && secretSlot() == active)
+    auto blocked = [this, active, slot, data, done](int error) {
+      if (slot != active && secretSlot() == active &&
+          (error == Result::PermissionsError || error == Result::SecretAlreadyExistsError))
       {
-        return secretRequest(SecretOp::Remove, next, {}, true, [this, active, data, done](int err, QByteArray const &) {
-          if (err || secretSlot() != active) return done(err ? err : -1, {});
-          saveSecret(active, data, false, done);
+        // An insert-only write to the selected slot succeeds only if it is empty.
+        return saveSecret(active, active, data, false, [done, error](int fallback, QByteArray const &) {
+          done(fallback == Result::SecretAlreadyExistsError ? error : fallback, {});
         });
       }
-      if (error) return done(error, {});
+      done(error, {});
+    };
+    secretRequest(SecretOp::Store, slot, data, true, [this, active, slot, data, replaceInactive, done, blocked](int error, QByteArray const &) {
+      // Some Sailfish plugins only insert standalone secrets. Clean an inactive
+      // record on a confirmed collision, once, and keep the active record intact.
+      if (error == Result::SecretAlreadyExistsError && replaceInactive && secretSlot() == active)
+      {
+        return secretRequest(SecretOp::Remove, slot, {}, true, [this, active, slot, data, done, blocked](int err, QByteArray const &) {
+          if (err) return blocked(err);
+          if (secretSlot() != active) return done(-1, {});
+          saveSecret(active, slot, data, false, done);
+        });
+      }
+      if (error) return blocked(error);
+      if (slot == active) return done(0, {});
       QSettings settings;
-      settings.setValue(kSecretSlot, next);
+      settings.setValue(kSecretSlot, slot);
       settings.sync();
       if (settings.status() != QSettings::NoError)
       {

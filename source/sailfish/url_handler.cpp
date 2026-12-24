@@ -35,6 +35,28 @@ QString ApplicationObjectPath()
 }
 }  // namespace
 
+bool ForwardAccountCallback(int argc, char ** argv)
+{
+  if (argc != 2 || !argv[1]) return false;
+  auto const argument = QByteArray(argv[1]);
+  if (argument.size() > 8192) return false;
+  auto const url = QUrl::fromEncoded(argument, QUrl::StrictMode);
+  if (!url.isValid() || url.scheme() != QStringLiteral("atlasfish") || url.authority() != QStringLiteral("oauth2") ||
+      (url.path() != QStringLiteral("/osm/callback") && url.path() != QStringLiteral("/mangrove/callback")))
+    return false;
+
+  // Use an independent connection so an unsuccessful probe cannot affect
+  // the Qt session bus that the primary instance uses after it starts.
+  QString const connection = QStringLiteral("atlasfish-account-callback");
+  auto const bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, connection);
+  auto message = QDBusMessage::createMethodCall(kService, kPath, kService, QStringLiteral("openUrl"));
+  message.setAutoStartService(false);
+  message << QStringList{QString::fromUtf8(argument)};
+  bool const forwarded = bus.isConnected() && bus.call(message, QDBus::Block, 2000).type() == QDBusMessage::ReplyMessage;
+  QDBusConnection::disconnectFromBus(connection);
+  return forwarded;
+}
+
 DesktopActivation::DesktopActivation(DBusInbox & inbox)
   : QDBusAbstractAdaptor(&inbox)
   , m_inbox(inbox)

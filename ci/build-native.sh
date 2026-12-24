@@ -109,7 +109,7 @@ with tempfile.TemporaryDirectory(prefix='voice-install-smoke-',dir=work) as smok
                     '--work',str(Path(smoke)/'work'),'--report',str(out/'voice-install-smoke.json'), *variant],check=True)
 subprocess.run(['python3',str(kit/'review-updated.py'),'--online','--rpm',str(package/name), *variant],check=True)
 with tempfile.TemporaryDirectory(prefix='release-review-',dir=out) as temporary:
-    review=Path(temporary)/'atlasfish-1.0.5-release-review.zip'
+    review=Path(temporary)/'atlasfish-1.0.7-release-review.zip'
     subprocess.run(['python3',str(kit/'collect_review.py'),'--rpm',str(package/name),
                     '--output',str(review), *variant],check=True)
     review.replace(out/review.name)

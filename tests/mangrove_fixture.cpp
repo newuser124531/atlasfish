@@ -85,7 +85,7 @@ struct Service : Services
   QByteArray vault, reviewQuery;
   int posts = 0, signs = 0, reads = 0, responseCode = 200, signCode = 200;
   bool hold = false, connected = true, holdExchange = false, storeOK = true, removeOK = true;
-  int exchanges = 0, revokes = 0, accountChecks = 0, exchangeCode = 200, accountCode = 200;
+  int exchanges = 0, revokes = 0, accountChecks = 0, exchangeCode = 200, accountCode = 200, readError = 0;
   Reply exchangeReply;
   QByteArray exchangeResult = R"({"did":"did:plc:alice","session_token":"fixture","reviewer_id":"871fe1a8-a229-4306-815a-68688e8c9881"})";
   int cancelled = 0, quietReads = 0;
@@ -100,6 +100,7 @@ struct Service : Services
   void secret(SecretOp op, QByteArray const & bytes, SecretReply done) override
   {
     if (op == SecretOp::ReadQuiet) ++quietReads;
+    if ((op == SecretOp::Read || op == SecretOp::ReadQuiet) && readError) return done(readError, {});
     if (op == SecretOp::Store && !storeOK) return done(42, {});
     if (op == SecretOp::Remove && !removeOK) return done(42, {});
     if (op == SecretOp::Store) vault = bytes;
@@ -345,12 +346,46 @@ void linkedSessions(QString const & directory)
     assert(c.did() == alice && !c.linked()); // Independent login survives.
     net->removeOK = false;
     c.logout();
-    assert(c.locked() && c.did().isEmpty());
+    assert(!c.locked() && c.did().isEmpty() && c.storageError() == 42 && !net->vault.isEmpty());
+    assert(!c.resumeSaved(false));
     c.login();
-    assert(c.locked() && c.did().isEmpty());
+    assert(c.waiting());
+    c.callback(net->callback());
+    assert(!c.locked() && c.did() == alice && !QSettings().value("reviews/forget").toBool());
     net->removeOK = true;
     c.logout();
     assert(!c.locked() && !c.busy() && !net->posts && !net->signs);
+  }
+  QSettings().clear();
+  QSettings().setValue("reviews/session", true);
+  {
+    auto * net = new Service;
+    net->vault = R"({"did":"did:plc:alice","token":"fixture"})";
+    ReviewController c(net, directory);
+    QCoreApplication::processEvents();
+    assert(c.did() == alice && !c.linked() && net->quietReads == 1 && net->accountChecks == 1);
+  }
+  {
+    auto * net = new Service;
+    net->readError = 10;
+    ReviewController c(net, directory);
+    QCoreApplication::processEvents();
+    assert(c.locked() && c.message() == "rv_unlock" && c.storageError() == 10);
+  }
+  {
+    auto * net = new Service;
+    net->vault = R"({"did":"did:plc:alice","token":"fixture"})";
+    net->accountCode = 401;
+    net->removeOK = false;
+    ReviewController c(net, directory);
+    QCoreApplication::processEvents();
+    assert(!c.locked() && c.did().isEmpty() && c.storageError() == 42);
+    assert(QSettings().value("reviews/forget").toBool() && !net->vault.isEmpty());
+    auto * after = new Service;
+    after->vault = net->vault;
+    ReviewController restarted(after, directory);
+    QCoreApplication::processEvents();
+    assert(!restarted.locked() && !after->quietReads && !after->accountChecks);
   }
   QSettings().clear();
 }

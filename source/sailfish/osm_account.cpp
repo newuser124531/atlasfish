@@ -46,11 +46,16 @@ std::string_view constexpr kUserName = "AtlasFishOsmUserName";
 std::string_view constexpr kChangesets = "AtlasFishOsmChangesets";
 std::string_view constexpr kImageUrl = "AtlasFishOsmImageUrl";
 constexpr char kOsmSecretSlot[] = "osm/secretSlot";
+constexpr char kOsmSignedOut[] = "osm/signedOut";
 
 using namespace Sailfish::Secrets;
 bool OsmSecretSlot()
 {
   return QSettings().value(kOsmSecretSlot, false).toBool();
+}
+bool OsmSignedOut()
+{
+  return QSettings().value(kOsmSignedOut, false).toBool();
 }
 Secret::Identifier OsmSecretId(bool alternate)
 {
@@ -119,7 +124,7 @@ OsmAccount::OsmAccount(QObject * parent) : QObject(parent)
   settings::Delete(kImageUrl);
   m_loggingIn = true;
   QTimer::singleShot(0, this, [this, legacy] {
-    if (ValidToken(legacy)) StoreToken(legacy, false);
+    if (!OsmSignedOut() && ValidToken(legacy)) StoreToken(legacy, false);
     else LoadToken(false);
   });
 }
@@ -131,7 +136,7 @@ bool OsmAccount::loggedIn() const
 
 bool OsmAccount::storedSession() const
 {
-  return LoadSetting(kStored, false);
+  return !OsmSignedOut() && LoadSetting(kStored, false);
 }
 
 bool OsmAccount::canUnlock() const
@@ -141,6 +146,13 @@ bool OsmAccount::canUnlock() const
 
 void OsmAccount::LoadToken(bool interactive)
 {
+  if (OsmSignedOut())
+  {
+    m_loggingIn = false;
+    emit busyChanged();
+    emit changed();
+    return;
+  }
   using namespace Sailfish::Secrets;
   if (!m_secretManager) m_secretManager = new SecretManager(this);
   auto * req = new StoredSecretRequest(this);
@@ -180,16 +192,16 @@ void OsmAccount::StoreToken(QString const & token, bool interactive)
 {
   m_loggingIn = true;
   emit busyChanged();
-  WriteToken(token, interactive, OsmSecretSlot(), true);
+  bool const active = OsmSecretSlot();
+  WriteToken(token, interactive, active, !active, true);
 }
 
-void OsmAccount::WriteToken(QString const & token, bool interactive, bool active, bool retry)
+void OsmAccount::WriteToken(QString const & token, bool interactive, bool active, bool slot, bool replaceInactive)
 {
   using namespace Sailfish::Secrets;
   if (!m_secretManager) m_secretManager = new SecretManager(this);
-  bool const next = !active;
   auto * req = new StoreSecretRequest(this);
-  Secret secret{OsmSecretId(next)};
+  Secret secret{OsmSecretId(slot)};
   secret.setType(Secret::TypeBlob);
   secret.setData(token.toUtf8());
   req->setManager(m_secretManager);
@@ -205,24 +217,35 @@ void OsmAccount::WriteToken(QString const & token, bool interactive, bool active
     emit busyChanged();
     emit loginFailed(QStringLiteral("Could not save the OpenStreetMap session (%1).").arg(error));
   };
-  connect(req, &Request::statusChanged, this, [this, req, token, interactive, active, next, retry, failed] {
+  auto blocked = [this, token, interactive, active, slot, failed](int error) {
+    // If the inactive entry is protected, an insert-only write can still fill an empty active slot.
+    if (slot != active && !loggedIn() && OsmSecretSlot() == active &&
+        (error == Result::PermissionsError || error == Result::SecretAlreadyExistsError))
+      return WriteToken(token, interactive, active, active, false);
+    failed(error);
+  };
+  connect(req, &Request::statusChanged, this, [this, req, token, interactive, active, slot, replaceInactive, failed, blocked] {
     if (req->status() != Request::Finished) return;
     auto const result = req->result();
     req->deleteLater();
     // An interrupted write can leave the inactive entry occupied. Only an
     // explicit duplicate permits deleting that entry before one retry.
-    if (result.errorCode() == Result::SecretAlreadyExistsError && retry && OsmSecretSlot() == active)
-      return RemoveToken(next, interactive, [this, token, interactive, active, failed](int error) {
-        if (error || OsmSecretSlot() != active) return failed(error ? error : -1);
-        WriteToken(token, interactive, active, false);
+    if (result.errorCode() == Result::SecretAlreadyExistsError && replaceInactive && OsmSecretSlot() == active)
+      return RemoveToken(slot, interactive, [this, token, interactive, active, slot, failed, blocked](int error) {
+        if (error) return blocked(error);
+        if (OsmSecretSlot() != active) return failed(-1);
+        WriteToken(token, interactive, active, slot, false);
       });
-    if (result.code() != Result::Succeeded) return failed(result.errorCode());
+    if (result.code() != Result::Succeeded) return blocked(result.errorCode());
     QSettings slotSettings;
-    slotSettings.setValue(kOsmSecretSlot, next);
+    bool const signedOut = slotSettings.value(kOsmSignedOut, false).toBool();
+    slotSettings.setValue(kOsmSecretSlot, slot);
+    slotSettings.remove(kOsmSignedOut);
     slotSettings.sync();
     if (slotSettings.status() != QSettings::NoError)
     {
       slotSettings.setValue(kOsmSecretSlot, active);
+      if (signedOut) slotSettings.setValue(kOsmSignedOut, true);
       return failed(-1);
     }
     m_token = token.toStdString();
@@ -230,7 +253,7 @@ void OsmAccount::WriteToken(QString const & token, bool interactive, bool active
     m_checkingProfile = false;
     m_unlockFailed = false;
     settings::Set(kStored, true);
-    RemoveToken(active, false, [this, interactive](int) {
+    auto stored = [this, interactive](int) {
       m_loggingIn = false;
       if (m_reviews)
       {
@@ -240,7 +263,9 @@ void OsmAccount::WriteToken(QString const & token, bool interactive, bool active
       emit busyChanged(); emit changed();
       LoadProfile();
       uploadChanges();
-    });
+    };
+    if (slot != active) RemoveToken(active, false, stored);
+    else stored(0);
   });
   req->startRequest();
 }
@@ -467,7 +492,7 @@ void OsmAccount::LoginWithCode(QString const & callback)
       {"client_id", sailNavClientId()}, {"redirect_uri", QString::fromLatin1(kSailNavRedirect)},
       {"code_verifier", QString::fromLatin1(verifier)}});
   QNetworkRequest request(QUrl(QStringLiteral("https://www.openstreetmap.org/oauth2/token")));
-  request.setRawHeader("User-Agent", "AtlasFish/1.0.5");
+  request.setRawHeader("User-Agent", "AtlasFish/1.0.7");
   request.setRawHeader("Accept", "application/json");
 #if QT_VERSION >= QT_VERSION_CHECK(5, 9, 0)
   request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
@@ -614,29 +639,42 @@ void OsmAccount::logout()
   CancelSailNavLogin();
   m_loggingIn = true;
   emit busyChanged();
+  QSettings state;
+  state.setValue(kOsmSignedOut, true);
+  state.sync();
+  if (state.status() != QSettings::NoError)
+  {
+    state.remove(kOsmSignedOut);
+    m_loggingIn = false;
+    if (m_reviews) m_reviews->finishEditorLogout(false);
+    emit busyChanged();
+    emit loginFailed(QStringLiteral("Could not save your OpenStreetMap sign-out on this device."));
+    return;
+  }
+
+  // Keep the slot selection for cleanup and rotation, but never restore it
+  // while the signed-out marker is present.
+  m_token.clear();
+  m_profileId = 0;
+  m_checkingProfile = false;
+  m_unlockFailed = false;
+  settings::Delete(kStored);
+  settings::Delete(kToken);
+  settings::Delete(kUserName);
+  settings::Delete(kChangesets);
+  settings::Delete(kImageUrl);
+  if (m_reviews) m_reviews->finishEditorLogout(true);
+  emit changed();
   bool const active = OsmSecretSlot();
   auto finished = [this](int error) {
     m_loggingIn = false;
-    bool const removed = error == 0;
-    if (removed)
-    {
-      m_token.clear();
-      m_profileId = 0;
-      m_checkingProfile = false;
-      m_unlockFailed = false;
-      settings::Delete(kStored);
-      settings::Delete(kToken);
-      settings::Delete(kUserName);
-      settings::Delete(kChangesets);
-      settings::Delete(kImageUrl);
-    }
-    else emit loginFailed(QStringLiteral("Could not sign out of OpenStreetMap (%1).").arg(error));
-    if (m_reviews) m_reviews->finishEditorLogout(removed);
-    emit busyChanged(); emit changed();
+    emit busyChanged();
+    if (error)
+      emit loginFailed(QStringLiteral("Signed out of AtlasFish. Could not remove the saved OpenStreetMap credential (%1).")
+                       .arg(error));
   };
-  RemoveToken(!active, true, [this, active, finished](int error) {
-    if (error) return finished(error);
-    RemoveToken(active, true, finished);
+  RemoveToken(active, true, [this, active, finished](int error) {
+    RemoveToken(!active, false, [finished, error](int) { finished(error); });
   });
 }
 
@@ -714,7 +752,7 @@ void OsmAccount::uploadChanges()
     { uploaded = result == osm::Editor::UploadResult::Success; };
     // Identify this independent application in OSM edits.
     osm::Editor::Instance().UploadChanges(
-        token, {{"created_by", "AtlasFish " OMIM_OS_NAME " 1.0.5"}}, onFinish);
+        token, {{"created_by", "AtlasFish " OMIM_OS_NAME " 1.0.7"}}, onFinish);
 
     GetPlatform().RunTask(Platform::Thread::Gui, [self, uploaded]
     {

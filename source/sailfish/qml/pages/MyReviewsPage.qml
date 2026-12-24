@@ -28,6 +28,10 @@ Page {
             page.loadAccount()
         }
     }
+    Connections {
+        target: osmAccount
+        onLoginFailed: if (page.status === PageStatus.Active) logoutError.text = message
+    }
     SilicaListView {
         id: list
         anchors.fill: parent
@@ -60,6 +64,7 @@ Page {
                         enabled: !mangrove.busy && (!mangrove.linked || !osmAccount.busy)
                         text: appInfo.localized("logout")
                         onClicked: {
+                            logoutError.text = ""
                             if (mangrove.linked) osmAccount.logout()
                             else mangrove.logout()
                         }
@@ -81,6 +86,11 @@ Page {
                     text: appInfo.localized("osm_account")
                     width: parent.width
                     onClicked: pageStack.push(Qt.resolvedUrl("OsmAccountPage.qml"))
+                }
+                ReviewLabel {
+                    id: logoutError
+                    visible: text !== ""
+                    color: Theme.errorColor
                 }
                 ReviewStatus {}
                 Row {

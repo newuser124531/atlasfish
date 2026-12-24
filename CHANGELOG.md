@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.7
+
+- Keep OpenStreetMap signed out on the device even when Sailfish Secrets denies credential removal.
+- Restore saved Mangrove sessions after restart and show secure-storage errors when restoration fails.
+- Forward browser sign-in callbacks to the running application before initializing a second window.
+
+## 1.0.6
+
+- Serialize Qt positioning provider creation to prevent a startup race during plugin discovery.
+- Keep both secure credential slots and allow sign-out when Sailfish Secrets protects the inactive entry.
+- Reuse an empty selected slot when a protected inactive entry blocks a new OpenStreetMap or Mangrove sign-in.
+
 ## 1.0.5 prerelease
 
 - Recover a linked Mangrove sign-in from Sailfish Secrets at startup, even if the network is still coming up or the local link settings are missing.

@@ -96,9 +96,9 @@ private:
                     QString const & binding = {}, bool quiet = false);
   void completeExchange();
   void revoke(QString const & token);
-  void rememberSession(QString const & binding);
+  bool rememberSession(QString const & binding);
   void retrySessionRestore(int minimumDelay = 0);
-  void expire();
+  void expire(bool expired);
   void present();
   void cancelRead();
   void updateNetwork();
@@ -126,7 +126,6 @@ private:
   // An opaque session binding is only persisted inside the encrypted review secret.
   QString m_editorBinding, m_expectedBinding, m_pendingToken, m_pendingDid;
   bool m_linking = false, m_linked = false, m_editorLeaving = false, m_forget = false;
-  bool m_reauthenticate = false;
   int m_restoreRetries = 0;
   bool m_online = false, m_live = false;
   bool m_busy = false, m_loading = false, m_saved = false;

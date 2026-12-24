@@ -61,6 +61,18 @@ int main(int argc, char ** argv)
   assert(call(afterRestart, SecretOp::Read, 0) == "fixture-newer");
   call(afterRestart, SecretOp::Remove, Result::PermissionsError);
   denyRemoval = false;
+  protectedSlot = alternate;
+  QSettings().remove(kSecretSlot);
+  call(afterRestart, SecretOp::Remove, 0);
+  assert(QSettings().contains(kSecretSlot) && !secretSlot());
+  assert(!records.contains(legacy) && records.value(alternate) == "fixture-new");
+  NativeServices afterLogout;
+  call(afterLogout, SecretOp::ReadQuiet, kSecretNotFound);
+  call(afterLogout, SecretOp::Store, 0, "fixture-recovered");
+  assert(!secretSlot() && call(afterLogout, SecretOp::Read, 0) == "fixture-recovered");
+  call(afterLogout, SecretOp::Store, Result::PermissionsError, "fixture-replacement");
+  assert(call(afterLogout, SecretOp::Read, 0) == "fixture-recovered");
+  protectedSlot.clear();
   call(afterRestart, SecretOp::Remove, 0);
   call(afterRestart, SecretOp::Remove, 0);
   assert(records.size() == 1 && records.value("app.atlasfish.atlasfish.osm-token") == "fixture-editor");

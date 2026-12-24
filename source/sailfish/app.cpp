@@ -8,6 +8,7 @@
 #include "sailfish/bookmarks_io.hpp"
 #include "sailfish/bookmarks_model.hpp"
 #include "sailfish/countries_model.hpp"
+#include "sailfish/desktop_activation.hpp"
 #include "sailfish/framework_access.hpp"
 #include "sailfish/location_worker.hpp"
 #include "sailfish/map_item.hpp"
@@ -165,6 +166,8 @@ Framework & GetFramework()
 __attribute__((visibility("default"))) int AtlasFishMain(int argc, char * argv[])
 {
   ::umask(S_IRWXG | S_IRWXO);
+  if (sailfish::ForwardAccountCallback(argc, argv))
+    return 0;
   SetDefaultSurfaceFormat();
 
   std::unique_ptr<QGuiApplication> app(SailfishApp::application(argc, argv));
@@ -174,7 +177,7 @@ __attribute__((visibility("default"))) int AtlasFishMain(int argc, char * argv[]
   app->setOrganizationName(QStringLiteral("app.atlasfish"));
   app->setApplicationName(QStringLiteral("atlasfish"));
   app->setApplicationDisplayName(QStringLiteral("AtlasFish"));
-  app->setApplicationVersion(QStringLiteral("1.0.5"));
+  app->setApplicationVersion(QStringLiteral("1.0.7"));
 
   QStringList const urls = app->arguments().mid(1);
   // Single instance: a second one would write the same settings, bookmarks and edits.

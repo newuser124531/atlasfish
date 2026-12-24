@@ -10,8 +10,8 @@ repo=newuser124531/atlasfish
 remote=https://github.com/$repo.git
 tag=v$version
 ref=refs/tags/$tag
-base_ref=refs/tags/v1.0.4
-base=8b4a71f1cdaa94edfe916d46e1b8dba4aec9c681
+base_ref=refs/tags/v1.0.5
+base=dac4d0e1db30369382c269f3ee0d8c05e70a3aef
 main_ref=refs/heads/main
 upstream_main=refs/remotes/origin/main
 source_zip=atlasfish-$version-source.zip
@@ -35,7 +35,7 @@ git init --bare -q "$stage/git"
 git_cmd=(git --git-dir="$stage/git" -c credential.helper= -c 'credential.helper=!gh auth git-credential'
          -c fetch.fsckObjects=true -c push.followTags=false)
 "${git_cmd[@]}" fetch --no-tags "$remote" "$base_ref:$base_ref" "$main_ref:$upstream_main"
-[[ "$("${git_cmd[@]}" rev-parse "$base_ref^{commit}")" == "$base" ]] || stop 'Unexpected v1.0.4 base tag.'
+[[ "$("${git_cmd[@]}" rev-parse "$base_ref^{commit}")" == "$base" ]] || stop 'Unexpected v1.0.5 base tag.'
 "${git_cmd[@]}" bundle verify "$publisher/atlasfish.bundle"
 "${git_cmd[@]}" fetch --no-tags "$publisher/atlasfish.bundle" HEAD
 [[ "$("${git_cmd[@]}" rev-parse FETCH_HEAD)" == "$expected" ]] || stop 'Unexpected source commit.'

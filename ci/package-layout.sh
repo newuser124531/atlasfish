@@ -1,5 +1,5 @@
 # Shared install layout for the existing native build and the Harbour variant.
-version=1.0.5
+version=1.0.7
 app=atlasfish
 harbour=OFF
 voice_rel=usr/bin

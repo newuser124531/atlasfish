@@ -8,6 +8,9 @@ namespace sailfish
 {
 class DBusInbox;
 
+// Forward a browser return before constructing a second GUI application.
+bool ForwardAccountCallback(int argc, char ** argv);
+
 // Keep the D-Bus declarations in a Qt-only header for Sailfish's Qt 5.6 moc.
 class DesktopActivation : public QDBusAbstractAdaptor
 {

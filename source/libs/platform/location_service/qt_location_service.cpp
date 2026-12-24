@@ -10,9 +10,23 @@
 #include <QVariant>
 
 #include <algorithm>
+#include <mutex>
 
 namespace
 {
+#if defined(OMIM_OS_SAILFISH)
+QGeoPositionInfoSource * CreateSailfishPositionSource(QString const & name, QObject * parent)
+{
+  // The Qt 5.6 positioning plugin cache is populated without a lock on
+  // first use. AtlasFish opens the combined and network sources on different
+  // threads at launch. Keep discovery and factory calls serial.
+  static std::mutex factoryMutex;
+  std::lock_guard<std::mutex> lock(factoryMutex);
+  auto * source = QGeoPositionInfoSource::createSource(name, parent);
+  return source ? source : QGeoPositionInfoSource::createDefaultSource(parent);
+}
+#endif
+
 location::GpsInfo ToGpsInfo(QGeoPositionInfo const & position, location::TLocationSource source)
 {
   auto const coordinate = position.coordinate();
@@ -59,9 +73,7 @@ QtLocationService::QtLocationService(location::LocationObserver & observer, std:
   : LocationService(observer)
 {
 #if defined(OMIM_OS_SAILFISH)
-  m_positionSource = QGeoPositionInfoSource::createSource(QString::fromStdString(sourceName), this);
-  if (!m_positionSource)
-    m_positionSource = QGeoPositionInfoSource::createDefaultSource(this);
+  m_positionSource = CreateSailfishPositionSource(QString::fromStdString(sourceName), this);
 #elif QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
   QVariantMap params;
   params["desktopId"] = "app.comaps.comaps";

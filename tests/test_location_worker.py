@@ -91,4 +91,56 @@ signals:
                     str(moc_header), str(moc_gnss), str(KIT / 'tests' / 'location_worker_fixture.cpp'),
                     *flags, '-o', str(binary)], check=True)
     subprocess.run([str(binary)], check=True, timeout=20)
+    service = (SOURCE / 'libs/platform/location_service/qt_location_service.cpp').read_text()
+    start = service.index('QGeoPositionInfoSource * CreateSailfishPositionSource')
+    factory = service[start:service.index('\n#endif', start)]
+    assert 'm_positionSource = CreateSailfishPositionSource' in service
+    fixture = root / 'position_factory.cpp'
+    fixture.write_text('''
+#include <QString>
+#include <atomic>
+#include <cassert>
+#include <chrono>
+#include <mutex>
+#include <thread>
+
+class QObject {};
+std::atomic<int> ready{0}, active{0}, overlap{0}, named{0}, defaults{0};
+struct QGeoPositionInfoSource
+{
+  static QGeoPositionInfoSource * createSource(QString const &, QObject *)
+  {
+    if (++active != 1) ++overlap;
+    ++named;
+    std::this_thread::sleep_for(std::chrono::milliseconds(40));
+    return nullptr;
+  }
+
+  static QGeoPositionInfoSource * createDefaultSource(QObject *)
+  {
+    static QGeoPositionInfoSource source;
+    ++defaults;
+    --active;
+    return &source;
+  }
+};
+''' + factory + '''
+int main()
+{
+  auto open = [] {
+    ++ready;
+    while (ready != 2) std::this_thread::yield();
+    assert(CreateSailfishPositionSource(QStringLiteral("geoclue"), nullptr));
+  };
+  std::thread combined(open);
+  std::thread network(open);
+  combined.join();
+  network.join();
+  assert(named == 2 && defaults == 2 && active == 0 && overlap == 0);
+}
+''')
+    subprocess.run(['c++', '-std=c++17', '-fPIC', '-pthread', '-Wall', '-Wextra', '-Werror',
+                    str(fixture), *flags, '-o', str(binary)], check=True)
+    subprocess.run([str(binary)], check=True, timeout=20)
 print('Independent GNSS acquisition, coalesced Qt startup, fallback and shutdown checks passed.')
+print('Concurrent Qt positioning factory calls are serialized across named and default providers.')

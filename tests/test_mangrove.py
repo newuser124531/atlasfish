@@ -1,8 +1,11 @@
 """Exercise production controllers with in-memory transports. Never use a network or a device key."""
 from pathlib import Path
 import os
+import shutil
 import subprocess
+import sys
 import tempfile
+from xml.sax.saxutils import escape
 from qt_sdk import qt_flags
 
 kit = Path(__file__).resolve().parents[1]
@@ -36,8 +39,8 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-reviews-') as name:
     subprocess.run([str(work/'review_secrets')],cwd=name,check=True,timeout=10)
     osm = (sf/'osm_account.cpp').read_text()
     slots = osm[osm.index('constexpr char kOsmSecretSlot'):osm.index('// This opaque binding')]
-    put = osm[osm.index('void OsmAccount::StoreToken'):osm.index('QString OsmAccount::userName')]
-    remove = osm[osm.index('void OsmAccount::RemoveToken'):osm.index('void OsmAccount::LoadProfile')]
+    put = osm[osm.index('void OsmAccount::LoadToken'):osm.index('QString OsmAccount::userName')]
+    remove = osm[osm.index('void OsmAccount::logout'):osm.index('void OsmAccount::LoadProfile')]
     methods = (put + remove).replace('&Request::statusChanged', '&QObject::objectNameChanged')
     unit = work/'osm_secrets.cpp'
     unit.write_text(stub + (kit/'tests/osm_secrets_fixture.cpp').read_text()
@@ -50,6 +53,83 @@ with tempfile.TemporaryDirectory(prefix='atlasfish-reviews-') as name:
                     str(sf/'review_store.cpp'),str(sf/'review_controller.cpp'),str(output),
                     str(kit/'tests/mangrove_fixture.cpp'),*qt_flags('Qt5Core'),'-o',str(binary)],check=True)
     subprocess.run([str(binary)],cwd=name,check=True,timeout=35)
+    if shutil.which('dbus-run-session') and shutil.which('dbus-daemon'):
+        routing = (sf/'url_handler.cpp').read_text()
+        start = routing.index('bool ForwardAccountCallback')
+        forward = routing[start:routing.index('DesktopActivation::DesktopActivation', start)]
+        unit = work/'callback.cpp'
+        unit.write_text('''
+#include <QCoreApplication>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QUrl>
+#include <cstdio>
+
+constexpr char kService[] = "app.atlasfish.atlasfish";
+constexpr char kPath[] = "/app/atlasfish/atlasfish";
+class Receiver : public QObject {
+  Q_OBJECT
+  Q_CLASSINFO("D-Bus Interface", "app.atlasfish.atlasfish")
+public slots:
+  void openUrl(QStringList const & urls) {
+    if (urls.size() != 1) return;
+    std::puts(urls.first().toUtf8().constData());
+    std::fflush(stdout);
+  }
+};
+''' + forward + '''
+int main(int argc, char ** argv) {
+  if (argc != 2 || QByteArray(argv[1]) != "--receive")
+    return ForwardAccountCallback(argc, argv) ? 0 : 1;
+  QCoreApplication app(argc, argv);
+  Receiver receiver;
+  auto bus = QDBusConnection::sessionBus();
+  if (!bus.registerObject(kPath, &receiver, QDBusConnection::ExportAllSlots) ||
+      !bus.registerService(kService)) return 2;
+  std::puts("ready");
+  std::fflush(stdout);
+  return app.exec();
+}
+#include "callback.moc"
+''')
+        subprocess.run([moc, str(unit), '-o', str(work/'callback.moc')], check=True)
+        binary = work/'callback'
+        subprocess.run(['c++', '-std=c++17', '-Wall', '-Wextra', '-Werror', '-fPIC',
+                        str(unit), *qt_flags('Qt5DBus'), '-o', str(binary)], check=True)
+        bus_config = work/'dbus.conf'
+        bus_config.write_text(f'''<busconfig>
+  <type>session</type>
+  <listen>unix:path={escape(str(work/'bus'))}</listen>
+  <auth>EXTERNAL</auth>
+  <policy context="default">
+    <allow own="*"/>
+    <allow send_destination="*"/>
+    <allow receive_sender="*"/>
+  </policy>
+</busconfig>
+''')
+        if os.environ.get('ATLASFISH_SKIP_DBUS_SESSION') == '1':
+            print('Compiled the account callback test. Private D-Bus runtime check skipped.')
+        else:
+            subprocess.run(['dbus-run-session', '--config-file='+str(bus_config), '--', sys.executable, '-c', '''
+import subprocess
+import sys
+
+binary = sys.argv[1]
+routes = ['atlasfish://oauth2/osm/callback?code=fixture%2Bvalue&state=test',
+          'atlasfish://oauth2/mangrove/callback#session_token=fixture%2Fvalue&state=test']
+assert subprocess.run([binary, routes[0]], timeout=5).returncode == 1
+receiver = subprocess.Popen([binary, '--receive'], stdout=subprocess.PIPE, text=True)
+try:
+    assert receiver.stdout.readline().strip() == 'ready'
+    assert subprocess.run([binary, 'geo:51,0'], timeout=5).returncode == 1
+    for route in routes:
+        subprocess.run([binary, route], check=True, timeout=5)
+        assert receiver.stdout.readline().strip() == route
+finally:
+    receiver.terminate()
+    receiver.wait(timeout=5)
+''', str(binary)], check=True, timeout=25)
     indexer = src/'libs/indexer'
     reader = (indexer/'reviews_serdes.hpp').read_text()
     loader = (indexer/'reviews_loader.cpp').read_text()
@@ -74,6 +154,8 @@ desktop = (sf/'comaps.desktop.in').read_text()
 assert 'X-DBusActivatable=true' in desktop and 'X-Nemo-Single-Instance=no' in desktop
 assert 'Exec=@APP_NAME@\n' in desktop and 'ExecDBus=@APP_NAME@\n' in desktop
 assert 'if (!dbusInbox.Claim())' in (sf/'app.cpp').read_text()
+app = (sf/'app.cpp').read_text()
+assert app.index('ForwardAccountCallback(argc, argv)') < app.index('SailfishApp::application(argc, argv)')
 assert 'bus.registerService(kService)' in url
 activation = (sf/'desktop_activation.hpp').read_text()
 assert 'Q_CLASSINFO("D-Bus Interface", "org.freedesktop.Application")' in activation
