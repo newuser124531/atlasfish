@@ -16,7 +16,7 @@ for current limitations.
 3. Open **AtlasFish**, review the package and choose **Install**. For an update,
    choose **Check now** and **Update**.
 
-Harpoon follows stable releases by default. The [tested 1.0.1 Harbour build](https://github.com/newuser124531/atlasfish/releases/tag/v1.0.1) remains available in the release history.
+Harpoon follows stable releases by default. Version 1.0.8 is available on that channel as `harbour-atlasfish-1.0.8-1.aarch64.rpm`. [AtlasFish 1.0.8](https://github.com/newuser124531/atlasfish/releases/tag/v1.0.8)
 
 ### Switch from the original AtlasFish package
 

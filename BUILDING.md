@@ -17,10 +17,11 @@ python3 verify_source.py ../atlasfish-work/source
 python3 audit_provenance.py
 ```
 
-The destination must be new. Preparation fetches native-port revision
-`cf7624006685c2c9bd6c94937939e7267a477c10`, initialises its pinned submodules,
-installs the manifest-verified application files and applies the dependency plan.
-The map-generation-only osmctools submodule is excluded from client builds.
+Use a new destination directory. The 1.0.8 release source ZIP includes CoMaps
+Sailfish revision `cf7624006685c2c9bd6c94937939e7267a477c10` and its pinned
+submodules. Preparation verifies the bundle checksum and the Git revisions,
+then applies the manifest-verified AtlasFish files and dependency plan.
+Use the named source ZIP asset to obtain the bundle. [AtlasFish 1.0.8](https://github.com/newuser124531/atlasfish/releases/tag/v1.0.8)
 
 `source/` contains the application and managed core changes. It is combined with
 the pinned upstream checkout; it is not a standalone copy of the whole CoMaps
@@ -30,7 +31,18 @@ local modifications. Use a separate development tree for changes in progress.
 
 ## Local ARM64 build
 
-Extract the source ZIP into a new directory under `~/Developer`. Run `bash ci/build-local.sh` from the extracted project. The parent directory receives `build/output/atlasfish-1.0.8-1.aarch64.rpm`, the checksum, and the release review archive. The script verifies the distributed files, reuses a copy of a compatible verified build when available, or prepares the pinned checkout in the existing image. Network access is required for SDK repositories, missing dependencies and validation. The official 5.2.0.15 hotfix index is disabled in the disposable container. The script never uploads the build.
+Extract the release source ZIP into a new directory under `~/Developer` and
+run the Harbour build from the extracted project.
+
+```bash
+ATLASFISH_HARBOUR=1 bash ci/build-local.sh
+```
+
+The parent directory receives `build/output/harbour-atlasfish-1.0.8-1.aarch64.rpm`,
+the checksum, the Harbour validation log, and the release review archive. The
+build restores CoMaps from the source bundle. Network access is used for the
+Jolla SDK packages, the pinned Harbour validator, and the other verified build
+inputs. The disposable container uses the installed Sailfish ARM64 image.
 
 The [registered AtlasFish client](docs/mangrove.md) is compiled in by default. Leave `ATLASFISH_MANGROVE_CLIENT_ID` unset for standard builds. Forks can override the public UUID in a fresh extraction. Never pass an access token or personal credential to the build.
 
@@ -83,19 +95,11 @@ notices use mode 0644; private review reports retain the build's restrictive uma
 
 ## Automated build
 
-Changes to native source, voice inputs, tests, or build tooling on `main` run
-**Build AtlasFish RPM** automatically; it can also be started manually. The build
-has read access to repository contents and retains the package and reports as an
-artifact for seven days. **Publish validated AtlasFish RPM** runs after a successful
-`main` build. It checks the exact RPM checksum, final package reports and real
-voice synthesis results, creates a draft with the RPM and downloadable ZIPs,
-verifies downloaded asset checksums, then publishes it as stable. Existing tags and release
-assets are never replaced. The publication workflow can also take a successful
-build run ID manually. Update its release identifiers when preparing a new version.
-
-The workflow requires an ARM64 runner with Docker. It records the resolved SDK
-container digest. The source cache key includes the application manifest,
-dependency pins and voice lock; a restored cache is verified before use.
+The **Build AtlasFish RPM** workflow runs on manual dispatch. It fetches the
+bundled source ZIP for a checkout that records the CoMaps bundle checksum,
+verifies that checksum, and retains the RPM and reports as a build artifact.
+The Harbour prerelease and stable promotion are documented in the
+[Harbour release guide](docs/harbour-build.md).
 
 See [testing](TESTING.md), [architecture](docs/architecture.md) and the
 [release process](docs/release-readiness.md).

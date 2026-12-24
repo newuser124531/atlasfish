@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.8
+## 1.0.8 · stable
 
 - Store OpenStreetMap and Mangrove session settings in the writable Sailjail app configuration directory.
 - Import readable account state from older builds.

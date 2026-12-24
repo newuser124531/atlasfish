@@ -22,9 +22,16 @@ checks that they match the local build before publishing the prerelease.
 Rerun it from the same folder to resume an interrupted upload.
 The maintainer ZIP creates the CoMaps source bundle using a compatible local build
 cache when available. It fetches any required source at the exact pinned revision.
-The build uses the resulting bundle. The prerelease source ZIP includes it and
+The build uses the resulting bundle. The release source ZIP includes it and
 the repository records its checksum. Subsequent builds from that ZIP restore
 CoMaps and its submodules from the bundled source.
+
+## Promote to stable
+
+After on-device testing, verify the tag and the published RPM and source
+checksums. In GitHub’s release editor, set the release label to **Latest** and
+save. AtlasFish 1.0.8 was promoted with the same tag, RPM, and source ZIP used
+for its prerelease. [AtlasFish 1.0.8](https://github.com/newuser124531/atlasfish/releases/tag/v1.0.8)
 
 ## Device checks
 
