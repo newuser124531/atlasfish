@@ -13,7 +13,7 @@ repo=newuser124531/atlasfish
 remote=https://github.com/$repo.git
 tag=v$version
 ref=refs/tags/$tag
-base=4bd428a1f8d7f3fd4da74f6be698c0d48688473e
+base=ab6f2fb53082245852a2376604370fe7aa92e1b7
 main=refs/heads/main
 source_zip=atlasfish-$version-source.zip
 out="$work/build/output"
@@ -25,9 +25,18 @@ for tool in git gh docker python3 shasum; do
   command -v "$tool" >/dev/null || stop "Missing command: $tool"
 done
 [[ "$(gh api user --jq .login)" == newuser124531 ]] || stop "Select GitHub account newuser124531."
-identity=$(gh api "repos/$repo" --jq '[.id, .private, .default_branch, .permissions.push] | @tsv')
-[[ "$identity" == $'1494561472\tfalse\tmain\ttrue' ]] ||
-  stop "Unexpected repository identity, visibility, branch, or write access."
+case "${ATLASFISH_RELEASE_VISIBILITY:-}" in
+  private) private=true ;;
+  public) private=false ;;
+  *) stop "Set ATLASFISH_RELEASE_VISIBILITY to the intended GitHub visibility (private or public)." ;;
+esac
+check_repository() {
+  local identity
+  identity=$(gh api "repos/$repo" --jq '[.id, .private, .default_branch, .permissions.push] | @tsv')
+  [[ "$identity" == $'1494561472\t'"$private"$'\tmain\ttrue' ]] ||
+    stop "Unexpected repository identity, visibility, branch, or write access."
+}
+check_repository
 [[ "$(docker image inspect --format '{{.Id}}' "$image")" == "$image" ]] || stop "The pinned Sailfish image is unavailable."
 
 mkdir -p "$state"
@@ -51,7 +60,7 @@ check_main() {
   main_row=$(atlas_git ls-remote --exit-code --refs "$remote" "$main")
   remote_head="${main_row%%$'\t'*}"
   [[ "$remote_head" == "$base" || ( -n "$expected" && "$remote_head" == "$expected" ) ]] ||
-    stop "GitHub main moved outside the reviewed 1.0.8 release history."
+    stop "GitHub main differs from the reviewed release base."
 }
 check_tag() {
   local code
@@ -87,7 +96,7 @@ if ! atlas_git cat-file -e "$base^{tree}" 2>/dev/null; then
   [[ "$(atlas_git rev-parse FETCH_HEAD)" == "$base" ]] || stop "Unexpected base commit."
 fi
 python3 "$kit/audit_provenance.py"
-python3 "$kit/vendor_comaps.py" --developer "$HOME/Developer" --output "$kit/vendor"
+bash "$kit/ci/restore-vendor-bundle.sh"
 python3 "$kit/release_vendor.py" "$kit"
 
 # Keep the source archive in the release asset and commit its checksum.
@@ -97,7 +106,7 @@ atlas_git check-ignore -q vendor/comaps-sailfish-source.tar ||
 atlas_git add -A -- .
 tree=$(atlas_git write-tree)
 if [[ -z "$expected" ]]; then
-  expected=$(printf '%s\n' 'Release AtlasFish 1.0.8' | atlas_git commit-tree "$tree" -p "$base")
+  expected=$(printf '%s\n' 'Release Newuser Atlas 1.0.9' | atlas_git commit-tree "$tree" -p "$base")
   atlas_git update-ref "refs/heads/release-$tag" "$expected"
   printf '%s\n' "$expected" > "$state/source-commit.txt"
 fi
@@ -119,6 +128,7 @@ cp "$out/$rpm_name" "$out/$rpm_name.sha256" "$out/harbour-sdk-libraries.json" "$
 (cd "$stage" && shasum -a 256 -c "$rpm_name.sha256" &&
   shasum -a 256 "$rpm_name" "$rpm_name.sha256" "$source_zip" harbour-sdk-libraries.json > SHA256SUMS)
 
+check_repository
 check_main
 check_tag
 if [[ "$remote_head" == "$base" ]]; then
@@ -136,7 +146,7 @@ current_release=$(release_state)
 case "$current_release" in
   absent)
     gh release create "$tag" --repo "$repo" --verify-tag --draft --prerelease --latest=false \
-      --title "AtlasFish $version" --notes-file "$kit/RELEASE_NOTES.md"
+      --title "Newuser Atlas $version" --notes-file "$kit/RELEASE_NOTES.md"
     current_release=draft
     ;;
   draft|prerelease) ;;
@@ -163,6 +173,7 @@ done
 check_tag
 [[ "$tag_exists" == true ]] || stop "Release tag is missing."
 if [[ "$current_release" == draft ]]; then
+  check_repository
   [[ "$(release_state)" == draft ]] || stop "GitHub release state changed during verification."
   gh release edit "$tag" --repo "$repo" --verify-tag --draft=false --prerelease --latest=false
 fi

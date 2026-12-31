@@ -228,13 +228,13 @@ uk = Завантаження мап через мобільні дані вим
 [maps_storage_restart]
 comment = Sailfish OS: the maps are moved to the chosen folder when the app starts next time
 tags = sailfish
-en = The maps will be moved the next time AtlasFish starts. This can take several minutes.
-de = Die Karten werden beim nächsten Start von AtlasFish verschoben. Das kann einige Minuten dauern.
-es = Los mapas se moverán la próxima vez que se inicie AtlasFish. Esto puede tardar varios minutos.
-fr = Les cartes seront déplacées au prochain lancement d’AtlasFish. Cela peut prendre plusieurs minutes.
-ru = Карты будут перемещены при следующем запуске AtlasFish. Это может занять несколько минут.
-sv = Kartorna flyttas nästa gång AtlasFish startar. Det kan ta flera minuter.
-uk = Мапи буде переміщено під час наступного запуску AtlasFish. Це може тривати кілька хвилин.
+en = The maps will be moved the next time Newuser Atlas starts. This can take several minutes.
+de = Die Karten werden beim nächsten Start von Newuser Atlas verschoben. Das kann einige Minuten dauern.
+es = Los mapas se moverán la próxima vez que se inicie Newuser Atlas. Esto puede tardar varios minutos.
+fr = Les cartes seront déplacées au prochain lancement d’Newuser Atlas. Cela peut prendre plusieurs minutes.
+ru = Карты будут перемещены при следующем запуске Newuser Atlas. Это может занять несколько минут.
+sv = Kartorna flyttas nästa gång Newuser Atlas startar. Det kan ta flera minuter.
+uk = Мапи буде переміщено під час наступного запуску Newuser Atlas. Це може тривати кілька хвилин.
 
 [pref_tts_voice_title]
 comment = Sailfish OS: chooses one of the Speech Note voices of the voice instructions language

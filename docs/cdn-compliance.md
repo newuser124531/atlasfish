@@ -1,12 +1,12 @@
 # Map delivery and attribution
 
-AtlasFish uses the CoMaps-based map distribution path and retains upstream map
+Newuser Atlas uses the CoMaps-based map distribution path and retains upstream map
 attribution and notices. It is an independent application with its own name,
 icon, OAuth identity, and storage.
 
 ## Request identification
 
-Application-owned requests identify AtlasFish and its build version. The source
+Application-owned requests retain the AtlasFish HTTP identifier and report the build version. The source
 kit also checks the pinned common libcurl and Qt download transports and applies
 the corresponding `User-Agent` and `X-OM-AppVersion` values.
 

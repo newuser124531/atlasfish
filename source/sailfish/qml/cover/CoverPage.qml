@@ -63,7 +63,7 @@ CoverBackground {
         }
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: "AtlasFish"
+            text: "Atlas"
             font.pixelSize: Style.detailSize()
             color: Theme.secondaryColor
         }

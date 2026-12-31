@@ -1,7 +1,5 @@
-# AtlasFish 1.0.8
+# Newuser Atlas 1.0.9
 
-AtlasFish saves OpenStreetMap and Mangrove session settings in its Sailjail configuration directory. It uses those settings to reopen saved credentials in Sailfish Secrets and remember sign-out across restarts. AtlasFish imports older account settings when it can read them.
+AtlasFish is now Newuser Atlas. Look for **Atlas** and the teal compass rose in the Sailfish launcher.
 
-The ARM64 package is `harbour-atlasfish-1.0.8-1.aarch64.rpm`. In Harpoon, open AtlasFish and choose **Check now → Update**. For a direct install, download the RPM and its matching `.sha256` file. [Installation and updates](https://github.com/newuser124531/atlasfish/blob/main/INSTALL.md)
-
-The release source ZIP bundles the pinned CoMaps Sailfish source and its submodules. Builds from that ZIP reuse the bundled CoMaps source. [Build guide](https://github.com/newuser124531/atlasfish/blob/main/BUILDING.md)
+The ARM64 package is `harbour-atlasfish-1.0.9-1.aarch64.rpm`. It upgrades the previous Harbour package in place and uses the same downloaded maps, settings, and saved places. In Harpoon, enable prereleases for the app and choose **Check now → Update**. [Installation and updates](https://github.com/newuser124531/atlasfish/blob/main/INSTALL.md)

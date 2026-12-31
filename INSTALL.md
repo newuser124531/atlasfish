@@ -13,19 +13,23 @@ for current limitations.
 1. Install the package for your Sailfish OS version and architecture from the
    [Harpoon releases](https://github.com/JuhaniLehtimaeki/Harpoon/releases/latest).
 2. In **Harpoon → Add app**, enter `https://github.com/newuser124531/atlasfish`.
-3. Open **AtlasFish**, review the package and choose **Install**. For an update,
+3. Open **Newuser Atlas**, review the package and choose **Install**. For an update,
    choose **Check now** and **Update**.
 
-Harpoon follows stable releases by default. Version 1.0.8 is available on that channel as `harbour-atlasfish-1.0.8-1.aarch64.rpm`. [AtlasFish 1.0.8](https://github.com/newuser124531/atlasfish/releases/tag/v1.0.8)
+Harpoon follows stable releases by default. For **Newuser Atlas 1.0.9**, enable
+prereleases for the app and choose **Check now → Update**. Harpoon may still
+list the entry as AtlasFish. In the Sailfish launcher, open **Atlas**. An
+installed `harbour-atlasfish` package upgrades in place with your existing maps,
+saved places, settings, and accounts.
 
 ### Switch from the original AtlasFish package
 
 Jolla’s Harbour package naming rules required the change from `atlasfish` to
 `harbour-atlasfish`. This is a one-time switch.
 
-1. Back up or export your saved places and tracks in AtlasFish, then uninstall
+1. Back up or export your saved places and tracks in Newuser Atlas, then uninstall
    the original `atlasfish` app.
-2. Open the **AtlasFish** entry in Harpoon. Go to **App settings → Show advanced
+2. Open the **Newuser Atlas** entry in Harpoon. Go to **App settings → Show advanced
    settings → Allow a different package name**, and enable it.
 3. Choose **Check now**, then **Install**. The ARM64 Harbour release uses the
    `harbour-atlasfish` package name.

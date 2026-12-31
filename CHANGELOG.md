@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.9 · prerelease
+
+- Rename AtlasFish to Newuser Atlas and show Atlas in the Sailfish launcher.
+- Use the teal compass-rose artwork for the launcher, cover, and About screen.
+- Keep the `harbour-atlasfish` upgrade path and existing app data.
+
 ## 1.0.8 · stable
 
 - Store OpenStreetMap and Mangrove session settings in the writable Sailjail app configuration directory.

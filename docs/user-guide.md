@@ -1,6 +1,6 @@
-# AtlasFish illustrated user guide
+# Newuser Atlas illustrated user guide
 
-AtlasFish combines offline maps, place search, route planning and public
+Newuser Atlas combines offline maps, place search, route planning and public
 transport in a map-first Sailfish OS interface. This guide follows the supplied
 English-language screenshots. Labels can vary with language and app version.
 
@@ -37,11 +37,11 @@ updates as well as the installed maps.
 
 To update manually, pull down on **Offline maps** and choose **Check for
 updates**. When updates are available, choose **Update all** or use a region's
-**Update map** action. AtlasFish uses the map series supported by its navigation
+**Update map** action. Newuser Atlas uses the map series supported by its navigation
 engine.
 
 Enable **Automatically update maps** on the same page to check daily and start
-updates for downloaded regions when AtlasFish is open on Wi-Fi and no journey
+updates for downloaded regions when Newuser Atlas is open on Wi-Fi and no journey
 is active. The option is off by default. Download progress and cancellation are
 available in **Offline maps**.
 
@@ -82,12 +82,12 @@ Tap the **Rating** pill beside the hours filter and choose **2+**, **3+**, **4+*
 
 Tap the rating on a place card to read reviews, newest first. **Copy text** copies the opinion. **Write a review** opens the editor even when no one has reviewed the place yet. Choose a star rating to publish. The written review and public name are optional. Leave the name blank if you do not want one shown. Published reviews are reusable by other apps.
 
-AtlasFish shows local reviews first. When online, it checks Mangrove for the
+Newuser Atlas shows local reviews first. When online, it checks Mangrove for the
 selected public place if reviews are missing or at least 15 minutes old. The
 service receives the place name and map coordinates. After a disconnect, you
 can keep reading and drafting from local data.
 
-On the reviews page, **Live** means the current place just received a successful update, **Cached** means the last saved Mangrove snapshot, and **Offline map** means reviews included with the map. Use **Refresh** for a new check. Use **About AtlasFish → Diagnostics → Clear review cache** to return to downloaded reviews and keep your drafts.
+On the reviews page, **Live** means the current place just received a successful update, **Cached** means the last saved Mangrove snapshot, and **Offline map** means reviews included with the map. Use **Refresh** for a new check. Use **About Newuser Atlas → Diagnostics → Clear review cache** to return to downloaded reviews and keep your drafts.
 
 Open **Settings → My reviews → Drafts** to edit, locate, or delete a draft. Cancel keeps changes as a draft. Reconnecting and signing in never publish a draft.
 
@@ -226,7 +226,7 @@ settings.
 
 ## Positioning and diagnostics
 
-Sailfish positioning stays active while AtlasFish needs a location. When
+Sailfish positioning stays active while Newuser Atlas needs a location. When
 online positioning is allowed and satellite accuracy is poor, a shared Wi-Fi
 and LTE scan goes to beaconDB and, with an enabled and unlocked key, HERE.
 This can use mobile data and incur HERE charges. Turn off **Online positioning**
@@ -238,7 +238,7 @@ a key. Replacing a key saves the new record in Sailfish Secrets before
 retiring the old one. HERE positioning is independent of the selected
 journey planner and requires Network Positioning access.
 
-Open **About AtlasFish → Diagnostics** for logging, GPS receiver state,
+Open **About Newuser Atlas → Diagnostics** for logging, GPS receiver state,
 satellite counts, the accepted location source, first fix, update gaps,
 online service status, the local comparison, and review cache controls.
 
@@ -257,8 +257,8 @@ online service status, the local comparison, and review cache controls.
 | Saved journey | Reopen an available saved transport journey |
 | My reviews | Manage drafts, sign in, and manage published reviews |
 | OpenStreetMap account | Sign in for map editing, connect Mangrove, and link MapComplete reviews |
-| About AtlasFish | Application information, notices, and Diagnostics |
-| About AtlasFish → Diagnostics → Clear review cache | Remove saved review snapshots while retaining drafts and map files |
+| About Newuser Atlas | Application information, notices, and Diagnostics |
+| About Newuser Atlas → Diagnostics → Clear review cache | Remove saved review snapshots while retaining drafts and map files |
 
 The [settings screenshots](screenshots/README.md#saved-places-sharing-and-settings) show the
 menu in full. For installation and updates, see [installation](../INSTALL.md).

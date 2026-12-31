@@ -1,6 +1,6 @@
 # Route planning and guidance
 
-AtlasFish combines offline map routing with online and regional offline public
+Newuser Atlas combines offline map routing with online and regional offline public
 transport options. Choose a mode that matches the journey and available data.
 
 See the [illustrated guide](user-guide.md#plan-a-route) for route-mode controls,

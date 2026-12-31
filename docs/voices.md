@@ -14,7 +14,7 @@ independently. Installed models synthesise speech locally. If a matching voice
 is unavailable, road guidance can fall back to installed English. Where no road
 voice is available, visual turn instructions continue.
 
-AtlasFish uses Sailfish navigation audio focus for each installed-voice prompt.
+Newuser Atlas uses Sailfish navigation audio focus for each installed-voice prompt.
 Sailfish manages the interruption and resumption of supported media players.
 
 ## Voice catalogue
@@ -60,7 +60,7 @@ model data and runs a synthesis probe. Preview the voice before using guidance.
 
 A download requires room for both the archive and extracted files. Cancellation
 cleans up temporary data. Downloaded models survive RPM updates. Use **Voice
-storage** to choose a folder on the phone or a mounted microSD card. AtlasFish
+storage** to choose a folder on the phone or a mounted microSD card. Newuser Atlas
 uses a dedicated subfolder and moves installed packs on restart. Reinsert a
 missing card and restart the app to use packs on it again. Models that share
 assets can be removed together.

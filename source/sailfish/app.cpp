@@ -177,8 +177,8 @@ __attribute__((visibility("default"))) int AtlasFishMain(int argc, char * argv[]
   std::setlocale(LC_NUMERIC, "C");
   app->setOrganizationName(QStringLiteral("app.atlasfish"));
   app->setApplicationName(QStringLiteral("atlasfish"));
-  app->setApplicationDisplayName(QStringLiteral("AtlasFish"));
-  app->setApplicationVersion(QStringLiteral("1.0.8"));
+  app->setApplicationDisplayName(QStringLiteral("Newuser Atlas"));
+  app->setApplicationVersion(QStringLiteral("1.0.9"));
 
   QStringList const urls = app->arguments().mid(1);
   // Single instance: a second one would write the same settings, bookmarks and edits.

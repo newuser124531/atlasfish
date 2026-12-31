@@ -1,6 +1,6 @@
 # Architecture
 
-AtlasFish combines a native Qt 5/Silica interface with the CoMaps map and routing
+Newuser Atlas combines a native Qt 5/Silica interface with the CoMaps map and routing
 core. The released application code lives in `source/`; preparation copies it
 onto an exact native-port revision and verifies its dependencies.
 
@@ -17,7 +17,7 @@ onto an exact native-port revision and verifies its dependencies.
 | `osm_account.*`, `bookmarks_io.cpp` | Account integration and bookmark import/export |
 | `review_controller.*`, `review_store.*` | Online review requests, local drafts, and indexed per-place snapshots |
 | `qml/pages/` | Silica pages, endpoint editing, journey presentation, and settings |
-| `libs/platform/http_*` | Native core HTTP transports with AtlasFish request identity |
+| `libs/platform/http_*` | Native core HTTP transports with Newuser Atlas request identity |
 
 Endpoint editing keeps a pending selection until the user confirms it. The QML
 picker then commits the selected point through `Routing`, preserving cancellation

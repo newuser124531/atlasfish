@@ -423,7 +423,7 @@ void OsmAccount::startBrowser(bool reviews)
   QString const client = sailNavClientId();
   if (client.isEmpty())
   {
-    emit loginFailed(QStringLiteral("Register AtlasFish and save its public Client ID under Saved & OSM."));
+    emit loginFailed(QStringLiteral("Register Newuser Atlas and save its public Client ID under Saved & OSM."));
     return;
   }
   m_atlasfishState = SailNavRandom();
@@ -492,7 +492,7 @@ void OsmAccount::LoginWithCode(QString const & callback)
       {"client_id", sailNavClientId()}, {"redirect_uri", QString::fromLatin1(kSailNavRedirect)},
       {"code_verifier", QString::fromLatin1(verifier)}});
   QNetworkRequest request(QUrl(QStringLiteral("https://www.openstreetmap.org/oauth2/token")));
-  request.setRawHeader("User-Agent", "AtlasFish/1.0.8");
+  request.setRawHeader("User-Agent", "AtlasFish/1.0.9");
   request.setRawHeader("Accept", "application/json");
 #if QT_VERSION >= QT_VERSION_CHECK(5, 9, 0)
   request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
@@ -670,7 +670,7 @@ void OsmAccount::logout()
     m_loggingIn = false;
     emit busyChanged();
     if (error)
-      emit loginFailed(QStringLiteral("Signed out of AtlasFish. Could not remove the saved OpenStreetMap credential (%1).")
+      emit loginFailed(QStringLiteral("Signed out of Newuser Atlas. Could not remove the saved OpenStreetMap credential (%1).")
                        .arg(error));
   };
   RemoveToken(active, true, [this, active, finished](int error) {
@@ -752,7 +752,7 @@ void OsmAccount::uploadChanges()
     { uploaded = result == osm::Editor::UploadResult::Success; };
     // Identify this independent application in OSM edits.
     osm::Editor::Instance().UploadChanges(
-        token, {{"created_by", "AtlasFish " OMIM_OS_NAME " 1.0.8"}}, onFinish);
+        token, {{"created_by", "AtlasFish " OMIM_OS_NAME " 1.0.9"}}, onFinish);
 
     GetPlatform().RunTask(Platform::Thread::Gui, [self, uploaded]
     {

@@ -1,4 +1,4 @@
-name: Build AtlasFish RPM
+name: Build Newuser Atlas RPM
 
 on:
   workflow_dispatch:

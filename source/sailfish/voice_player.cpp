@@ -99,7 +99,7 @@ int main(int argc, char ** argv)
 
   pa_sample_spec const spec{PA_SAMPLE_S16LE, rate, 1};
   int error = 0;
-  pa_simple * player = pa_simple_new(nullptr, "AtlasFish", PA_STREAM_PLAYBACK, nullptr,
+  pa_simple * player = pa_simple_new(nullptr, "Newuser Atlas", PA_STREAM_PLAYBACK, nullptr,
                                     kStreamName, &spec, nullptr, nullptr, &error);
   if (!player) return kAudioUnavailable;
   int result = pa_simple_write(player, pcm, length, &error);

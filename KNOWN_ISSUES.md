@@ -7,10 +7,10 @@ maintenance. Version history belongs in the [changelog](CHANGELOG.md).
 
 - Search uses downloaded and cached scores. Automatic refresh checks the place
   you open, so neighbouring results may show scores fetched at different times.
-- The installed browser must return the sign-in URL to AtlasFish. Choose AtlasFish
+- The installed browser must return the sign-in URL to Newuser Atlas. Choose Newuser Atlas
   if the browser asks which app to open. If a map session needs to connect
   reviews, retry from **OpenStreetMap account**.
-- If AtlasFish shows **Checking the OpenStreetMap account…**, the browser return
+- If Newuser Atlas shows **Checking the OpenStreetMap account…**, the browser return
   arrived. The next steps depend on the OSM account, Mangrove registration and
   Sailfish Secrets. See [Sign-in troubleshooting](docs/mangrove.md#sign-in-troubleshooting).
 - Offline mode can read local reviews and save drafts. Publishing and live
@@ -64,12 +64,12 @@ may not support the permissions required for private bookmark backups.
 
 ## Validation record
 
-The AtlasFish 1.0.1 ARM64 Harbour package passed Jolla’s RPM validator. The
+The Newuser Atlas 1.0.1 ARM64 Harbour package passed Jolla’s RPM validator. The
 maintainer confirmed voice navigation, music pause and resume, and HERE journey
 planning after retrying the saved-key operation. [Device validation](docs/production-validation.md)
 tracks the checks for each package.
 
-AtlasFish 0.5.4 passed native ARM64 compilation, linked dependency API checks and
+Newuser Atlas 0.5.4 passed native ARM64 compilation, linked dependency API checks and
 final RPM checks. Installation, launch, maps, routing, and voice were reported
 working on Jolla Phone (2026), Sailfish OS 5.2.0.22. See the
 [package and device record](docs/production-validation.md) for the exact checksum

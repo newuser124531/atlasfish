@@ -1,26 +1,26 @@
 # Privacy
 
-AtlasFish stores maps, bookmarks, tracks, saved places, preferences, downloaded
+Newuser Atlas stores maps, bookmarks, tracks, saved places, preferences, downloaded
 voices and offline transport data on the device. Online features communicate
 with the services listed below.
 
 ## Mangrove place reviews
 
-When online, AtlasFish fetches reviews for the eligible place you open. It sends
+When online, Newuser Atlas fetches reviews for the eligible place you open. It sends
 the public place name, coordinates, and uncertainty to `api.mangrove.reviews`.
 These requests can reveal places of interest and the network address making the
 request. They do not include your GPS position, saved locations, or drafts.
 **My reviews** looks up contributions by the signed-in Mangrove identity.
-Offline, AtlasFish shows downloaded or cached reviews. Reconnecting never
-publishes a draft. **About AtlasFish → Diagnostics → Clear review cache** removes
+Offline, Newuser Atlas shows downloaded or cached reviews. Reconnecting never
+publishes a draft. **About Newuser Atlas → Diagnostics → Clear review cache** removes
 public snapshots and keeps downloaded maps, drafts, and credentials.
 
 Drafts include a public place identifier, score, text, optional chosen name, edit time and, when available, the associated reviewer identifier. They remain in the application's private data directory after sign-out. These files are protected by filesystem permissions and are not separately encrypted. Delete individual drafts in **My reviews**. Drafts are never automatically submitted.
 
 Signing in to OpenStreetMap authorises map editing and connects Mangrove reviews.
-AtlasFish sends Mangrove a short-lived OpenStreetMap ID token and the public
-signer client identifier. AtlasFish does not save the ID token. Pending map edits
-can upload. For an existing editor session, AtlasFish checks the numeric account
+Newuser Atlas sends Mangrove a short-lived OpenStreetMap ID token and the public
+signer client identifier. Newuser Atlas does not save the ID token. Pending map edits
+can upload. For an existing editor session, Newuser Atlas checks the numeric account
 ID before connecting reviews. **Link MapComplete reviews** opens the official
 Mangrove page to associate an existing key with your reviewer identity.
 
@@ -61,11 +61,11 @@ availability.
 | Sharing and external applications | The information selected for the receiving application |
 
 Services can receive the device's IP address and ordinary connection metadata.
-Transitous requests identify AtlasFish and its public project contact,
+Transitous requests identify Newuser Atlas and its public project contact,
 `newuser124531@proton.me`, in the User-Agent header. This address belongs to the
 project; the header does not contain the device user's email address.
 
-Provider retention policies apply independently of AtlasFish. Browser cookies
+Provider retention policies apply independently of Newuser Atlas. Browser cookies
 are managed by the browser used for sign-in.
 
 ## User controls
@@ -85,7 +85,7 @@ queued edits can upload when the account is signed in.
 
 The default positioning clients use Sailfish location services under the
 phone's location policy. Sailfish can have its own online providers enabled.
-AtlasFish also uses online positioning automatically unless you previously
+Newuser Atlas also uses online positioning automatically unless you previously
 chose Sailfish only. Disable **Online positioning** under **Map and display**
 to cancel these requests. A scan can reach beaconDB and HERE independently
 over HTTPS while the map needs a position or during background guidance.
@@ -93,14 +93,14 @@ HERE requires an unlocked key and can charge for requests. Disable HERE
 under **Transport services** to exclude it. Each service normally receives
 at most five requests per minute. A recent precise satellite fix pauses scans.
 
-Both services can infer your position. AtlasFish excludes hidden networks,
+Both services can infer your position. Newuser Atlas excludes hidden networks,
 names ending in _nomap and locally administered addresses. It sends no
 Wi-Fi names, subscriber numbers, or handset identifiers in the lookup.
 The app does not change phone settings. Motion filtering runs locally.
 
 The optional two-minute comparison makes new accepted positions available
 over a local socket in a private directory to a process running as the same
-phone user. Only start it on a trusted device. Stop it under **About AtlasFish → Diagnostics**. The supplied diagnostic compares coordinates on the phone and prints
+phone user. Only start it on a trusted device. Stop it under **About Newuser Atlas → Diagnostics**. The supplied diagnostic compares coordinates on the phone and prints
 only timing, accuracy, counts, and relative distances. It does not collect
 credentials, raw location dumps, or coordinates in the report.
 

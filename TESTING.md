@@ -15,7 +15,7 @@ checks. Confirm actual glyph rendering on Sailfish OS.
 ## Native reviews
 
 On a Jolla, sign in under **OpenStreetMap account** and verify map editing and
-Mangrove in the same session. Restart AtlasFish and verify that the linked
+Mangrove in the same session. Restart Newuser Atlas and verify that the linked
 review session restores after unlocking OpenStreetMap, if needed. Link a
 MapComplete history from the account page, refresh **My reviews**, and verify
 that it stays linked after a restart. Tap a review's map icon and verify that
@@ -33,7 +33,7 @@ Run `python3 tests/test_mangrove.py`, `python3 tests/test_saved_search.py` and `
 ## Driving layout and Sailfish cover
 
 - Start guidance and check that Route overview, Stop, mute, and recenter are reachable. Expand the panel to check settings, voice, recording, both endpoints, and swapping. Verify the turn card takes no space while it has no instruction to show.
-- Show a system overlay during guidance, then dismiss it. Next, deliberately open the Sailfish cover and return to AtlasFish. Confirm that guidance continues and that the map is live on return. Leave the route overview open past the normal screen blanking timeout.
+- Show a system overlay during guidance, then dismiss it. Next, deliberately open the Sailfish cover and return to Newuser Atlas. Confirm that guidance continues and that the map is live on return. Leave the route overview open past the normal screen blanking timeout.
 - Test the guidance panel and map search shortcuts in portrait and landscape, including long translations, optional zoom buttons, and keyboard activation of the map buttons.
 
 ## Navigation audio and Media
@@ -61,10 +61,10 @@ Run `python3 tests/test_mangrove.py`, `python3 tests/test_saved_search.py` and `
 
 ## Driving guidance on Sailfish OS
 
-- Start AtlasFish outdoors with other map apps closed. Go to **Settings → About AtlasFish → Diagnostics → GPS receiver**. Check status and the satellite counts where provided. The first-fix time must stay blank for a replay of an old GPS position or any network estimate, including one with high reported accuracy.
+- Start Newuser Atlas outdoors with other map apps closed. Go to **Settings → About Newuser Atlas → Diagnostics → GPS receiver**. Check status and the satellite counts where provided. The first-fix time must stay blank for a replay of an old GPS position or any network estimate, including one with high reported accuracy.
 - Repeat on the same phone after a full app close. Compare trials in alternating order and record the time and accuracy of fresh satellite fixes separately from the time to the first visible map marker. A prior app may leave the receiver warm.
 
-- Close AtlasFish completely and reopen it with location enabled. Pan the map and open Settings immediately, then repeat when system location is temporarily unavailable. The map and settings should respond while AtlasFish waits for a fix.
+- Close Newuser Atlas completely and reopen it with location enabled. Pan the map and open Settings immediately, then repeat when system location is temporarily unavailable. The map and settings should respond while Newuser Atlas waits for a fix.
 - With a 241 m estimate aged 48–70 seconds and no live fix, select a destination and a mode from **My position**. Tap **Start journey**. Check for the route, planned manoeuvres, **Route overview**, and **Stop** immediately. Check portrait and landscape in Drive, Walk, and Cycle. The speed and arrival clock should be blank or show a dash.
 - With voice enabled, check that the first direction plays once as a preview. Use Back, Repeat, and Next in the banner, then select an instruction in **Route overview**. Mute and repeat. Check that the selected step stays independent of route progress.
 - Replay the same timestamp for five minutes. Confirm no automatic step changes, repeated announcements, or track points. A new journey must wait once that estimate expires. Repeat with a 351 m estimate and with permission revoked.
@@ -74,12 +74,12 @@ Run `python3 tests/test_mangrove.py`, `python3 tests/test_saved_search.py` and `
 - With fresh readings of 241 m uncertainty, verify the approximate distance updates on an unambiguous stretch. Pass a turn and check for the next instruction once two readings show forward movement beyond the uncertainty area. Repeat at a junction, near a return leg, and with stationary data. Ambiguous readings must hold the current instruction. Confirm that no automatic arrival, reroute or track point is generated. The first precise reading should rebuild once and enable normal guidance without another tap.
 - Set a short driving route with several manoeuvres. Open **Route overview** before starting and again during guidance. Check the ordered instructions, roundabout exits, next-turn highlight, and **Show on map**.
 - While parked or as a passenger, check street names and exit numbers in both light and dark themes. During guidance, leave the phone untouched past its usual blanking timeout, then go to Home and return. Check that guidance continues.
-- Start driving guidance, close AtlasFish from the app overview, and reopen it. Leave the location button untouched. Check that a live location appears and guidance to the saved destination resumes. Repeat outdoors after reopening with poor reception and waiting for the fix to return.
-- While parked outdoors, start guidance and switch off location in the Sailfish settings. Check that the live speed and turn instructions give way to a location status. Switch location on and return to AtlasFish. Check that the position and guidance resume for the same destination.
+- Start driving guidance, close Newuser Atlas from the app overview, and reopen it. Leave the location button untouched. Check that a live location appears and guidance to the saved destination resumes. Repeat outdoors after reopening with poor reception and waiting for the fix to return.
+- While parked outdoors, start guidance and switch off location in the Sailfish settings. Check that the live speed and turn instructions give way to a location status. Switch location on and return to Newuser Atlas. Check that the position and guidance resume for the same destination.
 - Restart the app with location enabled and open the map without starting a route. Check that the position arrives without pressing the location button. Start a track recording, go to Home, and check that recording continues once a live position is available.
-- On Sailfish OS 5.2.0.23, open AtlasFish with a recent position and poor GNSS reception. Open the map after an estimate has been cached for more than 30 seconds. Tap **My position** and check for a last known position dot without an accuracy caption. Check that a fresh city-level estimate appears if no better cached position is available. Move outdoors and check that a measured fix replaces the preview without restarting the app.
+- On Sailfish OS 5.2.0.23, open Newuser Atlas with a recent position and poor GNSS reception. Open the map after an estimate has been cached for more than 30 seconds. Tap **My position** and check for a last known position dot without an accuracy caption. Check that a fresh city-level estimate appears if no better cached position is available. Move outdoors and check that a measured fix replaces the preview without restarting the app.
 - With a fresh install and no voice packs, check that a driving route starts and shows turn instructions. Open **Settings → Voice and audio**, download and preview English Cori, then select another installed road voice. Check that fallback to English requires Cori to be installed and that mute suppresses prompts.
-- Outdoors with a clear view of the sky, time from starting AtlasFish to the first live fix during a saved journey. Repeat on the same phone and in the same spot after closing the other map apps. Count a fix only once turn instructions resume with a fresh position accurate to 100 m or better. Repeat after a brief loss of reception and check that guidance resumes without reopening the app.
+- Outdoors with a clear view of the sky, time from starting Newuser Atlas to the first live fix during a saved journey. Repeat on the same phone and in the same spot after closing the other map apps. Count a fix only once turn instructions resume with a fresh position accurate to 100 m or better. Repeat after a brief loss of reception and check that guidance resumes without reopening the app.
 - Tap **My position** twice while the location indicator is searching. Check that the request stays active and that the map centres on a usable fix. Repeat after temporarily disabling system location and reopening the app with location re-enabled.
 - Start guidance or recording, go to the Sailfish cover, then reopen the app. Check that fixes continue during the activity. In idle map browsing, switch away for 15 seconds and check that acquisition continues when you return. Leave the app in the background for over a minute and check that its idle request stops.
 - Switch between light and dark Ambiences with different highlight colours. Check map controls, street names, the next turn, arrival time, and Settings in portrait and landscape.
@@ -169,7 +169,7 @@ validate Sailfish imports or the live user interface.
 |---|---|
 | Installation | Update over an existing package; verify data, launch, permissions, and rollback package |
 | Maps and search | Render downloaded maps; search addresses and places; test download, pause, resume, and low storage |
-| Map updates | Check and update manually with automatic updates off. Opt in with an outdated region on Wi-Fi and confirm it updates while AtlasFish is in the foreground. Repeat with mobile data, a route open, and low storage. Verify the preference survives restart. |
+| Map updates | Check and update manually with automatic updates off. Opt in with an outdated region on Wi-Fi and confirm it updates while Newuser Atlas is in the foreground. Repeat with mobile data, a route open, and low storage. Verify the preference survives restart. |
 | Direction requests | To X defaults to current position or asks for an origin; From X immediately asks for a destination |
 | Endpoint editing | Edit both endpoints during planning, native guidance, and transport guidance; cancel and confirm search/map choices |
 | Endpoint swapping | Swap during planning and both kinds of guidance; verify stops, current-position destinations, incomplete routes, and fresh online results |
@@ -207,8 +207,8 @@ with comparable baseline conditions. Record failures as well as successful cases
 
 ## Indoor positioning in 0.5.4-30
 
-1. Close AtlasFish, keep Wi-Fi enabled, then launch it and tap My position.
-   Open Settings → About AtlasFish → Diagnostics. Record the first fresh fix, last source,
+1. Close Newuser Atlas, keep Wi-Fi enabled, then launch it and tap My position.
+   Open Settings → About Newuser Atlas → Diagnostics. Record the first fresh fix, last source,
    radius, age, count, and longest gap after 90 seconds. Note the street
    relative to a known map point. A small reported radius can still be wrong.
 2. In Map and display toggle Online positioning off, then on. Compare
@@ -224,9 +224,9 @@ with comparable baseline conditions. Record failures as well as successful cases
    as a precise update. Check that real turns advance only on a moving test.
 4. For a simultaneous comparison, leave HERE WeGo guiding. On the Mac run
    `python3 "$(cat "$HOME/Developer/.atlasfish-0.5.4-30-workspace")/kit/compare-indoor.py"`.
-   Enter the Jolla SSH address. In AtlasFish tap My position, open
-   Settings → About AtlasFish → Diagnostics and choose Start comparison. Enter the developer
-   password for read-only AppSupport snapshots. Leave AtlasFish in front.
+   Enter the Jolla SSH address. In Newuser Atlas tap My position, open
+   Settings → About Newuser Atlas → Diagnostics and choose Start comparison. Enter the developer
+   password for read-only AppSupport snapshots. Leave Newuser Atlas in front.
    The report is printed and saved in Downloads on the phone. The session
    ends automatically or when stopped in Settings.
 5. The comparison pairs fresh measurements within two seconds. A missing
@@ -237,7 +237,7 @@ with comparable baseline conditions. Record failures as well as successful cases
 
 ## Settings and HERE key upgrades
 
-- Open About AtlasFish from Settings and from Help. Test logging and log size,
+- Open About Newuser Atlas from Settings and from Help. Test logging and log size,
   GPS status, local comparison, and the independent online provider statuses.
 - Replace an existing HERE key without using Forget. Restart and check the
   new key loads. Cancel a replacement and verify the working key is retained.

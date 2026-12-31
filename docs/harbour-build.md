@@ -7,7 +7,10 @@ back up saved places and tracks before switching package names.
 
 ## Local build and publication
 
-Use `ci/publish-harbour.sh` from the maintainer ZIP. It runs in the existing
+Use `ci/publish-harbour.sh` from the source ZIP and set
+`ATLASFISH_RELEASE_VISIBILITY` to match the intended repository visibility.
+For public distribution, confirm the [CoMaps map delivery arrangement](cdn-compliance.md).
+The build runs in the existing
 Sailfish OS 5.2.0.15 ARM64 image, validates the final RPM with the pinned Jolla
 validator, and runs the native dependency and downloadable voice checks.
 The local SDK build leaves the validator log and the SDK library receipt in
@@ -17,12 +20,12 @@ repair can also reuse the compiled package staging tree from the validator log
 when the managed source manifest matches.
 
 After the native checks pass, the script fast-forwards `main` and tags the
-verified source as `v1.0.8`. It downloads the GitHub draft assets again and
+verified source as `v1.0.9`. It downloads the GitHub draft assets again and
 checks that they match the local build before publishing the prerelease.
 Rerun it from the same folder to resume an interrupted upload.
-The maintainer ZIP creates the CoMaps source bundle using a compatible local build
-cache when available. It fetches any required source at the exact pinned revision.
-The build uses the resulting bundle. The release source ZIP includes it and
+The local build restores the same CoMaps source bundle as version 1.0.8 if the
+archive is missing from the development ZIP. It verifies both the previous
+release ZIP and the extracted vendor archive. The release source ZIP includes it and
 the repository records its checksum. Subsequent builds from that ZIP restore
 CoMaps and its submodules from the bundled source.
 
@@ -36,13 +39,13 @@ for its prerelease. [AtlasFish 1.0.8](https://github.com/newuser124531/atlasfish
 ## Device checks
 
 1. Install the ARM64 Harbour RPM. For the first switch, follow the [Harpoon migration instructions](../INSTALL.md#switch-from-the-original-atlasfish-package).
-2. Start AtlasFish from the launcher. Check saved places, offline search,
+2. Start **Atlas** from the launcher. Check the compass-rose icon and the **Newuser Atlas** name in About. Check saved places, offline search,
    OpenStreetMap sign-in, review refresh, and route planning.
 3. Download a voice. With your usual music player active, test a voice prompt
    and listen for playback to resume. Verify a real guidance prompt as well.
 4. Check location outdoors and indoors and compare a Transitous journey.
    Check account callbacks and file sharing, including a file on a memory card.
-5. Save a HERE key, close and reopen AtlasFish, and plan a journey using HERE.
+5. Save a HERE key, close and reopen Atlas, and plan a journey using HERE.
 
 The Harbour build uses Sailfish's standard permissions. The native package's
 additional profile grants the direct Speech Note and MPRIS integrations extra

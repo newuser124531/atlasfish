@@ -34,7 +34,7 @@ Page {
     function clearPlace(key) {
         pageStack.push(Qt.resolvedUrl("MessageDialog.qml"), {
             title: "Clear saved place?",
-            message: "Remove this private shortcut from AtlasFish?",
+            message: "Remove this private shortcut from Newuser Atlas?",
             acceptAction: function() { page.planner.clearPersonalPlace(key); page.refresh() }
         })
     }

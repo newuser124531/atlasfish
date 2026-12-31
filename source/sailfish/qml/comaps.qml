@@ -132,7 +132,7 @@ ApplicationWindow {
     // No preview, so progress updates stay silent.
     Notification {
         id: downloadNotification
-        appName: "AtlasFish"
+        appName: "Newuser Atlas"
         appIcon: appInfo.name
         summary: appInfo.localized("downloader_downloading") + " " + downloads.downloadingName
         progress: downloads.downloadingProgress
@@ -161,9 +161,9 @@ ApplicationWindow {
     }
     Notification {
         id: failedNotification
-        appName: "AtlasFish"
+        appName: "Newuser Atlas"
         appIcon: appInfo.name
-        summary: "AtlasFish"
+        summary: "Newuser Atlas"
         previewSummary: summary
         remoteActions: [Notifications.openApp()]
     }

@@ -1,8 +1,8 @@
-# AtlasFish
+# Newuser Atlas
 
-Offline maps, voice navigation, and public transport directions for ARM64
-Sailfish OS devices. The 1.0.1 Harbour build passed Jolla’s package validator,
-and submission to the Jolla Store is in progress.
+Newuser Atlas (formerly AtlasFish) provides offline maps, voice navigation, and
+public transport directions for ARM64 Sailfish OS devices. The launcher shows
+**Atlas** and the RPM package name is `harbour-atlasfish`.
 
 <p>
   <img src="docs/screenshots/map.webp" alt="Street map with a search bar and category shortcuts" width="210">
@@ -48,20 +48,20 @@ I want to be transparent about my work on this app.
 
 - I developed my contributions with AI assistance.
 - I'm not a software developer by profession.
-- I will maintain and update AtlasFish.
+- I will maintain and update Newuser Atlas.
 
 That disclosure applies to my contributions.
 
-AtlasFish is provided as is, without warranty, subject to its licence and
+Newuser Atlas is provided as is, without warranty, subject to its licence and
 applicable law. External map, review, and transport services can change.
 Please report reproducible problems through [GitHub Issues](https://github.com/newuser124531/atlasfish/issues).
 
-Thanks to everyone who tested AtlasFish and shared feedback on positioning,
+Thanks to everyone who tested Newuser Atlas and shared feedback on positioning,
 navigation, voice guidance, and the interface. [Sailfish OS forum thread](https://forum.sailfishos.org/t/atlasfish-maps-voice-navigation-and-public-transport-for-sailfish-os/37709)
 
 ## Credits and licence
 
-AtlasFish builds on CoMaps and its native Sailfish port, with roots in Organic
+Newuser Atlas builds on CoMaps and its native Sailfish port, with roots in Organic
 Maps. It is an independent, unofficial, and unendorsed project.
 [CoMaps](https://codeberg.org/comaps/comaps) · [Native Sailfish port](https://tangled.org/snatch.dk/comaps-sailfish)
 
@@ -71,13 +71,13 @@ services and data is subject to their terms, licences, and applicable law.
 Trademarks and media rights belong to their respective owners.
 [OpenStreetMap licence](https://www.openstreetmap.org/copyright) · [Mangrove licences](https://open-reviews.net/about/open-data/) · [Transitous](https://transitous.org/) · [HERE terms](https://legal.here.com/terms)
 
-Built with Sailfish Silica, Qt 5, and the CoMaps C++ engine. AtlasFish application
+Built with Sailfish Silica, Qt 5, and the CoMaps C++ engine. Newuser Atlas application
 code is licensed under Apache-2.0. Bundled components retain their own licences.
 [Licence](LICENSE) · [NOTICE](NOTICE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Documentation
 
-| Using AtlasFish | Developing AtlasFish |
+| Using Newuser Atlas | Developing Newuser Atlas |
 |---|---|
 | [Installation and updates](INSTALL.md) | [Build and release](BUILDING.md) |
 | [User guide](docs/user-guide.md) | [Architecture](docs/architecture.md) |

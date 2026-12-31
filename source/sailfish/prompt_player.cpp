@@ -148,7 +148,7 @@ void PromptPlayer::Play(QString const & wavFile)
     attr.tlength = static_cast<uint32_t>(pa_usec_to_bytes(100 * 1000, &spec));
     int error = 0;
     pa_simple * stream =
-        pa_simple_new(nullptr, "AtlasFish", PA_STREAM_PLAYBACK, nullptr, kStreamName, &spec, nullptr, &attr, &error);
+        pa_simple_new(nullptr, "Newuser Atlas", PA_STREAM_PLAYBACK, nullptr, kStreamName, &spec, nullptr, &attr, &error);
     if (!stream)
     {
       LOG(LWARNING, ("Can't open an audio stream:", pa_strerror(error)));

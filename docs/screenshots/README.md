@@ -1,4 +1,4 @@
-# AtlasFish screenshot gallery
+# Newuser Atlas screenshot gallery
 
 See the [illustrated user guide](../user-guide.md) for the controls shown in
 these Sailfish OS screenshots.
@@ -63,9 +63,9 @@ component attribution.
 | --- | --- | --- |
 | <img src="navigation-display.webp" alt="Map display and positioning settings" width="220"> | <img src="storage.webp" alt="Offline storage settings" width="220"> | <img src="language.webp" alt="Interface languages" width="220"> |
 
-| Location diagnostics | About AtlasFish | Downloaded maps |
+| Location diagnostics | About Newuser Atlas | Downloaded maps |
 | --- | --- | --- |
-| <img src="diagnostics.webp" alt="Location diagnostics" width="220"> | <img src="about.webp" alt="About AtlasFish" width="220"> | <img src="offline-maps.webp" alt="Downloaded maps" width="220"> |
+| <img src="diagnostics.webp" alt="Location diagnostics" width="220"> | <img src="about.webp" alt="About Newuser Atlas" width="220"> | <img src="offline-maps.webp" alt="Downloaded maps" width="220"> |
 
 | Provider selection | Optional HERE credentials | Downloaded map updates |
 | --- | --- | --- |

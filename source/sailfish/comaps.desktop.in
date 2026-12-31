@@ -3,7 +3,7 @@
 
 [Desktop Entry]
 Type=Application
-Name=AtlasFish
+Name=Atlas
 Icon=@APP_NAME@
 Exec=@APP_NAME@
 X-Nemo-Application-Type=silica-qt5

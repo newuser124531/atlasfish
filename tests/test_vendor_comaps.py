@@ -80,10 +80,10 @@ with tempfile.TemporaryDirectory(prefix="atlasfish-vendor-") as folder:
     release_vendor.record(scratch)
     output = scratch / "source.zip"
     with zipfile.ZipFile(output, "w") as z:
-        z.write(scratch / "vendor" / vendor.LOCK, "atlasfish-1.0.8/vendor/" + vendor.LOCK)
+        z.write(scratch / "vendor" / vendor.LOCK, "atlasfish-1.0.9/vendor/" + vendor.LOCK)
     release_vendor.append(scratch, output)
     with zipfile.ZipFile(output) as z:
-        asset = z.read("atlasfish-1.0.8/vendor/" + vendor.ARCHIVE)
+        asset = z.read("atlasfish-1.0.9/vendor/" + vendor.ARCHIVE)
         assert hashlib.sha256(asset).hexdigest() == (scratch / "vendor" / vendor.LOCK).read_text().split()[0]
     try:
         vendor.restore_vendor(scratch / "vendor", restored, plan)

@@ -12,7 +12,7 @@ Use synthetic inputs instead of live tokens or complete device backups.
 
 ## Application controls
 
-AtlasFish uses Sailfish Secrets for account tokens and service keys, OAuth PKCE
+Newuser Atlas uses Sailfish Secrets for account tokens and service keys, OAuth PKCE
 for OpenStreetMap sign-in, and HTTPS with certificate verification for downloads
 and service requests. Optional voice downloads require trusted publisher
 checksums and bounded extraction before preparation.

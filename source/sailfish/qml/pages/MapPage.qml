@@ -356,7 +356,7 @@ Page {
         var points=map.routing.transitEndpoints()
         if(points.length!==2){ Toast.showLong("Choose a start and destination."); return }
         var mode=map.routing.routerType===Routing.Pedestrian?"walking":map.routing.routerType===Routing.Bicycle?"bicycling":map.routing.routerType===Routing.Transit?"transit":"driving"
-        showShare("AtlasFish · "+mode+"\n"+ShareText.location(points[0])+"\n→\n"+ShareText.location(points[1]),appInfo.localized("cmf_ui_50"),points[1],points,mode)
+        showShare("Newuser Atlas · "+mode+"\n"+ShareText.location(points[0])+"\n→\n"+ShareText.location(points[1]),appInfo.localized("cmf_ui_50"),points[1],points,mode)
     }
     function externalRouteUrl(points, mode) {
         if(points && points.length===2 && Progress.validPoint(points[0]) && Progress.validPoint(points[1])) {
@@ -943,7 +943,7 @@ Page {
 
     Notification {
         id: recordingNotification
-        appName: "AtlasFish"
+        appName: "Newuser Atlas"
         appIcon: appInfo.name
         // Without a position the recording stalls.
         summary: map.locationLost ? appInfo.localized("current_location_unknown_error_title")

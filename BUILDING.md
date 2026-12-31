@@ -1,8 +1,8 @@
-# Building AtlasFish
+# Building Newuser Atlas
 
 For the stable Harbour package, see [Build and publish the Harbour release](docs/harbour-build.md).
 
-AtlasFish uses Qt 5, Silica, and the native CoMaps rendering and routing core.
+Newuser Atlas uses Qt 5, Silica, and the native CoMaps rendering and routing core.
 Build the ARM64 application inside a Sailfish SDK target with GCC 13 or newer,
 CMake 3.22.1 or newer, Ninja, and the platform development packages listed in
 [ci/build-native.sh](ci/build-native.sh). The core requires C++23.
@@ -17,11 +17,12 @@ python3 verify_source.py ../atlasfish-work/source
 python3 audit_provenance.py
 ```
 
-Use a new destination directory. The 1.0.8 release source ZIP includes CoMaps
+Use a new destination directory. The release source ZIP includes CoMaps
 Sailfish revision `cf7624006685c2c9bd6c94937939e7267a477c10` and its pinned
 submodules. Preparation verifies the bundle checksum and the Git revisions,
-then applies the manifest-verified AtlasFish files and dependency plan.
-Use the named source ZIP asset to obtain the bundle. [AtlasFish 1.0.8](https://github.com/newuser124531/atlasfish/releases/tag/v1.0.8)
+then applies the manifest-verified Newuser Atlas files and dependency plan.
+The local build restores the same verified source bundle when it is missing
+from a development ZIP.
 
 `source/` contains the application and managed core changes. It is combined with
 the pinned upstream checkout; it is not a standalone copy of the whole CoMaps
@@ -38,13 +39,13 @@ run the Harbour build from the extracted project.
 ATLASFISH_HARBOUR=1 bash ci/build-local.sh
 ```
 
-The parent directory receives `build/output/harbour-atlasfish-1.0.8-1.aarch64.rpm`,
+The parent directory receives `build/output/harbour-atlasfish-1.0.9-1.aarch64.rpm`,
 the checksum, the Harbour validation log, and the release review archive. The
 build restores CoMaps from the source bundle. Network access is used for the
 Jolla SDK packages, the pinned Harbour validator, and the other verified build
 inputs. The disposable container uses the installed Sailfish ARM64 image.
 
-The [registered AtlasFish client](docs/mangrove.md) is compiled in by default. Leave `ATLASFISH_MANGROVE_CLIENT_ID` unset for standard builds. Forks can override the public UUID in a fresh extraction. Never pass an access token or personal credential to the build.
+The [registered Newuser Atlas client](docs/mangrove.md) is compiled in by default. Leave `ATLASFISH_MANGROVE_CLIENT_ID` unset for standard builds. Forks can override the public UUID in a fresh extraction. Never pass an access token or personal credential to the build.
 
 ## Speech and generated resources
 
@@ -88,14 +89,14 @@ stages resources and notices, runs native library API checks, and creates the RP
 It then scans the final package headers and decompressed payload. A failed final
 check stops the build and retains its report in the packaging directory.
 
-The workspace receives `build/` and a timestamped `packaging-1.0.8-*` directory.
+The workspace receives `build/` and a timestamped `packaging-1.0.9-*` directory.
 The package directory contains the RPM, source and dependency records, licence
 inventory and final audit reports. Installed directories use mode 0755 and
 notices use mode 0644; private review reports retain the build's restrictive umask.
 
 ## Automated build
 
-The **Build AtlasFish RPM** workflow runs on manual dispatch. It fetches the
+The **Build Newuser Atlas RPM** workflow runs on manual dispatch. It fetches the
 bundled source ZIP for a checkout that records the CoMaps bundle checksum,
 verifies that checksum, and retains the RPM and reports as a build artifact.
 The Harbour prerelease and stable promotion are documented in the
