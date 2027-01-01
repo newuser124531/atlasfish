@@ -11,7 +11,7 @@ fi
 
 asset=atlasfish-1.0.8-source.zip
 digest=fb9a5012e16a3f27994bdc24873cd4e68a11a80e576185db984611e3da3babfb
-repo=newuser124531/atlasfish
+repo=newuser124531/harbour-atlas
 scratch=$(mktemp -d "$kit/vendor/.restore.XXXXXXXX")
 trap 'rm -rf -- "$scratch"' EXIT
 source_zip="$HOME/Downloads/$asset"

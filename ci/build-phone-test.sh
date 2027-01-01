@@ -22,8 +22,8 @@ fi
 
 # Use the authenticated host CLI when the legacy release is private.
 if [[ ! -f "$build_dir/atlasfish-0.5.4.rpm" ]] && command -v gh >/dev/null 2>&1 &&
-   [[ "$(gh api repos/newuser124531/atlasfish --jq .private 2>/dev/null)" == true ]]; then
-  gh release download v0.5.4 --repo newuser124531/atlasfish \
+   [[ "$(gh api repos/newuser124531/harbour-atlas --jq .private 2>/dev/null)" == true ]]; then
+  gh release download v0.5.4 --repo newuser124531/harbour-atlas \
     --pattern atlasfish-0.5.4-1.aarch64.rpm --output "$build_dir/atlasfish-0.5.4.rpm"
 fi
 
@@ -48,7 +48,7 @@ CHECKSUMS
   if [[ -s output/harbour-validation.log ]] && cmp -s kit/source-manifest.json /kit/source-manifest.json; then
     previous_rpm=$(sed -n 's/^Validation failed: //p' output/harbour-validation.log)
     if cmp -s kit/release-payload.json /kit/release-payload.json &&
-       [[ "$previous_rpm" =~ ^/work/packaging-1\.0\.9-[0-9]{8}-[0-9]{6}-[0-9]+/harbour-atlasfish-1\.0\.9-1\.aarch64\.rpm$ ]] &&
+       [[ "$previous_rpm" =~ ^/work/packaging-1\.0\.10-[0-9]{8}-[0-9]{6}-[0-9]+/harbour-atlasfish-1\.0\.10-1\.aarch64\.rpm$ ]] &&
        [[ -s "$previous_rpm" && -d "${previous_rpm%/*}/stage" ]]; then
       repackage=("${previous_rpm%/*}" --repackage)
     fi
@@ -65,7 +65,7 @@ else
   chmod 755 build-tools/bin/jq
   if [[ ! -f atlasfish-0.5.4.rpm ]]; then
     curl --fail --location --retry 3 \
-      https://github.com/newuser124531/atlasfish/releases/download/v0.5.4/atlasfish-0.5.4-1.aarch64.rpm \
+      https://github.com/newuser124531/harbour-atlas/releases/download/v0.5.4/atlasfish-0.5.4-1.aarch64.rpm \
       -o atlasfish-0.5.4.rpm
   fi
   echo '2c41c1fad6b2b5665389605cda9088997cf3ef90ae42086c98a155aa81e532df  atlasfish-0.5.4.rpm' | sha256sum -c -
@@ -114,9 +114,9 @@ python3 kit/tests/test_offline_storage.py
 echo "Compiling the Sailfish ARM64 RPM."
 bash kit/build.sh /work
 
-package_name=atlasfish-1.0.9-1.aarch64.rpm
+package_name=atlasfish-1.0.10-1.aarch64.rpm
 shopt -s nullglob
-packages=(packaging-1.0.9-*/"$package_name")
+packages=(packaging-1.0.10-*/"$package_name")
 test "${#packages[@]}" -eq 1
 install -m 0644 "${packages[0]}" "output/$package_name"
 (cd output && sha256sum "$package_name" > "$package_name.sha256")

@@ -31,7 +31,7 @@ def append(kit, target):
     if archive.stat().st_size + target.stat().st_size + 4096 >= MAX_ASSET:
         raise ValueError("The source ZIP exceeds the GitHub release asset limit")
     with zipfile.ZipFile(target, "a") as output:
-        prefix = "atlasfish-1.0.9/vendor/"
+        prefix = "atlasfish-1.0.10/vendor/"
         if output.read(prefix + LOCK) != lock.read_bytes():
             raise ValueError("Tagged CoMaps source lock differs from the build input")
         info = zipfile.ZipInfo(prefix + ARCHIVE)

@@ -1,5 +1,8 @@
-# Newuser Atlas 1.0.9
+Newuser Atlas 1.0.10 for Sailfish OS 5.2 ARM64.
 
-AtlasFish is now Newuser Atlas. Look for **Atlas** and the teal compass rose in the Sailfish launcher.
+- Refresh the Newuser artwork and repository documentation.
+- Publish the refreshed ARM64 RPM as a Harpoon prerelease.
 
-The ARM64 package is `harbour-atlasfish-1.0.9-1.aarch64.rpm`. It upgrades the previous Harbour package in place and uses the same downloaded maps, settings, and saved places. In Harpoon, enable prereleases for the app and choose **Check now → Update**. [Installation and updates](https://github.com/newuser124531/atlasfish/blob/main/INSTALL.md)
+Choose the prerelease in Harpoon to install or update. Device acceptance is pending.
+
+CoMaps CDN authorisation is pending. See the map delivery and attribution notes in the source.

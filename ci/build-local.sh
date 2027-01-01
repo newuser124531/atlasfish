@@ -80,7 +80,7 @@ sha256sum -c <<'CHECKSUMS'
 2c41c1fad6b2b5665389605cda9088997cf3ef90ae42086c98a155aa81e532df  atlasfish-0.5.4.rpm
 CHECKSUMS
 zypper --non-interactive modifyrepo --disable hotfixes
-packages=(/work/packaging-1.0.9-*/rpmbuild/RPMS/aarch64/"$rpm")
+packages=(/work/packaging-1.0.10-*/rpmbuild/RPMS/aarch64/"$rpm")
 if (( ${#packages[@]} == 1 )); then
   exec bash /work/kit/ci/build-native.sh /work/kit /work/output "${packages[0]%/rpmbuild/RPMS/aarch64/*}"
 fi
@@ -95,7 +95,7 @@ import sys
 from zipfile import ZipFile
 
 output, kit = map(Path, sys.argv[1:])
-with ZipFile(output/'atlasfish-1.0.9-release-review.zip') as review:
+with ZipFile(output/'atlasfish-1.0.10-release-review.zip') as review:
     if review.read('integration.json') != (kit/'source/comapsfish-dev/integration.json').read_bytes():
         raise SystemExit('The RPM review does not match the candidate source.')
 PY

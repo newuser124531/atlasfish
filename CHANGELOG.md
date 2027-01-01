@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.10
+
+- Refresh the repository documentation and Newuser artwork.
+
 ## 1.0.9 · prerelease
 
 - Rename AtlasFish to Newuser Atlas and show Atlas in the Sailfish launcher.
