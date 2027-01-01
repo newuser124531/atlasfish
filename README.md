@@ -1,14 +1,12 @@
 # Newuser Atlas
 
+<img src="source/sailfish/icons/172x172/atlasfish.png" width="96" height="96" alt="Newuser Atlas icon">
+
 Newuser Atlas (formerly AtlasFish) provides offline maps, voice navigation, and
 public transport directions for ARM64 Sailfish OS devices. The launcher shows
 **Atlas** and the RPM package name is `harbour-atlasfish`.
 
-<p>
-  <img src="docs/screenshots/map.webp" alt="Street map with a search bar and category shortcuts" width="210">
-  <img src="docs/screenshots/driving-guidance.webp" alt="Driving guidance with turn and lane instructions" width="210">
-  <img src="docs/screenshots/transit-compact.webp" alt="Public transport journey with a route map, travel time, and transfers" width="210">
-</p>
+*New screenshots are pending.*
 
 ## Features
 
@@ -26,13 +24,19 @@ public transport directions for ARM64 Sailfish OS devices. The launcher shows
 
 ## Installation
 
-- **Harpoon.** Install the package for your phone from the [Harpoon releases](https://github.com/JuhaniLehtimaeki/Harpoon/releases/latest).
-  In Harpoon, choose **Add app**, enter `https://github.com/newuser124531/atlasfish`
-  and choose **Install**. For updates, tap **Check now** and **Update**.
-  If you already have the original `atlasfish` package, follow the
-  [one-time switch to the Harbour package](INSTALL.md#switch-from-the-original-atlasfish-package).
-- **GitHub.** Download the `.aarch64.rpm` from the [latest stable release](https://github.com/newuser124531/atlasfish/releases/latest)
-  and open it on the phone. See [Installation and updates](INSTALL.md) for package verification.
+### Harpoon
+
+1. Download the Harpoon RPM for your device from [Harpoon releases](https://github.com/JuhaniLehtimaeki/Harpoon/releases), then open it in Sailfish OS to install Harpoon.
+2. Open Harpoon, pull down the app list, choose **Add app** and enter `https://github.com/newuser124531/harbour-atlas`.
+3. Select Newuser Atlas and choose **Install** or **Update**. For test builds, enable **Include prereleases** for the entry and refresh it.
+
+### GitHub directly
+
+Open [GitHub Releases](https://github.com/newuser124531/harbour-atlas/releases), choose the release or prerelease you want and download the `harbour-atlasfish` RPM for your device. Verify it against the checksum supplied with that release and open it in Sailfish OS to install it.
+
+If you still have the original `atlasfish` RPM, follow the one-time switch to the Harbour package. [Installation and migration instructions](INSTALL.md#switch-from-the-original-atlasfish-package)
+
+[Installation and updates](INSTALL.md)
 
 ## Getting Started
 
@@ -42,9 +46,13 @@ a place or start planning a route. The illustrated guide covers
 [route planning](docs/user-guide.md#plan-a-route) and
 [public transport](docs/user-guide.md#compare-public-transport-journeys).
 
+[User guide](docs/user-guide.md)
+
+[App screenshots](docs/screenshots/README.md)
+
 ## Development and maintenance
 
-I want to be transparent about my work on this app.
+I want to be transparent about my work on this app:
 
 - I developed my contributions with AI assistance.
 - I'm not a software developer by profession.
@@ -52,12 +60,11 @@ I want to be transparent about my work on this app.
 
 That disclosure applies to my contributions.
 
-Newuser Atlas is provided as is, without warranty, subject to its licence and
-applicable law. External map, review, and transport services can change.
-Please report reproducible problems through [GitHub Issues](https://github.com/newuser124531/atlasfish/issues).
+Newuser Atlas is provided as is, without warranty, to the extent permitted by applicable law. The [licence](LICENSE) sets out the warranty and liability terms.
 
-Thanks to everyone who tested Newuser Atlas and shared feedback on positioning,
-navigation, voice guidance, and the interface. [Sailfish OS forum thread](https://forum.sailfishos.org/t/atlasfish-maps-voice-navigation-and-public-transport-for-sailfish-os/37709)
+Please report reproducible problems through [GitHub Issues](https://github.com/newuser124531/harbour-atlas/issues). Include the app version, Sailfish OS version and steps to reproduce. Remove credentials and private account information before posting.
+
+CoMaps CDN authorisation is pending. Follow the [map delivery and attribution notes](docs/cdn-compliance.md#distribution) when planning distribution.
 
 ## Credits and licence
 
@@ -75,10 +82,14 @@ Built with Sailfish Silica, Qt 5, and the CoMaps C++ engine. Newuser Atlas appli
 code is licensed under Apache-2.0. Bundled components retain their own licences.
 [Licence](LICENSE) · [NOTICE](NOTICE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
+The app icon adapts Jolla’s Sailfish icon template under Creative Commons Attribution 3.0. [Artwork and attribution](docs/BRANDING.md)
+
 ## Documentation
 
+[Documentation index](docs/README.md) · [Using Newuser Atlas](docs/USING.md) · [Developing Newuser Atlas](docs/DEVELOPING.md)
+
 | Using Newuser Atlas | Developing Newuser Atlas |
-|---|---|
+| --- | --- |
 | [Installation and updates](INSTALL.md) | [Build and release](BUILDING.md) |
 | [User guide](docs/user-guide.md) | [Architecture](docs/architecture.md) |
 | [Screenshots](docs/screenshots/README.md) | [Maintenance](docs/release-readiness.md) |

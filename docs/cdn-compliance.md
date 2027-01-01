@@ -24,7 +24,8 @@ service failures without collecting private credentials or journeys.
 
 ## Distribution
 
-Arrangements for shared map infrastructure remain a release-maintenance item.
-Confirm the intended distribution model and preserve the applicable data, code
-and attribution requirements. The [release checklist](release-readiness.md)
+Authorisation from CoMaps to use its CDN is pending. Confirm permission
+or an authorised map distribution path before releasing a build that relies on
+shared CoMaps infrastructure. Preserve the applicable data, code and attribution
+requirements. The [release checklist](release-readiness.md)
 tracks this work alongside source completeness and package review.
